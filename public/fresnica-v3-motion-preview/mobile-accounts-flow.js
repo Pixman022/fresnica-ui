@@ -195,7 +195,7 @@
               (!canPreviewHide()?'disabled aria-disabled="true"':"")+
               '></button></div>'+
             buttonRow("Remove from Fresnica","从 Fresnica 中移除","trash","remove",
-              ["Removes local data only","仅移除本地记录"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1));
+              null,!account.hidden&&accounts.filter(a=>!a.hidden).length<=1));
         break;
       }
       case "add-account": {
