@@ -36,8 +36,8 @@
     "Tokens": "代币", "Available": "可用", "Balance": "余额",
     "Wallet Overview": "钱包总览", "SuperWallet": "SuperWallet",
     "My wallet": "我的钱包", "Wallets": "钱包列表", "Total balance": "总余额",
-    "Create wallet": "新建钱包", "Wallet name": "钱包名称", "Create demo wallet": "创建演示钱包",
-    "Preview only — no wallet keys are created.": "仅为界面预览，不会生成真实钱包密钥。",
+    "Create wallet": "新建钱包", "Wallet name": "钱包名称", "Create demo wallet": "创建账户",
+    "Preview only — no wallet keys are created.": "",
     "Wallet main navigation": "钱包主导航",
     "FULLSCREEN": "全屏", "Fullscreen": "全屏", "Exit fullscreen": "退出全屏",
     "Activity history": "交易记录", "Transaction history": "交易记录",
@@ -55,17 +55,17 @@
     "Connection review": "连接请求审阅", "Close": "关闭",
     "Open a compatible Stellar app and review its request before connecting.": "打开兼容的 Stellar 应用，并在连接前审阅请求。",
     "Check the site, network and requested permissions before you approve.": "批准前确认网站、网络和请求的权限。",
-    "This is an interface preview. No live app connection is made.": "这是界面预览，不会真实连接应用。",
+    "This is an interface preview. No live app connection is made.": "",
     "Wallet preferences": "钱包偏好设置", "Manage your wallet": "管理你的钱包",
     "GENERAL": "通用", "PREFERENCES": "偏好", "SECURITY": "安全",
     "Network status": "网络状态", "Language": "语言", "Appearance": "外观",
     "Light": "浅色", "Dark": "深色", "English": "英文", "Chinese": "中文",
     "Review before signing": "签名前确认", "Confirm transaction details": "核对交易详情",
     "About Fresnica": "关于 Fresnica", "About": "关于", "Stellar wallet": "Stellar 钱包",
-    "Preview only — no live connection.": "仅作界面预览，不会真实连接。",
+    "Preview only — no live connection.": "",
     "View preferences from the gallery menu.": "可在左侧示例菜单中调整语言与主题。",
-    "Illustrative transactions": "示例交易记录",
-    "Preview only": "仅界面预览",
+    "Illustrative transactions": "交易记录",
+    "Preview only": "暂不可用",
     "Recently used dApps": "最近使用的应用", "Official shortcuts": "官方快捷功能", "History": "交易记录",
     "Scan QR Code": "扫描二维码", "Popular apps": "热门应用", "Not selected": "未选择",
     "Wallet address": "钱包地址", "Connect": "连接", "Connect a dApp": "连接应用",
@@ -73,7 +73,7 @@
     "Mainnet": "主网", "Nov 26": "11月26日", "Nov 25": "11月25日",
     "Received · USDC": "收到 · USDC", "Sent · XLM": "发送 · XLM",
     "Swapped · XLM / USDC": "兑换 · XLM / USDC", "Received · XLM": "收到 · XLM",
-    "Illustrative transactions": "示例交易记录",
+    "Illustrative transactions": "交易记录",
     "Network status": "网络状态", "Wallet actions": "钱包操作", "Balance": "余额",
     "My assets": "我的资产", "Recent transactions": "最近交易", "No transactions yet": "暂无交易",
     "Assets": "资产", "Explore": "探索", "xApps": "应用", "Setting": "设置",
@@ -112,7 +112,7 @@
     "Asset details preview":"资产详情预览","Fresnica Asset details sample":"Fresnica 资产详情示例",
     "Transaction details preview":"交易详情预览","Fresnica Transaction details sample":"Fresnica 交易详情示例",
     "Network & Nodes preview":"网络与节点预览","Fresnica Network & Nodes sample":"Fresnica 网络与节点示例",
-    "Decorative QR-style illustration only. Not scannable.":"二维码样式仅作示意，无法扫描。",
+    "Decorative QR-style illustration only. Not scannable.":"二维码不可扫描",
     "Today":"今天","Yesterday":"昨天","Network":"网络",
     "XLM details":"XLM 资产详情","USDC details":"USDC 资产详情","AQUA details":"AQUA 资产详情",
     "received-usdc details":"USDC 收款详情","sent-xlm details":"XLM 发送详情",
@@ -218,7 +218,7 @@
       notice.setAttribute("role", "status");
       phone.appendChild(notice);
     }
-    notice.textContent = lang === "zh" ? "仅界面预览" : "Preview only";
+    notice.textContent = lang === "zh" ? "暂不可用" : "Unavailable";
     notice.classList.add("is-visible");
     clearTimeout(showPreviewNotice.timeout);
     showPreviewNotice.timeout = setTimeout(() => notice.classList.remove("is-visible"), 2200);
