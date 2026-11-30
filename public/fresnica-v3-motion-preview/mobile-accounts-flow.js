@@ -188,7 +188,7 @@
             buttonRow(account.hidden?"Show account":"Hide account",
               account.hidden?"显示账户":"隐藏账户","hide","toggle-visibility",
               ["Keep at least one visible account","至少保留一个可见账户"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1)+
-            buttonRow("Remove local record","移除本地记录","trash","remove",
+            buttonRow("Remove from Fresnica","从 Fresnica 中移除","trash","remove",
               ["Removes local data only","仅移除本地记录"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1));
         break;
       }
@@ -336,7 +336,7 @@
         '</p>'+sheetButtons(),control);return;
     }
     if(key==="remove"){
-      openSheet("Remove local record","移除本地记录",
+      openSheet("Remove from Fresnica","从 Fresnica 中移除",
         '<div class="accounts-flow-alert"><b>'+esc(tr("The on-chain account will not be deleted","链上账户不会被删除"))+'</b>'+
         esc(tr("The native app may require additional checks before removing a local account record.",
           "原生 App 移除本地账户记录前可能还需进行安全检查。"))+'</div>'+
