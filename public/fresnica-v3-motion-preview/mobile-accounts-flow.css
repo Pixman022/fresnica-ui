@@ -61,6 +61,7 @@
 .home11-phone.accounts-flow-phone .accounts-field-demo input::placeholder,.home11-phone.accounts-flow-phone .accounts-field-demo textarea::placeholder{color:var(--native-content-secondary);opacity:.8}
 .home11-phone.accounts-flow-phone .accounts-field-demo textarea{display:block;width:100%;min-height:82px;padding:10px 12px;border:1px solid var(--native-border);border-radius:11px;background:var(--native-background);color:var(--native-content-primary);font:inherit;font-size:12px;resize:none}
 .home11-phone.accounts-flow-phone .accounts-field-demo textarea:disabled{opacity:1;cursor:default}
+.home11-phone.accounts-flow-phone .accounts-backup-guidance{margin:0;padding:13px 12px 3px;color:var(--native-content-secondary);font-size:11px;line-height:1.55}
 .home11-phone.accounts-flow-phone .accounts-phrase-length{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 3px}
 .home11-phone.accounts-flow-phone .accounts-phrase-length>span{color:var(--native-content-secondary);font-size:11px;font-weight:600}
 .home11-phone.accounts-flow-phone .accounts-phrase-switch{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--native-background);border:1px solid var(--native-separator)}
