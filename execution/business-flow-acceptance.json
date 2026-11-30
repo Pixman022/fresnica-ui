@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-11-30T13:24:49.747624+00:00",
+    "generated_at": "2026-11-30T13:39:32.986724+00:00",
     "status": "root_reviewed_prepublication_evidence",
     "scope": "按已核验原生文档的原编号保留25条业务流；本轮为受控静态UI样例。",
     "authority": "artifacts/Fresnica_六小时页面完善执行计划_2026-11-30.md §12",
@@ -154,10 +154,10 @@
         },
         "B": {
             "file": "execution/wallet-dom-test-results.json",
-            "sha256": "e9f535c65fc63cd8a39b458217b467c96278f167f6c4d10e10bc1629680affc8",
+            "sha256": "9060249c18d6b21609a2a7fc31a0576c87a1fdd4decb754825e476c144354eec",
             "passed": 23,
             "total": 23,
-            "generated_at": "2026-11-30T13:14:27.445Z",
+            "generated_at": "2026-11-30T13:33:23.689Z",
             "checks": [
                 {
                     "id": "B01",
@@ -787,6 +787,36 @@
                 }
             ],
             "limits": "只观察连接、审阅与拒绝；不证明DS12签名授权或签名完成。360几何属于dApp取消页，不属于英文深色备份页。"
+        },
+        {
+            "id": "BR09",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Claim USDC25详情→More全字段→准备→页内授权→confirmed→Done回列表",
+            "status": "observed_success_flow",
+            "audit_ids": ["W13", "W14", "W15", "W16"],
+            "flow_ids": ["F13"],
+            "locale_theme": "主控通报含中文锁定文案；主题与视口宽度未单独注明",
+            "observation": "查看USDC 25领取详情并展开More全部技术字段，准备后进入领取Review；在审阅页输入公开受控假口令，滑动确认后看到confirmed、hash与ledger。Done返回领取列表，已领取的USDC项移除。另实际看到锁定XLM的“3天后解锁”文案，已替换占位符。",
+            "limits": "这是受控UI成功领取主链，不是链上领取；风险标记/恢复、全部时间条件、拒绝、不确定与后续核查分支未因此视为人工全测。"
+        },
+        {
+            "id": "BR10",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：SDEX100 XLM@0.15→新审阅归顶→页内授权→确认→Close→列表新增31742055",
+            "status": "observed_success_flow",
+            "audit_ids": ["W17", "W18", "W21", "W22"],
+            "flow_ids": ["F14"],
+            "locale_theme": "本次主控通报未单独注明语言、主题与视口宽度",
+            "observation": "从已滚动168的挂单表单准备100 XLM、价格0.15的新订单。进入审阅后实测.wallet-sheet-body的scrollTop=0、clientHeight=492、scrollHeight=1078，审阅说明、网络与来源账户从首屏可见。输入公开受控假口令并确认后，Close回订单列表，出现新订单31742055。",
+            "scroll_measurement": {
+                "target": ".wallet-sheet-body",
+                "form_scroll_top_before_review": 168,
+                "review_scroll_top": 0,
+                "client_height": 492,
+                "scroll_height": 1078,
+                "unit": "CSS px"
+            },
+            "limits": "仅覆盖这条新建订单成功链及审阅归顶复验；不是真实链上挂单，不替代修改、取消、未决核查或Claim/Pool全部布局的人工复核。滚动读数不充作新增响应式视口样本。"
         }
     ],
     "auxiliary_verification": [
@@ -1633,9 +1663,12 @@
                     "passed": true
                 }
             ],
-            "browser_evidence": [],
-            "overall_status": "DOM证据通过；浏览器待复核",
-            "remaining_verification": ["风险/时间禁领状态与领取结果各分支尚未浏览器逐项观察。"]
+            "browser_evidence": ["BR09"],
+            "overall_status": "USDC25领取至Done回列表已观察；风险与其他结果未手测完",
+            "remaining_verification": [
+                "风险标记/恢复和时间禁领交互尚未逐项手测；已观察锁定XLM实际“3天后解锁”文案，不代表全部时间条件组合已验证。",
+                "领取拒绝、不确定及后续核查/失败等结果分支尚需浏览器复查。"
+            ]
         },
         {
             "id": "F14",
@@ -1680,9 +1713,11 @@
                     "passed": true
                 }
             ],
-            "browser_evidence": [],
-            "overall_status": "DOM证据通过；浏览器待复核",
-            "remaining_verification": ["创建和取消有DOM链路；修改订单与未决核查尚需浏览器完整往返。"]
+            "browser_evidence": ["BR10"],
+            "overall_status": "新建订单至列表新增已观察，审阅归顶已复验；修改/取消/未决待浏览器复核",
+            "remaining_verification": [
+                "新建订单成功主链及审阅滚动归顶已浏览器观察；修改、取消订单与未决核查仍需浏览器完整往返。"
+            ]
         },
         {
             "id": "F15",
@@ -2521,6 +2556,7 @@
     },
     "visual_qa": {
         "file": "execution/visual-qa-record.json",
+        "browser_observation_count": 10,
         "sample_count": 9,
         "geometry_sample_count": 8,
         "measured_widths_px": [320, 360, 390, 393, 430, 768, 1280],

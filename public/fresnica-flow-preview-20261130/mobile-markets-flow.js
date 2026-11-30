@@ -557,6 +557,7 @@
             flow.preparedAt = now();
             flow.expires = Date.now() + 120000;
             renderFlow();
+            modal.body.scrollTop = 0;
         }, 260);
     };
     const prepareMarket = (operation, cancel = false) => {
@@ -613,6 +614,7 @@
             flow.expires = Date.now() + 120000;
             flow.kind = 'market-review';
             renderFlow();
+            modal.body.scrollTop = 0;
         }, 260);
     };
     const addActivity = (family, record) =>
