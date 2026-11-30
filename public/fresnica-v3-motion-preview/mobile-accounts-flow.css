@@ -29,7 +29,7 @@
 .home11-phone.accounts-flow-phone .accounts-pair-label{color:var(--native-content-secondary);flex:none;font-size:11px}
 .home11-phone.accounts-flow-phone .accounts-pair-value{text-align:right;color:var(--native-content-primary);font-size:11px;font-weight:580;min-width:0;overflow-wrap:anywhere}
 .home11-phone.accounts-flow-phone .accounts-hero-address{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%}
-.home11-phone.accounts-flow-phone .accounts-hero-address-value{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--native-content-secondary);font:500 10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.home11-phone.accounts-flow-phone .accounts-hero-address-value{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-all;white-space:normal;text-align:center;color:var(--native-content-secondary);font:500 10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
 .home11-phone.accounts-flow-phone .accounts-hero-address .accounts-copy-button{width:30px;height:30px;padding:6px;border:0;background:transparent}
 .home11-phone.accounts-flow-phone .accounts-copy-button{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:7px;border:1px solid var(--native-separator);border-radius:9px;background:var(--native-background);color:var(--native-content-secondary);cursor:pointer}
 .home11-phone.accounts-flow-phone .accounts-copy-button svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
