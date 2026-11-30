@@ -170,6 +170,13 @@
       edit.textContent=tr("Reorder","排序");
       edit.setAttribute("aria-label",tr("Reorder account list","排列账户"));
       headerActions.appendChild(edit);
+    } else if(page==="account-backup"){
+      const exit=document.createElement("a");
+      exit.className="accounts-top-action accounts-backup-header-exit";
+      exit.href=linkFor("add-account");
+      exit.textContent=tr("Exit","退出");
+      exit.setAttribute("aria-label",tr("Exit account creation","退出创建账户"));
+      headerActions.appendChild(exit);
     }
     let html="";
     switch(page){
@@ -274,9 +281,7 @@
             "请按顺序离线保存，不要分享或截图。Fresnica 不持久化明文助记词。")+
           (wordCount===24?note("24-word generation is a design preview. The current native creation flow generates 12 words.",
             "24 词仅用于设计预览，当前原生创建流程生成 12 词。"):"")+
-          actionLink("Verify backup","验证备份","account-backup-verify")+
-          '<a class="accounts-backup-exit" href="'+esc(linkFor("add-account"))+'">'+
-            esc(tr("Exit setup","退出创建"))+'</a>';
+          actionLink("Verify backup","验证备份","account-backup-verify");
         break;
       }
       case "account-backup-verify": {
