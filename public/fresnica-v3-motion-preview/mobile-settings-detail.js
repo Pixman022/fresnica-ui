@@ -194,13 +194,13 @@
       escape(tr("No connected apps","暂无已连接应用"))+'</b>'+
       escape(tr("Manage connected apps from the dApps screen.","可在应用页面管理连接。"))+'</div>';
     return items.map(c=>'<div class="settings-detail-account"><div class="settings-detail-account-title"><b>'+
-      escape(c.name)+'</b><span class="settings-detail-chip">'+escape(tr("Preview only","仅示例"))+'</span></div>'+
+      escape(c.name)+'</b></div>'+
       '<small class="settings-detail-address">'+escape(c.origin)+'</small>'+
       '<div class="settings-detail-inline"><button type="button" class="settings-detail-mini danger" data-action="disconnect-app" data-origin="'+escape(c.origin)+'">'+
       escape(tr("Disconnect","断开连接"))+'</button></div></div>').join("");
   };
   const protectedField = (en,cn) => '<div class="settings-detail-field"><label>' + escape(tr(en,cn)) +
-    '</label><input type="password" placeholder="' + escape(tr("Native app only","仅原生应用")) +
+    '</label><input type="password" placeholder="' + "" +
     '" autocomplete="off" disabled aria-disabled="true"></div>';
   const render = () => {
     const title=titles[view];heading.textContent=tr(title[0],title[1]);
