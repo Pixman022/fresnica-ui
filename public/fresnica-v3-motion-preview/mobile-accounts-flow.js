@@ -14,6 +14,7 @@
   const state = window.FresnicaPreviewState;
   if (!phone || !state) return;
   phone.classList.add("accounts-flow-phone");
+  if(page==="account-backup") phone.classList.add("accounts-backup-phone");
   const content = phone.querySelector("#settings-detail-content");
   const heading = phone.querySelector("#settings-detail-title");
   const back = phone.querySelector(".secondary-back");
