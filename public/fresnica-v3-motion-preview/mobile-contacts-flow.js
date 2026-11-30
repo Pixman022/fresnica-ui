@@ -248,14 +248,13 @@
   if(!sendPhone)return;
   const opener=sendPhone.querySelector("[data-contacts-choose-recipient]");
   const destination=sendPhone.querySelector("#secondary-send-recipient");
-  const memo=sendPhone.querySelector("#secondary-send-memo");
   if(!opener||!destination)return;
   const status=sendPhone.querySelector("[data-contacts-selected-preview]");
   const wrapper=document.createElement("div");
   wrapper.className="home11-action-overlay contacts-picker-overlay";
   wrapper.hidden=true;
   wrapper.innerHTML='<div class="home11-action-backdrop" data-contacts-picker-dismiss></div>'+
-    '<section class="home11-action-sheet contacts-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="contacts-picker-title">'+
+    '<section id="contacts-picker-dialog" class="home11-action-sheet contacts-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="contacts-picker-title">'+
     '<span class="home11-action-handle" aria-hidden="true"></span>'+
     '<div class="contacts-picker-heading"><h2 id="contacts-picker-title"></h2>'+
     '<button type="button" data-contacts-picker-dismiss aria-label="Close">×</button></div>'+
