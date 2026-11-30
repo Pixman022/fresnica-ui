@@ -2,11 +2,12 @@
    Never create/import/delete accounts or process recovery phrases or private keys. */
 (() => {
   const routes = new Set(["accounts","account-details","account-sort","add-account",
-    "account-backup","account-backup-verify","account-name",
+    "account-backup","account-backup-verify","account-created",
     "account-import","account-import-full","account-import-phrase","account-import-secret",
     "account-hd","account-watch-only","account-recovery"]);
   const query = new URLSearchParams(location.search);
   const page = query.get("view")==="account-review" ? "accounts" :
+    query.get("view")==="account-name" ? "account-created" :
     ["account-create","account-backup-pending"].includes(query.get("view")) ? "account-backup" : query.get("view");
   if (!routes.has(page)) return;
   window.FresnicaAccountsFlowActive = true;
@@ -14,7 +15,7 @@
   const state = window.FresnicaPreviewState;
   if (!phone || !state) return;
   phone.classList.add("accounts-flow-phone");
-  if(["add-account","account-backup","account-backup-verify","account-name",
+  if(["add-account","account-backup","account-backup-verify","account-created",
       "account-import","account-import-full","account-import-phrase","account-import-secret",
       "account-hd","account-watch-only"].includes(page)) phone.classList.add("accounts-setup-phone");
   if(page==="account-backup"||page==="account-backup-verify") phone.classList.add("accounts-backup-phone");
@@ -26,10 +27,13 @@
   const sheetTitle = phone.querySelector("#settings-detail-dialog-title");
   const sheetBody = phone.querySelector("#settings-detail-dialog-body");
   const closeButton = phone.querySelector(".settings-detail-sheet-close");
+  const toast = phone.querySelector(".settings-detail-toast");
   const fromHome = query.get("from")==="home";
   const selectedId = query.get("account") || "";
   const previewOutcome = query.get("preview") || "";
   const wordCount = query.get("words")==="24" ? 24 : 12;
+  // Public-only address fixture; the preview does not generate or retain a signer.
+  const createdPreviewAddress = "GAJTQXMCU7GPCFR3MCC2VT7UDE7GHCFN2L3RYQLGROYNL6Q7IRUY53IV";
   // Non-BIP39 example labels: numeric suffixes make every token invalid as a recovery word.
   const demoWords = [
     "sample01","layout02","demo03","horizon04","orbit05","shield06",
@@ -59,6 +63,7 @@
     trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
     hide:'<path d="M3 3l18 18M10 6.2A12 12 0 0 1 12 6c6 0 10 6 10 6a14 14 0 0 1-3.2 3.6M6.5 6.6C3.7 8.4 2 12 2 12s3.5 6 10 6a12 12 0 0 0 4-.7"/>',
     copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
   const titles = {
@@ -66,7 +71,7 @@
     "account-sort":["Reorder accounts","排列账户"],"add-account":["Add account","添加账户"],
     "account-backup":["Back up recovery phrase","备份助记词"],
     "account-backup-verify":["Verify recovery phrase","验证助记词"],
-    "account-name":["Name account","设置账户名称"],
+    "account-created":["Account created","创建成功"],
     "account-import":["Import account","导入账户"],
     "account-import-full":["Full access","完全访问"],
     "account-import-phrase":["Import recovery phrase","导入助记词"],
@@ -161,7 +166,7 @@
     else if(page==="account-import-full"||page==="account-watch-only") back.href=linkFor("account-import");
     else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
     else if(page==="account-backup-verify") back.href=linkFor("account-backup");
-    else if(page==="account-name") back.href=linkFor("account-backup-verify");
+    else if(page==="account-created") back.href=linkFor("account-backup-verify");
     else back.href=linkFor("add-account");
     back.hidden=false;
     back.setAttribute("aria-label",tr("Back","返回"));
@@ -306,18 +311,28 @@
             esc(tr("Verify recovery phrase","验证助记词"))+'</button>';
         break;
       }
-      case "account-name": {
-        html=section("ACCOUNT NAME","账户名称",
-          '<form class="accounts-name-form" method="get" action="./mobile-settings-detail.html">'+
-            '<input type="hidden" name="view" value="accounts">'+
-            '<input type="hidden" name="preview" value="created">'+
-            (fromHome?'<input type="hidden" name="from" value="home">':"")+
-            '<div class="settings-detail-field"><label for="accounts-created-name">'+
-              esc(tr("Account name (optional)","账户名称（选填）"))+'</label>'+
-              '<input id="accounts-created-name" name="name" type="text" maxlength="36" autocomplete="off" '+
-                'placeholder="'+esc(tr("My wallet","我的钱包"))+'"></div>'+
-            '<button type="submit" class="settings-detail-cta">'+
-              esc(tr("Finish","完成"))+'</button></form>');
+      case "account-created": {
+        html='<div class="accounts-created-hero" role="status">'+
+            '<span class="accounts-created-icon" aria-hidden="true">'+icon(marks.check)+'</span>'+
+            '<h2>'+esc(tr("Account created successfully","账户创建成功"))+'</h2></div>'+
+          '<section class="accounts-created-address-card" aria-label="'+esc(tr("Account address","账户地址"))+'">'+
+            '<div class="accounts-created-address-header"><span>'+
+              esc(tr("Account address","账户地址"))+'</span>'+
+              '<button type="button" class="accounts-created-copy" data-copy-created-address '+
+                'aria-label="'+esc(tr("Copy account address","复制账户地址"))+'" '+
+                'title="'+esc(tr("Copy account address","复制账户地址"))+'">'+icon(marks.copy)+'</button></div>'+
+            '<code class="accounts-created-address" translate="no">'+esc(createdPreviewAddress)+'</code></section>'+
+          section("ACCOUNT NAME","账户名称",
+            '<form class="accounts-name-form" method="get" action="./mobile-settings-detail.html">'+
+              '<input type="hidden" name="view" value="accounts">'+
+              '<input type="hidden" name="preview" value="created">'+
+              (fromHome?'<input type="hidden" name="from" value="home">':"")+
+              '<div class="settings-detail-field"><label for="accounts-created-name">'+
+                esc(tr("Account name (optional)","账户名称（选填）"))+'</label>'+
+                '<input id="accounts-created-name" name="name" type="text" maxlength="36" autocomplete="off" '+
+                  'placeholder="'+esc(tr("My wallet","我的钱包"))+'"></div>'+
+              '<button type="submit" class="settings-detail-cta">'+
+                esc(tr("Finish","完成"))+'</button></form>');
         break;
       }
       case "account-import-phrase": {
@@ -441,6 +456,22 @@
     if(next)next.disabled=!event.target.checked;
   });
   content.addEventListener("click",event=>{
+    const createdCopy=event.target.closest("[data-copy-created-address]");
+    if(page==="account-created"&&createdCopy){
+      const feedback=(en,cn)=>{
+        if(!toast)return;
+        toast.textContent=tr(en,cn);
+        toast.hidden=false;
+      };
+      if(!navigator.clipboard?.writeText){
+        feedback("Copy unavailable","无法复制");
+        return;
+      }
+      navigator.clipboard.writeText(createdPreviewAddress)
+        .then(()=>feedback("Address copied","地址已复制"))
+        .catch(()=>feedback("Copy unavailable","无法复制"));
+      return;
+    }
     if(page==="account-backup"){
       const next=event.target.closest("[data-backup-next]");
       if(next){
@@ -485,7 +516,7 @@
       if(confirm){
         if(confirm.disabled||verifiedOrder.length!==wordCount)return;
         if(verifiedOrder.every((index,position)=>index===position)){
-          location.href=linkFor("account-name");
+          location.href=linkFor("account-created");
         }else{
           verificationError=true;
           updatePhraseVerification();
