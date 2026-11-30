@@ -10,38 +10,38 @@
   if (!grid || !dialog || !cards.length) return;
 
   const samples = {
-    Nova: { url: "https://nova.example/", description: "Sample Stellar dApp entry" },
-    Orbit: { url: "https://orbit.example/", description: "Sample Stellar dApp entry" },
-    Atlas: { url: "https://atlas.example/", description: "Sample Stellar dApp entry" },
+    Nova: { url: "https://nova.example/", description: "Stellar application" },
+    Orbit: { url: "https://orbit.example/", description: "Stellar application" },
+    Atlas: { url: "https://atlas.example/", description: "Stellar application" },
   };
   const translations = {
     "Recent":"最近", "More":"更多", "Popular apps":"热门应用",
     "Search dApps":"搜索应用", "Clear search":"清除搜索",
     "No matching apps":"没有匹配的应用", "No recent apps":"暂无最近访问",
-    "Recent examples are not real visits or connections.":"最近示例不代表真实访问或已连接。",
+    "":"",
     "Open a dApp URL":"打开 dApp 网址", "Close":"关闭",
-    "Sample Stellar dApp entry":"Stellar 应用示例",
-    "Developer":"开发者", "Demo catalog":"演示目录",
+    "Stellar application":"Stellar 应用",
+    "Developer":"开发者", "App directory":"应用目录",
     "Website":"网站", "Connection review":"连接请求审阅",
     "Network":"网络", "Permissions":"权限",
-    "Wallet address (preview)":"钱包地址（预览）",
+    "Wallet address":"钱包地址",
     "Not selected":"未选择",
-    "Preview only — no live connection.":"仅为界面预览，不会真实连接。",
+    "":"",
     "Review site":"核对网站", "Review request":"审阅请求",
-    "Open preview":"预览打开",
-    "Save preview connection":"保存示例连接",
-    "Disconnect preview":"断开示例连接",
-    "Preview connection saved":"示例连接已保存",
-    "Preview authorization only":"仅示例授权",
+    "View app":"查看应用",
+    "Save connection record":"保存连接记录",
+    "Remove record":"移除记录",
+    "Connection record saved":"连接记录已保存",
+    "Connection record":"连接记录",
     "No connected apps":"暂无已连接应用",
     "Unreviewed website — verify the full address before continuing.":"未经审核的网站，请在继续前核对完整地址。",
-    "Sample directory entry — not verified by Fresnica.":"目录示例，未经 Fresnica 认证。",
+    "Not verified by Fresnica.":"未经 Fresnica 验证。",
     "I have checked the website address":"我已核对网站地址",
     "Enter a valid HTTPS URL.":"请输入有效的 HTTPS 网址。",
     "HTTPS is required.":"仅支持 HTTPS 网址。",
     "URLs with credentials are not allowed.":"网址不能包含用户名或密码。",
     "Local and private addresses are not allowed.":"不允许本地或私有网络地址。",
-    "Sample preview only":"仅为示例预览",
+    "Unable to save connection":"无法保存连接",
   };
   const zh = () => document.documentElement.lang.startsWith("zh");
   const locale = en => zh() ? (translations[en] || en) : en;
@@ -97,7 +97,7 @@
     const target = select(selector);
     if (target) target.textContent = locale(english);
   };
-  const displayNotice = (message="Sample preview only") => {
+  const displayNotice = (message="Unable to save connection") => {
     let toast = phone.querySelector(".gallery-preview-notice");
     if (!toast) {
       toast = document.createElement("div");
@@ -135,15 +135,15 @@
       copy.className="gallery-row-copy";
       const name=document.createElement("b");name.textContent=item.name;
       const origin=document.createElement("small");origin.textContent=item.origin;
-      const preview=document.createElement("small");preview.textContent=locale("Preview authorization only");
+      const preview=document.createElement("small");preview.textContent=locale("Connection record");
       copy.append(name,origin,preview);
       const remove=document.createElement("button");
       remove.type="button";
       remove.className="gallery-dapps-disconnect";
-      remove.textContent=locale("Disconnect preview");
-      remove.setAttribute("aria-label",locale("Disconnect preview")+" "+item.name);
+      remove.textContent=locale("Remove record");
+      remove.setAttribute("aria-label",locale("Remove record")+" "+item.name);
       remove.addEventListener("click",()=>{
-        if(!window.confirm(zh()?"移除这条示例连接？不会影响真实钱包授权。":"Remove this preview connection? Real wallet permissions are not affected."))return;
+        if(!window.confirm(zh()?"移除这条连接记录？":"Remove this connection record?"))return;
         state.disconnect(item.origin);renderConnected();
       });
       row.append(icon,copy,remove);
@@ -289,33 +289,33 @@
     recentList.setAttribute("aria-label",locale("Recent"));
     setText("[data-dapps-no-results]","No matching apps");
     setText("[data-dapps-recent-empty]","No recent apps");
-    setText(".gallery-dapps-recent-note","Recent examples are not real visits or connections.");
+    setText(".gallery-dapps-recent-note","");
     manualOpener.setAttribute("aria-label",locale("Open a dApp URL"));
     manualOpener.title = locale("Open a dApp URL");
     closeButton.setAttribute("aria-label",locale("Close"));
     title.textContent = stage === "review" ? locale("Connection review") :
       active?.kind === "sample" ? active.name : locale("Open a dApp URL");
-    infoDescription.textContent = locale("Sample Stellar dApp entry");
+    infoDescription.textContent = locale("Stellar application");
     const appMeta = info.querySelectorAll(".gallery-dapps-app-meta > *");
     if (appMeta.length === 4) {
       appMeta[0].textContent = locale("Developer");
-      appMeta[1].textContent = locale("Demo catalog");
+      appMeta[1].textContent = locale("App directory");
       appMeta[2].textContent = locale("Website");
     }
     setText('label[for="gallery-website"]',"Website");
     setText(".gallery-dialog-subtitle","Connection review");
     const rows = review.querySelectorAll(".gallery-connection-review > div");
-    [["Website",null],["Network",null],["Permissions","Wallet address (preview)"]].forEach(([caption,value],i) => {
+    [["Website",null],["Network",null],["Permissions","Wallet address"]].forEach(([caption,value],i) => {
       rows[i]?.querySelector("span")?.replaceChildren(document.createTextNode(locale(caption)));
       if (value) rows[i]?.querySelector("strong")?.replaceChildren(document.createTextNode(locale(value)));
     });
     warning.textContent = locale(active?.kind === "sample" ?
-      "Sample directory entry — not verified by Fresnica." :
+      "Not verified by Fresnica." :
       "Unreviewed website — verify the full address before continuing.");
     acknowledge.nextElementSibling.textContent = locale("I have checked the website address");
-    setText(".gallery-preview-copy","Preview only — no live connection.");
+    setText(".gallery-preview-copy","");
     next.textContent = locale(active?.kind === "sample" ? "Review request" : "Review site");
-    confirm.textContent = locale("Save preview connection");
+    confirm.textContent = locale("Save connection record");
     renderConnected();
     const parsed = validate(website.value);
     if (!manual.hidden) {
@@ -396,7 +396,7 @@
     recordPreview(active);
     closeDialog();
     renderConnected();
-    displayNotice("Preview connection saved");
+    displayNotice("Connection record saved");
   });
   closeButton.addEventListener("click",closeDialog);
   dialog.addEventListener("click",event => {if(event.target===dialog)closeDialog();});
