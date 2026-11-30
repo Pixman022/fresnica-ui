@@ -263,6 +263,9 @@
       }
       case "account-backup": {
         html=section("RECOVERY PHRASE","恢复短语",
+          '<p class="accounts-backup-guidance">'+
+            esc(tr("Write these words down in order and store them offline. Fresnica does not persist this plaintext phrase.",
+              "按顺序抄写这些单词并离线保存。Fresnica 不会持久化这份明文恢复短语。"))+'</p>'+
           '<div class="accounts-phrase-length"><span>'+esc(tr("Phrase length","助记词长度"))+'</span>'+
             '<nav class="accounts-phrase-switch" aria-label="'+esc(tr("Choose phrase length","选择助记词长度"))+'">'+
               [12,24].map(count=>
@@ -277,8 +280,8 @@
           '</div>')+
           '<p class="accounts-phrase-sample">'+
             esc(tr("Illustration only · these are not valid recovery words","仅为排版示例 · 不是真实助记词"))+'</p>'+
-          note("Keep the words in order and store them offline. Fresnica does not persist the plaintext recovery phrase.",
-            "请按顺序离线保存，不要分享或截图。Fresnica 不持久化明文助记词。")+
+          note("After saving the phrase offline, verify all words in order before Fresnica marks the backup complete.",
+            "离线保存恢复短语后，请按原顺序验证全部单词，验证通过后 Fresnica 才会将备份标记为完成。")+
           (wordCount===24?note("24-word generation is a design preview. The current native creation flow generates 12 words.",
             "24 词仅用于设计预览，当前原生创建流程生成 12 词。"):"")+
           actionLink("Verify backup","验证备份","account-backup-verify");
@@ -287,8 +290,8 @@
       case "account-backup-verify": {
         const sampleWords=demoWords.slice(0,wordCount);
         const shuffledIndexes=Array.from({length:wordCount},(_,i)=>(i*7+3)%wordCount);
-        html=note("Select every word in its original order. Tap a filled position to correct it.",
-          "请按照原始顺序，依次选择全部单词。点击已填位置可以修改。")+
+        html=note("Select all words in the original order using your offline backup. The complete phrase is not shown in order during verification. Tap a filled position to correct it.",
+          "请根据离线备份，按原顺序选择全部单词。验证时不会按原顺序显示完整恢复短语；点击已填位置可修改。")+
           section("RECOVERY PHRASE ORDER","助记词顺序",
             '<div class="accounts-verify-heading"><span data-verify-progress aria-live="polite">0 / '+wordCount+'</span>'+
               '<span class="accounts-verify-tools">'+
@@ -309,11 +312,11 @@
                 '<button type="button" data-verify-word="'+index+'" class="accounts-verify-word">'+
                   esc(sampleWords[index])+'</button>').join("")+'</div>')+
           '<p class="accounts-verify-error" role="alert" data-verify-error hidden>'+
-            esc(tr("Word order is incorrect. Remove a filled word or reset the selection to try again.",
-              "助记词顺序不正确，请点击已填单词进行修改，或重置后重新选择。"))+'</p>'+
+            esc(tr("One or more words are out of order. Check your selection and try again.",
+              "一个或多个单词的顺序不正确。请检查后重试。"))+'</p>'+
           '<button type="button" class="settings-detail-cta" data-verify-confirm disabled>'+
-            esc(tr("Verify recovery phrase","验证助记词"))+'</button>'+
-          backLink("Show recovery phrase again","重新查看助记词","account-backup")+
+            esc(tr("Verify recovery phrase","验证恢复短语"))+'</button>'+
+          backLink("Show recovery phrase again","再次显示恢复短语","account-backup")+
           note("Demo words only. No real recovery phrase is used or stored.",
             "仅使用无效示例词，不会处理或保存真实助记词。");
         break;
