@@ -77,7 +77,12 @@ jobs:
                   test -s .v3-preview-source/public/fresnica-v3-motion-preview/mobile-home-features.css
                   test -s .v3-preview-source/public/fresnica-v3-motion-preview/mobile-demo-1-1-reference.html
                   node --check .v3-preview-source/public/fresnica-v3-motion-preview/mobile-home-features.js
-                  grep -Fq 'src="./mobile-home-features.js"' .v3-preview-source/public/fresnica-v3-motion-preview/mobile-demo-1-1.html
+                  # Account backup confirmation must be present in the V3 source,
+                  # with the primary action disabled until acknowledgement.
+                  grep -Fq 'data-backup-confirm' .v3-preview-source/public/fresnica-v3-motion-preview/mobile-accounts-flow.js
+                  grep -Fq 'data-backup-next disabled' .v3-preview-source/public/fresnica-v3-motion-preview/mobile-accounts-flow.js
+                  node --check .v3-preview-source/public/fresnica-v3-motion-preview/mobile-accounts-flow.js
+                  grep -Eq 'src="\./mobile-home-features[.]js([?][^"]*)?"' .v3-preview-source/public/fresnica-v3-motion-preview/mobile-demo-1-1.html
                   grep -Fq 'class="phone-tabs"' .v3-preview-source/public/fresnica-v3-motion-preview/mobile-demo-1-1.html
                   grep -Fq '546,213.0231432' .v3-preview-source/public/fresnica-v3-motion-preview/mobile-demo-1-1.html
                   grep -Fq -- '--Fresnica-primary-color:#0f7954' .v3-preview-source/public/fresnica-v3-motion-preview/mobile-demo-1-1.html
@@ -116,7 +121,7 @@ jobs:
                   grep -Fq 'src="./m14-idle.js"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
                   grep -Fq 'src="./m13-revisions.js"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
                   grep -Fq 'href="./m13-styles.css"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
-                  grep -Fq 'src="./m12-experience.js"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
+                  grep -Eq 'src="\./m12-experience[.]js([?][^"]*)?"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
                   grep -Fq 'src="./m10-frame.js"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
                   grep -Fq 'src="./m7-polish.js"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
                   grep -Fq 'src="./m6-states.js"' .v3-preview-source/public/fresnica-v3-motion-preview/index.html
