@@ -191,13 +191,13 @@
   const connectedList = () => {
     const items=state.connections();
     if(!items.length)return '<div class="settings-detail-empty"><b>'+
-      escape(tr("No preview connections","暂无示例连接"))+'</b>'+
-      escape(tr("Connections saved in the dApps preview will appear here.","在 dApps 预览中保存的连接将显示在此。"))+'</div>';
+      escape(tr("No connected apps","暂无已连接应用"))+'</b>'+
+      escape(tr("Manage connected apps from the dApps screen.","可在应用页面管理连接。"))+'</div>';
     return items.map(c=>'<div class="settings-detail-account"><div class="settings-detail-account-title"><b>'+
       escape(c.name)+'</b><span class="settings-detail-chip">'+escape(tr("Preview only","仅示例"))+'</span></div>'+
       '<small class="settings-detail-address">'+escape(c.origin)+'</small>'+
       '<div class="settings-detail-inline"><button type="button" class="settings-detail-mini danger" data-action="disconnect-app" data-origin="'+escape(c.origin)+'">'+
-      escape(tr("Disconnect preview","断开示例连接"))+'</button></div></div>').join("");
+      escape(tr("Disconnect","断开连接"))+'</button></div></div>').join("");
   };
   const protectedField = (en,cn) => '<div class="settings-detail-field"><label>' + escape(tr(en,cn)) +
     '</label><input type="password" placeholder="' + escape(tr("Native app only","仅原生应用")) +
@@ -300,8 +300,8 @@
           section("RECOVERY","恢复管理",
           row("Change passphrase","修改应用口令","lock","passphrase")+
           row("Recovery material","恢复材料","shield","recovery"))+
-          note("Biometrics unlock the app only; sensitive signer operations require the native app passphrase. This preview never collects credentials.",
-            "生物识别只用于应用解锁；敏感签名操作需要原生应用口令。本预览不会收集凭据。");
+          note("Biometrics unlock the app only; sensitive signer operations require independent authorization.",
+            "生物识别仅用于应用解锁；敏感操作需要独立授权。");
         break;
       case "recovery":
         html=section("PROTECTED RECOVERY","受保护的恢复流程",
@@ -313,8 +313,8 @@
           '<div class="settings-detail-inline"><button type="button" class="settings-detail-mini" disabled>'+
           escape(tr("Copy","复制"))+'</button><button type="button" class="settings-detail-mini" disabled>'+
           escape(tr("Hide and clear","隐藏并清除"))+'</button></div></div>')+
-          note("No sensitive material is loaded in this web preview. Never enter a seed phrase or private key here.",
-            "此网页预览不会载入任何敏感材料。请勿在此输入助记词或私钥。");
+          note("Keep your recovery phrase and secret key private.",
+            "请妥善保管恢复短语和私钥。");
         break;
       case "passphrase":
         html=section("CHANGE PASSPHRASE","修改应用口令",
@@ -326,8 +326,8 @@
           protectedField("Confirm new passphrase","确认新口令")+
           '<button type="button" class="settings-detail-cta" disabled>'+
           escape(tr("Change passphrase","修改口令"))+'</button></div>')+
-          note("All inputs are disabled. This preview does not accept, store, or process real wallet credentials.",
-            "所有输入框均已禁用。本预览不会接收、保存或处理真实钱包凭据。");
+          note("Use a unique, strong passphrase to protect the wallet.",
+            "请使用独立且足够强的口令保护钱包。");
         break;
       case "privacy":
         html=section("EXTERNAL MEDIA","外部媒体",
@@ -335,37 +335,37 @@
             ["May request images from external providers","可能向外部服务请求图片"])+
           toggleRow("Address avatars","地址头像","avatars",
             ["May share a public address with a third party","可能向第三方发送公开地址"]))+
-          note("Turning on address avatars requires confirmation. No third-party requests occur in this preview.",
-            "启用地址头像需要单独确认。此预览不会发出第三方请求。");
+          note("Confirm before sharing a public address with external media providers.",
+            "向第三方媒体服务共享公开地址前需要确认。");
         break;
       case "connected":
-        html=section("PREVIEW CONNECTIONS","示例连接",connectedList())+
+        html=section("CONNECTED APPS","已连接应用",connectedList())+
           '<a class="settings-detail-cta is-muted" href="./mobile-dapps.html">'+escape(tr("Explore dApps","浏览应用"))+'</a>'+
-          note("This list shares the dApps preview state. Disconnecting a preview record never revokes real wallet permissions. Entries are Stellar Mainnet demos.",
-            "此列表与 dApps 预览共用数据；断开示例记录不会撤销真实钱包授权，仅针对 Stellar 主网演示。");
+          note("Review app permissions and disconnect apps you no longer use.",
+            "请定期检查应用权限，断开不再使用的连接。");
         break;
       case "lock":
         html=section("LOCK WALLET","锁定钱包",
-          '<div class="settings-detail-empty"><b>'+escape(tr("Wallet lock preview","钱包锁定示例"))+'</b>'+
-          escape(tr("Lock now closes access to the wallet in the native app. This web sample has no unlocked vault.",
-            "原生应用的立即锁定会关闭钱包访问。本网页示例没有已解锁的密钥库。"))+'</div>')+
-          action("Preview lock screen","预览锁定状态","show-lock");
+          '<div class="settings-detail-empty"><b>'+escape(tr("Lock wallet","锁定钱包"))+'</b>'+
+          escape(tr("Locking the wallet requires authentication to regain access.",
+            "锁定钱包后，需要重新验证才能进入。"))+'</div>')+
+          action("View lock screen","查看锁定页面","show-lock");
         break;
       case "support":
         html=section("HELP","帮助",
           '<a class="settings-detail-row" href="./index.html#v3-clarity" target="_blank" rel="noopener noreferrer"><span class="settings-detail-row-icon">'+mark("help")+
           '</span><span class="settings-detail-row-copy"><b>'+escape(tr("Frequently asked questions","常见问题"))+
           '</b></span><svg class="settings-detail-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a>')+
-          note("A dedicated support service is not configured in this prototype. The FAQ is available on the project site.",
-            "本原型尚未接入专属客服服务，可通过项目网站查看常见问题。");
+          note("Find answers to common questions in Help & FAQ.",
+            "可以通过帮助与常见问题查找答案。");
         break;
       case "terms":
         html=section("TERMS & CONDITIONS","条款与条件",
           '<div style="padding:15px 13px"><b style="font-size:12px">'+
           escape(tr("Document pending final approval","文档尚待最终批准"))+
           '</b><p class="settings-detail-safe-copy">'+
-          escape(tr("This preview does not include approved legal terms. The native app provides a read-only document viewer when the relevant text is available. Viewing a document is not acceptance.",
-          "本预览不提供尚未批准的正式法律条款。原生应用在正文可用时提供只读阅读页面。阅读不代表接受协议。"))+
+          escape(tr("Terms and conditions will appear here when approved. Reading them does not indicate acceptance.",
+          "条款经批准后将在此展示。阅读不代表接受。"))+
           '</p></div>')+
           note("No consent or acceptance state is changed by opening this page.",
             "打开本页面不会改变任何协议同意或接受状态。");
@@ -377,7 +377,7 @@
           escape(tr("A wallet designed for Stellar","专为 Stellar 生态设计的钱包"))+
           '</small></span></div>'+
           '<div class="settings-detail-row"><span class="settings-detail-row-copy"><b>'+
-          escape(tr("UI preview version","界面预览版本"))+
+          escape(tr("Interface version","界面版本"))+
           '</b></span><span class="settings-detail-row-value">1.1</span></div>'+
           '<div class="settings-detail-row"><span class="settings-detail-row-copy"><b>'+
           escape(tr("Network ecosystem","网络生态"))+
@@ -385,8 +385,8 @@
           section("RESOURCES","相关信息",'<a class="settings-detail-row" href="./index.html#v3-clarity" target="_blank" rel="noopener noreferrer"><span class="settings-detail-row-copy"><b>'+
           escape(tr("Help & FAQ","帮助与常见问题"))+
           '</b></span><svg class="settings-detail-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a>')+
-          note("Version 1.1 identifies this UI preview, not a released wallet binary.",
-            "版本 1.1 指此界面预览，不代表正式钱包安装包版本。");
+          note("Version 1.1 identifies the interface design.",
+            "1.1 为界面设计版本。");
         break;
     }
     content.innerHTML=html;
@@ -400,19 +400,19 @@
     let html;
     if(deleting){
       html='<p class="settings-detail-sheet-copy">'+escape(tr(
-        "Remove this sample entry from the preview? This does not affect Stellar or an installed wallet.",
-        "从示例中移除此条记录？不会影响 Stellar 网络或真实钱包。"))+'</p>'+
+        "Remove this local record?",
+        "移除这条本地记录？"))+'</p>'+
         sheetActions("Remove","移除",type);
     }else{
       html=textField("name","Name","名称",record?.name||"")+
         (isAccount && !editing ?
           '<div class="settings-detail-field"><label for="settings-account-type">'+escape(tr("Account type","账户类型"))+'</label>'+
-          '<select id="settings-account-type" name="accountType"><option value="sample">'+escape(tr("Create sample account","创建示例账户"))+'</option>'+
+          '<select id="settings-account-type" name="accountType"><option value="sample">'+escape(tr("Create account","创建账户"))+'</option>'+
           '<option value="watch-only">'+escape(tr("Watch-only (G or C address)","只读账户（G 或 C 地址）"))+'</option>'+
           '<option value="native" disabled>'+escape(tr("Import phrase / secret / HD — native only","导入助记词、私钥或 HD — 仅原生应用"))+'</option></select></div>'+
-          textField("address","Watch-only public address (optional for sample)","只读公开地址（示例账户可留空）")+
-          '<p class="settings-detail-sheet-copy">'+escape(tr("This preview does not create keys. Use the native app for imports and HD derivation.",
-            "此预览不会生成密钥；助记词、私钥导入和 HD 派生仅在原生应用中完成。"))+'</p>' :
+          textField("address","Watch-only public address (optional)","只读公开地址（选填）")+
+          '<p class="settings-detail-sheet-copy">'+escape(tr("Importing signers and deriving HD accounts requires authorization.",
+            "导入签名材料和派生 HD 账户需要授权。"))+'</p>' :
           isAccount ? "" : textField("address","Stellar G address","Stellar G 地址",record?.address||"")+
             textField("memo","Optional memo (text or ID)","可选 Memo（文本或数字）",record?.memo||""))+
         sheetActions("Save","保存",type);
@@ -499,10 +499,10 @@
     if(a==="disconnect-app"){
       const connection=state.connections().find(c=>c.origin===button.dataset.origin);
       if(!connection)return;
-      openSheet("disconnect-app","Disconnect preview","断开示例连接",
+      openSheet("disconnect-app","Disconnect","断开连接",
         '<p class="settings-detail-sheet-copy">'+escape(tr(
           "Remove this preview connection? Real wallet permissions will not change.",
-          "移除这条示例连接？真实钱包授权不会改变。"))+'</p>'+
+          "移除这条已连接应用？真实钱包授权不会改变。"))+'</p>'+
         sheetActions("Disconnect","断开","disconnect-app"),button);
       overlay.dataset.origin=connection.origin;
       return;
@@ -522,7 +522,7 @@
           '<button type="button" class="settings-detail-cta is-muted" data-copy-public-address="'+escape(account.address)+'">'+
           escape(tr("Copy public address","复制公开地址"))+'</button>' : '')+
         '<p class="settings-detail-sheet-copy">'+escape(tr("This is a sample identity without signer material. Recovery and key management are native-app operations.",
-        "这只是没有签名材料的示例身份。恢复与密钥管理只能在原生应用中完成。"))+'</p>',button);
+        "该账户未配置签名材料，无法查看恢复信息。"))+'</p>',button);
       return;
     }
     if(["add-account","edit-account","delete-account","add-contact","edit-contact","delete-contact"].includes(a)){
@@ -531,12 +531,12 @@
     if(a==="currency"){showChoiceSheet("currency",button);return;}
     if(a==="lock-timeout"){showChoiceSheet("lockTimeout",button);return;}
     if(a==="show-lock"){
-      openSheet("lock","Lock preview","锁定预览",
+      openSheet("lock","Lock screen","锁定页面",
         '<p class="settings-detail-sheet-copy">'+escape(tr(
-          "A real wallet would require authentication to unlock. This preview has no wallet vault.",
-          "真实钱包需要身份验证才能解锁。本预览没有密钥库。"))+
+          "Authentication is required to unlock the wallet.",
+          "需要验证身份才能解锁钱包。"))+
         '</p><div class="settings-detail-dialog-actions"><button type="button" data-dismiss>'+
-        escape(tr("Unlock preview","退出锁定预览"))+'</button></div>',button);
+        escape(tr("Return","返回"))+'</button></div>',button);
       return;
     }
     if(a==="export-log"){
@@ -567,7 +567,7 @@
     if(kind==="disconnect-app"){
       const success=state.disconnect(overlay.dataset.origin);
       closeSheet();render();
-      if(success)displayToast("Preview connection removed","示例连接已移除");
+      if(success)displayToast("Preview connection removed","已连接应用已移除");
       return;
     }
     if(kind==="avatars"||kind==="developer"){
