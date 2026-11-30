@@ -14,6 +14,9 @@
   const state = window.FresnicaPreviewState;
   if (!phone || !state) return;
   phone.classList.add("accounts-flow-phone");
+  if(["add-account","account-backup","account-backup-verify","account-name",
+      "account-import","account-import-full","account-import-phrase","account-import-secret",
+      "account-hd","account-watch-only"].includes(page)) phone.classList.add("accounts-setup-phone");
   if(page==="account-backup"||page==="account-backup-verify") phone.classList.add("accounts-backup-phone");
   const content = phone.querySelector("#settings-detail-content");
   const heading = phone.querySelector("#settings-detail-title");
@@ -158,8 +161,9 @@
     else if(page==="account-import-full"||page==="account-watch-only") back.href=linkFor("account-import");
     else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
     else if(page==="account-backup-verify") back.href=linkFor("account-backup");
+    else if(page==="account-name") back.href=linkFor("account-backup-verify");
     else back.href=linkFor("add-account");
-    back.hidden=page==="account-name";
+    back.hidden=false;
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
     if(page==="accounts"){
