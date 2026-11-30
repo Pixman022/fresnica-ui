@@ -72,8 +72,7 @@
 .home11-phone.accounts-flow-phone .accounts-backup-word small{flex:none;font-size:9.5px;font-variant-numeric:tabular-nums;color:var(--native-content-secondary)}
 .home11-phone.accounts-flow-phone .accounts-backup-word b{min-width:0;overflow:hidden;font-size:11px;font-weight:580;letter-spacing:0;color:var(--native-content-primary);text-overflow:ellipsis;white-space:nowrap}
 .home11-phone.accounts-flow-phone .accounts-phrase-sample{margin:0;padding:0 12px 12px;color:var(--native-content-secondary);font-size:10px;line-height:1.45}
-.home11-phone.accounts-flow-phone .accounts-backup-exit{display:block;width:max-content;max-width:100%;margin:9px auto 0;padding:8px 12px;border-radius:9px;color:var(--native-content-secondary);font-size:11px;font-weight:600;text-align:center;text-decoration:none}
-.home11-phone.accounts-flow-phone .accounts-backup-exit:focus-visible{outline:2px solid var(--native-primary);outline-offset:1px}
+.home11-phone.accounts-flow-phone .accounts-backup-header-exit{color:var(--native-content-secondary);min-height:44px;min-width:44px}
 .home11-phone.accounts-flow-phone .accounts-verify-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 12px 8px}
 .home11-phone.accounts-flow-phone .accounts-verify-heading>span:first-child{color:var(--native-content-secondary);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
 .home11-phone.accounts-flow-phone .accounts-verify-tools{display:flex;gap:4px}
