@@ -118,7 +118,7 @@
     if (canShow && category !== "assets") {
       empty.innerHTML = '<strong>' + t(category === "claimable" ? "No claimable balances" : "No liquidity pools",
         category === "claimable" ? "暂无待领取资产" : "暂无流动性池") + '</strong>' +
-        '<p>' + t("No records in this example view.", "当前示例没有相关记录。") + '</p>';
+        '<p>' + t("No records yet.", "暂无相关记录。") + '</p>';
     }
     if (!canShow) {
       const label = network === "testnet" ?
@@ -127,9 +127,9 @@
         status === "offline" ? t("No connection", "网络已断开") :
         status === "error" ? t("Balances unavailable", "余额暂不可用") : t("Wallet data unavailable", "钱包数据不可用");
       const detail = network === "testnet" ?
-        t("Example Mainnet balances are hidden on Testnet.", "测试网不展示主网的示例余额。") :
-        status === "loading" ? t("UI preview: loading state.", "界面预览：加载状态。") :
-        t("This preview does not fetch live balances.", "此示例不读取真实链上余额。");
+        t("Mainnet balances are not shown on Testnet.", "测试网不显示主网余额。") :
+        status === "loading" ? t("Loading wallet data.", "正在加载钱包数据。") :
+        t("Please check the network and try again.", "请检查网络后重试。");
       statePanel.innerHTML = '<strong>' + label + '</strong><p>' + detail + '</p>' +
         '<button type="button" data-home-retry>' + t(network === "testnet" ? "Return to Mainnet" : "Retry",
           network === "testnet" ? "返回主网" : "重试") + '</button>';
@@ -140,7 +140,7 @@
     }
     if (walletPopup) {
       const note = walletPopup.querySelector(".home11-wallet-network-note");
-      if (note) note.textContent = t("Accounts · ", "账户 · ") + networkLabel + t(" (sample only)", "（示例）");
+      if (note) note.textContent = t("Accounts · ", "账户 · ") + networkLabel + t("", "");
     }
   };
   const changeStatus = (next) => {
@@ -189,12 +189,12 @@
       '<button type="button" class="home-feature-option" data-home-catalog-asset="' + asset.code +
       '"' + (asset.added ? " disabled" : "") + '><span><strong>' + asset.code + '</strong><small>' +
       t(asset.added ? "Already added" : asset.issuer,
-        asset.added ? "已添加" : "仅供示例，发行方未验证") +
+        asset.added ? "已添加" : "发行方未验证") +
       '</small></span><span class="home-feature-check">' +
       (asset.added ? "✓" : "›") + '</span></button>').join("") :
       '<p class="home-feature-description">' + t("No matching assets", "没有匹配的资产") + '</p>';
     box.querySelectorAll("[data-home-catalog-asset]").forEach(button => button.addEventListener("click", () => {
-      selectedAsset = {code: button.dataset.homeCatalogAsset, issuer: t("Not verified (demo catalog)", "未验证（示例目录）")};
+      selectedAsset = {code: button.dataset.homeCatalogAsset, issuer: t("Issuer not verified", "发行方未验证")};
       setView("review");
     }));
   };
@@ -224,17 +224,17 @@
     } else if (modalView === "network") {
       body.innerHTML = '<span class="home-feature-subtitle">' + t("Select network", "选择网络") + '</span>' +
         option("mainnet", "Stellar Mainnet", "", network === "mainnet", "data-home-network") +
-        option("testnet", "Stellar Testnet", t("Demo only", "仅供示例"), network === "testnet", "data-home-network") +
-        '<span class="home-feature-subtitle">' + t("Connection preview", "连接状态预览") + '</span>' +
+        option("testnet", "Stellar Testnet", t("Not connected", "未连接"), network === "testnet", "data-home-network") +
+        '<span class="home-feature-subtitle">' + t("Connection status", "连接状态") + '</span>' +
         '<div class="home-feature-modes">' +
         ["connected", "loading", "offline", "error"].map(key => '<button type="button" data-home-state="' +
           key + '" class="' + (status === key ? "is-selected" : "") + '">' +
           ({connected:t("Online","在线"),loading:t("Loading","加载"),
             offline:t("Offline","离线"),error:t("Error","异常")})[key] + '</button>').join("") + '</div>' +
         '<p class="home-feature-description">' +
-        t("Preview only. Network selection never connects to a ledger.", "仅界面预览，切换网络不会连接真实账本。") + '</p>' +
+        t("Check the selected network before continuing.", "请核对所选网络。") + '</p>' +
         '<button type="button" class="home-feature-button is-primary" data-home-refresh>' +
-        t("Refresh preview", "刷新预览") + '</button>';
+        t("Refresh", "刷新") + '</button>';
       body.querySelectorAll("[data-home-network]").forEach(button => button.addEventListener("click", () => {
         network = button.dataset.homeNetwork;
         status = "connected";
@@ -290,7 +290,7 @@
           const url = body.querySelector("#home11-catalog-url");
           if (!url.value || !url.checkValidity() || !/^https:\/\//i.test(url.value))
             return showError(t("Enter a valid HTTPS catalog URL.", "请输入有效的 HTTPS 目录地址。"));
-          showError(t("Preview only: external catalogs are not loaded.", "仅界面预览：不会实际加载外部目录。"));
+          showError(t("Catalog unavailable.", "暂时无法加载目录。"));
         });
       }
     } else if (modalView === "review") {
@@ -301,7 +301,7 @@
         '<dt>' + t("Asset", "资产") + '</dt><dd data-review-asset></dd>' +
         '<dt>' + t("Issuer", "发行方") + '</dt><dd data-review-issuer></dd></dl>' +
         '<p class="home-feature-description">' +
-        t("Verify the issuer before signing. Preview only — no XDR is built or signed.", "签名前必须核对发行方。此处仅为预览，不生成或签署交易。") +
+        t("Verify the issuer before signing.", "签名前请核对发行方。") +
         '</p><div class="home-feature-actions">' +
         '<button type="button" class="home-feature-button" data-home-back>' + t("Back", "返回") + '</button>' +
         '<button type="button" class="home-feature-button is-primary" data-home-done>' + t("Done", "完成") + '</button></div>';
@@ -311,10 +311,9 @@
       body.querySelector("[data-home-back]").addEventListener("click", () => setView("add"));
       body.querySelector("[data-home-done]").addEventListener("click", close);
     } else if (modalView === "account") {
-      body.innerHTML = option("create", t("Create new wallet", "新建钱包"), t("Create a demo wallet", "新建示例钱包"), false, "data-home-account") +
+      body.innerHTML = option("create", t("Create new wallet", "新建钱包"), t("Create a new wallet", "创建新钱包"), false, "data-home-account") +
         option("import", t("Import existing wallet", "导入已有钱包"), t("Recovery phrase or secret key", "助记词或私钥"), false, "data-home-account") +
-        option("watch", t("Add watch-only account", "添加只读账户"), t("Public address only", "仅公开地址"), false, "data-home-account") +
-        '<p class="home-feature-description">' + t("No real wallet is created or imported in this preview.", "此预览不会创建或导入真实钱包。") + '</p>';
+        option("watch", t("Add watch-only account", "添加只读账户"), t("Public address only", "仅公开地址"), false, "data-home-account") ;
       body.querySelectorAll("[data-home-account]").forEach(button => button.addEventListener("click", () => {
         if (button.dataset.homeAccount === "create") {
           close();
@@ -325,8 +324,8 @@
     } else if (modalView === "import" || modalView === "watch") {
       body.innerHTML = '<p class="home-feature-description">' +
         (modalView === "import" ?
-        t("Recovery phrase and secret-key import are not active in this UI preview. Do not enter secret material here.", "当前界面预览不提供助记词或私钥导入。请勿在此输入秘密信息。") :
-        t("A watch-only account can view its public address but cannot sign transactions. This preview does not add an actual account.", "只读账户可查看公开地址，但不能签名交易。此预览不实际添加账户。")) +
+        t("Import an account using its recovery phrase or secret key.", "可使用恢复短语或私钥导入账户。") :
+        t("Watch-only accounts can view activity but cannot sign transactions.", "只读账户可以查看资产与活动记录，但不能签名交易。")) +
         '</p><button type="button" class="home-feature-button" data-home-back>' + t("Back", "返回") + '</button>';
       body.querySelector("[data-home-back]").addEventListener("click", () => setView("account"));
     }
