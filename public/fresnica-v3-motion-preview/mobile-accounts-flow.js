@@ -56,7 +56,7 @@
     "account-hd":["Derive HD account","HD 派生账户"],
     "account-watch-only":["Watch-only account","只读账户"],
     "account-review":["Review account","确认账户"],
-    "account-recovery":["Recovery material","恢复材料"]
+    "account-recovery":["View keys","查看密钥"]
   };
   const methods = {
     create:{view:"account-create",name:["Create account","创建账户"],detail:["New Stellar identity","创建 Stellar 账户"],icon:"plus"},
@@ -183,7 +183,7 @@
                 icon(marks.copy)+'</button></div>'+
             pair("Network","网络","Stellar Mainnet"))+
           section("MANAGE","管理",
-            (account.type==="watch-only"?"":row("Recovery material","恢复材料","shield",
+            (account.type==="watch-only"?"":row("View keys","查看密钥","shield",
               linkFor("account-recovery",{account:account.id})))+
             buttonRow(account.hidden?"Show account":"Hide account",
               account.hidden?"显示账户":"隐藏账户","hide","toggle-visibility",
@@ -267,7 +267,7 @@
         break;
       }
       case "account-recovery": {
-        html=section("RECOVERY MATERIAL","恢复材料",
+        html=section("VIEW KEYS","查看密钥",
           '<div class="accounts-field-demo">'+
           '<div class="accounts-flow-alert"><b>'+
           esc(tr("Protected action","受保护操作"))+'</b>'+
