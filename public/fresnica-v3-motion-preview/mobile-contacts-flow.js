@@ -92,7 +92,7 @@
             "示例联系人 · 本地标签不代表身份已验证。"))+'</p>';
       }else if(chosen){
         html='<div class="contacts-detail-hero">'+avatar(chosen.name)+'<h2>'+esc(chosen.name)+'</h2>'+
-          '<small>'+esc(tr("Sample contact","示例联系人"))+'</small></div>'+
+          '<small>'+esc(tr("Stellar contact","Stellar 联系人"))+'</small></div>'+
           section("CONTACT INFORMATION","联系信息",
             addressRow(tr("Stellar address","Stellar 地址"),chosen.address)+
             addressRow(tr("Memo type","Memo 类型"),
@@ -108,8 +108,7 @@
             '<button type="button" class="settings-detail-row" data-contacts-open="delete">'+
               '<span class="settings-detail-row-copy"><b>'+esc(tr("Delete contact","删除联系人"))+'</b></span>'+
               '<svg class="settings-detail-chevron" viewBox="0 0 24 24" aria-hidden="true">'+paths.arrow+'</svg></button>')+
-          '<p class="contacts-flow-note">'+esc(tr("Preview only · No contact record is changed.",
-            "仅界面预览 · 不会修改联系人记录。"))+'</p>';
+          '';
       }else{
         html=section("CONTACT","联系人",'<div class="settings-detail-empty">'+esc(tr(
           "Contact not found","未找到联系人"))+'</div>')+
@@ -150,8 +149,7 @@
           .map(([value,en,zh])=>'<option value="'+value+'"'+((person?.memoType||"none")===value?" selected":"")+">"+esc(tr(en,zh))+'</option>').join("")+
         '</select></div>'+
         field("memo","Memo (optional)","Memo（可选）",person?.memo||"",tr("Memo value","Memo 内容"))+
-        '</div><p class="contacts-preview-hint">'+esc(tr("G addresses only · Values are not saved in the UI preview.",
-          "仅支持 G 地址 · 网页预览不保存输入内容。"))+'</p>'+
+        '</div><p class="contacts-preview-hint">'+esc(tr("G addresses only","仅支持 G 地址"))+'</p>'+
         sheetActions(editing?"Save":"Add contact",editing?"保存":"添加联系人","save");
     };
     content.addEventListener("input",event=>{
