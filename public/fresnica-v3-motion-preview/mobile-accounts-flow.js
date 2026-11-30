@@ -2,12 +2,12 @@
    Never create/import/delete accounts or process recovery phrases or private keys. */
 (() => {
   const routes = new Set(["accounts","account-details","account-sort","add-account",
-    "account-backup","account-backup-verify","account-created",
+    "account-backup","account-backup-verify","account-created","account-security",
+    "account-name","account-congratulations",
     "account-import","account-import-full","account-import-phrase","account-import-secret",
     "account-hd","account-watch-only","account-recovery"]);
   const query = new URLSearchParams(location.search);
   const page = query.get("view")==="account-review" ? "accounts" :
-    query.get("view")==="account-name" ? "account-created" :
     ["account-create","account-backup-pending"].includes(query.get("view")) ? "account-backup" : query.get("view");
   if (!routes.has(page)) return;
   window.FresnicaAccountsFlowActive = true;
@@ -16,6 +16,7 @@
   if (!phone || !state) return;
   phone.classList.add("accounts-flow-phone");
   if(["add-account","account-backup","account-backup-verify","account-created",
+      "account-security","account-name","account-congratulations",
       "account-import","account-import-full","account-import-phrase","account-import-secret",
       "account-hd","account-watch-only"].includes(page)) phone.classList.add("accounts-setup-phone");
   if(page==="account-backup"||page==="account-backup-verify") phone.classList.add("accounts-backup-phone");
@@ -32,6 +33,7 @@
   const selectedId = query.get("account") || "";
   const previewOutcome = query.get("preview") || "";
   const wordCount = query.get("words")==="24" ? 24 : 12;
+  const securityChoice = query.get("security")==="passphrase" ? "passphrase" : "biometric";
   // Public-only address fixture; the preview does not generate or retain a signer.
   const createdPreviewAddress = "GAJTQXMCU7GPCFR3MCC2VT7UDE7GHCFN2L3RYQLGROYNL6Q7IRUY53IV";
   // Non-BIP39 example labels: numeric suffixes make every token invalid as a recovery word.
@@ -64,6 +66,7 @@
     hide:'<path d="M3 3l18 18M10 6.2A12 12 0 0 1 12 6c6 0 10 6 10 6a14 14 0 0 1-3.2 3.6M6.5 6.6C3.7 8.4 2 12 2 12s3.5 6 10 6a12 12 0 0 0 4-.7"/>',
     copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
     check:'<path d="m5 12 4 4L19 6"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
   const titles = {
@@ -72,6 +75,9 @@
     "account-backup":["Back up recovery phrase","备份助记词"],
     "account-backup-verify":["Verify recovery phrase","验证助记词"],
     "account-created":["Account created","创建成功"],
+    "account-security":["Security setup","安全验证"],
+    "account-name":["Name account","设置账户名称"],
+    "account-congratulations":["Congratulations","恭喜"],
     "account-import":["Import account","导入账户"],
     "account-import-full":["Full access","完全访问"],
     "account-import-phrase":["Import recovery phrase","导入助记词"],
@@ -92,7 +98,8 @@
   const linkFor = (view,options={}) => {
     const args = new URLSearchParams({view});
     if (fromHome) args.set("from","home");
-    if (wordCount===24 && ["account-backup","account-backup-verify"].includes(view) && options.words===undefined) {
+    if (wordCount===24 && ["account-backup","account-backup-verify","account-created",
+        "account-security","account-name","account-congratulations"].includes(view) && options.words===undefined) {
       args.set("words","24");
     }
     for (const [key,value] of Object.entries(options)) if (value!==undefined && value!==null) args.set(key,String(value));
@@ -155,6 +162,25 @@
     '<a class="settings-detail-cta" href="'+esc(linkFor(target,extra))+'">'+esc(tr(en,cn))+'</a>';
   const backLink = (en,cn,target,extra={}) =>
     '<a class="settings-detail-cta is-muted" href="'+esc(linkFor(target,extra))+'">'+esc(tr(en,cn))+'</a>';
+  // Mirrors the public Mobile passphrase guidance for visual gating; never stores credentials.
+  const assessPreviewPassphrase = value => {
+    const text=value.toLowerCase().replace(/[\p{White_Space}\uFEFF]/gu,"");
+    const chars=Array.from(text);
+    const withoutAffixes=text.replace(/^[\p{N}\p{P}\p{S}]+|[\p{N}\p{P}\p{S}]+$/gu,"");
+    const common=["password","password123","password123!","letmein","qwerty",
+      "qwerty123","changeme","iloveyou","admin","welcome","correcthorsebatterystaple"];
+    const sequences=["abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlkjihgfedcba",
+      "qwertyuiopasdfghjklzxcvbnm","mnbvcxzlkjhgfdsapoiuytrewq"];
+    let repeated=false;
+    for(let width=1;width<=chars.length/2;width++){
+      if(chars.length%width===0&&chars.every((c,i)=>c===chars[i%width])){
+        repeated=true;break;
+      }
+    }
+    return {length:Array.from(value).length,weak:!value||chars.length<2||
+      /^\p{N}+$/u.test(text)||common.includes(text)||common.includes(withoutAffixes)||
+      repeated||(text.length>=4&&sequences.some(x=>x.includes(text)))};
+  };
   const render = () => {
     const title=titles[page];
     heading.textContent=tr(title[0],title[1]);
@@ -167,6 +193,10 @@
     else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
     else if(page==="account-backup-verify") back.href=linkFor("account-backup");
     else if(page==="account-created") back.href=linkFor("account-backup-verify");
+    else if(page==="account-security") back.href=linkFor("account-created");
+    else if(page==="account-name") back.href=linkFor("account-security",{security:securityChoice});
+    else if(page==="account-congratulations") back.href=linkFor("account-name",{
+      security:securityChoice,name:(query.get("name")||"").slice(0,36)});
     else back.href=linkFor("add-account");
     back.hidden=false;
     back.setAttribute("aria-label",tr("Back","返回"));
@@ -322,17 +352,72 @@
                 'aria-label="'+esc(tr("Copy account address","复制账户地址"))+'" '+
                 'title="'+esc(tr("Copy account address","复制账户地址"))+'">'+icon(marks.copy)+'</button></div>'+
             '<code class="accounts-created-address" translate="no">'+esc(createdPreviewAddress)+'</code></section>'+
-          section("ACCOUNT NAME","账户名称",
-            '<form class="accounts-name-form" method="get" action="./mobile-settings-detail.html">'+
-              '<input type="hidden" name="view" value="accounts">'+
-              '<input type="hidden" name="preview" value="created">'+
-              (fromHome?'<input type="hidden" name="from" value="home">':"")+
-              '<div class="settings-detail-field"><label for="accounts-created-name">'+
-                esc(tr("Account name (optional)","账户名称（选填）"))+'</label>'+
-                '<input id="accounts-created-name" name="name" type="text" maxlength="36" autocomplete="off" '+
-                  'placeholder="'+esc(tr("My wallet","我的钱包"))+'"></div>'+
-              '<button type="submit" class="settings-detail-cta">'+
-                esc(tr("Finish","完成"))+'</button></form>');
+          actionLink("Next","下一步","account-security");
+        break;
+      }
+      case "account-security": {
+        const options=[
+          {value:"biometric",icon:"shield",en:"Biometrics + app passphrase",zh:"生物识别 + 应用口令",
+            detailEn:"Biometric unlock with passphrase fallback",detailZh:"生物识别解锁，口令备用"},
+          {value:"passphrase",icon:"lock",en:"App passphrase only",zh:"仅应用口令",
+            detailEn:"Use your app passphrase to unlock",detailZh:"使用应用口令解锁"}
+        ];
+        html=section("UNLOCK METHOD","解锁方式",
+          '<div class="accounts-security-options" role="radiogroup" aria-label="'+
+            esc(tr("Unlock method","解锁方式"))+'">'+
+            options.map(option=>
+              '<label class="accounts-security-choice"><input type="radio" name="account-unlock-method" value="'+
+                option.value+'"'+(securityChoice===option.value?' checked':'')+'>'+
+                '<span class="accounts-security-choice-icon">'+icon(marks[option.icon])+'</span>'+
+                '<span class="accounts-security-choice-copy"><b>'+esc(tr(option.en,option.zh))+'</b>'+
+                '<small>'+esc(tr(option.detailEn,option.detailZh))+'</small></span></label>').join("")+
+          '</div>')+
+          section("APP PASSPHRASE","应用口令",
+            '<div class="accounts-security-form">'+
+              '<div class="settings-detail-field"><label for="accounts-app-passphrase">'+
+                esc(tr("Set app passphrase","设置应用口令"))+'</label>'+
+                '<input id="accounts-app-passphrase" type="password" data-app-passphrase '+
+                  'autocomplete="new-password" spellcheck="false" '+
+                  'placeholder="'+esc(tr("15 or more characters recommended","建议至少 15 个字符"))+'"></div>'+
+              '<div class="settings-detail-field"><label for="accounts-app-passphrase-confirm">'+
+                esc(tr("Confirm app passphrase","确认应用口令"))+'</label>'+
+                '<input id="accounts-app-passphrase-confirm" type="password" data-confirm-passphrase '+
+                  'autocomplete="new-password" spellcheck="false" '+
+                  'placeholder="'+esc(tr("Enter it again","再次输入应用口令"))+'"></div>'+
+              '<p class="accounts-passphrase-hint" data-passphrase-hint></p>'+
+              '<label class="accounts-short-risk" data-short-risk-wrap hidden>'+
+                '<input type="checkbox" data-short-risk><span>'+
+                  esc(tr("I understand the risk of using a short passphrase",
+                    "我了解使用较短口令的风险"))+'</span></label>'+
+              '<p class="accounts-passphrase-error" role="alert" data-passphrase-error hidden></p>'+
+              '<button type="button" class="settings-detail-cta" data-security-next disabled>'+
+                esc(tr("Next","下一步"))+'</button></div>');
+        break;
+      }
+      case "account-name": {
+        const name=(query.get("name")||"").slice(0,36);
+        html=section("ACCOUNT NAME","账户名称",
+          '<form class="accounts-name-form" data-account-name-form autocomplete="off">'+
+            '<div class="settings-detail-field"><label for="accounts-created-name">'+
+              esc(tr("Account name","账户名称"))+'</label>'+
+              '<input id="accounts-created-name" name="name" data-account-name type="text" '+
+                'maxlength="36" required autocomplete="off" value="'+esc(name)+'" '+
+                'placeholder="'+esc(tr("My wallet","我的钱包"))+'"></div>'+
+            '<p class="accounts-passphrase-error" role="alert" data-account-name-error hidden></p>'+
+            '<button type="submit" class="settings-detail-cta" data-account-name-next disabled>'+
+              esc(tr("Next","下一步"))+'</button></form>');
+        break;
+      }
+      case "account-congratulations": {
+        const name=(query.get("name")||"").trim().slice(0,36);
+        html='<div class="accounts-congratulations">'+
+            '<span class="accounts-created-icon" aria-hidden="true">'+icon(marks.check)+'</span>'+
+            '<h2>'+esc(tr("Congratulations!","恭喜！"))+'</h2>'+
+            '<p>'+esc(tr("Your account has been created successfully.","账户创建成功"))+'</p>'+
+            (name?'<strong>'+esc(name)+'</strong>':"")+
+          '</div>'+
+          '<a class="settings-detail-cta" href="./mobile-demo-1-1.html">'+
+            esc(tr("Go to wallet","进入钱包"))+'</a>';
         break;
       }
       case "account-import-phrase": {
@@ -404,6 +489,40 @@
     }
     content.innerHTML=html;
     if(page==="account-backup-verify") updatePhraseVerification();
+    if(page==="account-security") updateSecurityReadiness();
+    if(page==="account-name") updateNameReadiness();
+  };
+  const updateSecurityReadiness = (passwordChanged=false) => {
+    if(page!=="account-security")return;
+    const password=content.querySelector("[data-app-passphrase]");
+    const confirmation=content.querySelector("[data-confirm-passphrase]");
+    const riskWrap=content.querySelector("[data-short-risk-wrap]");
+    const risk=content.querySelector("[data-short-risk]");
+    const hint=content.querySelector("[data-passphrase-hint]");
+    const error=content.querySelector("[data-passphrase-error]");
+    const next=content.querySelector("[data-security-next]");
+    if(!password||!confirmation||!risk||!next)return;
+    if(passwordChanged)risk.checked=false;
+    const assessment=assessPreviewPassphrase(password.value);
+    riskWrap.hidden=assessment.length===0||assessment.length>=15||assessment.weak;
+    hint.textContent=assessment.length===0?
+      tr("15 or more characters recommended","建议使用至少 15 个字符的应用口令"):
+      assessment.weak?
+        tr("Choose a less predictable passphrase","请使用更难猜测的应用口令"):
+        assessment.length<15?
+          tr("A shorter passphrase requires risk acknowledgement","较短的口令需要确认风险"):
+          tr("Passphrase length meets the recommendation","口令长度符合建议");
+    const mismatch=!!confirmation.value&&password.value!==confirmation.value;
+    error.hidden=!mismatch;
+    if(mismatch)error.textContent=tr("Passphrases do not match","两次输入的口令不一致");
+    next.disabled=assessment.weak||(assessment.length<15&&!risk.checked)||
+      !confirmation.value||password.value!==confirmation.value;
+  };
+  const updateNameReadiness = () => {
+    if(page!=="account-name")return;
+    const name=content.querySelector("[data-account-name]");
+    const next=content.querySelector("[data-account-name-next]");
+    if(name&&next)next.disabled=!name.value.trim();
   };
   const updatePhraseVerification = () => {
     if(page!=="account-backup-verify")return;
@@ -450,12 +569,57 @@
   const sheetButtons = () => '<div class="settings-detail-dialog-actions">'+
     '<button type="button" data-dialog-close class="secondary">'+esc(tr("Cancel","取消"))+'</button>'+
     '<button type="button" data-dialog-preview>'+esc(tr("Confirm","确认"))+'</button></div>';
+  content.addEventListener("input",event=>{
+    if(page==="account-security"&&event.target.matches("[data-app-passphrase]")){
+      updateSecurityReadiness(true);return;
+    }
+    if(page==="account-security"&&event.target.matches("[data-confirm-passphrase]")){
+      updateSecurityReadiness();return;
+    }
+    if(page==="account-name"&&event.target.matches("[data-account-name]")){
+      event.target.setCustomValidity("");
+      content.querySelector("[data-account-name-error]").hidden=true;
+      updateNameReadiness();
+    }
+  });
   content.addEventListener("change",event=>{
+    if(page==="account-security"&&event.target.matches("[data-short-risk]")){
+      updateSecurityReadiness();return;
+    }
     if(page!=="account-backup"||!event.target.matches("[data-backup-confirm]"))return;
     const next=content.querySelector("[data-backup-next]");
     if(next)next.disabled=!event.target.checked;
   });
+  content.addEventListener("submit",event=>{
+    if(page!=="account-name"||!event.target.matches("[data-account-name-form]"))return;
+    event.preventDefault();
+    const input=content.querySelector("[data-account-name]");
+    const name=input.value.trim().slice(0,36);
+    if(!name){
+      input.setCustomValidity(tr("Enter an account name","请输入账户名称"));
+      input.reportValidity();return;
+    }
+    input.value=name;
+    const accountId="preview-created-v3";
+    const others=state.accounts().filter(item=>item.id!==accountId&&item.address!==createdPreviewAddress);
+    if(!state.saveAccounts([{id:accountId,name,address:createdPreviewAddress,type:"sample",hidden:false},...others])||
+       !state.setActiveAccount(accountId)){
+      const error=content.querySelector("[data-account-name-error]");
+      error.textContent=tr("Unable to save account information","无法保存账户信息");
+      error.hidden=false;return;
+    }
+    location.href=linkFor("account-congratulations",{name,security:securityChoice});
+  });
   content.addEventListener("click",event=>{
+    const nextSecurity=event.target.closest("[data-security-next]");
+    if(page==="account-security"&&nextSecurity){
+      updateSecurityReadiness();
+      if(nextSecurity.disabled)return;
+      const method=content.querySelector('input[name="account-unlock-method"]:checked')?.value||"biometric";
+      content.querySelectorAll('input[type="password"]').forEach(input=>{input.value="";});
+      location.href=linkFor("account-name",{security:method});
+      return;
+    }
     const createdCopy=event.target.closest("[data-copy-created-address]");
     if(page==="account-created"&&createdCopy){
       const feedback=(en,cn)=>{
