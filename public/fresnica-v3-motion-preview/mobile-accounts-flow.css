@@ -5,17 +5,21 @@
 .home11-phone.accounts-flow-phone .accounts-avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:var(--native-background);color:var(--native-primary)}
 .home11-phone.accounts-flow-phone .accounts-avatar svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .home11-phone.accounts-flow-phone .accounts-row-info{display:flex;flex-direction:column;flex:1;min-width:0;gap:5px}
-.home11-phone.accounts-flow-phone .accounts-row-name{font-size:12.5px;font-weight:620;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home11-phone.accounts-flow-phone .accounts-row-heading{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%}
+.home11-phone.accounts-flow-phone .accounts-row-heading .accounts-row-name{display:block;flex:0 1 auto;min-width:0;font-size:12.5px;font-weight:620;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home11-phone.accounts-flow-phone .accounts-row-heading .accounts-tag{flex:none;white-space:nowrap}
 .home11-phone.accounts-flow-phone .accounts-row-subtitle{font-size:10.2px;color:var(--native-content-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home11-phone.accounts-flow-phone .accounts-row-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .home11-phone.accounts-flow-phone .accounts-tag{display:inline-flex;align-items:center;gap:4px;border-radius:7px;background:var(--native-background);color:var(--native-content-secondary);font-size:9px;font-weight:600;padding:3px 6px}
-.home11-phone.accounts-flow-phone .accounts-tag.is-current{color:var(--native-primary);background:var(--Fresnica-primary-color-bg,var(--native-background))}
+
 .home11-phone.accounts-flow-phone .accounts-row-chevron{flex:none;width:16px;height:16px;stroke:var(--native-content-secondary);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .home11-phone.accounts-flow-phone .accounts-row:focus-visible,.home11-phone.accounts-flow-phone .accounts-top-action:focus-visible{outline:2px solid var(--native-primary);outline-offset:-2px}
 .home11-phone.accounts-flow-phone .accounts-hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;text-align:center;border:1px solid var(--native-separator);border-radius:16px;background:var(--native-surface)}
 .home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar{width:49px;height:49px;border-radius:15px}
 .home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar svg{width:25px;height:25px}
-.home11-phone.accounts-flow-phone .accounts-hero h2{margin:2px 0 0;font-size:17px;font-weight:650}
+.home11-phone.accounts-flow-phone .accounts-hero-heading{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%;flex-wrap:wrap}
+.home11-phone.accounts-flow-phone .accounts-hero-heading h2{margin:2px 0 0;font-size:17px;font-weight:650;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.home11-phone.accounts-flow-phone .accounts-hero-heading .accounts-tag{flex:none;white-space:nowrap}
 .home11-phone.accounts-flow-phone .accounts-hero .accounts-row-subtitle{max-width:100%;font:500 10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
 .home11-phone.accounts-flow-phone .accounts-pair{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:47px;padding:12px 13px;border-bottom:1px solid var(--native-separator);font-size:11.5px}
 .home11-phone.accounts-flow-phone .accounts-pair:last-child{border-bottom:0}
