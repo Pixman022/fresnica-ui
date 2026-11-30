@@ -28,9 +28,9 @@
 .home11-phone.accounts-flow-phone .accounts-pair:last-child{border-bottom:0}
 .home11-phone.accounts-flow-phone .accounts-pair-label{color:var(--native-content-secondary);flex:none;font-size:11px}
 .home11-phone.accounts-flow-phone .accounts-pair-value{text-align:right;color:var(--native-content-primary);font-size:11px;font-weight:580;min-width:0;overflow-wrap:anywhere}
-.home11-phone.accounts-flow-phone .accounts-address-row{display:flex;align-items:center;gap:10px;min-height:55px;padding:11px 12px;border-bottom:1px solid var(--native-separator)}
-.home11-phone.accounts-flow-phone .accounts-address-row .accounts-pair-label{flex:none}
-.home11-phone.accounts-flow-phone .accounts-address-value{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere;color:var(--native-content-primary);font:500 10.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.home11-phone.accounts-flow-phone .accounts-hero-address{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;max-width:100%}
+.home11-phone.accounts-flow-phone .accounts-hero-address-value{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--native-content-secondary);font:500 10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.home11-phone.accounts-flow-phone .accounts-hero-address .accounts-copy-button{width:30px;height:30px;padding:6px;border:0;background:transparent}
 .home11-phone.accounts-flow-phone .accounts-copy-button{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:7px;border:1px solid var(--native-separator);border-radius:9px;background:var(--native-background);color:var(--native-content-secondary);cursor:pointer}
 .home11-phone.accounts-flow-phone .accounts-copy-button svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .home11-phone.accounts-flow-phone .accounts-copy-button:focus-visible{outline:2px solid var(--native-primary);outline-offset:2px}
