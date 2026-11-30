@@ -78,6 +78,8 @@
   let displayAccounts = accounts.map(a=>({...a})); // visual sort only
   let openedBy = null;
   let initialDialogMarkup = "";
+  let verifiedOrder = [];
+  let verificationError = false;
   const linkFor = (view,options={}) => {
     const args = new URLSearchParams({view});
     if (fromHome) args.set("from","home");
@@ -278,18 +280,37 @@
         break;
       }
       case "account-backup-verify": {
-        const positions=wordCount===24?[3,12,21]:[2,6,10];
-        html=section("WORD VERIFICATION","单词核验",
-          '<div class="accounts-field-demo">'+positions.map(position=>
-            '<div class="settings-detail-field"><label>'+
-              esc(tr("Word #"+position,"第 "+position+" 个单词"))+'</label>'+
-              '<input type="text" disabled aria-disabled="true" autocomplete="off" placeholder="'+
-              esc(tr("Enter word in native app","在原生 App 中填写"))+'"></div>').join("")+
-          '</div>')+
-          note("The native app checks 3 randomly selected words. These positions are illustrative.",
-            "原生 App 会随机核验 3 个单词，此处位置仅作示意。")+
+        const sampleWords=demoWords.slice(0,wordCount);
+        const shuffledIndexes=Array.from({length:wordCount},(_,i)=>(i*7+3)%wordCount);
+        html=note("Select every word in its original order. Tap a filled position to correct it.",
+          "请按照原始顺序，依次选择全部单词。点击已填位置可以修改。")+
+          section("RECOVERY PHRASE ORDER","助记词顺序",
+            '<div class="accounts-verify-heading"><span data-verify-progress aria-live="polite">0 / '+wordCount+'</span>'+
+              '<span class="accounts-verify-tools">'+
+                '<button type="button" data-verify-undo disabled>'+esc(tr("Undo","撤销"))+'</button>'+
+                '<button type="button" data-verify-reset disabled>'+esc(tr("Reset","重置"))+'</button>'+
+              '</span></div>'+
+            '<div class="accounts-verify-slots" role="group" aria-label="'+
+              esc(tr("Phrase word positions","助记词填入位置"))+'">'+
+              sampleWords.map((_,i)=>
+                '<button type="button" class="accounts-verify-slot" data-verify-slot="'+i+'" disabled>'+
+                  '<small>'+String(i+1).padStart(2,"0")+'</small>'+
+                  '<b class="accounts-verify-slot-value">—</b></button>').join("")+
+            '</div>')+
+          section("WORD BANK","待选单词",
+            '<div class="accounts-verify-bank" role="group" aria-label="'+
+              esc(tr("Choose the next word","选择下一个单词"))+'">'+
+              shuffledIndexes.map(index=>
+                '<button type="button" data-verify-word="'+index+'" class="accounts-verify-word">'+
+                  esc(sampleWords[index])+'</button>').join("")+'</div>')+
+          '<p class="accounts-verify-error" role="alert" data-verify-error hidden>'+
+            esc(tr("Word order is incorrect. Remove a filled word or reset the selection to try again.",
+              "助记词顺序不正确，请点击已填单词进行修改，或重置后重新选择。"))+'</p>'+
+          '<button type="button" class="settings-detail-cta" data-verify-confirm disabled>'+
+            esc(tr("Verify recovery phrase","验证助记词"))+'</button>'+
           backLink("Show recovery phrase again","重新查看助记词","account-backup")+
-          actionLink("Verify recovery phrase","验证助记词","account-name");
+          note("Demo words only. No real recovery phrase is used or stored.",
+            "仅使用无效示例词，不会处理或保存真实助记词。");
         break;
       }
       case "account-name": {
@@ -384,6 +405,35 @@
       }
     }
     content.innerHTML=html;
+    if(page==="account-backup-verify") updatePhraseVerification();
+  };
+  const updatePhraseVerification = () => {
+    if(page!=="account-backup-verify")return;
+    const sampleWords=demoWords.slice(0,wordCount);
+    content.querySelectorAll("[data-verify-slot]").forEach((slot,i)=>{
+      const selectedIndex=verifiedOrder[i];
+      const filled=selectedIndex!==undefined;
+      slot.disabled=!filled;
+      slot.classList.toggle("is-filled",filled);
+      slot.querySelector(".accounts-verify-slot-value").textContent=filled?sampleWords[selectedIndex]:"—";
+      slot.setAttribute("aria-label",tr("Position "+(i+1),"第 "+(i+1)+" 位")+
+        (filled?": "+sampleWords[selectedIndex]:""));
+    });
+    content.querySelectorAll("[data-verify-word]").forEach(button=>{
+      const used=verifiedOrder.includes(Number(button.dataset.verifyWord));
+      button.disabled=used||verifiedOrder.length===wordCount;
+      button.classList.toggle("is-used",used);
+    });
+    const progress=content.querySelector("[data-verify-progress]");
+    if(progress)progress.textContent=verifiedOrder.length+" / "+wordCount;
+    const undo=content.querySelector("[data-verify-undo]");
+    if(undo)undo.disabled=verifiedOrder.length===0;
+    const reset=content.querySelector("[data-verify-reset]");
+    if(reset)reset.disabled=verifiedOrder.length===0;
+    const confirm=content.querySelector("[data-verify-confirm]");
+    if(confirm)confirm.disabled=verifiedOrder.length!==wordCount;
+    const error=content.querySelector("[data-verify-error]");
+    if(error)error.hidden=!verificationError;
   };
   const openSheet = (en,cn,body,source) => {
     openedBy=source||document.activeElement;
@@ -404,6 +454,49 @@
     '<button type="button" data-dialog-preview>'+esc(tr("Preview confirmation","预览确认"))+'</button></div>'+
     '<button type="button" class="accounts-preview-error" data-dialog-error>'+esc(tr("Preview error state","查看错误状态"))+'</button>';
   content.addEventListener("click",event=>{
+    if(page==="account-backup-verify"){
+      const choice=event.target.closest("[data-verify-word]");
+      if(choice){
+        const index=Number(choice.dataset.verifyWord);
+        if(!choice.disabled&&verifiedOrder.length<wordCount&&!verifiedOrder.includes(index)){
+          verifiedOrder.push(index);
+          verificationError=false;
+          updatePhraseVerification();
+        }
+        return;
+      }
+      const slot=event.target.closest("[data-verify-slot]");
+      if(slot){
+        const position=Number(slot.dataset.verifySlot);
+        if(!slot.disabled&&position>=0&&position<verifiedOrder.length){
+          verifiedOrder.splice(position,1);
+          verificationError=false;
+          updatePhraseVerification();
+        }
+        return;
+      }
+      if(event.target.closest("[data-verify-undo]")){
+        if(verifiedOrder.length){verifiedOrder.pop();verificationError=false;updatePhraseVerification();}
+        return;
+      }
+      if(event.target.closest("[data-verify-reset]")){
+        verifiedOrder=[];
+        verificationError=false;
+        updatePhraseVerification();
+        return;
+      }
+      const confirm=event.target.closest("[data-verify-confirm]");
+      if(confirm){
+        if(confirm.disabled||verifiedOrder.length!==wordCount)return;
+        if(verifiedOrder.every((index,position)=>index===position)){
+          location.href=linkFor("account-name");
+        }else{
+          verificationError=true;
+          updatePhraseVerification();
+        }
+        return;
+      }
+    }
     const mover=event.target.closest("[data-visual-move]");
     if(mover){
       const i=displayAccounts.findIndex(a=>a.id===mover.dataset.id);
