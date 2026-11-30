@@ -110,14 +110,15 @@
 .home11-phone.accounts-flow-phone .accounts-flow-alert b{display:block;color:var(--native-content-primary);margin-bottom:4px}
 @media(max-width:420px){.home11-phone.accounts-flow-phone .settings-detail-scroll{padding-left:13px;padding-right:13px}.home11-phone.accounts-flow-phone .accounts-row{padding:11px}}
 
-/* Keep titles centered while allowing an actual Reorder header action. */
+/* Keep the Reorder action balanced on account-list pages. */
 .home11-phone.accounts-flow-phone.secondary-phone .secondary-header{grid-template-columns:58px minmax(0,1fr)58px}
 .home11-phone.accounts-flow-phone .secondary-back[hidden]{display:none}
 .home11-phone.accounts-flow-phone .secondary-header-end{width:58px;height:44px;display:flex;align-items:center;justify-content:flex-end}
 .home11-phone.accounts-flow-phone .secondary-title{font-size:17px;line-height:1.3;letter-spacing:-.015em}
-.home11-phone.accounts-flow-phone.accounts-backup-phone.secondary-phone .secondary-header{grid-template-columns:44px minmax(0,1fr)44px}
-.home11-phone.accounts-flow-phone.accounts-backup-phone .secondary-header-end{width:44px}
-.home11-phone.accounts-flow-phone.accounts-backup-phone .secondary-title{font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.025em}
-html.preview-immersive .home11-phone.settings-detail-phone.accounts-backup-phone .secondary-header{padding:max(16px,env(safe-area-inset-top)) 16px 12px!important}
+/* All creation and import steps share the backup header: 44px back and right slot, centered native title. */
+.home11-phone.accounts-flow-phone.accounts-setup-phone.secondary-phone .secondary-header{grid-template-columns:44px minmax(0,1fr)44px}
+.home11-phone.accounts-flow-phone.accounts-setup-phone .secondary-header-end{width:44px}
+.home11-phone.accounts-flow-phone.accounts-setup-phone .secondary-title{font-size:20px;font-size:clamp(18px,5.9cqw,20px);font-weight:700;line-height:1.25;letter-spacing:-.025em}
+html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone .secondary-header{padding:max(16px,env(safe-area-inset-top)) 16px 12px!important}
 .home11-phone.accounts-flow-phone .accounts-preview-error{display:block;min-height:36px;margin:7px auto 0;padding:7px 12px;border:0;background:transparent;color:var(--native-content-secondary);font-size:11px;cursor:pointer}
 .home11-phone.accounts-flow-phone .accounts-preview-error:focus-visible{outline:2px solid var(--native-primary);border-radius:8px}
