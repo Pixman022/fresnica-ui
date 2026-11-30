@@ -167,7 +167,10 @@
       case "account-details": {
         if(!account){html=section("ACCOUNT","账户",'<div class="settings-detail-empty">'+esc(tr("Account not available","账户不可用"))+'</div>');break;}
         html='<div class="accounts-hero">'+avatar(account.type)+
-          '<div class="accounts-hero-heading"><h2>'+esc(account.name)+'</h2>'+accessTag(account)+'</div>'+
+          '<div class="accounts-hero-heading"><div class="accounts-hero-name-row"><h2>'+esc(account.name)+'</h2>'+
+          '<button type="button" class="accounts-rename-button" data-account-action="rename" '+
+          'aria-label="'+esc(tr("Rename account","修改账户名称"))+'" title="'+esc(tr("Rename account","修改账户名称"))+'">'+
+          icon(marks.pencil)+'</button></div>'+accessTag(account)+'</div>'+
           (account.hidden?'<div class="accounts-row-tags">'+tag("Hidden","已隐藏")+'</div>':"")+
           '</div>'+
           section("ACCOUNT INFORMATION","账户信息",
@@ -180,7 +183,6 @@
                 icon(marks.copy)+'</button></div>'+
             pair("Network","网络","Stellar Mainnet"))+
           section("MANAGE","管理",
-            buttonRow("Rename","重命名","pencil","rename")+
             (account.type==="watch-only"?"":row("Recovery material","恢复材料","shield",
               linkFor("account-recovery",{account:account.id})))+
             buttonRow(account.hidden?"Show account":"Hide account",
