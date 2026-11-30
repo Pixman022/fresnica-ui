@@ -186,7 +186,9 @@
         message("Preview changes","预览设置",
           "Save flow illustration only. Biometric or screen protection settings are not modified.",
           "仅演示保存流程，不会修改生物识别或截屏保护设置。")+
-        buttons("Preview result","预览结果","save-result"),actionButton);
+        '<div class="security-dialog-actions"><button type="button" class="is-muted" data-security-dialog="save-error">'+
+        esc(tr("Error state","错误状态"))+'</button><button type="button" data-security-dialog="save-result">'+
+        esc(tr("Saved state","保存状态"))+'</button></div>',actionButton);
     }
     if(actionName==="reveal"){
       openSheet("Reveal recovery material","显示恢复材料",
@@ -222,7 +224,7 @@
     if(command==="retry"){
       closeSheet();render();return;
     }
-    if(["save-result","unavailable","change-success","change-error"].includes(command)){
+    if(["save-result","save-error","unavailable","change-success","change-error"].includes(command)){
       sheetTitle.textContent=tr("Preview result","预览结果");
       sheetBody.innerHTML=dialogResult(command);
       sheetBody.querySelector("button")?.focus();
