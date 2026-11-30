@@ -100,8 +100,6 @@
     (description?'<small>'+esc(tr(description[0],description[1]))+'</small>':"")+
     '</span><svg class="settings-detail-chevron" viewBox="0 0 24 24" aria-hidden="true">'+marks.chevron+'</svg></button>';
   const displayAddress = a => a.address==="—" ? tr("Example account","示例账户") : a.address;
-  const accountType = a => a.type==="watch-only" ?
-    tr("Watch-only","只读账户") : tr("Full access","完全访问");
   const listRow = (a,sorting,index,total) => {
     const info='<span class="accounts-row-info"><span class="accounts-row-heading">'+
       '<span class="accounts-row-name">'+esc(a.name)+'</span>'+accessTag(a)+'</span>'+
@@ -170,25 +168,26 @@
         if(!account){html=section("ACCOUNT","账户",'<div class="settings-detail-empty">'+esc(tr("Account not available","账户不可用"))+'</div>');break;}
         html='<div class="accounts-hero">'+avatar(account.type)+
           '<div class="accounts-hero-heading"><h2>'+esc(account.name)+'</h2>'+accessTag(account)+'</div>'+
-          '<span class="accounts-row-subtitle">'+esc(displayAddress(account))+'</span>'+
           (account.hidden?'<div class="accounts-row-tags">'+tag("Hidden","已隐藏")+'</div>':"")+
           '</div>'+
           section("ACCOUNT INFORMATION","账户信息",
-            pair("Address","地址",displayAddress(account))+
-            pair("Type","类型",accountType(account))+
+            '<div class="accounts-address-row">'+
+              '<span class="accounts-pair-label">'+esc(tr("Address","地址"))+'</span>'+
+              '<span class="accounts-address-value">'+esc(displayAddress(account))+'</span>'+
+              '<button type="button" class="accounts-copy-button" data-account-action="copy" '+
+                'aria-label="'+esc(tr("Copy address","复制地址"))+'" title="'+esc(tr("Copy address","复制地址"))+'" '+
+                (account.address==="—"?'disabled aria-disabled="true"':"")+'>'+
+                icon(marks.copy)+'</button></div>'+
             pair("Network","网络","Stellar Mainnet"))+
           section("MANAGE","管理",
             buttonRow("Rename","重命名","pencil","rename")+
-            buttonRow("Copy address","复制地址","copy","copy")+
             (account.type==="watch-only"?"":row("Recovery material","恢复材料","shield",
               linkFor("account-recovery",{account:account.id})))+
             buttonRow(account.hidden?"Show account":"Hide account",
               account.hidden?"显示账户":"隐藏账户","hide","toggle-visibility",
               ["Keep at least one visible account","至少保留一个可见账户"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1)+
             buttonRow("Remove local record","移除本地记录","trash","remove",
-              ["Removes local data only","仅移除本地记录"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1))+
-          note("Account actions here preview only; no on-chain or local records are changed.",
-            "此页面仅演示账户操作，不会修改链上账户或本地记录。");
+              ["Removes local data only","仅移除本地记录"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1));
         break;
       }
       case "add-account": {
