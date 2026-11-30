@@ -2,7 +2,8 @@
    Never create/import/delete accounts or process recovery phrases or private keys. */
 (() => {
   const routes = new Set(["accounts","account-details","account-sort","add-account",
-    "account-create","account-import-phrase","account-import-secret",
+    "account-create","account-import","account-import-full",
+    "account-import-phrase","account-import-secret",
     "account-hd","account-watch-only","account-review","account-recovery"]);
   const query = new URLSearchParams(location.search);
   const page = query.get("view");
@@ -51,6 +52,8 @@
     accounts:["Accounts","账户"],"account-details":["Account details","账户详情"],
     "account-sort":["Reorder accounts","排列账户"],"add-account":["Add account","添加账户"],
     "account-create":["Create account","创建账户"],
+    "account-import":["Import account","导入账户"],
+    "account-import-full":["Full access","完全访问"],
     "account-import-phrase":["Import recovery phrase","导入助记词"],
     "account-import-secret":["Import secret key","导入私钥"],
     "account-hd":["Derive HD account","HD 派生账户"],
@@ -136,6 +139,8 @@
       const prior=methods[rawMethod]?.view||"add-account";
       back.href=linkFor(prior);
     } else if(page==="account-recovery") back.href=linkFor("account-details",{account:account.id});
+    else if(page==="account-import-full"||page==="account-watch-only") back.href=linkFor("account-import");
+    else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
     else back.href=linkFor("add-account");
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
@@ -199,12 +204,21 @@
         break;
       }
       case "add-account": {
-        html=section("ACCOUNT TYPE","账户类型",
-          Object.entries(methods).map(([method,definition])=>
-            row(definition.name[0],definition.name[1],definition.icon,
-              linkFor(definition.view),definition.detail)).join(""))+
-          note("Only the page flow is shown. No account data or keys are created or imported.",
-            "仅展示页面流程，不会创建或导入真实账户和密钥。");
+        html=section("ADD ACCOUNT","添加方式",
+          row("Create account","创建账户","plus",linkFor("account-create"))+
+          row("Import account","导入账户","wallet",linkFor("account-import")));
+        break;
+      }
+      case "account-import": {
+        html=section("ACCESS LEVEL","访问权限",
+          row("Full access","完全访问","shield",linkFor("account-import-full"))+
+          row("Watch-only","只读","eye",linkFor("account-watch-only")));
+        break;
+      }
+      case "account-import-full": {
+        html=section("IMPORT METHOD","导入方式",
+          row("Import secret key","导入私钥","secret",linkFor("account-import-secret"))+
+          row("Import recovery phrase","导入助记词","phrase",linkFor("account-import-phrase")));
         break;
       }
       case "account-create": {
