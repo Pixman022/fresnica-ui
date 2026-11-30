@@ -70,6 +70,11 @@
 .home11-phone.accounts-flow-phone .settings-detail-note{margin:9px 2px 12px;line-height:1.5}
 .home11-phone.accounts-flow-phone .settings-detail-cta{margin-top:12px}
 .home11-phone.accounts-flow-phone .accounts-backup-words + .settings-detail-note{margin:0}
+.home11-phone.accounts-flow-phone .accounts-flow-intro{margin:0;padding:16px 14px;color:var(--native-content-secondary);font-size:11.5px;line-height:1.6}
+.home11-phone.accounts-flow-phone .accounts-name-form{padding:13px}
+.home11-phone.accounts-flow-phone .accounts-name-form .settings-detail-field{margin:0}
+.home11-phone.accounts-flow-phone .accounts-name-form .settings-detail-cta{margin-top:16px}
+.home11-phone.accounts-flow-phone .accounts-preview-created-name{margin:5px 0;font-weight:600;color:var(--native-content-primary);overflow-wrap:anywhere}
 .home11-phone.accounts-flow-phone .accounts-sheet-section{margin:12px 0 6px;color:var(--native-content-secondary);font-size:11px;line-height:1.55}
 .home11-phone.accounts-flow-phone .accounts-flow-alert{padding:11px 12px;border-radius:11px;background:var(--native-background);color:var(--native-content-secondary);font-size:11px;line-height:1.5}
 .home11-phone.accounts-flow-phone .accounts-flow-alert b{display:block;color:var(--native-content-primary);margin-bottom:4px}
