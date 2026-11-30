@@ -142,14 +142,6 @@
     else back.href=linkFor("add-account");
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
-    if(page==="accounts"){
-      const edit=document.createElement("a");
-      edit.className="accounts-top-action";
-      edit.href=linkFor("account-sort");
-      edit.textContent=tr("Reorder","排序");
-      edit.setAttribute("aria-label",tr("Reorder account list","排列账户"));
-      headerActions.appendChild(edit);
-    }
     let html="";
     switch(page){
       case "accounts": {
