@@ -25,6 +25,14 @@
   const fromHome = query.get("from")==="home";
   const selectedId = query.get("account") || "";
   const previewOutcome = query.get("preview") || "";
+  const wordCount = query.get("words")==="24" ? 24 : 12;
+  // Non-BIP39 example labels: numeric suffixes make every token invalid as a recovery word.
+  const demoWords = [
+    "sample01","layout02","demo03","horizon04","orbit05","shield06",
+    "test07","scene08","point09","blue10","entry11","pulse12",
+    "sky13","focus14","leaf15","stone16","soft17","value18",
+    "key19","signal20","start21","group22","read23","light24"
+  ];
   const locale = () => {
     try {return localStorage.getItem("fresnica-gallery-language")==="zh" ? "zh" : "en";}
     catch(_){return "en";}
@@ -73,6 +81,9 @@
   const linkFor = (view,options={}) => {
     const args = new URLSearchParams({view});
     if (fromHome) args.set("from","home");
+    if (wordCount===24 && ["account-backup","account-backup-verify"].includes(view) && options.words===undefined) {
+      args.set("words","24");
+    }
     for (const [key,value] of Object.entries(options)) if (value!==undefined && value!==null) args.set(key,String(value));
     return "./mobile-settings-detail.html?"+args.toString();
   };
@@ -243,19 +254,33 @@
       }
       case "account-backup": {
         html=section("RECOVERY PHRASE","恢复短语",
-          '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase preview","助记词示例"))+'">'+
-            Array.from({length:12},(_,i)=>
-              '<span class="accounts-backup-word"><small>'+String(i+1)+'</small><b aria-label="'+
-                esc(tr("Hidden demo word","隐藏的示例单词"))+'">••••••</b></span>').join("")+
+          '<div class="accounts-phrase-length"><span>'+esc(tr("Phrase length","助记词长度"))+'</span>'+
+            '<nav class="accounts-phrase-switch" aria-label="'+esc(tr("Choose phrase length","选择助记词长度"))+'">'+
+              [12,24].map(count=>
+                '<a class="accounts-phrase-option'+(wordCount===count?' is-selected':'')+'" href="'+
+                  esc(linkFor("account-backup",{words:count}))+'"'+
+                  (wordCount===count?' aria-current="page"':'')+'>'+
+                  esc(tr(count+" words",count+" 词"))+'</a>').join("")+'</nav></div>'+
+          '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase preview — invalid sample words","恢复短语预览：无效示例词"))+'">'+
+            demoWords.slice(0,wordCount).map((word,i)=>
+              '<span class="accounts-backup-word"><small>'+String(i+1).padStart(2,"0")+'</small><b>'+
+                esc(word)+'</b></span>').join("")+
           '</div>')+
-          note("Write down all 12 words in order and keep them offline. The preview hides every word.",
-            "请按顺序离线备份全部 12 个单词。预览中不显示真实助记词。")+
-          actionLink("Verify backup","验证备份","account-backup-verify");
+          '<p class="accounts-phrase-sample">'+
+            esc(tr("Illustration only · these are not valid recovery words","仅为排版示例 · 不是真实助记词"))+'</p>'+
+          note("Keep the words in order and store them offline. Fresnica does not persist the plaintext recovery phrase.",
+            "请按顺序离线保存，不要分享或截图。Fresnica 不持久化明文助记词。")+
+          (wordCount===24?note("24-word generation is a design preview. The current native creation flow generates 12 words.",
+            "24 词仅用于设计预览，当前原生创建流程生成 12 词。"):"")+
+          actionLink("Verify backup","验证备份","account-backup-verify")+
+          '<a class="accounts-backup-exit" href="'+esc(linkFor("add-account"))+'">'+
+            esc(tr("Exit setup","退出创建"))+'</a>';
         break;
       }
       case "account-backup-verify": {
+        const positions=wordCount===24?[3,12,21]:[2,6,10];
         html=section("WORD VERIFICATION","单词核验",
-          '<div class="accounts-field-demo">'+[2,6,10].map(position=>
+          '<div class="accounts-field-demo">'+positions.map(position=>
             '<div class="settings-detail-field"><label>'+
               esc(tr("Word #"+position,"第 "+position+" 个单词"))+'</label>'+
               '<input type="text" disabled aria-disabled="true" autocomplete="off" placeholder="'+
