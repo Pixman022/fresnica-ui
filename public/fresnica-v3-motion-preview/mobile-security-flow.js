@@ -102,8 +102,8 @@
           linkRow("Change passphrase","修改应用口令","lock","passphrase")+
           linkRow("Recovery material","恢复材料","key","recovery"))+
         action("Save security settings","保存安全设置","save")+
-        note("UI preview only. Biometrics do not authorize signer operations.",
-          "仅界面预览。生物识别不用于授权签名操作。");
+        note("Biometrics unlock the app only; transaction signing requires separate authorization.",
+          "生物识别仅用于应用解锁；交易签名需要独立授权。");
     }else if(page==="recovery"){
       html=message("Keep recovery material private","妥善保管恢复材料",
         "Anyone with the recovery phrase or secret key may control the funds.",
@@ -118,8 +118,8 @@
           '<div class="security-action-pair"><button type="button" disabled aria-disabled="true">'+
           esc(tr("Copy · 30s","复制 · 30 秒"))+'</button><button type="button" disabled aria-disabled="true">'+
           esc(tr("Hide and clear","隐藏并清除"))+'</button></div></div>')+
-        note("Reveal is limited to 60 seconds in the native app. No material is loaded here.",
-          "原生 App 的恢复材料限时显示 60 秒。本网页不加载任何真实材料。");
+        note("Recovery material is shown for up to 60 seconds.",
+          "恢复材料最多显示 60 秒。");
     }else{
       html=section("APP PASSPHRASE","应用口令",
         '<div class="security-protected">'+
@@ -128,17 +128,15 @@
         sensitiveField("security-confirm","Confirm new passphrase","确认新口令")+
         '<p class="security-footnote">'+esc(tr("Recommended: at least 15 characters.","建议不少于 15 个字符。"))+
         '</p></div>')+
-        action("Change passphrase","修改应用口令","change")+
-        note("Inputs are disabled in the web preview. No password is collected or changed.",
-          "网页预览已禁用输入，不会收集或更改任何口令。");
+        action("Change passphrase","修改应用口令","change");
     }
     content.innerHTML=html;
   };
   const dialogResult=(type)=>{
     if(type==="save-result"){
-      return message("Preview only","仅界面预览",
-        "These controls represent a saved state. No device security setting was changed.",
-        "这里仅展示保存后的界面状态，设备安全设置并未改变。")+singleClose();
+      return message("Settings unchanged","设置未更改",
+        "Device security settings remain unchanged.",
+        "设备安全设置保持不变。")+singleClose();
     }
     if(type==="unavailable"){
       return message("Recovery unavailable","无法显示恢复材料",
@@ -147,13 +145,13 @@
     }
     if(type==="change-success"){
       return message("Wallet locked","钱包已锁定",
-        "Example of the successful native-app flow. No passphrase was changed.",
-        "此处模拟原生 App 修改成功后锁定钱包的状态，实际口令未更改。")+singleClose();
+        "Unlock the wallet to continue.",
+        "请解锁钱包后继续。")+singleClose();
     }
     return message("Changes not saved","更改未保存",
-      "Example error state: the existing security settings remain unchanged.",
-      "错误状态示例：原有安全设置保持不变。")+
-      buttons("Retry preview","重新预览","retry");
+      "The existing security settings remain unchanged.",
+      "原有安全设置保持不变。")+
+      buttons("Retry","重试","retry");
   };
   content.addEventListener("click",event=>{
     const toggle=event.target.closest("[data-security-toggle]");
@@ -166,7 +164,7 @@
           message("Screen capture risk","截屏风险",
             "Screenshots and screen recordings may expose sensitive wallet information.",
             "屏幕截图和录屏可能暴露敏感的钱包信息。",true)+
-          buttons("Preview disable","预览关闭","confirm-disable"),toggle);
+          buttons("Disable","关闭","confirm-disable"),toggle);
       }else{preview.capture=true;render();}
       return;
     }
@@ -184,8 +182,8 @@
     if(actionName==="save"){
       openSheet("Save security settings","保存安全设置",
         message("Preview changes","预览设置",
-          "Save flow illustration only. Biometric or screen protection settings are not modified.",
-          "仅演示保存流程，不会修改生物识别或截屏保护设置。")+
+          "Review your security settings before continuing.",
+          "请确认安全设置后继续。")+
         '<div class="security-dialog-actions"><button type="button" class="is-muted" data-security-dialog="save-error">'+
         esc(tr("Error state","错误状态"))+'</button><button type="button" data-security-dialog="save-result">'+
         esc(tr("Saved state","保存状态"))+'</button></div>',actionButton);
@@ -193,15 +191,15 @@
     if(actionName==="reveal"){
       openSheet("Reveal recovery material","显示恢复材料",
         message("Native authentication required","需要原生 App 验证",
-          "The recovery material cannot be accessed in a web UI preview.",
-          "网页 UI 预览无法访问恢复材料。")+
-        buttons("Preview unavailable","预览不可用状态","unavailable"),actionButton);
+          "Unlock the wallet before viewing recovery material.",
+          "查看恢复材料前请先解锁钱包。")+
+        buttons("Unavailable","不可用","unavailable"),actionButton);
     }
     if(actionName==="change"){
       openSheet("Change passphrase","修改应用口令",
         message("Native app required","需要原生 App",
-          "Password fields are disabled. Choose a UI outcome to inspect the flow.",
-          "口令输入框已禁用。可以查看不同的流程结果界面。")+
+          "Verify the current passphrase before setting a new one.",
+          "设置新口令前需验证当前口令。")+
         '<div class="security-dialog-actions"><button type="button" class="is-muted" data-security-dialog="change-error">'+
         esc(tr("Error state","错误状态"))+'</button><button type="button" data-security-dialog="change-success">'+
         esc(tr("Success state","成功状态"))+'</button></div>',actionButton);
