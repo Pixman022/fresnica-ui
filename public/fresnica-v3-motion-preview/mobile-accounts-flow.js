@@ -36,13 +36,31 @@
   const securityChoice = query.get("security")==="passphrase" ? "passphrase" : "biometric";
   // Public-only address fixture; the preview does not generate or retain a signer.
   const createdPreviewAddress = "GAJTQXMCU7GPCFR3MCC2VT7UDE7GHCFN2L3RYQLGROYNL6Q7IRUY53IV";
-  // Non-BIP39 example labels: numeric suffixes make every token invalid as a recovery word.
-  const demoWords = [
-    "sample01","layout02","demo03","horizon04","orbit05","shield06",
-    "test07","scene08","point09","blue10","entry11","pulse12",
-    "sky13","focus14","leaf15","stone16","soft17","value18",
-    "key19","signal20","start21","group22","read23","light24"
+  // Non-BIP39 labels used only for UI preview; no wallet keys are generated.
+  const demoWordSets = [
+    [
+      "sample01","layout02","demo03","horizon04","orbit05","shield06",
+      "test07","scene08","point09","blue10","entry11","pulse12",
+      "sky13","focus14","leaf15","stone16","soft17","value18",
+      "key19","signal20","start21","group22","read23","light24"
+    ],
+    [
+      "forest01","harbor02","copper03","meadow04","solar05","canvas06",
+      "marble07","bridge08","violet09","lunar10","maple11","breeze12",
+      "garden13","comet14","silver15","pebble16","ribbon17","amber18",
+      "planet19","delta20","coral21","echo22","summit23","glow24"
+    ],
+    [
+      "frost01","canyon02","crystal03","dawn04","rocket05","cloud06",
+      "velvet07","stream08","willow09","paper10","lagoon11","spark12",
+      "prism13","seaside14","feather15","acorn16","trail17","floral18",
+      "mist19","aurora20","grove21","coast22","moss23","whisper24"
+    ]
   ];
+  const requestedWordSet = Number(query.get("set"));
+  let wordSet = Number.isInteger(requestedWordSet) && requestedWordSet>=0 &&
+    requestedWordSet<demoWordSets.length ? requestedWordSet : 0;
+  let demoWords = demoWordSets[wordSet];
   const locale = () => {
     try {return localStorage.getItem("fresnica-gallery-language")==="zh" ? "zh" : "en";}
     catch(_){return "en";}
@@ -65,6 +83,7 @@
     trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
     hide:'<path d="M3 3l18 18M10 6.2A12 12 0 0 1 12 6c6 0 10 6 10 6a14 14 0 0 1-3.2 3.6M6.5 6.6C3.7 8.4 2 12 2 12s3.5 6 10 6a12 12 0 0 0 4-.7"/>',
     copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+    refresh:'<path d="M20 11a8 8 0 1 0-2.1 6.4"/><path d="M20 4v7h-7"/>',
     check:'<path d="m5 12 4 4L19 6"/>',
     lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
@@ -101,6 +120,9 @@
     if (wordCount===24 && ["account-backup","account-backup-verify","account-created",
         "account-security","account-name","account-congratulations"].includes(view) && options.words===undefined) {
       args.set("words","24");
+    }
+    if(wordSet && ["account-backup","account-backup-verify"].includes(view) && options.set===undefined) {
+      args.set("set",String(wordSet));
     }
     for (const [key,value] of Object.entries(options)) if (value!==undefined && value!==null) args.set(key,String(value));
     return "./mobile-settings-detail.html?"+args.toString();
@@ -301,7 +323,10 @@
             demoWords.slice(0,wordCount).map((word,i)=>
               '<span class="accounts-backup-word"><small>'+String(i+1).padStart(2,"0")+'</small><b>'+
                 esc(word)+'</b></span>').join("")+
-          '</div>')+
+          '</div>'+
+          '<div class="accounts-backup-refresh"><button type="button" class="accounts-backup-regenerate" '+
+            'data-backup-regenerate>'+icon(marks.refresh)+
+            '<span>'+esc(tr("Generate another phrase","换一组助记词"))+'</span></button></div>')+
           note("After saving the phrase offline, verify all words in order before Fresnica marks the backup complete.",
             "离线保存助记词后，请按原顺序验证全部单词，验证通过后 Fresnica 才会将备份标记为完成。")+
           '<label class="accounts-backup-confirm"><input type="checkbox" data-backup-confirm autocomplete="off">'+
@@ -637,6 +662,14 @@
       return;
     }
     if(page==="account-backup"){
+      if(event.target.closest("[data-backup-regenerate]")){
+        wordSet=(wordSet+1)%demoWordSets.length;
+        demoWords=demoWordSets[wordSet];
+        history.replaceState(null,"",linkFor("account-backup"));
+        render();
+        content.querySelector("[data-backup-regenerate]")?.focus();
+        return;
+      }
       const next=event.target.closest("[data-backup-next]");
       if(next){
         if(!next.disabled && content.querySelector("[data-backup-confirm]")?.checked){
