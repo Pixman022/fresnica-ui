@@ -131,8 +131,8 @@
     ? fields([
         {en:"Set app passphrase",zh:"设置应用口令",sensitive:true,example:"Native app only",exampleZh:"仅原生 App"},
         {en:"Confirm app passphrase",zh:"确认应用口令",sensitive:true,example:"Native app only",exampleZh:"仅原生 App"}
-      ])+note("The native app checks passphrase strength, matching confirmation and explicit acceptance of short-passphrase risk when applicable.",
-        "原生 App 会检查口令强度、确认一致性；必要时需明确接受短口令风险。")
+      ])+note("The native app recommends 15 or more characters, checks the confirmation and requires explicit acceptance of short-passphrase risk when applicable.",
+        "原生 App 建议口令至少 15 个字符、确认两次输入一致；必要时需明确接受短口令风险。")
     : fields([{en:"Current app passphrase",zh:"当前应用口令",sensitive:true,
         example:"Native app only",exampleZh:"仅原生 App"}]);
   const errorPreview = view => query.get("error")==="invalid" ?
@@ -306,7 +306,7 @@
               example:"Native app only",exampleZh:"仅原生 App",sensitive:true},
             {en:"Account index",zh:"账户索引",value:"0"},
             {en:"Mnemonic language (optional)",zh:"助记词语言（选填）",
-              example:"Leave blank for auto detection",exampleZh:"留空自动识别"}
+              example:"For example: english",exampleZh:"例如：english"}
           ]))+
           section("ACCOUNT PROTECTION","账户保护",protectionFields())+
           errorPreview("account-import-phrase")+
@@ -333,6 +333,7 @@
       }
       case "account-hd": {
         html=section("HD DERIVATION","HD 派生账户",
+          fields([{en:"Account name (optional)",zh:"账户名称（选填）",example:"Additional account",exampleZh:"附加账户"}])+
           '<div class="accounts-field-demo">'+
             '<div class="settings-detail-field"><label>'+esc(tr("Eligible backed-up source","符合条件的已备份来源"))+
               '</label><select disabled aria-disabled="true"><option>'+esc(tr("Native app signer","原生 App 签名者"))+'</option></select></div>'+
