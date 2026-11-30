@@ -139,11 +139,9 @@
   const errorPreview = view => query.get("error")==="invalid" ?
     '<div class="accounts-flow-alert accounts-preview-failure" role="alert"><b>'+
       esc(tr("Unable to add account","添加账户失败"))+'</b>'+
-      esc(tr("The native app reports input validation or account registration errors. Existing accounts remain unchanged.",
-        "原生 App 会显示具体输入校验或账户添加错误，现有账户保持不变。"))+'</div>'+
+      esc(tr("Check the account details and try again. Existing accounts are unchanged.",
+        "请检查账户信息后重试，现有账户不会受到影响。"))+'</div>'+
       backLink("Retry","重试",view) : "";
-  const errorLink = view => '<a class="accounts-inline-link" href="'+esc(linkFor(view,{error:"invalid"}))+'">'+
-    esc(tr("Preview error state","预览错误状态"))+'</a>';
   const actionLink = (en,cn,target,extra={}) =>
     '<a class="settings-detail-cta" href="'+esc(linkFor(target,extra))+'">'+esc(tr(en,cn))+'</a>';
   const backLink = (en,cn,target,extra={}) =>
@@ -184,15 +182,9 @@
         if(["created","phrase","secret","watch","hd"].includes(previewOutcome)) {
           const chosenName=previewOutcome==="created"?(query.get("name")||"").trim().slice(0,36):"";
           html='<div class="accounts-flow-alert accounts-preview-result" role="status"><b>'+
-            esc(tr("Flow preview complete","流程演示完成"))+'</b>'+
+            esc(tr("Completed","已完成"))+'</b>'+
             (chosenName?'<div class="accounts-preview-created-name">'+
               esc(tr("Account name: ","账户名称：")+chosenName)+'</div>':"")+
-            esc(tr(previewOutcome==="watch"
-              ? "In the native app the watch-only account is registered, then the account view is updated. No account was added in this preview."
-              : "In the native app the new account is registered and selected. No account was added in this preview.",
-              previewOutcome==="watch"
-              ? "原生 App 会添加只读账户并更新账户视图。本预览未新增账户。"
-              : "原生 App 会注册并选中新账户。本预览未新增账户。"))+
             '</div>'+html;
         }
         break;
@@ -200,8 +192,7 @@
       case "account-sort": {
         html=section("ACCOUNT ORDER","账户顺序",
           '<div data-accounts-sort-preview>'+displayAccounts.map((a,i)=>listRow(a,true,i,displayAccounts.length)).join("")+'</div>')+
-          backLink("Done","完成","accounts")+
-          note("Reorder preview only. No account order is saved.","仅预览排序效果，不会保存账户顺序。");
+          backLink("Done","完成","accounts");
         break;
       }
       case "account-details": {
@@ -337,10 +328,7 @@
                 example:"For example: english",exampleZh:"例如：english"}
             ]))+
           errorPreview("account-import-phrase")+
-          note("Never enter a real recovery phrase in this web preview.",
-            "请勿在网页预览中输入真实恢复短语。")+
-          actionLink("Import account","导入账户","accounts",{preview:"phrase"})+
-          errorLink("account-import-phrase");
+          actionLink("Import account","导入账户","accounts",{preview:"phrase"});
         break;
       }
       case "account-import-secret": {
@@ -351,10 +339,7 @@
               example:"Native app only",exampleZh:"仅原生 App"}
           ]))+
           errorPreview("account-import-secret")+
-          note("Never enter a real Stellar secret key in this web preview.",
-            "请勿在网页预览中输入真实 Stellar 私钥。")+
-          actionLink("Import account","导入账户","accounts",{preview:"secret"})+
-          errorLink("account-import-secret");
+          actionLink("Import account","导入账户","accounts",{preview:"secret"});
         break;
       }
       case "account-hd": {
@@ -368,7 +353,7 @@
           pair("SEP-5 path","SEP-5 路径","m/44'/148'/1'"))+
           note("The native app requires an eligible backed-up mnemonic source.",
             "原生 App 需要符合条件且已备份的助记词来源。")+
-          actionLink("Preview derived account","预览派生账户","accounts",{preview:"hd"});
+          actionLink("Derive account","派生账户","accounts",{preview:"hd"});
         break;
       }
       case "account-watch-only": {
@@ -380,8 +365,7 @@
           errorPreview("account-watch-only")+
           note("Watch-only accounts can view activity but cannot sign transactions.",
             "只读账户可以查看资产与记录，但无法签名交易。")+
-          actionLink("Add watch-only account","添加只读账户","accounts",{preview:"watch"})+
-          errorLink("account-watch-only");
+          actionLink("Add watch-only account","添加只读账户","accounts",{preview:"watch"});
         break;
       }
       case "account-recovery": {
@@ -392,10 +376,7 @@
           esc(tr("A native wallet requires re-authentication before displaying recovery material.",
             "原生钱包必须重新认证，才能展示恢复材料。"))+'</div>'+
           '<div class="settings-detail-field"><label>'+esc(tr("Current app passphrase","当前应用口令"))+
-          '</label><input type="password" disabled aria-disabled="true" placeholder="'+
-          esc(tr("Native app only","仅原生 App"))+'"></div></div>')+
-          note("No phrase, key or passphrase is requested or displayed in this preview.",
-            "网页预览不会请求或显示助记词、私钥和口令。");
+          '</label><input type="password" disabled aria-disabled="true"></div></div>');
         break;
       }
     }
@@ -446,8 +427,7 @@
   };
   const sheetButtons = () => '<div class="settings-detail-dialog-actions">'+
     '<button type="button" data-dialog-close class="secondary">'+esc(tr("Cancel","取消"))+'</button>'+
-    '<button type="button" data-dialog-preview>'+esc(tr("Preview confirmation","预览确认"))+'</button></div>'+
-    '<button type="button" class="accounts-preview-error" data-dialog-error>'+esc(tr("Preview error state","查看错误状态"))+'</button>';
+    '<button type="button" data-dialog-preview>'+esc(tr("Confirm","确认"))+'</button></div>';
   content.addEventListener("click",event=>{
     if(page==="account-backup-verify"){
       const choice=event.target.closest("[data-verify-word]");
@@ -507,8 +487,7 @@
     const key=control.dataset.accountAction;
     if(key==="copy"){
       openSheet("Copy address","复制地址",
-        '<p class="accounts-sheet-section">'+esc(tr("Public addresses can be copied in the native app. This UI preview does not access the clipboard.",
-          "原生 App 可复制公开地址。本网页预览不会访问剪贴板。"))+'</p>'+
+        '<p class="accounts-sheet-section">'+esc(account.address)+'</p>'+
         '<button type="button" class="settings-detail-cta is-muted" data-dialog-close>'+
         esc(tr("Close","关闭"))+'</button>',control);return;
     }
@@ -538,8 +517,8 @@
     if(event.target.closest("[data-dialog-error]")){
       sheetBody.innerHTML='<div class="accounts-flow-alert" role="alert"><b>'+
         esc(tr("Unable to save changes","无法保存更改"))+'</b>'+
-        esc(tr("Original account information is retained. This is a sample error state.",
-          "原账户信息保持不变。这只是一个示例错误状态。"))+'</div>'+
+        esc(tr("Original account information is retained.",
+          "原账户信息保持不变。"))+'</div>'+
         '<div class="settings-detail-dialog-actions"><button type="button" class="secondary" data-dialog-close>'+
         esc(tr("Close","关闭"))+'</button><button type="button" data-dialog-retry>'+
         esc(tr("Retry","重试"))+'</button></div>';
@@ -553,9 +532,8 @@
     }
     if(event.target.closest("[data-dialog-preview]")){
       sheetBody.innerHTML='<div class="accounts-flow-alert"><b>'+
-        esc(tr("Preview only","仅界面预览"))+'</b>'+
-        esc(tr("No account information was changed. An actual operation would show a result or an error here.",
-          "未修改任何账户信息。真实操作将在此展示结果或错误状态。"))+'</div>'+
+        esc(tr("Action closed","操作已关闭"))+'</b>'+
+        esc(tr("Account information remains unchanged.","账户信息保持不变。"))+'</div>'+
         '<button type="button" class="settings-detail-cta is-muted" data-dialog-close>'+
         esc(tr("Close","关闭"))+'</button>';
       sheetBody.querySelector("button")?.focus();
