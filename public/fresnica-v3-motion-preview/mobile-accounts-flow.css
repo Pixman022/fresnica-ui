@@ -115,6 +115,30 @@
 .home11-phone.accounts-flow-phone .accounts-created-copy svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .home11-phone.accounts-flow-phone .accounts-created-copy:focus-visible{outline:2px solid var(--native-primary);outline-offset:-2px}
 .home11-phone.accounts-flow-phone .accounts-created-address{display:block;max-width:100%;color:var(--native-content-primary);font:500 11px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:0;overflow-wrap:anywhere;word-break:break-all;white-space:normal;user-select:text}
+/* Setup security choice: passphrase is always required; biometrics are an unlock preference. */
+.home11-phone.accounts-flow-phone .accounts-security-options{padding:3px 0}
+.home11-phone.accounts-flow-phone .accounts-security-choice{display:flex;align-items:center;gap:10px;min-height:74px;padding:12px 13px;border-bottom:1px solid var(--native-separator);cursor:pointer}
+.home11-phone.accounts-flow-phone .accounts-security-choice:last-child{border-bottom:0}
+.home11-phone.accounts-flow-phone .accounts-security-choice:has(input:checked){background:var(--native-background)}
+.home11-phone.accounts-flow-phone .accounts-security-choice input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--native-primary);cursor:pointer}
+.home11-phone.accounts-flow-phone .accounts-security-choice-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:var(--native-surface);color:var(--native-primary)}
+.home11-phone.accounts-flow-phone .accounts-security-choice-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home11-phone.accounts-flow-phone .accounts-security-choice-copy{display:flex;flex-direction:column;flex:1;min-width:0;gap:4px}
+.home11-phone.accounts-flow-phone .accounts-security-choice-copy b{font-size:12px;font-weight:650;color:var(--native-content-primary)}
+.home11-phone.accounts-flow-phone .accounts-security-choice-copy small{font-size:10.5px;line-height:1.45;color:var(--native-content-secondary)}
+.home11-phone.accounts-flow-phone .accounts-security-form{padding:12px 13px 14px}
+.home11-phone.accounts-flow-phone .accounts-security-form .settings-detail-field{margin:0}
+.home11-phone.accounts-flow-phone .accounts-security-form .settings-detail-field+.settings-detail-field{margin-top:13px}
+.home11-phone.accounts-flow-phone .accounts-passphrase-hint{margin:11px 1px 3px;color:var(--native-content-secondary);font-size:10.5px;line-height:1.5}
+.home11-phone.accounts-flow-phone .accounts-short-risk{display:flex;align-items:center;gap:9px;margin:10px 0;padding:3px 1px;min-height:35px;font-size:11px;line-height:1.45;cursor:pointer}
+.home11-phone.accounts-flow-phone .accounts-short-risk[hidden],.home11-phone.accounts-flow-phone .accounts-passphrase-error[hidden]{display:none}
+.home11-phone.accounts-flow-phone .accounts-short-risk input{width:17px;height:17px;margin:0;accent-color:var(--native-primary);flex:none}
+.home11-phone.accounts-flow-phone .accounts-passphrase-error{margin:7px 0;color:#b14a3f;font-size:11px;line-height:1.5}
+.home11-phone.accounts-flow-phone [data-security-next]:disabled,.home11-phone.accounts-flow-phone [data-account-name-next]:disabled{opacity:.45;cursor:not-allowed}
+.home11-phone.accounts-flow-phone .accounts-congratulations{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:365px;padding:34px 8px 18px;text-align:center}
+.home11-phone.accounts-flow-phone .accounts-congratulations h2{margin:6px 0 0;color:var(--native-content-primary);font-size:23px;font-weight:750}
+.home11-phone.accounts-flow-phone .accounts-congratulations p{margin:0;color:var(--native-content-secondary);font-size:12px;line-height:1.6}
+.home11-phone.accounts-flow-phone .accounts-congratulations strong{max-width:100%;overflow-wrap:anywhere;color:var(--native-content-primary);font-size:14px;font-weight:650}
 .home11-phone.accounts-flow-phone .accounts-preview-created-name{margin:5px 0;font-weight:600;color:var(--native-content-primary);overflow-wrap:anywhere}
 .home11-phone.accounts-flow-phone .accounts-sheet-section{margin:12px 0 6px;color:var(--native-content-secondary);font-size:11px;line-height:1.55}
 .home11-phone.accounts-flow-phone .accounts-flow-alert{padding:11px 12px;border-radius:11px;background:var(--native-background);color:var(--native-content-secondary);font-size:11px;line-height:1.5}
