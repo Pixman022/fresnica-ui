@@ -515,14 +515,74 @@ async function test(name, fn) {
         assert(e.doc.querySelector('[role="alert"]'));
         assert.equal(e.S.accounts().length, 2);
         e.close();
+        for (const hidden of [false, true]) {
+            e = env('account-watch-only', { query: 'context=add' });
+            const accounts = e.S.accounts();
+            const duplicate = accounts[1];
+            e.S.saveAccounts(accounts.map((a) => (a.id === duplicate.id ? { ...a, hidden } : a)));
+            const stored = JSON.stringify(e.S.accounts());
+            const active = e.S.activeAccount().id;
+            const backHref = e.doc.querySelector('.secondary-back').getAttribute('href');
+            const addressDraft = '  ' + duplicate.address.toLowerCase() + '  ';
+            e.input('#account-label', 'Kept duplicate draft');
+            e.input('#account-address', addressDraft);
+            e.click('[data-account-action="submit"]');
+            await wait();
+            assert.equal(e.doc.querySelector('[role="alert"]')?.textContent, e.w.FresnicaI18n.t('accounts.add.error'));
+            assert.equal(JSON.stringify(e.S.accounts()), stored);
+            assert.equal(e.S.activeAccount().id, active);
+            assert.equal(e.navigation.length, 0);
+            assert.equal(e.doc.querySelector('#account-label').value, 'Kept duplicate draft');
+            assert.equal(e.doc.querySelector('#account-address').value, addressDraft);
+            assert.equal(e.doc.querySelector('.secondary-back').getAttribute('href'), backHref);
+            assert(!e.doc.querySelector('.secondary-back').hidden);
+            assert(!e.doc.querySelector('[data-account-action="submit"]').disabled);
+            e.close();
+        }
         e = env('account-watch-only');
         const previous = e.S.activeAccount().id;
-        e.input('#account-address', e.w.FresnicaAccountUI.publicAddress(77));
+        const uniqueAddress = e.w.FresnicaAccountUI.publicAddress(77);
+        e.input('#account-label', 'New public watch account');
+        e.input('#account-address', '  ' + uniqueAddress.toLowerCase() + '  ');
         e.click('[data-account-action="submit"]');
         await wait();
+        assert.equal(e.S.accounts().length, 3);
+        assert.equal(e.S.accounts().at(-1).address, uniqueAddress);
+        assert.equal(e.S.accounts().at(-1).name, 'New public watch account');
+        assert.equal(e.S.accounts().at(-1).canSign, false);
         assert.equal(e.S.activeAccount().id, previous);
         assert.equal(e.navigation.at(-1).params.view, 'accounts');
         e.close();
+        for (const networkId of ['mainnet', 'testnet']) {
+            e = env('account-watch-only');
+            const contractAddress = 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM';
+            e.S.saveAccounts([
+                ...e.S.accounts(),
+                {
+                    id: 'contract-identity',
+                    name: 'Hidden contract',
+                    address: contractAddress,
+                    networkId,
+                    identityKind: 'contract',
+                    hidden: true,
+                    canSign: false,
+                },
+            ]);
+            const active = e.S.activeAccount().id;
+            e.input('#account-address', contractAddress);
+            e.click('[data-account-action="submit"]');
+            await wait();
+            assert.equal(e.S.accounts().length, networkId === 'mainnet' ? 3 : 4);
+            assert.equal(e.S.activeAccount().id, active);
+            if (networkId === 'mainnet') {
+                assert(e.doc.querySelector('[role="alert"]'));
+                assert.equal(e.navigation.length, 0);
+            } else {
+                assert.equal(e.S.accounts().at(-1).networkId, 'mainnet');
+                assert.equal(e.navigation.at(-1).params.view, 'accounts');
+            }
+            e.close();
+        }
     });
     await test('AS13/14 rename and pending-transaction errors preserve existing local records', async () => {
         let e = env('account-details', { query: 'account=demo-1&scenario=rename-error' });

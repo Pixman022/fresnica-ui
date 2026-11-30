@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-11-30T13:39:32.986724+00:00",
+    "generated_at": "2026-11-30T14:18:45.894907+00:00",
     "status": "root_reviewed_prepublication_evidence",
     "scope": "按已核验原生文档的原编号保留25条业务流；本轮为受控静态UI样例。",
     "authority": "artifacts/Fresnica_六小时页面完善执行计划_2026-11-30.md §12",
@@ -14,10 +14,10 @@
     "automated_sources": {
         "A": {
             "file": "execution/qa-A-results.json",
-            "sha256": "cbb545160dcb2496c97351b49969f2136329b0fb9e599135b92c04633482ff43",
+            "sha256": "183393b8fdb6cce9424aa7fbda60c2a778c39ebaee3410d62de66b9a276abfd9",
             "passed": 26,
             "total": 26,
-            "generated_at": "2026-11-30T13:14:13.775Z",
+            "generated_at": "2026-11-30T14:03:04.555Z",
             "checks": [
                 {
                     "id": "A01",
@@ -154,10 +154,10 @@
         },
         "B": {
             "file": "execution/wallet-dom-test-results.json",
-            "sha256": "9060249c18d6b21609a2a7fc31a0576c87a1fdd4decb754825e476c144354eec",
+            "sha256": "cd2745d903d48f03495a2d29f5e32d003871b493543fb33809a4cd9a3f79b2c0",
             "passed": 23,
             "total": 23,
-            "generated_at": "2026-11-30T13:33:23.689Z",
+            "generated_at": "2026-11-30T14:08:29.343Z",
             "checks": [
                 {
                     "id": "B01",
@@ -858,7 +858,7 @@
         },
         {
             "file": "execution/verification-deployment.json",
-            "sha256": "69d50b2135005444271a1432db81dbbdfceef5a4666d415410e34b4fdfded1df",
+            "sha256": "3aa8f0ff5650d4708550221e8e94d16e0e0c6cad5d636821cb1d436f5fefb9f3",
             "title": "旧内容保护与打包边界",
             "passed": 20,
             "total": 20,
@@ -2447,8 +2447,8 @@
     ],
     "cross_module_host_loading": {
         "file": "execution/cross-module-validation.json",
-        "sha256": "c5cdfadac953f7cea7f643d3f7a305579bf3a7ae01243f8074eb065dbc87b65c",
-        "method": "Read-only source/coverage comparison and jsdom with every actual host script; fresh local state per route. No real network or browser opened. All phone text is inspected for unresolved single/double-brace interpolation; I18n.t calls are traced for required versus supplied variables.",
+        "sha256": "b8f28b780a64fb8c45c7aa9ba7369817ad9fe2f168d2d8b0fb05338e00a54698",
+        "method": "Reused the existing jsdom runner to reload every current index URL with actual host script order and fresh local state after the account-query scope fix. This pass reruns host/resource/runtime/DOM/translation/interpolation checks only; prior query/native source review and targeted three-locale Claimable interaction conclusions are retained, not rerun. No real network or browser opened by this scan.",
         "counts": {
             "coverage_ids": 107,
             "unique_coverage_ids": 107,
@@ -2467,7 +2467,8 @@
             "nativeKeyLeaks": 0,
             "missing_coverage_ids": [],
             "unexpected_coverage_ids": [],
-            "duplicate_coverage_ids": []
+            "duplicate_coverage_ids": [],
+            "stale_index_entries": []
         },
         "findings": [
             {

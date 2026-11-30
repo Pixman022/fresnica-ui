@@ -1,7 +1,7 @@
 {
-    "timestamp": "2026-11-30T13:19:01.384299+00:00",
+    "timestamp": "2026-11-30T14:17:51.354902+00:00",
     "scope": "107 个原生可达核查单元及生成页面索引的真实主入口与示例 URL；W51/AS26 排除。",
-    "method": "Read-only source/coverage comparison and jsdom with every actual host script; fresh local state per route. No real network or browser opened. All phone text is inspected for unresolved single/double-brace interpolation; I18n.t calls are traced for required versus supplied variables.",
+    "method": "Reused the existing jsdom runner to reload every current index URL with actual host script order and fresh local state after the account-query scope fix. This pass reruns host/resource/runtime/DOM/translation/interpolation checks only; prior query/native source review and targeted three-locale Claimable interaction conclusions are retained, not rerun. No real network or browser opened by this scan.",
     "coverage_sources": [
         "coverage-A.json",
         "coverage-B.json",
@@ -28,7 +28,8 @@
         "nativeKeyLeaks": 0,
         "missing_coverage_ids": [],
         "unexpected_coverage_ids": [],
-        "duplicate_coverage_ids": []
+        "duplicate_coverage_ids": [],
+        "stale_index_entries": []
     },
     "query_support_review": {
         "result": "所有列出的 view/category/entry/tab/request/operation/platform 均对应实际处理分支；未发现虚构的 review/result route 参数。",
@@ -44,7 +45,11 @@
             "DS15 connected-revoke-failed 须已有 Always allow 持久授权，索引已显示前置条件。",
             "DS09–DS14 请求在需要时先完成账号连接，索引已显示前置条件。",
             "review/result/授权弹层由父页面操作进入，不把状态标签自动拼成无效 scenario URL。"
-        ]
+        ],
+        "provenance": {
+            "reviewed_at": "2026-11-30T13:19:01.384299+00:00",
+            "rerun_in_this_pass": false
+        }
     },
     "automatic_navigation_review": [
         {
@@ -59,7 +64,8 @@
                     }
                 }
             ],
-            "assessment": "预期：首次使用先进入网络确认。"
+            "assessment": "预期：首次使用先进入网络确认。",
+            "matches_prior_review": true
         },
         {
             "ids": ["RT01"],
@@ -72,7 +78,8 @@
                     }
                 }
             ],
-            "assessment": "预期：锁定优先进入 Lock。"
+            "assessment": "预期：锁定优先进入 Lock。",
+            "matches_prior_review": true
         },
         {
             "ids": ["RT01"],
@@ -88,7 +95,8 @@
                     }
                 }
             ],
-            "assessment": "预期：待备份优先进入 Resume Backup。"
+            "assessment": "预期：待备份优先进入 Resume Backup。",
+            "matches_prior_review": true
         },
         {
             "ids": ["RT02"],
@@ -101,7 +109,8 @@
                     }
                 }
             ],
-            "assessment": "预期：当前网络没有可见账户，首次落 Settings。"
+            "assessment": "预期：当前网络没有可见账户，首次落 Settings。",
+            "matches_prior_review": true
         },
         {
             "ids": ["DS04"],
@@ -114,7 +123,8 @@
                     }
                 }
             ],
-            "assessment": "预期：FEX 快捷入口打开固定公开网址的内部浏览器。"
+            "assessment": "预期：FEX 快捷入口打开固定公开网址的内部浏览器。",
+            "matches_prior_review": true
         },
         {
             "ids": ["DS24"],
@@ -130,7 +140,8 @@
                     }
                 }
             ],
-            "assessment": "预期：待备份优先进入 Resume Backup。最终索引已明确 SessionGate 优先级，不声称在节点页显示 pending-backup 操作错误。"
+            "assessment": "预期：待备份优先进入 Resume Backup。最终索引已明确 SessionGate 优先级，不声称在节点页显示 pending-backup 操作错误。",
+            "matches_prior_review": true
         }
     ],
     "findings": [
@@ -206,14 +217,15 @@
         "这是全量路由和脚本集成检查，不替代浏览器视觉验收。",
         "初始渲染并不等于每条示例所有提交分支完成；报告结合对应域行为套件与源码分支核查。",
         "DS27/DS15 等明确需要前置状态，未将其默认空态误判为失败。",
-        "外部公开链接的受理与链上数据可用性不在该受控 UI 审计范围内。"
+        "外部公开链接的受理与链上数据可用性不在该受控 UI 审计范围内。",
+        "本轮仅重新执行宿主加载集成扫描；query/native 静态比对和锁定 XLM 三语交互保留上轮结论。账户查看不切默认的行为由独立 B 回归及主控 CUA 验证，不能从 fresh-state 初始加载扫描单独推出。"
     ],
     "b_scope_freeze": {
         "business_files_frozen": true,
         "wallet_dom_tests_passed": 23,
         "wallet_dom_tests_total": 23,
-        "eslint": "6 B JS modules + ESM test passed before freeze",
-        "full_ci": "root 正在运行，独立报告不宣称其结果。"
+        "eslint": "历史六个 B 模块及 ESM 检查已通过；此次 helper 修复涉及的两个代码文件另经 ESLint 通过，本轮 scanner 不重复 lint。",
+        "full_ci": "主控消息报告本轮 npm run ci 已完成，exit 0；本次宿主 scanner 未执行全仓 CI，该结果独立归属主控。"
     },
     "routes": [
         {
@@ -4721,7 +4733,7 @@
         }
     ],
     "interpolation_validation": {
-        "scope": "每条 URL 的完整 .home11-phone textContent（不是 2500 字符摘要），并记录每个实际 t(name,vars) 调用；初始索引语言按链接，XLM 详情另补三种语言。",
+        "scope": "本轮再次检查每条 URL 的完整 .home11-phone textContent（不是 2500 字符摘要）及实际 t(name,vars) 调用；此前 XLM 详情三语交互单独保留，不声称此次重跑。",
         "unresolved_interpolation_routes": [],
         "missing_variable_routes": [],
         "single_brace_native_keys": {
@@ -4770,7 +4782,50 @@
             }
         ],
         "shared_i18n_sha256": "7da6ad5adcacfced03f1df10dd917c87a558fbd62f52486ed1a0abe0995a112c",
-        "index_sha256": "5e51ade2ccfe648dc5c69de99baabd784b54e5ce28d3b3eef6267f760115ddba"
+        "index_sha256": "0d3757ab635cf47a2ffd016e9dc207f27f393f00987955c2d74ab4ab9a1261e7",
+        "targeted_details_provenance": {
+            "reviewed_at": "2026-11-30T13:19:01.384299+00:00",
+            "rerun_in_this_pass": false
+        }
     },
-    "final_outcome": "三项真实收尾问题均已处理；适用编号与当前生成索引一致，未遗留本次检查范围内的阻断。B 业务文件保持冻结。"
+    "final_outcome": "共享 helper 修复后的本轮 342 URL 宿主加载复跑通过：107 编号/300 示例一致，运行、资源、DOM ID、文案键与插值错误均为 0，6 条自动导航与原审查一致。原三项关闭记录及 query/native 结论保留；本轮不宣称重新手测所有状态。主控独立报告全仓 CI exit 0。",
+    "prior_validation_timestamp": "2026-11-30T13:19:01.384299+00:00",
+    "revalidation": {
+        "timestamp": "2026-11-30T14:17:51.354902+00:00",
+        "trigger": "共享 wallet helper 的 account 查询参数已限制到钱包目的宿主；账户管理/详情/恢复只定位查看对象，不再隐式切换当前钱包。",
+        "runner": "/workspace/scratch/684f3a09c283/implementation/qa-final/audit-cross-module.mjs",
+        "original_runner": "/tmp/audit-cross-module.mjs",
+        "runner_change": "仅将原始 JSON 输出路径改到 qa-final；扫描方法与此前相同。",
+        "command": "node /workspace/scratch/684f3a09c283/implementation/qa-final/audit-cross-module.mjs",
+        "raw_result": "cross-module-interpolation-runtime.json",
+        "repository_head_at_scan": "24b7b1f4441cc0b8a5c0f91e2fd3863a0a1e678f",
+        "tested_state": "当前工作树（含尚待主控合并提交的修复）；下面 SHA-256 标识实际检查文件，不把 HEAD 当作这些未提交变更的完整标识。",
+        "working_tree_sha256": {
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js": "272e9ee38d693edd668201aec09e153c018cb2caf2d8128695a4adb6488caa2d",
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js": "d7b5f192cc40aa39f1e76c4c479a44ec896346f4f824648c3b2117c13916cae0",
+            "public/fresnica-flow-preview-20261130/mobile-flow-index.js": "0d3757ab635cf47a2ffd016e9dc207f27f393f00987955c2d74ab4ab9a1261e7",
+            "public/fresnica-flow-preview-20261130/mobile-flow-i18n.js": "7da6ad5adcacfced03f1df10dd917c87a558fbd62f52486ed1a0abe0995a112c",
+            "execution/wallet-dom-test-results.json": "cd2745d903d48f03495a2d29f5e32d003871b493543fb33809a4cd9a3f79b2c0"
+        },
+        "rerun_checks": [
+            "107 个覆盖编号完整性/唯一性",
+            "107 索引条目、300 示例与六份 coverage 一致性",
+            "342 个去重 URL 的真实 HTML/script 顺序加载",
+            "运行异常、相对 href/src、重复 DOM ID、意外 fetch",
+            "完整 phone 文本的原生键泄漏及单/双括号残留",
+            "实际 t(name,vars) 调用的必需参数",
+            "6 条自动导航与原已核验目标逐一一致"
+        ],
+        "retained_prior_checks": {
+            "timestamp": "2026-11-30T13:19:01.384299+00:00",
+            "query_and_native_source_review": "保留 query_support_review、原生范围及前置条件核查结论；本轮没有重新逐项阅读原生源码或所有参数分支。",
+            "targeted_claimable_interactions": "保留此前锁定 XLM 详情 en/zh/zh-TW 的交互结果；本轮只重扫索引入口初始渲染，不重跑该三语交互。",
+            "closed_findings": "XM01–XM03 保留原修复记录；本轮索引和插值检查仍全部通过。"
+        },
+        "separate_behavior_evidence": {
+            "wallet_suite": "原 23 组已在共享 helper 修复时先红后绿；实际宿主脚本顺序覆盖四个管理/恢复 view 保持 active/revision，Send/Manage/Home 显式 account 仍生效。此次 342 URL scanner 没有重跑该行为套件。",
+            "root_browser_report": "主控消息确认：查看账户详情和恢复材料不再改变 SuperWallet；显式 Manage 正确切到目标只读账户；真实选择器选回 SuperWallet 后签名按钮启用。此处为主控直接浏览器观察的转述，不计作本 scanner 的交互测试。"
+        },
+        "boundary": "逐 URL fresh local state 初始加载不会证明非当前账户查看的跨标签状态不变；这由上述专门行为回归和主控 CUA 证据负责。未新增人工或响应式验收样本。"
+    }
 }

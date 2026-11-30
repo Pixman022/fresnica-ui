@@ -38,7 +38,9 @@ node scripts/verify-flow-deployment.mjs --source-sha "$SOURCE_SHA" --require-cle
 
 `SOURCE_SHA` 必须为当前 checkout 的完整 40 位 SHA；`--require-clean` 检查新版目录、scripts、deployment、工作流及模板不存在未提交修改。本地当前未提交实现会明确记录 `dirtySource: true`，不可冒称是已提交可发布版本。测试生成的 execution JSON 报告不属于发布源码污染。
 
-`--publisher` 使用 Actions 的 `GITHUB_TOKEN` 只读查询 GitHub：校验最新 main 仍等于本次源 SHA；校验旧 V3 分支的 `.github/workflows/pages.yml` 与本仓库 `execution/workflows/pages-v3-validation.yml` **字节完全一致**；逐一检查旧分支 Pages 的 requested、waiting、pending、queued、in_progress 运行数均为零。API 错误及权限不足会失败，不会默认为已退休。
+`--publisher` 使用 Actions 的 `GITHUB_TOKEN` 只读查询 GitHub：校验最新 main 仍等于本次源 SHA；校验旧 V3 分支的 `.github/workflows/pages.yml` 与本仓库 `execution/workflows/pages-v3-validation.yml` **字节完全一致**；逐一检查旧分支 Pages 的 requested、waiting、pending、queued、in_progress 查询均返回空的 `workflow_runs` 数组。每个状态的第一页只要包含实际运行记录就阻断，并输出 id、status、head_branch；缺失或非数组响应也阻断。`total_count` 不作为运行记录证据。API 错误及权限不足会失败，不会默认为已退休。
+
+2026-11-30 首次 main 自动 Pages run `46433813250` 在 publisher 检查处失败，未进入上传或部署。日志报告仍存在 in_progress 旧运行；后续只读的 repository-level 同分支、同状态查询返回 `total_count: 8` 与 `workflow_runs: []`，是汇总计数与实际记录不一致的旁证，并非原 workflow-level 请求响应的直接记录。因此本次最小修复以真实记录数组判断活跃运行，并保持全部五种状态、main 精确 SHA、V3 工作流原字节及旧文件保护条件。
 
 发布后执行：
 
@@ -79,7 +81,7 @@ main 发布 job 的最小用途明确：`contents: read` 用于 checkout 和读�
 
 `node execution/verify-c-flows.mjs`：37 组通过；包括独立口令、Memo 更新清空旧输入、按 origin/account/network 撤销、跨上下文失效、未知交易哈希保留、节点切换限制、语言回退、隐私同意和全部 C 条件状态。报告为 `execution/verification-C.json`。
 
-`node scripts/test-flow-deployment.mjs`：20 组，其中正常组合、版本入口 DOM 与主 publisher 正向条件通过；负向覆盖伪造 inventory 后修改旧内容、删除旧文件、超出唯一脚本追加白名单、新内容与源码不符、越界新增文件、符号链接、硬链接、脏来源、错误源 SHA、无标记目录、坏本地引用、旧 storage 键、损坏基线、过时 main、仍可发布的 V3 工作流、queued 和 waiting 旧任务。结果写 `execution/verification-deployment.json`。
+`node scripts/test-flow-deployment.mjs`：20 组，其中正常组合、版本入口 DOM 与主 publisher 正向条件通过；负向覆盖伪造 inventory 后修改旧内容、删除旧文件、超出唯一脚本追加白名单、新内容与源码不符、越界新增文件、符号链接、硬链接、脏来源、错误源 SHA、无标记目录、坏本地引用、旧 storage 键、损坏基线、过时 main、仍可发布的 V3 工作流和旧活跃任务。既有 publisher 组同时验证非零陈旧汇总配空数组可通过、零汇总配实际记录在五种活跃状态均阻断、缺失或错误数组类型必失败，组数仍为 20。结果写 `execution/verification-deployment.json`。
 
 上述 publisher API 分支通过本地受控响应验证；**没有宣称真实 GitHub 的 V3 publisher 已退休或新 main 已发布**。最终真实 `--publisher` 和 CDN 全文件验证应由实际发布 workflow 执行。main Pages 模板和 CI 均保留最终命令 `qa-root.mjs`、`qa-A.mjs`、`test-wallet-flows.mjs`、`verify-c-flows.mjs`，并执行索引、响应式审阅和发布保护测试。
 

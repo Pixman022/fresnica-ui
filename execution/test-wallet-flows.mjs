@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const base = path.join(__dirname, '../public/fresnica-flow-preview-20261130');
 const results = [];
 const sleep = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
-async function fixture(file, query = '', seeds = {}) {
+async function fixture(file, query = '', seeds = {}, { hostScripts = false } = {}) {
     const errors = [],
         navigations = [],
         externals = [];
@@ -39,18 +39,6 @@ async function fixture(file, query = '', seeds = {}) {
             errors.push(`${name}: ${error.stack}`);
         }
     };
-    for (const name of ['mobile-flow-i18n.js', 'mobile-preview-state.js', 'mobile-flow-core.js']) load(name);
-    const original = w.FresnicaFlow;
-    w.FresnicaFlow = {
-        ...original,
-        go: (file, params) => navigations.push({ file, params }),
-        home: () => navigations.push({ file: 'mobile-demo-1-1.html', params: {} }),
-        openExternal: async (url) => {
-            externals.push(url);
-            return !query.includes('external-open-failed');
-        },
-    };
-    for (const name of ['mobile-accounts-flow.js', 'mobile-contacts-flow.js', 'mobile-wallet-flow.js']) load(name);
     const modules = file.includes('mobile-send')
         ? ['mobile-send-flow.js']
         : file.includes('mobile-swap')
@@ -60,7 +48,33 @@ async function fixture(file, query = '', seeds = {}) {
             : file.includes('mobile-markets')
               ? ['mobile-markets-flow.js']
               : ['mobile-home-features.js', 'mobile-markets-flow.js'];
-    modules.forEach(load);
+    const scripts = hostScripts
+        ? [...w.document.querySelectorAll('script[src]')].map(
+              (node) => node.getAttribute('src').replace(/^\.\//, '').split(/[?#]/)[0]
+          )
+        : [
+              'mobile-flow-i18n.js',
+              'mobile-preview-state.js',
+              'mobile-flow-core.js',
+              'mobile-accounts-flow.js',
+              'mobile-contacts-flow.js',
+              'mobile-wallet-flow.js',
+              ...modules,
+          ];
+    for (const name of scripts) {
+        load(name);
+        if (name === 'mobile-flow-core.js') {
+            w.FresnicaFlow = {
+                ...w.FresnicaFlow,
+                go: (file, params) => navigations.push({ file, params }),
+                home: () => navigations.push({ file: 'mobile-demo-1-1.html', params: {} }),
+                openExternal: async (url) => {
+                    externals.push(url);
+                    return !query.includes('external-open-failed');
+                },
+            };
+        }
+    }
     await sleep();
     const q = (selector) => w.document.querySelector(selector);
     const click = (selector) => {
@@ -176,7 +190,41 @@ async function test(name, run) {
     await test('Send read-only gate and account context invalidation', async () => {
         const readonly = await fixture('mobile-send.html', '?scenario=readonly');
         assert(!readonly.q('#wallet-send-amount'));
+        const accounts = readonly.w.FresnicaPreviewState.accounts().map((a) =>
+            a.id === 'demo-2' ? { ...a, type: 'watch-only', canSign: false, recoveryKind: null } : a
+        );
         readonly.clean();
+        for (const view of ['accounts', 'account-details', 'recovery', 'account-recovery']) {
+            const management = await fixture(
+                'mobile-settings-detail.html',
+                `?view=${view}&account=demo-2`,
+                { accounts, 'active-account': 'demo-1', session: { revision: 7 } },
+                { hostScripts: true }
+            );
+            try {
+                assert(management.w.FresnicaAccountsFlowActive || management.w.FresnicaSecurityFlowActive);
+                assert.equal(management.w.FresnicaPreviewState.activeAccount().id, 'demo-1', view);
+                assert.equal(management.w.FresnicaPreviewState.session().revision, 7, view);
+                assert.equal(management.w.FresnicaWallet.capabilities().canSign, true, view);
+            } finally {
+                management.clean();
+            }
+        }
+        for (const file of ['mobile-send.html', 'mobile-manage-assets.html', 'mobile-demo-1-1.html']) {
+            const destination = await fixture(
+                file,
+                '?account=demo-2',
+                { 'active-account': 'demo-1' },
+                { hostScripts: true }
+            );
+            try {
+                assert.equal(destination.w.FresnicaPreviewState.activeAccount().id, 'demo-2', file);
+                assert.equal(destination.w.FresnicaWallet.account().id, 'demo-2', file);
+                assert.equal(destination.w.FresnicaWallet.capabilities().canSign, true, file);
+            } finally {
+                destination.clean();
+            }
+        }
         const f = await fixture('mobile-send.html');
         f.input('#wallet-send-amount', '1');
         f.action('to-recipient');

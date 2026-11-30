@@ -207,31 +207,45 @@ try {
     const realFetch = globalThis.fetch;
     const currentSha = JSON.parse(fs.readFileSync(path.join(output, MANIFEST_PATH), 'utf8')).sourceSha;
     const retiredWorkflow = fs.readFileSync(path.join(REPO_ROOT, 'execution/workflows/pages-v3-validation.yml'));
-    async function publisherTest(name, responseFor, expectedFailure) {
-        globalThis.fetch = async (url) => {
-            const route = new URL(url);
-            const special = responseFor(route);
-            const body =
-                special ??
-                (route.pathname.endsWith('/git/ref/heads/main')
-                    ? { object: { sha: currentSha } }
-                    : route.pathname.includes('/contents/')
-                      ? { encoding: 'base64', content: retiredWorkflow.toString('base64') }
-                      : { total_count: 0, workflow_runs: [] });
-            return { ok: true, status: 200, json: async () => body };
-        };
-        try {
-            const operation = verifyPublisher({ sourceSha: currentSha, token: 'local-test-placeholder' });
-            if (expectedFailure) await nodeAssert.rejects(operation, expectedFailure);
-            else nodeAssert.equal((await operation).solePublisher, 'main');
-            results.push({ name, passed: true });
-        } finally {
-            globalThis.fetch = realFetch;
+    async function publisherTest(name, responseFor, expectedFailure, additionalChecks = []) {
+        for (const scenario of [{ responseFor, expectedFailure }, ...additionalChecks]) {
+            globalThis.fetch = async (url) => {
+                const route = new URL(url);
+                const special = scenario.responseFor(route);
+                const body =
+                    special ??
+                    (route.pathname.endsWith('/git/ref/heads/main')
+                        ? { object: { sha: currentSha } }
+                        : route.pathname.includes('/contents/')
+                          ? { encoding: 'base64', content: retiredWorkflow.toString('base64') }
+                          : { total_count: 0, workflow_runs: [] });
+                return { ok: true, status: 200, json: async () => body };
+            };
+            try {
+                const operation = verifyPublisher({ sourceSha: currentSha, token: 'local-test-placeholder' });
+                if (scenario.expectedFailure) await nodeAssert.rejects(operation, scenario.expectedFailure);
+                else nodeAssert.equal((await operation).solePublisher, 'main');
+            } finally {
+                globalThis.fetch = realFetch;
+            }
         }
+        results.push({ name, passed: true });
     }
     await publisherTest(
-        'Live publisher guard accepts only latest main with the exact retired V3 workflow and no active runs',
-        () => undefined
+        'Live publisher guard validates run arrays and accepts latest main with the retired V3 workflow and no actual runs',
+        () => undefined,
+        undefined,
+        [
+            {
+                responseFor: (url) =>
+                    url.searchParams.has('status') ? { total_count: 8, workflow_runs: [] } : undefined,
+            },
+            ...[undefined, null, {}, 'invalid'].map((workflowRuns) => ({
+                responseFor: (url) =>
+                    url.searchParams.has('status') ? { total_count: 0, workflow_runs: workflowRuns } : undefined,
+                expectedFailure: /workflow_runs must be an array/,
+            })),
+        ]
     );
     await publisherTest(
         'An obsolete main run cannot pass the publisher guard',
@@ -247,10 +261,22 @@ try {
         /has not installed/
     );
     await publisherTest(
-        'An old queued V3 run blocks publishing even after its workflow is replaced',
+        'Actual old V3 runs block every active status even when total_count is zero',
         (url) =>
             url.searchParams.get('status') === 'queued' ? { total_count: 1, workflow_runs: [{ id: 1 }] } : undefined,
-        /still has queued runs/
+        /still has queued runs/,
+        ['requested', 'waiting', 'pending', 'queued', 'in_progress'].map((status) => ({
+            responseFor: (url) =>
+                url.searchParams.get('status') === status
+                    ? {
+                          total_count: 0,
+                          workflow_runs: [{ id: 7, status, head_branch: 'old-v3-fixture' }],
+                      }
+                    : undefined,
+            expectedFailure: new RegExp(
+                `still has ${status} runs.*"id":7.*"status":"${status}".*"head_branch":"old-v3-fixture"`
+            ),
+        }))
     );
     await publisherTest(
         'An old V3 run awaiting environment review also blocks publishing',

@@ -1085,6 +1085,11 @@
             updateReadiness();
             return;
         }
+        if (watch && S.accounts().some((a) => a.networkId === S.network() && a.address === address)) {
+            showError(t('accounts.add.error'));
+            updateReadiness();
+            return;
+        }
         const record = sampleAccount(
             create ? 'create' : watch ? 'watch-only' : phrase || derive ? 'mnemonic' : 'secret',
             name,
