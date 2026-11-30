@@ -172,15 +172,16 @@
           '<div class="accounts-hero-heading"><div class="accounts-hero-name-row"><h2>'+esc(account.name)+'</h2>'+
           '<button type="button" class="accounts-rename-button" data-account-action="rename" '+
           'aria-label="'+esc(tr("Rename account","修改账户名称"))+'" title="'+esc(tr("Rename account","修改账户名称"))+'">'+
-          icon(marks.pencil)+'</button></div>'+accessTag(account)+'</div></div>'+
+          icon(marks.pencil)+'</button></div>'+
+          '<div class="accounts-hero-address">'+
+            '<span class="accounts-hero-address-value" title="'+esc(displayAddress(account))+'">'+
+              esc(displayAddress(account))+'</span>'+
+            '<button type="button" class="accounts-copy-button" data-account-action="copy" '+
+              'aria-label="'+esc(tr("Copy address","复制地址"))+'" title="'+esc(tr("Copy address","复制地址"))+'" '+
+              (account.address==="—"?'disabled aria-disabled="true"':"")+'>'+
+              icon(marks.copy)+'</button></div>'+
+          accessTag(account)+'</div></div>'+
           section("MANAGE","管理",
-            '<div class="accounts-address-row">'+
-              '<span class="accounts-pair-label">'+esc(tr("Address","地址"))+'</span>'+
-              '<span class="accounts-address-value">'+esc(displayAddress(account))+'</span>'+
-              '<button type="button" class="accounts-copy-button" data-account-action="copy" '+
-                'aria-label="'+esc(tr("Copy address","复制地址"))+'" title="'+esc(tr("Copy address","复制地址"))+'" '+
-                (account.address==="—"?'disabled aria-disabled="true"':"")+'>'+
-                icon(marks.copy)+'</button></div>'+
             (account.type==="watch-only"?"":row("View keys","查看密钥","shield",
               linkFor("account-recovery",{account:account.id})))+
             '<div class="settings-detail-row accounts-visibility-row">'+
