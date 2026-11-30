@@ -1318,7 +1318,12 @@
             ],
             "suite_passed": 26,
             "suite_total": 26,
-            "runtime_errors": []
+            "runtime_errors": [],
+            "additional_assertions": [
+                "实际已存在公开地址（含hidden）按trim/uppercase canonical值阻止重复；不新增、不切当前账户、不离开表单，保留名称、地址和返回入口。",
+                "合法新公开地址仍可添加并回Accounts，保持原当前账户；Contract同网络重复阻止、另一网络相同Contract允许。",
+                "回归先在旧实现触发缺少Unable to add account.错误的失败，再由watch保存前身份检查修复；仍为原26个分组。"
+            ]
         },
         "copy_keys": [
             "accounts.add.watchOnly.title",
@@ -1338,9 +1343,16 @@
         "native_evidence": [
             "src/features/accounts/AddAccountScreen.tsx",
             "src/features/onboarding/runOnboardingProvisioning.ts",
-            "src/capabilities/account/provisionAccount.ts"
+            "src/capabilities/account/provisionAccount.ts",
+            "src/capabilities/account/createNetworkAccountRepository.ts",
+            "src/platform/persistence/memory/InMemoryAccountSignerRepository.ts",
+            "src/platform/persistence/realm/RealmAccountSignerRepository.ts",
+            "src/features/featureError.ts"
         ],
-        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+        "document_difference": [
+            "受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。",
+            "发布前A浏览器复查发现AS21可重复添加已存在地址；已补齐当前network+address身份保护（包含hidden，Classic使用当前网络投影），复用原生accounts.add.error投射文案，不再把该重复添加作为合法成功链。"
+        ]
     },
     {
         "audit_id": "AS22",

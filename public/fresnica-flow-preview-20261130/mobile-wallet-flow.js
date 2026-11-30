@@ -521,7 +521,12 @@
         return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address">${esc(address)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
     };
     const accountParam = query.get('account');
-    if (accountParam && S.accounts().some((item) => item.id === accountParam && !item.hidden))
+    // Management account parameters identify the viewed record, not the active wallet.
+    const walletDestination =
+        /\/mobile-(?:demo-1-1|asset-details|manage-assets|send|receive|request|swap|markets|activity|transaction-details)\.html$/.test(
+            location.pathname
+        );
+    if (walletDestination && accountParam && S.accounts().some((item) => item.id === accountParam && !item.hidden))
         S.setActiveAccount(accountParam);
     window.FresnicaWallet = Object.freeze({
         F,

@@ -2859,7 +2859,16 @@
         samplePassphrase: ['Sample App Passphrase', '样例 App 口令', '樣例 App 口令'],
         samplePhrase: ['Invalid BIP39 display labels', '无效 BIP39 展示标签', '無效 BIP39 展示標籤'],
         sampleSecret: ['Secret placeholder marker', '私钥占位标记', '私鑰佔位標記'],
-        sampleAddress: ['Public address sample', '公开地址样例', '公開地址樣例'],
+        sampleAddress: [
+            'Existing account address (duplicate-add check)',
+            '已有账户地址（重复添加校验）',
+            '已有帳戶地址（重複新增檢查）',
+        ],
+        sampleNewAddress: [
+            'New watch-only address (first addition)',
+            '新增只读账户地址（首次添加）',
+            '新增唯讀帳戶地址（首次新增）',
+        ],
     });
     const local = (en, zh, tw = zh) => (I.locale() === 'en' ? en : I.locale() === 'zh-TW' ? tw : zh);
     const esc = (value) =>

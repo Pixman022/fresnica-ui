@@ -50,8 +50,18 @@ export async function verifyPublisher({
             `actions/workflows/pages.yml/runs?branch=${encodeURIComponent(V3_BRANCH)}&status=${status}&per_page=100`
         );
         assert(
-            runs.total_count === 0,
-            `V3 Pages workflow still has ${status} runs; drain these before the main publisher runs`
+            Array.isArray(runs?.workflow_runs),
+            `Cannot inspect V3 Pages ${status} runs: workflow_runs must be an array`
+        );
+        assert(
+            runs.workflow_runs.length === 0,
+            `V3 Pages workflow still has ${status} runs; drain these before the main publisher runs: ${JSON.stringify(
+                runs.workflow_runs.map((run) => ({
+                    id: run?.id ?? null,
+                    status: run?.status ?? status,
+                    head_branch: run?.head_branch ?? null,
+                }))
+            )}`
         );
     }
     return { solePublisher: 'main', retiredWorkflowSha256: sha256(actual), sourceSha, v3ActiveRuns: 0 };

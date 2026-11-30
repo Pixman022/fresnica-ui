@@ -63,7 +63,7 @@
             "passed": true
         },
         {
-            "name": "Live publisher guard accepts only latest main with the exact retired V3 workflow and no active runs",
+            "name": "Live publisher guard validates run arrays and accepts latest main with the retired V3 workflow and no actual runs",
             "passed": true
         },
         {
@@ -75,7 +75,7 @@
             "passed": true
         },
         {
-            "name": "An old queued V3 run blocks publishing even after its workflow is replaced",
+            "name": "Actual old V3 runs block every active status even when total_count is zero",
             "passed": true
         },
         {
