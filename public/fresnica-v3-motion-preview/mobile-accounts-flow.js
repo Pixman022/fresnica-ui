@@ -2,11 +2,11 @@
    Never create/import/delete accounts or process recovery phrases or private keys. */
 (() => {
   const routes = new Set(["accounts","account-details","account-sort","add-account",
-    "account-create","account-import","account-import-full",
-    "account-import-phrase","account-import-secret",
-    "account-hd","account-watch-only","account-review","account-recovery"]);
+    "account-create","account-backup","account-backup-verify","account-backup-pending",
+    "account-import","account-import-full","account-import-phrase","account-import-secret",
+    "account-hd","account-watch-only","account-recovery"]);
   const query = new URLSearchParams(location.search);
-  const page = query.get("view");
+  const page = query.get("view")==="account-review" ? "accounts" : query.get("view");
   if (!routes.has(page)) return;
   window.FresnicaAccountsFlowActive = true;
   const phone = document.querySelector(".settings-detail-phone");
@@ -23,7 +23,9 @@
   const closeButton = phone.querySelector(".settings-detail-sheet-close");
   const fromHome = query.get("from")==="home";
   const selectedId = query.get("account") || "";
-  const rawMethod = query.get("method") || "create";
+  // Only a UI preview: this query chooses a mock credential state, never reads signer protection.
+  const needsNewProtection = query.get("protection")==="new";
+  const previewOutcome = query.get("preview") || "";
   const locale = () => {
     try {return localStorage.getItem("fresnica-gallery-language")==="zh" ? "zh" : "en";}
     catch(_){return "en";}
@@ -52,6 +54,9 @@
     accounts:["Accounts","账户"],"account-details":["Account details","账户详情"],
     "account-sort":["Reorder accounts","排列账户"],"add-account":["Add account","添加账户"],
     "account-create":["Create account","创建账户"],
+    "account-backup":["Back up recovery phrase","备份助记词"],
+    "account-backup-verify":["Verify recovery phrase","验证助记词"],
+    "account-backup-pending":["Finish recovery backup","完成助记词备份"],
     "account-import":["Import account","导入账户"],
     "account-import-full":["Full access","完全访问"],
     "account-import-phrase":["Import recovery phrase","导入助记词"],
@@ -60,13 +65,6 @@
     "account-watch-only":["Watch-only account","只读账户"],
     "account-review":["Review account","确认账户"],
     "account-recovery":["View keys","查看密钥"]
-  };
-  const methods = {
-    create:{view:"account-create",name:["Create account","创建账户"],detail:["New Stellar identity","创建 Stellar 账户"],icon:"plus"},
-    phrase:{view:"account-import-phrase",name:["Import recovery phrase","导入助记词"],detail:["Existing phrase","已有恢复短语"],icon:"phrase"},
-    secret:{view:"account-import-secret",name:["Import secret key","导入私钥"],detail:["Existing Stellar secret","已有 Stellar 私钥"],icon:"secret"},
-    hd:{view:"account-hd",name:["Derive HD account","HD 派生账户"],detail:["SEP-5 account index","SEP-5 账户索引"],icon:"hd"},
-    watch:{view:"account-watch-only",name:["Watch-only account","只读账户"],detail:["G / C public address","G / C 公开地址"],icon:"eye"}
   };
   const accounts = state.accounts();
   const account = accounts.find(a=>a.id===selectedId) || accounts.find(a=>!a.hidden) || accounts[0];
@@ -78,6 +76,7 @@
   const linkFor = (view,options={}) => {
     const args = new URLSearchParams({view});
     if (fromHome) args.set("from","home");
+    if (needsNewProtection) args.set("protection","new");
     for (const [key,value] of Object.entries(options)) if (value!==undefined && value!==null) args.set(key,String(value));
     return "./mobile-settings-detail.html?"+args.toString();
   };
@@ -120,10 +119,30 @@
     return '<a class="accounts-row" href="'+esc(linkFor("account-details",{account:a.id}))+'">'+
       avatar(a.type)+info+chevron+'</a>';
   };
-  const fields = (items) => '<div class="accounts-field-demo">'+items.map(item =>
-    '<div class="settings-detail-field"><label>'+esc(tr(item.en,item.zh))+'</label>'+
-    '<input type="text" disabled aria-disabled="true" autocomplete="off" placeholder="'+
-    esc(tr(item.example,item.exampleZh || item.example))+'"></div>').join("")+'</div>';
+  const fields = items => '<div class="accounts-field-demo">'+items.map(item => {
+    const example=esc(tr(item.example||"",item.exampleZh||item.example||""));
+    const control=item.multiline
+      ? '<textarea rows="3" disabled aria-disabled="true" autocomplete="off" spellcheck="false" placeholder="'+example+'"></textarea>'
+      : '<input type="'+(item.sensitive?"password":"text")+'" disabled aria-disabled="true" autocomplete="off" '+
+        (item.value===undefined?'placeholder="'+example+'"':'value="'+esc(item.value)+'"')+'>';
+    return '<div class="settings-detail-field"><label>'+esc(tr(item.en,item.zh))+'</label>'+control+'</div>';
+  }).join("")+'</div>';
+  const protectionFields = () => needsNewProtection
+    ? fields([
+        {en:"Set app passphrase",zh:"设置应用口令",sensitive:true,example:"Native app only",exampleZh:"仅原生 App"},
+        {en:"Confirm app passphrase",zh:"确认应用口令",sensitive:true,example:"Native app only",exampleZh:"仅原生 App"}
+      ])+note("The native app checks passphrase strength, matching confirmation and explicit acceptance of short-passphrase risk when applicable.",
+        "原生 App 会检查口令强度、确认一致性；必要时需明确接受短口令风险。")
+    : fields([{en:"Current app passphrase",zh:"当前应用口令",sensitive:true,
+        example:"Native app only",exampleZh:"仅原生 App"}]);
+  const errorPreview = view => query.get("error")==="invalid" ?
+    '<div class="accounts-flow-alert accounts-preview-failure" role="alert"><b>'+
+      esc(tr("Unable to add account","添加账户失败"))+'</b>'+
+      esc(tr("The native app reports the specific validation or protection error. Existing accounts remain unchanged.",
+        "原生 App 会显示具体输入或口令错误，现有账户保持不变。"))+'</div>'+
+      backLink("Retry","重试",view) : "";
+  const errorLink = view => '<a class="accounts-inline-link" href="'+esc(linkFor(view,{error:"invalid"}))+'">'+
+    esc(tr("Preview error state","预览错误状态"))+'</a>';
   const actionLink = (en,cn,target,extra={}) =>
     '<a class="settings-detail-cta" href="'+esc(linkFor(target,extra))+'">'+esc(tr(en,cn))+'</a>';
   const backLink = (en,cn,target,extra={}) =>
@@ -135,13 +154,12 @@
     if(page==="accounts") back.href="./mobile-settings.html";
     else if(page==="account-details"||page==="account-sort") back.href=currentLink;
     else if(page==="add-account") back.href=fromHome?"./mobile-demo-1-1.html":currentLink;
-    else if(page==="account-review") {
-      const prior=methods[rawMethod]?.view||"add-account";
-      back.href=linkFor(prior);
-    } else if(page==="account-recovery") back.href=linkFor("account-details",{account:account.id});
+    else if(page==="account-recovery") back.href=linkFor("account-details",{account:account.id});
     else if(page==="account-import-full"||page==="account-watch-only") back.href=linkFor("account-import");
     else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
+    else if(page==="account-backup-verify"||page==="account-backup-pending") back.href=linkFor("account-backup");
     else back.href=linkFor("add-account");
+    back.hidden=["account-backup","account-backup-verify","account-backup-pending"].includes(page);
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
     if(page==="accounts"){
@@ -162,6 +180,17 @@
           '<div class="settings-detail-empty">'+esc(tr("No accounts","暂无账户"))+'</div>')+
           (hidden.length?section("HIDDEN","已隐藏",hidden.map((a,i)=>listRow(a,false,i,hidden.length)).join("")):"")+
           actionLink("Add account","添加账户","add-account");
+        if(["created","phrase","secret","watch","hd"].includes(previewOutcome)) {
+          html='<div class="accounts-flow-alert accounts-preview-result" role="status"><b>'+
+            esc(tr("Flow preview complete","流程演示完成"))+'</b>'+
+            esc(tr(previewOutcome==="watch"
+              ? "In the native app the watch-only account is registered, then the account view is updated. No account was added in this preview."
+              : "In the native app the new account is registered and selected. No account was added in this preview.",
+              previewOutcome==="watch"
+              ? "原生 App 会添加只读账户并更新账户视图。本预览未新增账户。"
+              : "原生 App 会注册并选中新账户。本预览未新增账户。"))+
+            '</div>'+html;
+        }
         break;
       }
       case "account-sort": {
@@ -222,68 +251,113 @@
         break;
       }
       case "account-create": {
-        html=section("NEW ACCOUNT","新账户",fields([
-          {en:"Account name",zh:"账户名称",example:"My wallet",exampleZh:"我的钱包"}
-        ])+pair("Network","网络","Stellar Mainnet"))+
-          section("SECURITY","安全",
-            '<div class="accounts-flow-alert"><b>'+esc(tr("Protected by an app passphrase","使用应用口令保护"))+'</b>'+
-            esc(tr("Key creation and backup are performed only in the native app.",
-              "账户密钥创建及备份仅在原生 App 内进行。"))+'</div>')+
-          actionLink("Preview next step","预览下一步","account-review",{method:"create"});
+        html=section("CREATE ACCOUNT","创建账户",
+          fields([{en:"Account name (optional)",zh:"账户名称（选填）",
+            example:"My wallet",exampleZh:"我的钱包"}]))+
+          section("ACCOUNT PROTECTION","账户保护",protectionFields())+
+          errorPreview("account-create")+
+          note("The native app generates a new 12-word English recovery phrase at account index 0.",
+            "原生 App 将在账户索引 0 生成新的 12 词英文助记词。")+
+          actionLink("Preview create account","预览创建账户","account-backup")+
+          errorLink("account-create");
+        break;
+      }
+      case "account-backup": {
+        html=section("RECOVERY PHRASE","助记词备份",
+          '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase preview","助记词示例"))+'">'+
+            Array.from({length:12},(_,i)=>
+              '<span class="accounts-backup-word"><small>'+String(i+1)+'</small><b aria-label="'+
+                esc(tr("Hidden demo word","隐藏的示例单词"))+'">••••••</b></span>').join("")+
+          '</div>')+
+          note("The native app reveals the generated words for offline backup. This web preview never generates or displays a usable recovery phrase.",
+            "原生 App 会展示生成的助记词供离线备份。本网页不会生成或显示可用的助记词。")+
+          actionLink("Preview backup verification","预览备份验证","account-backup-verify");
+        break;
+      }
+      case "account-backup-verify": {
+        html=section("VERIFY BACKUP","验证备份",
+          '<div class="accounts-field-demo">'+[2,6,10].map(position=>
+            '<div class="settings-detail-field"><label>'+
+              esc(tr("Word #"+position,"第 "+position+" 个单词"))+'</label>'+
+              '<input type="text" disabled aria-disabled="true" autocomplete="off" placeholder="'+
+              esc(tr("Enter word in native app","在原生 App 中填写"))+'"></div>').join("")+
+          '</div>')+
+          note("The native app randomly selects 3 word positions and verifies the typed answers. The positions shown here are illustrative.",
+            "原生 App 会随机抽取 3 个位置，核对用户填写的单词；此处位置仅为展示。")+
+          backLink("View recovery phrase again","重新查看助记词","account-backup")+
+          actionLink("Preview verified backup","预览备份完成","accounts",{preview:"created"});
+        break;
+      }
+      case "account-backup-pending": {
+        html=section("RESUME BACKUP","恢复未完成的备份",
+          fields([{en:"App passphrase",zh:"应用口令",sensitive:true,
+            example:"Native app only",exampleZh:"仅原生 App"}]))+
+          note("If backup is interrupted, the native app re-authenticates before revealing the pending phrase and resuming verification.",
+            "备份中断后，原生 App 需重新验证应用口令，才能再次显示待备份助记词并继续核验。")+
+          actionLink("Preview reveal phrase","预览重新查看助记词","account-backup");
         break;
       }
       case "account-import-phrase": {
-        html=section("RECOVERY PHRASE","恢复短语",fields([
-          {en:"Recovery phrase",zh:"助记词",example:"Protected entry — native app only",exampleZh:"受保护输入 — 仅原生 App"},
-          {en:"Account name",zh:"账户名称",example:"Imported account",exampleZh:"导入账户"}
-        ]))+
-          note("Never enter a recovery phrase in this UI preview.","不要在网页预览中输入真实助记词。")+
-          actionLink("Preview next step","预览下一步","account-review",{method:"phrase"});
+        html=section("IMPORT RECOVERY PHRASE","导入助记词",
+          fields([
+            {en:"Account name (optional)",zh:"账户名称（选填）",example:"Imported account",exampleZh:"导入账户"},
+            {en:"Recovery phrase",zh:"助记词",example:"Native app only",exampleZh:"仅原生 App",multiline:true},
+            {en:"Mnemonic passphrase (optional)",zh:"助记词附加口令（选填）",
+              example:"Native app only",exampleZh:"仅原生 App",sensitive:true},
+            {en:"Account index",zh:"账户索引",value:"0"},
+            {en:"Mnemonic language (optional)",zh:"助记词语言（选填）",
+              example:"Leave blank for auto detection",exampleZh:"留空自动识别"}
+          ]))+
+          section("ACCOUNT PROTECTION","账户保护",protectionFields())+
+          errorPreview("account-import-phrase")+
+          note("The native app validates the phrase, index and passphrase, imports directly and selects the account. Never enter real recovery material here.",
+            "原生 App 会校验助记词、索引和口令，直接导入并选中新账户。不要在此输入真实恢复材料。")+
+          actionLink("Preview import account","预览导入账户","accounts",{preview:"phrase"})+
+          errorLink("account-import-phrase");
         break;
       }
       case "account-import-secret": {
-        html=section("SECRET KEY","私钥",fields([
-          {en:"Secret key",zh:"私钥",example:"Protected entry — native app only",exampleZh:"受保护输入 — 仅原生 App"},
-          {en:"Account name",zh:"账户名称",example:"Imported account",exampleZh:"导入账户"}
-        ]))+
-          note("Never enter a private key in this UI preview.","不要在网页预览中输入真实私钥。")+
-          actionLink("Preview next step","预览下一步","account-review",{method:"secret"});
+        html=section("IMPORT SECRET KEY","导入私钥",
+          fields([
+            {en:"Account name (optional)",zh:"账户名称（选填）",example:"Imported account",exampleZh:"导入账户"},
+            {en:"Stellar secret key (S...)",zh:"Stellar 私钥（S...）",sensitive:true,
+              example:"Native app only",exampleZh:"仅原生 App"}
+          ]))+
+          section("ACCOUNT PROTECTION","账户保护",protectionFields())+
+          errorPreview("account-import-secret")+
+          note("The native app validates the S secret key and protection, then imports and selects the account. Never enter a real secret key here.",
+            "原生 App 会验证 S 私钥和应用保护，成功后导入并选中新账户。不要在此输入真实私钥。")+
+          actionLink("Preview import account","预览导入账户","accounts",{preview:"secret"})+
+          errorLink("account-import-secret");
         break;
       }
       case "account-hd": {
-        html=section("DERIVATION","派生信息",
+        html=section("HD DERIVATION","HD 派生账户",
           '<div class="accounts-field-demo">'+
-          '<div class="settings-detail-field"><label>'+esc(tr("Recovery source","恢复来源"))+
-          '</label><select disabled aria-disabled="true"><option>'+esc(tr("Native app signer","原生 App 签名者"))+'</option></select></div>'+
-          '<div class="settings-detail-field"><label>'+esc(tr("Account index","账户索引"))+
-          '</label><input type="text" disabled value="0"></div></div>'+
-          pair("SEP-5 path","SEP-5 路径","m/44'/148'/0'"))+
-          note("An eligible, backed-up recovery source is required in the native app.",
-            "原生 App 中需具有符合条件且已备份的恢复来源。")+
-          actionLink("Preview next step","预览下一步","account-review",{method:"hd"});
+            '<div class="settings-detail-field"><label>'+esc(tr("Eligible backed-up source","符合条件的已备份来源"))+
+              '</label><select disabled aria-disabled="true"><option>'+esc(tr("Native app signer","原生 App 签名者"))+'</option></select></div>'+
+            '<div class="settings-detail-field"><label>'+esc(tr("Account index","账户索引"))+
+              '</label><input type="text" disabled aria-disabled="true" value="1"></div></div>'+
+          pair("SEP-5 path","SEP-5 路径","m/44'/148'/1'"))+
+          section("ACCOUNT PROTECTION","账户保护",
+            fields([{en:"Current app passphrase",zh:"当前应用口令",sensitive:true,
+              example:"Native app only",exampleZh:"仅原生 App"}]))+
+          note("The native app requires an eligible mnemonic source and an existing app passphrase.",
+            "原生 App 要求已有符合条件的助记词来源和当前应用口令。")+
+          actionLink("Preview derived account","预览派生账户","accounts",{preview:"hd"});
         break;
       }
       case "account-watch-only": {
-        html=section("PUBLIC ACCOUNT","公开账户",fields([
-          {en:"G / C public address",zh:"G / C 公开地址",example:"G… / C…"},
-          {en:"Account name",zh:"账户名称",example:"Watch account",exampleZh:"只读账户"}
-        ]))+
-          note("A watch-only account can be viewed but cannot sign transactions.",
-            "只读账户仅供查看，不能签名交易。")+
-          actionLink("Preview next step","预览下一步","account-review",{method:"watch"});
-        break;
-      }
-      case "account-review": {
-        const method=methods[rawMethod]||methods.create;
-        html=section("REVIEW","确认信息",
-          pair("Method","方式",tr(method.name[0],method.name[1]))+
-          pair("Network","网络","Stellar Mainnet")+
-          pair("Status","状态",tr("UI preview only","仅界面预览")))+
-          '<div class="accounts-flow-alert" style="margin-top:14px"><b>'+
-          esc(tr("No account was added","未新增任何账户"))+'</b>'+
-          esc(tr("This page demonstrates the final step of the account flow. Sensitive operations remain native-app only.",
-            "本页展示账户流程的最终步骤；敏感操作仅能在原生 App 中执行。"))+'</div>'+
-          backLink("Back to Accounts","返回账户","accounts");
+        html=section("PUBLIC ACCOUNT","公开账户",
+          fields([
+            {en:"Account name (optional)",zh:"账户名称（选填）",example:"Watch account",exampleZh:"只读账户"},
+            {en:"G / C public address",zh:"G / C 公开地址",example:"G… / C…"}
+          ]))+
+          errorPreview("account-watch-only")+
+          note("Watch-only accounts can be viewed but cannot sign. No app passphrase or secret key is needed.",
+            "只读账户可以查看但不能签名，无需应用口令或私钥。")+
+          actionLink("Preview add watch-only account","预览添加只读账户","accounts",{preview:"watch"})+
+          errorLink("account-watch-only");
         break;
       }
       case "account-recovery": {
