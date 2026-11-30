@@ -160,7 +160,7 @@
     else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
     else if(page==="account-backup-verify") back.href=linkFor("account-backup");
     else back.href=linkFor("add-account");
-    back.hidden=["account-backup","account-backup-verify","account-name"].includes(page);
+    back.hidden=["account-backup-verify","account-name"].includes(page);
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
     if(page==="accounts"){
@@ -170,13 +170,6 @@
       edit.textContent=tr("Reorder","排序");
       edit.setAttribute("aria-label",tr("Reorder account list","排列账户"));
       headerActions.appendChild(edit);
-    } else if(page==="account-backup"){
-      const exit=document.createElement("a");
-      exit.className="accounts-top-action accounts-backup-header-exit";
-      exit.href=linkFor("add-account");
-      exit.textContent=tr("Exit","退出");
-      exit.setAttribute("aria-label",tr("Exit account creation","退出创建账户"));
-      headerActions.appendChild(exit);
     }
     let html="";
     switch(page){
@@ -262,10 +255,10 @@
         break;
       }
       case "account-backup": {
-        html=section("RECOVERY PHRASE","恢复短语",
-          '<p class="accounts-backup-guidance">'+
-            esc(tr("Write these words down in order and store them offline. Fresnica does not persist this plaintext phrase.",
-              "按顺序抄写这些单词并离线保存。Fresnica 不会持久化这份明文恢复短语。"))+'</p>'+
+        html='<p class="accounts-backup-guidance">'+
+          esc(tr("Write these words down in order and store them offline. Fresnica does not persist this plaintext phrase.",
+            "按顺序抄写这些单词并离线保存。Fresnica 不会持久化这份明文恢复短语。"))+'</p>'+
+          section("RECOVERY PHRASE","恢复短语",
           '<div class="accounts-phrase-length"><span>'+esc(tr("Phrase length","助记词长度"))+'</span>'+
             '<nav class="accounts-phrase-switch" aria-label="'+esc(tr("Choose phrase length","选择助记词长度"))+'">'+
               [12,24].map(count=>
@@ -273,17 +266,13 @@
                   esc(linkFor("account-backup",{words:count}))+'"'+
                   (wordCount===count?' aria-current="page"':'')+'>'+
                   esc(tr(count+" words",count+" 词"))+'</a>').join("")+'</nav></div>'+
-          '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase preview — invalid sample words","恢复短语预览：无效示例词"))+'">'+
+          '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase","恢复短语"))+'">'+
             demoWords.slice(0,wordCount).map((word,i)=>
               '<span class="accounts-backup-word"><small>'+String(i+1).padStart(2,"0")+'</small><b>'+
                 esc(word)+'</b></span>').join("")+
           '</div>')+
-          '<p class="accounts-phrase-sample">'+
-            esc(tr("Illustration only · these are not valid recovery words","仅为排版示例 · 不是真实助记词"))+'</p>'+
           note("After saving the phrase offline, verify all words in order before Fresnica marks the backup complete.",
             "离线保存恢复短语后，请按原顺序验证全部单词，验证通过后 Fresnica 才会将备份标记为完成。")+
-          (wordCount===24?note("24-word generation is a design preview. The current native creation flow generates 12 words.",
-            "24 词仅用于设计预览，当前原生创建流程生成 12 词。"):"")+
           actionLink("Verify backup","验证备份","account-backup-verify");
         break;
       }
@@ -316,9 +305,7 @@
               "一个或多个单词的顺序不正确。请检查后重试。"))+'</p>'+
           '<button type="button" class="settings-detail-cta" data-verify-confirm disabled>'+
             esc(tr("Verify recovery phrase","验证恢复短语"))+'</button>'+
-          backLink("Show recovery phrase again","再次显示恢复短语","account-backup")+
-          note("Demo words only. No real recovery phrase is used or stored.",
-            "仅使用无效示例词，不会处理或保存真实助记词。");
+          backLink("Show recovery phrase again","再次显示恢复短语","account-backup");
         break;
       }
       case "account-name": {
