@@ -2,12 +2,12 @@
    Never create/import/delete accounts or process recovery phrases or private keys. */
 (() => {
   const routes = new Set(["accounts","account-details","account-sort","add-account",
-    "account-create","account-backup","account-backup-verify","account-name",
+    "account-backup","account-backup-verify","account-name",
     "account-import","account-import-full","account-import-phrase","account-import-secret",
     "account-hd","account-watch-only","account-recovery"]);
   const query = new URLSearchParams(location.search);
   const page = query.get("view")==="account-review" ? "accounts" :
-    query.get("view")==="account-backup-pending" ? "account-backup" : query.get("view");
+    ["account-create","account-backup-pending"].includes(query.get("view")) ? "account-backup" : query.get("view");
   if (!routes.has(page)) return;
   window.FresnicaAccountsFlowActive = true;
   const phone = document.querySelector(".settings-detail-phone");
@@ -52,7 +52,6 @@
   const titles = {
     accounts:["Accounts","账户"],"account-details":["Account details","账户详情"],
     "account-sort":["Reorder accounts","排列账户"],"add-account":["Add account","添加账户"],
-    "account-create":["Create account","创建账户"],
     "account-backup":["Back up recovery phrase","备份助记词"],
     "account-backup-verify":["Verify recovery phrase","验证助记词"],
     "account-name":["Name account","设置账户名称"],
@@ -226,7 +225,7 @@
       }
       case "add-account": {
         html=section("ADD ACCOUNT","添加方式",
-          row("Create account","创建账户","plus",linkFor("account-create"))+
+          row("Create account","创建账户","plus",linkFor("account-backup"))+
           row("Import account","导入账户","wallet",linkFor("account-import")));
         break;
       }
@@ -240,15 +239,6 @@
         html=section("IMPORT METHOD","导入方式",
           row("Import secret key","导入私钥","secret",linkFor("account-import-secret"))+
           row("Import recovery phrase","导入助记词","phrase",linkFor("account-import-phrase")));
-        break;
-      }
-      case "account-create": {
-        html=section("NEW ACCOUNT","新账户",
-          '<p class="accounts-flow-intro">'+
-            esc(tr("Create a new account and back up its recovery phrase before finishing the setup.",
-              "创建新账户后，请先备份并验证助记词，再设置账户名称。"))+'</p>')+
-          actionLink("Create account","创建账户","account-backup")+
-          errorLink("account-create");
         break;
       }
       case "account-backup": {
