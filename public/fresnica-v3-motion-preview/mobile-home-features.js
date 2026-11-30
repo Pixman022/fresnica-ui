@@ -324,7 +324,7 @@
     } else if (modalView === "import" || modalView === "watch") {
       body.innerHTML = '<p class="home-feature-description">' +
         (modalView === "import" ?
-        t("Import an account using its recovery phrase or secret key.", "可使用恢复短语或私钥导入账户。") :
+        t("Import an account using its recovery phrase or secret key.", "可使用助记词或私钥导入账户。") :
         t("Watch-only accounts can view activity but cannot sign transactions.", "只读账户可以查看资产与活动记录，但不能签名交易。")) +
         '</p><button type="button" class="home-feature-button" data-home-back>' + t("Back", "返回") + '</button>';
       body.querySelector("[data-home-back]").addEventListener("click", () => setView("account"));
