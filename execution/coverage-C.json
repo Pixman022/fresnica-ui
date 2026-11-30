@@ -1,0 +1,1884 @@
+[
+    {
+        "audit_id": "DS02",
+        "title": "dApps 目录首页",
+        "owner": "C",
+        "surface": "mobile-dapps.html",
+        "route": "mobile-dapps.html",
+        "entry": "底部 dApps 标签；默认 Home 分段",
+        "states": [
+            "ready",
+            "catalog-loading",
+            "catalog-offline",
+            "catalog-unavailable",
+            "catalog-error",
+            "catalog-cached",
+            "catalog-stale",
+            "catalog-empty",
+            "search-no-match",
+            "category",
+            "catalog-unavailable-dev-readonly-sample"
+        ],
+        "copy_keys": [
+            "nav.dapps",
+            "dapps.catalog.home",
+            "dapps.catalog.recent",
+            "dapps.catalog.search",
+            "dapps.catalog.all",
+            "dapps.catalog.featured",
+            "dapps.catalog.allApps",
+            "dapps.catalog.loading",
+            "dapps.catalog.empty",
+            "dapps.catalog.noMatch",
+            "dapps.catalog.previewNotice"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "加载当前网络目录；可按搜索文本和分类过滤。",
+            "若有推荐条目，先列 Recommended，再列 All dApps；无推荐时直接列目录。",
+            "点击目录行优先进入应用内浏览器；无法打开时转网站风险核对。",
+            "仅新鲜在线、目录服务核实的原始条目可获得一次性目录只读连接条件；切换网络后的恢复不复用该条件。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapps-features.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapps.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DAppsScreen/DAppsScreen.tsx",
+            "src/app/navigation/DAppsStackNavigator.tsx",
+            "src/features/dapps/DappCatalogIcon.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapps.html"
+            },
+            {
+                "label": "catalog-offline",
+                "route": "mobile-dapps.html?scenario=catalog-offline"
+            },
+            {
+                "label": "catalog-loading",
+                "route": "mobile-dapps.html?scenario=catalog-loading"
+            },
+            {
+                "label": "catalog-unavailable",
+                "route": "mobile-dapps.html?scenario=catalog-unavailable"
+            },
+            {
+                "label": "catalog-unavailable-dev",
+                "route": "mobile-dapps.html?scenario=catalog-unavailable-dev"
+            },
+            {
+                "label": "catalog-error",
+                "route": "mobile-dapps.html?scenario=catalog-error"
+            },
+            {
+                "label": "catalog-stale",
+                "route": "mobile-dapps.html?scenario=catalog-stale"
+            },
+            {
+                "label": "catalog-empty",
+                "route": "mobile-dapps.html?scenario=catalog-empty"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS03",
+        "title": "dApps 最近访问及清空确认",
+        "owner": "C",
+        "surface": "mobile-dapps.html",
+        "route": "mobile-dapps.html?tab=recent",
+        "entry": "dApps → Recent",
+        "states": [
+            "empty",
+            "network-scoped-list",
+            "single-delete",
+            "clear-confirmation",
+            "recent-load-failed",
+            "recent-save-failed",
+            "retry"
+        ],
+        "copy_keys": [
+            "dapps.website.recentNotice",
+            "dapps.website.recentEmpty",
+            "dapps.website.recentUnavailable",
+            "dapps.website.recentRemove",
+            "dapps.website.recentRemoveLabel",
+            "dapps.website.recentClear",
+            "dapps.website.recentClearTitle",
+            "dapps.website.recentClearNotice",
+            "dapps.website.recentClearConfirm",
+            "dapps.website.recentClearCancel"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "显示当前网络访问过的 Origin；若能无歧义匹配目录则显示名称加 Origin。",
+            "点击记录进入未经审核网站的核对弹层；单行 Delete 直接删除该访问记录。",
+            "Clear history 打开确认弹层，确认后清空当前网络记录；Keep history 保留。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapps-features.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapps.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DAppsScreen/DAppsScreen.tsx",
+            "src/features/dapps/useDappRecent.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapps.html?tab=recent"
+            },
+            {
+                "label": "recent-load-failed",
+                "route": "mobile-dapps.html?tab=recent&scenario=recent-load-failed"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS04",
+        "title": "自定义网址输入和网站核对",
+        "owner": "C",
+        "surface": "mobile-dapps.html",
+        "route": "mobile-dapps.html?scannedUrl=https%3A%2F%2Fpublic.example",
+        "entry": "dApps 顶部地球图标；Recent、扫码链接、Actions 推荐和最近访问也可直达核对步骤",
+        "states": [
+            "input",
+            "invalid-public-URL",
+            "website-review",
+            "browser-unavailable",
+            "external-open-failed",
+            "cancel",
+            "device-browser",
+            "in-app-browser",
+            "scannedUrl-review",
+            "openFex-manual-browser",
+            "fex-browser-unavailable",
+            "fex-open-failed"
+        ],
+        "copy_keys": [
+            "dapps.website.customTitle",
+            "dapps.website.input",
+            "dapps.website.placeholder",
+            "dapps.website.preview",
+            "dapps.website.unreviewed",
+            "dapps.website.trustBoundary",
+            "dapps.website.confirm",
+            "dapps.website.openInApp",
+            "dapps.website.cancel",
+            "dapps.website.invalid",
+            "dapps.website.failed"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "输入公开 HTTPS 网站地址，点击 Review website。",
+            "通过格式校验后显示 Unverified website、信任边界说明、完整 Origin 和 URL。",
+            "选择系统浏览器打开，或在可用时选择在 Fresnica 内打开；取消关闭弹层。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapps-features.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapps.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DAppsScreen/DAppsScreen.tsx",
+            "src/app/navigation/DAppsStackNavigator.tsx",
+            "src/capabilities/dapp-interaction/externalDappUrl.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapps.html?scannedUrl=https%3A%2F%2Fpublic.example"
+            },
+            {
+                "label": "browser-unavailable",
+                "route": "mobile-dapps.html?scannedUrl=https%3A%2F%2Fpublic.example&scenario=browser-unavailable"
+            },
+            {
+                "label": "external-open-failed",
+                "route": "mobile-dapps.html?scannedUrl=https%3A%2F%2Fpublic.example&scenario=external-open-failed"
+            },
+            {
+                "label": "FEX 固定手动浏览器",
+                "route": "mobile-dapps.html?openFex=1"
+            },
+            {
+                "label": "FEX 不可用回审阅",
+                "route": "mobile-dapps.html?openFex=1&scenario=fex-browser-unavailable"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS05",
+        "title": "应用内 dApp 浏览器",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap",
+        "entry": "目录行、允许的手动 URL 或 FEX 快捷入口",
+        "states": [
+            "website",
+            "history-back-forward",
+            "reload",
+            "browser-unavailable",
+            "android-unavailable",
+            "context-invalidated",
+            "background-invalidated"
+        ],
+        "copy_keys": [
+            "dapps.browser.back",
+            "dapps.browser.forward",
+            "dapps.browser.reload",
+            "dapps.browser.close",
+            "dapps.browser.connection",
+            "dapps.browser.unavailable",
+            "dapps.browser.switchFailed",
+            "dapps.browser.androidUnavailable"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "显示网页标题或目录名称、当前 Origin，以及后退、前进、刷新、网站连接菜单、关闭。",
+            "网页通过受控桥请求公开账户读取、受支持签名、添加资产、跟踪合约代币或通知；每类进入相应原生审阅。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx",
+            "src/app/navigation/DAppsStackNavigator.tsx",
+            "src/platform/dapp-browser/browserAvailability.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap"
+            },
+            {
+                "label": "browser-unavailable",
+                "route": "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap&scenario=browser-unavailable"
+            },
+            {
+                "label": "browser-origin-change",
+                "route": "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap&scenario=browser-origin-change"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS06",
+        "title": "dApp 网站连接菜单与账户切换",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?catalog=orbit",
+        "entry": "浏览器顶部省略号按钮",
+        "states": [
+            "connected-read",
+            "disconnected",
+            "classic-account-selection",
+            "account-switch-failed",
+            "network-sheet",
+            "permission-revoke-failed",
+            "share-failed",
+            "disconnect"
+        ],
+        "copy_keys": [
+            "dapps.browser.connectedRead",
+            "dapps.browser.disconnected",
+            "dapps.browser.disconnect",
+            "dapps.browser.switchAccount",
+            "dapps.browser.switchNetwork",
+            "dapps.browser.about",
+            "dapps.browser.shareOrigin",
+            "dapps.browser.shareFailed"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "显示已连接或未连接、Origin、当前网络；已连接时显示完整账户地址与 Disconnect and close。",
+            "有其他同网络账户时可打开账户选择；切换网络打开 NetworkSwitchModal。",
+            "原目录来源且仍在该 Origin 时提供 About this dApp；可分享网站 Origin。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx",
+            "src/app/navigation/DAppsStackNavigator.tsx",
+            "src/features/accounts/AccountPickerSheet.tsx",
+            "src/features/settings/NetworkSwitchModal.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?catalog=orbit"
+            },
+            {
+                "label": "share-failed",
+                "route": "mobile-dapp-browser.html?catalog=orbit&scenario=share-failed",
+                "prerequisites": "打开浏览器右上网站连接菜单。"
+            },
+            {
+                "label": "account-switch-failed",
+                "route": "mobile-dapp-browser.html?catalog=orbit&scenario=account-switch-failed",
+                "prerequisites": "打开浏览器右上网站连接菜单。"
+            },
+            {
+                "label": "permission-revoke-failed",
+                "route": "mobile-dapp-browser.html?catalog=orbit&scenario=permission-revoke-failed",
+                "prerequisites": "打开浏览器右上网站连接菜单。"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS07",
+        "title": "dApp 公开详情",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?catalog=orbit",
+        "entry": "目录应用浏览器 → 网站连接菜单 → About this dApp",
+        "states": [
+            "ready",
+            "details-loading",
+            "details-unavailable",
+            "details-error",
+            "details-cached",
+            "details-url-changed",
+            "refresh"
+        ],
+        "copy_keys": [
+            "dapps.details.title",
+            "dapps.details.untrusted",
+            "dapps.details.loading",
+            "dapps.details.cached",
+            "dapps.details.developer",
+            "dapps.details.website",
+            "dapps.details.terms",
+            "dapps.details.privacy",
+            "dapps.details.support",
+            "dapps.details.networks",
+            "dapps.details.launchUrlChanged",
+            "dapps.details.retry"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "显示目录图标、应用名、来源 Origin、当前网络及未受信任说明。",
+            "加载长介绍、开发者及其网站、条款、隐私、支持 URL 和支持网络列表。",
+            "可分享当前 Origin，在线且未加载时可刷新详情。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/DappDetailSheet.tsx",
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?catalog=orbit"
+            },
+            {
+                "label": "details-cached",
+                "route": "mobile-dapp-browser.html?catalog=orbit&scenario=details-cached",
+                "prerequisites": "打开浏览器右上网站连接菜单。"
+            },
+            {
+                "label": "details-offline",
+                "route": "mobile-dapp-browser.html?catalog=orbit&scenario=details-offline",
+                "prerequisites": "打开浏览器右上网站连接菜单。"
+            },
+            {
+                "label": "details-error",
+                "route": "mobile-dapp-browser.html?catalog=orbit&scenario=details-error",
+                "prerequisites": "打开浏览器右上网站连接菜单。"
+            },
+            {
+                "label": "details-url-changed",
+                "route": "mobile-dapp-browser.html?catalog=orbit&scenario=details-url-changed",
+                "prerequisites": "打开浏览器右上网站连接菜单。"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS08",
+        "title": "网站账户连接请求",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?request=connect",
+        "entry": "当前网站请求账户读取，且没有当前可用授权",
+        "states": ["allow-once", "allow-always", "cancel", "permission-save-failed", "context-expired"],
+        "copy_keys": [
+            "dapps.permission.connectTitle",
+            "dapps.permission.connectMessage",
+            "dapps.permission.network",
+            "dapps.permission.allowOnce",
+            "dapps.permission.allowAlways",
+            "dapps.permission.reject",
+            "dapps.permission.manageHint",
+            "dapps.permission.storageFailed"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "显示完整公开地址、网站主机名和 Origin、网络及授权说明。",
+            "Allow once 授予本次读取；Always allow 按 Origin、账户、网络保存持续授权。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappConnectSheet.tsx",
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?request=connect"
+            },
+            {
+                "label": "permission-save-failed",
+                "route": "mobile-dapp-browser.html?request=connect&scenario=permission-save-failed"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS09",
+        "title": "dApp 交易签名审阅",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?request=transaction",
+        "entry": "当前网站发起受支持的交易签名或添加发行资产请求",
+        "states": [
+            "payment",
+            "create-account",
+            "path-payment",
+            "trustline",
+            "contract-transfer",
+            "collateral",
+            "memo-required",
+            "memo-unchecked",
+            "memo-changed",
+            "trustline-uncertain",
+            "signing-failed",
+            "dapp-expired",
+            "path-payment-send",
+            "uncertain-hash-preserved-on-context-change"
+        ],
+        "copy_keys": [
+            "dapps.sign.title",
+            "dapps.sign.message",
+            "dapps.sign.source",
+            "dapps.sign.sequence",
+            "dapps.sign.fee",
+            "dapps.sign.memo",
+            "dapps.sign.hash",
+            "dapps.sign.timeBounds",
+            "dapps.sign.memoRequired",
+            "dapps.sign.memoUnchecked",
+            "dapps.sign.acknowledgeMemo",
+            "dapps.sign.addAssetNotice",
+            "dapps.sign.assetUncertain",
+            "dapps.sign.confirm",
+            "dapps.sign.reject"
+        ],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "核对 Origin、网络、来源账户、序列、手续费 stroops、Memo、时间范围和交易哈希。",
+            "逐操作展示付款、创建账户、路径支付、信任线、受限合约转账或存入抵押品的明细。",
+            "Memo 必需但缺失时要求取消并让 dApp 重建；Memo 需求核验失败时需先确认理解提示。",
+            "点击 Sign 后进入单独应用密码步骤；普通交易签名返回网站，添加信任线请求由 Fresnica 提交。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappSignSheet.tsx",
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx",
+            "src/app/navigation/createDappTransactionSigner.ts",
+            "src/app/navigation/createDappAssetRequest.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?request=transaction"
+            },
+            {
+                "label": "memo-required",
+                "route": "mobile-dapp-browser.html?request=transaction&scenario=memo-required"
+            },
+            {
+                "label": "memo-unchecked",
+                "route": "mobile-dapp-browser.html?request=transaction&scenario=memo-unchecked"
+            },
+            {
+                "label": "memo-changed",
+                "route": "mobile-dapp-browser.html?request=transaction&scenario=memo-changed"
+            },
+            {
+                "label": "dapp-expired",
+                "route": "mobile-dapp-browser.html?request=transaction&scenario=dapp-expired"
+            },
+            {
+                "label": "create-account",
+                "route": "mobile-dapp-browser.html?request=transaction&operation=create-account"
+            },
+            {
+                "label": "path-payment",
+                "route": "mobile-dapp-browser.html?request=transaction&operation=path-payment"
+            },
+            {
+                "label": "path-payment-send",
+                "route": "mobile-dapp-browser.html?request=transaction&operation=path-payment-send"
+            },
+            {
+                "label": "trustline",
+                "route": "mobile-dapp-browser.html?request=transaction&operation=trustline"
+            },
+            {
+                "label": "contract-transfer",
+                "route": "mobile-dapp-browser.html?request=transaction&operation=contract-transfer"
+            },
+            {
+                "label": "collateral",
+                "route": "mobile-dapp-browser.html?request=transaction&operation=collateral"
+            },
+            {
+                "label": "信任线提交未确认",
+                "route": "mobile-dapp-browser.html?request=transaction&operation=trustline&scenario=trustline-uncertain"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS10",
+        "title": "dApp 消息签名审阅",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?request=message",
+        "entry": "网站发起受支持消息签名请求",
+        "states": ["quoted-message", "signing-failed", "dapp-expired", "signed-to-website", "rejected"],
+        "copy_keys": [
+            "dapps.signMessage.title",
+            "dapps.signMessage.notice",
+            "dapps.signMessage.payload",
+            "dapps.signMessage.expired",
+            "dapps.sign.confirm",
+            "dapps.sign.reject"
+        ],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "显示 Origin、账户地址、网络、消息签名警告和经 JSON.stringify 显示的带引号完整消息。",
+            "点击 Sign 进入单独应用密码步骤；成功仅返回消息签名。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappSignSheet.tsx",
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?request=message"
+            },
+            {
+                "label": "dapp-expired",
+                "route": "mobile-dapp-browser.html?request=message&scenario=dapp-expired"
+            },
+            {
+                "label": "signing-failed",
+                "route": "mobile-dapp-browser.html?request=message&scenario=signing-failed"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS11",
+        "title": "dApp 合约授权审阅",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?request=authorization",
+        "entry": "网站发起可检查的独立合约授权请求",
+        "states": [
+            "contract-method-nonce-expiry-hash",
+            "contract-unsupported",
+            "dapp-expired",
+            "signing-failed",
+            "signed-to-website"
+        ],
+        "copy_keys": [
+            "dapps.signAuth.title",
+            "dapps.signAuth.notice",
+            "dapps.signAuth.function",
+            "dapps.signAuth.nonce",
+            "dapps.signAuth.expires",
+            "dapps.sign.contract",
+            "dapps.sign.source",
+            "dapps.sign.destination",
+            "dapps.sign.amount",
+            "dapps.sign.hash"
+        ],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "显示 Origin、网络、签名账户、合约、方法、目标、金额资产、Nonce、到期账本和授权原像哈希。",
+            "点击 Sign 后进入应用密码步骤；成功返回合约授权签名。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappSignSheet.tsx",
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx",
+            "src/app/navigation/createDappAuthorizationSigner.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?request=authorization"
+            },
+            {
+                "label": "contract-unsupported",
+                "route": "mobile-dapp-browser.html?request=authorization&scenario=contract-unsupported"
+            },
+            {
+                "label": "dapp-expired",
+                "route": "mobile-dapp-browser.html?request=authorization&scenario=dapp-expired"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS12",
+        "title": "dApp 签名应用密码",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?request=transaction",
+        "entry": "交易、消息或合约授权审阅后点击 Sign",
+        "states": [
+            "separate-passphrase",
+            "empty",
+            "wrong-passphrase",
+            "busy",
+            "back-to-review",
+            "signing-failed-retry",
+            "context-expired",
+            "memo-revision-invalidated"
+        ],
+        "copy_keys": [
+            "dapps.sign.passphrase",
+            "dapps.sign.passphraseRequired",
+            "dapps.sign.backToReview",
+            "dapps.sign.confirm",
+            "dapps.sign.signing",
+            "dapps.sign.retryError"
+        ],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "显示 App passphrase 标题、输入说明与安全输入框。",
+            "输入非空密码后点击 Sign；进行中显示 Signing… 并禁止返回或重复提交。",
+            "Back to review 清空已输入密码并回到原审阅。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": ["src/features/dapps/screens/DappBrowserScreen/DappSignSheet.tsx"],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?request=transaction"
+            },
+            {
+                "label": "wrong-passphrase",
+                "route": "mobile-dapp-browser.html?request=transaction&scenario=wrong-passphrase"
+            },
+            {
+                "label": "signing-failed",
+                "route": "mobile-dapp-browser.html?request=transaction&scenario=signing-failed"
+            },
+            {
+                "label": "expired",
+                "route": "mobile-dapp-browser.html?request=transaction&scenario=expired"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS13",
+        "title": "dApp 跟踪合约代币确认",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?request=track",
+        "entry": "网站通过桥发起跟踪合约代币请求",
+        "states": ["review", "busy", "contract-error", "track-timeout", "cancel", "tracked", "already-tracked"],
+        "copy_keys": [
+            "dapps.contract.title",
+            "dapps.contract.confirm",
+            "dapps.permission.network",
+            "assets.contract.privacy",
+            "common.cancel"
+        ],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "核对 Origin、网络、当前公开地址、Contract ID 和外联隐私提示。",
+            "Track this token 调用跟踪流程，将结果返回请求网站。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx",
+            "src/app/navigation/createDappContractTracking.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?request=track"
+            },
+            {
+                "label": "contract-error",
+                "route": "mobile-dapp-browser.html?request=track&scenario=contract-error"
+            },
+            {
+                "label": "track-timeout",
+                "route": "mobile-dapp-browser.html?request=track&scenario=track-timeout"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS14",
+        "title": "dApp 单次系统通知确认",
+        "owner": "C",
+        "surface": "mobile-dapp-browser.html",
+        "route": "mobile-dapp-browser.html?request=notification&platform=android",
+        "entry": "Android 活跃网站通过允许的桥请求一条系统通知",
+        "states": ["Android", "iOS-absent", "notification-unavailable", "notification-expired", "cancel", "displayed"],
+        "copy_keys": ["dapps.notification.title", "dapps.notification.allow", "common.cancel"],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "显示请求来源 Origin 和允许单次系统通知的标题。",
+            "点击 Allow this notification 后由原生模块尝试展示一次；取消返回未展示结果。"
+        ],
+        "back_target": "mobile-dapps.html",
+        "completion_target": "caller / current website",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.css",
+            "public/fresnica-flow-preview-20261130/mobile-dapp-browser.html",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/DappBrowserScreen/DappBrowserScreen.tsx",
+            "src/platform/dapp-browser/dappNotification.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-dapp-browser.html?request=notification&platform=android"
+            },
+            {
+                "label": "notification-expired",
+                "route": "mobile-dapp-browser.html?request=notification&platform=android&scenario=notification-expired"
+            },
+            {
+                "label": "notification-unavailable",
+                "route": "mobile-dapp-browser.html?request=notification&platform=android&scenario=notification-unavailable"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS17",
+        "title": "通用设置",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=general",
+        "entry": "Settings → General",
+        "states": [
+            "save",
+            "preferences-save-failed",
+            "preferences-unavailable",
+            "quote-unavailable",
+            "Chinese-FEX-preference"
+        ],
+        "copy_keys": [
+            "settings.general",
+            "settings.theme",
+            "settings.language",
+            "settings.currency",
+            "settings.activityFexShortcut",
+            "settings.haptic",
+            "settings.systemSeparators",
+            "settings.reserveDisplay",
+            "preferences.quoteNote",
+            "preferences.separatorsNote",
+            "preferences.saveError"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "可进入主题和语言；显示法币从 USD、EUR、CNY 选择，并显示 1 XLM 的公开参考估值。",
+            "中文语言提供 Activity 替换 FEX 开关；另有触感反馈、系统数字分隔符、储备金显示开关。",
+            "偏好更改即时保存。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/GeneralSettingsScreen.tsx",
+            "src/capabilities/preferences/generalPreferences.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=general"
+            },
+            {
+                "label": "preferences-unavailable",
+                "route": "mobile-settings-detail.html?view=general&scenario=preferences-unavailable"
+            },
+            {
+                "label": "preferences-save-failed",
+                "route": "mobile-settings-detail.html?view=general&scenario=preferences-save-failed"
+            },
+            {
+                "label": "quote-unavailable",
+                "route": "mobile-settings-detail.html?view=general&scenario=quote-unavailable"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS18",
+        "title": "主题选择",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=appearance",
+        "entry": "General → Theme",
+        "states": [
+            "light",
+            "dark",
+            "system",
+            "saved-image-palette",
+            "image-unavailable",
+            "image-error",
+            "image-busy",
+            "cancel-on-blur",
+            "preferences-save-failed"
+        ],
+        "copy_keys": [
+            "settings.theme",
+            "preferences.theme.light",
+            "preferences.theme.dark",
+            "preferences.theme.system",
+            "preferences.theme.image",
+            "preferences.savedPalette",
+            "preferences.imageNote",
+            "preferences.pickImage",
+            "preferences.imageError"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "可选 Light、Dark、Follow system。",
+            "有已保存 imagePalette 才显示 Image palette 选项；其副标题为 Saved image colors。",
+            "Choose a theme image 调系统选择器，成功后使用本机提取的配色。"
+        ],
+        "back_target": "mobile-settings-detail.html?view=general",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/ThemeSettingsScreen/ThemeSettingsScreen.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=appearance"
+            },
+            {
+                "label": "saved-palette",
+                "route": "mobile-settings-detail.html?view=appearance&scenario=saved-palette"
+            },
+            {
+                "label": "image-unavailable",
+                "route": "mobile-settings-detail.html?view=appearance&scenario=image-unavailable"
+            },
+            {
+                "label": "image-error",
+                "route": "mobile-settings-detail.html?view=appearance&scenario=image-error"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS19",
+        "title": "语言选择",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=language",
+        "entry": "General → Language",
+        "states": ["59-locales", "en", "zh", "zh-TW", "English-fallback", "selected-locale-retained"],
+        "copy_keys": [
+            "language.title",
+            "language.current",
+            "language.translated",
+            "language.fallback",
+            "language.fallbackNote",
+            "common.back"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "按英文名称排序展示语言本地名称、英文名、语言代码、当前标记和翻译覆盖状态。",
+            "点击语言切换当前偏好；没有 Fresnica 翻译的语言展示英文回退说明。"
+        ],
+        "back_target": "mobile-settings-detail.html?view=general",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/LanguageSettingsScreen.tsx",
+            "src/locale/locales.ts",
+            "src/locale/localization.ts",
+            "src/locale/LocalizationProvider.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=language"
+            },
+            {
+                "label": "简体中文",
+                "route": "mobile-settings-detail.html?view=language&lang=zh"
+            },
+            {
+                "label": "繁体中文",
+                "route": "mobile-settings-detail.html?view=language&lang=zh-TW"
+            },
+            {
+                "label": "Afrikaans / English fallback",
+                "route": "mobile-settings-detail.html?view=language&lang=af"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS20",
+        "title": "高级设置",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=advanced",
+        "entry": "Settings → Advanced",
+        "states": ["developer-off", "developer-on", "network-readonly", "release-version-unavailable", "session-id"],
+        "copy_keys": [
+            "settings.advanced",
+            "settings.network",
+            "settings.networkDetail",
+            "settings.releaseInformation",
+            "settings.about",
+            "settings.version",
+            "settings.debug",
+            "settings.developerMode",
+            "preferences.sessionId",
+            "settings.sessionLogs",
+            "settings.controlsUnavailable"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "网络入口；发布信息组包含 About 与 App version；调试组包含 Developer Mode。",
+            "开发者模式开启时显示当前会话 ID 和 Session logs 入口。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/AdvancedSettingsScreen.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx",
+            "src/app/config/appConfig.ts"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=advanced"
+            },
+            {
+                "label": "network-readonly",
+                "route": "mobile-settings-detail.html?view=advanced&scenario=network-readonly"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS21",
+        "title": "开发者模式确认",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=advanced",
+        "entry": "Advanced → Developer Mode 开关",
+        "states": [
+            "enable-confirmation",
+            "protected-signer-required",
+            "separate-authentication",
+            "disable-confirmation",
+            "verify-mainnet",
+            "node-unavailable",
+            "context-changed",
+            "cancel"
+        ],
+        "copy_keys": [
+            "settings.developerMode",
+            "networkManage.developerOn",
+            "networkManage.developerOff",
+            "networkManage.prompt.enable",
+            "networkManage.prompt.disable",
+            "networkManage.confirm",
+            "networkManage.cancel",
+            "networkManage.working"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "从关闭开启时显示测试网及自定义测试网节点说明并要求确认。",
+            "从开启关闭时确认返回内置主网节点；验证连接后关闭。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/NetworkManagement.tsx",
+            "src/features/settings/AdvancedSettingsScreen.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=advanced"
+            },
+            {
+                "label": "node-unavailable",
+                "route": "mobile-settings-detail.html?view=advanced&scenario=node-unavailable"
+            },
+            {
+                "label": "network-context-changed",
+                "route": "mobile-settings-detail.html?view=advanced&scenario=network-context-changed"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS22",
+        "title": "网络设置和节点列表",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=network",
+        "entry": "Advanced → Network；启动阶段也可无返回按钮使用",
+        "states": [
+            "managed",
+            "network-readonly",
+            "first-network",
+            "retained-testnet",
+            "network-checking",
+            "network-cooldown",
+            "network-wrong-network",
+            "network-paused",
+            "network-closed",
+            "healthy",
+            "retry"
+        ],
+        "copy_keys": [
+            "settings.network",
+            "settings.currentNetwork",
+            "settings.activeNetwork",
+            "settings.networkId",
+            "settings.readOnlyNetwork",
+            "settings.controlsUnavailable",
+            "networkManage.initialChoice",
+            "networkManage.partitionNotice",
+            "networkManage.retainedTestnet",
+            "networkHealth.currentNode",
+            "networkHealth.readScope",
+            "networkHealth.retry"
+        ],
+        "document_difference": [
+            "Corrects legacy networkManage.initialChoice copy: Mainnet custom nodes do not require Developer Mode; Testnet custom nodes do. Native source behavior prevails.",
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "有 NetworkSettings 时渲染节点管理列表：网络名、默认节点、当前节点、测试结果及添加、测试、移除、选择。",
+            "无管理服务时显示当前网络、Network ID、Horizon 和节点健康及只读说明。",
+            "节点健康只说明可达性与网络身份，失败时可重试。"
+        ],
+        "back_target": "mobile-settings-detail.html?view=advanced",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/NetworkSettingsScreen.tsx",
+            "src/features/settings/NetworkManagement.tsx",
+            "src/features/settings/NetworkNodeHealth.tsx",
+            "src/app/navigation/AppNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=network"
+            },
+            {
+                "label": "network-readonly",
+                "route": "mobile-settings-detail.html?view=network&scenario=network-readonly"
+            },
+            {
+                "label": "network-checking",
+                "route": "mobile-settings-detail.html?view=network&scenario=network-checking"
+            },
+            {
+                "label": "network-cooldown",
+                "route": "mobile-settings-detail.html?view=network&scenario=network-cooldown"
+            },
+            {
+                "label": "network-wrong-network",
+                "route": "mobile-settings-detail.html?view=network&scenario=network-wrong-network"
+            },
+            {
+                "label": "首次网络确认（无返回按钮）",
+                "route": "mobile-settings-detail.html?view=network&context=first"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS23",
+        "title": "网络和节点切换弹层",
+        "owner": "C",
+        "surface": "mobile-demo-1-1.html",
+        "route": "mobile-demo-1-1.html",
+        "entry": "Home 网络入口；dApp 网站连接菜单 → Switch network",
+        "states": [
+            "mainnet",
+            "developer-testnet",
+            "expanded-nodes",
+            "add-node",
+            "added-use-now",
+            "switch-network",
+            "use-same-network-node",
+            "cancel"
+        ],
+        "copy_keys": [
+            "networkSwitch.title",
+            "networkSwitch.close",
+            "networkSwitch.testNetworks",
+            "networkSwitch.endpoints",
+            "networkSwitch.addEndpoint",
+            "networkSwitch.notTested",
+            "networkSwitch.added",
+            "networkSwitch.useNow",
+            "networkSwitch.notNow",
+            "networkSwitch.switchTitle",
+            "networkSwitch.switchDetail",
+            "networkSwitch.switchAction",
+            "networkSwitch.useNodeTitle",
+            "networkSwitch.useNodeDetail"
+        ],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "按网络展开 Horizon 节点列表，显示当前默认节点和测试/选择/移除操作。",
+            "可输入 Add RPC URL (Horizon) 并验证添加；成功后询问 Node added. Use it now?。",
+            "切换到别的网络前显示 Switch to {{network}}?；同网络换节点显示 Use this node?。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/NetworkSwitchModal.tsx",
+            "src/app/navigation/DAppsStackNavigator.tsx",
+            "src/app/navigation/HomeStackNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-demo-1-1.html",
+                "prerequisites": "点击 Home 顶部网络按钮。"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS24",
+        "title": "添加选择和删除节点确认",
+        "owner": "C",
+        "surface": "mobile-network-nodes.html",
+        "route": "mobile-network-nodes.html",
+        "entry": "网络列表添加、选择或删除操作",
+        "states": [
+            "add",
+            "select",
+            "remove",
+            "busy",
+            "invalid-endpoint",
+            "duplicate-node",
+            "node-limit",
+            "built-in-protected",
+            "node-wrong-network",
+            "node-unavailable",
+            "pending-backup",
+            "pending-submission",
+            "same-network-recovery"
+        ],
+        "copy_keys": [
+            "networkManage.prompt.add",
+            "networkManage.prompt.select",
+            "networkManage.prompt.remove",
+            "networkManage.endpoint",
+            "networkManage.add",
+            "networkManage.select",
+            "networkManage.test",
+            "networkManage.remove",
+            "networkManage.confirm",
+            "networkManage.cancel",
+            "networkManage.working"
+        ],
+        "document_difference": [
+            "Controlled browser fixture only; native signatures, RPC, submissions, platform notifications and network probes are represented as UI state transitions."
+        ],
+        "primary_action": [
+            "添加输入 HTTPS Horizon Endpoint 并验证后保存；Settings 版本添加后保持旧节点，切换弹层版本另询问是否立即使用。",
+            "选择显示目标 Endpoint 与复核/报价中断说明；删除显示内置回退说明。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-network.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/NetworkManagement.tsx",
+            "src/features/settings/NetworkSwitchModal.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-network-nodes.html"
+            },
+            {
+                "label": "node-wrong-network",
+                "route": "mobile-network-nodes.html?scenario=node-wrong-network"
+            },
+            {
+                "label": "node-unavailable",
+                "route": "mobile-network-nodes.html?scenario=node-unavailable"
+            },
+            {
+                "label": "待备份优先进入恢复备份",
+                "route": "mobile-network-nodes.html?scenario=pending-backup",
+                "precondition": "SessionGate 上层优先分流：有待备份账户时先进入恢复备份流程，不显示节点页内错误。"
+            },
+            {
+                "label": "pending-submission",
+                "route": "mobile-network-nodes.html?scenario=pending-submission"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS25",
+        "title": "隐私设置",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=privacy",
+        "entry": "Settings → Privacy",
+        "states": [
+            "independent-token-images",
+            "independent-avatars",
+            "independent-dapp-logos",
+            "privacy-unavailable",
+            "privacy-save-failed",
+            "dapp-logos-unavailable",
+            "cache-reset"
+        ],
+        "copy_keys": [
+            "settings.privacy",
+            "settings.privacy.tokenImages",
+            "settings.privacy.tokenImagesInfo",
+            "settings.privacy.tokenImagesNetworkInfo",
+            "settings.privacy.accountAvatars",
+            "settings.privacy.accountAvatarsInfo",
+            "settings.privacy.dappLogos",
+            "settings.privacy.dappLogosInfo",
+            "settings.privacy.saveFailed"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "自动加载公共代币图标开关；账户地址头像 StellarCN 开关；媒体服务可用时显示公开 dApp 图标开关。",
+            "解释外部图片服务可见信息、跨网络作用、关闭后取消下载或清缓存和本地图标回退。",
+            "设置即时保存，头像首次启用需单独披露确认。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/PrivacySettingsScreen.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=privacy"
+            },
+            {
+                "label": "privacy-unavailable",
+                "route": "mobile-settings-detail.html?view=privacy&scenario=privacy-unavailable"
+            },
+            {
+                "label": "privacy-save-failed",
+                "route": "mobile-settings-detail.html?view=privacy&scenario=privacy-save-failed"
+            },
+            {
+                "label": "dapp-logos-unavailable",
+                "route": "mobile-settings-detail.html?view=privacy&scenario=dapp-logos-unavailable"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS26",
+        "title": "启用外部账户头像确认",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=privacy",
+        "entry": "尝试开启账户头像，且未接受当前披露版本 2",
+        "states": ["new-consent", "old-version-consent", "accept-v2", "keep-off", "reenable-no-repeat"],
+        "copy_keys": [
+            "settings.privacy.avatarConsentTitle",
+            "settings.privacy.accountAvatarsInfo",
+            "settings.privacy.avatarConsentDetail",
+            "settings.privacy.avatarConsentAccept",
+            "settings.privacy.avatarConsentCancel"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "显示 Enable external account avatars?、完整公开地址发送至 horizon.stellarcn.org 及关联网络活动说明。",
+            "I understand — enable avatars 保存启用与已同意披露版本；Keep avatars off 取消。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": ["src/features/settings/PrivacySettingsScreen.tsx"],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=privacy",
+                "prerequisites": "首次开启账户头像，或将 consentVersion 控制为旧版本；当前 v2 再启用不弹窗。"
+            },
+            {
+                "label": "privacy-save-failed",
+                "route": "mobile-settings-detail.html?view=privacy&scenario=privacy-save-failed"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS27",
+        "title": "会话日志",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=logs",
+        "entry": "Advanced 开启 Developer Mode → Session logs",
+        "states": [
+            "developer-gate",
+            "redacted-memory-events",
+            "refresh",
+            "download",
+            "clear-immediate",
+            "logs-read-failed",
+            "logs-export-failed",
+            "logs-clear-failed",
+            "blur-clears-view"
+        ],
+        "copy_keys": [
+            "settings.sessionLogs",
+            "preferences.logsNote",
+            "preferences.refresh",
+            "preferences.export",
+            "preferences.clear",
+            "preferences.logsDisabled",
+            "preferences.logsError"
+        ],
+        "document_difference": [],
+        "primary_action": [
+            "显示仅会话事件的脱敏说明；进入页面读出当前导出文本。",
+            "Refresh 重新读取；Export events 调系统分享；Clear session events 立即清空再刷新。"
+        ],
+        "back_target": "mobile-settings-detail.html?view=advanced",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/SessionLogsScreen/SessionLogsScreen.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=logs"
+            },
+            {
+                "label": "logs-read-failed",
+                "route": "mobile-settings-detail.html?view=logs&scenario=logs-read-failed",
+                "prerequisites": "先在 Advanced 启用开发者模式，再打开日志分支。"
+            },
+            {
+                "label": "logs-export-failed",
+                "route": "mobile-settings-detail.html?view=logs&scenario=logs-export-failed",
+                "prerequisites": "先在 Advanced 启用开发者模式，再打开日志分支。"
+            },
+            {
+                "label": "logs-clear-failed",
+                "route": "mobile-settings-detail.html?view=logs&scenario=logs-clear-failed",
+                "prerequisites": "先在 Advanced 启用开发者模式，再打开日志分支。"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS28",
+        "title": "条款与条件",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=terms",
+        "entry": "Settings → Terms & Conditions",
+        "states": ["pending-approval", "terms-invalid", "explicit-supplied-document-only", "no-acceptance-action"],
+        "copy_keys": [
+            "settings.terms",
+            "settings.termsReferenceVersion",
+            "settings.termsPendingApproval",
+            "settings.termsNotAccepted",
+            "settings.termsDocumentVersion",
+            "settings.termsInvalidDocument"
+        ],
+        "document_difference": [
+            "No approved terms body is fabricated. The default remains pending approval; ready requires an explicitly supplied structured termsDocument fixture."
+        ],
+        "primary_action": [
+            "当前导航没有传 approvedDocument，显示参考协议版本 20260713、条款待发布说明，以及查看不记录接受状态。",
+            "组件另有已批准文档展示分支：标题、版本、分节正文、只读不接受说明；无效输入显示无效文档提示。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/TermsScreen.tsx",
+            "src/features/settings/termsDocument.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=terms"
+            },
+            {
+                "label": "terms-invalid",
+                "route": "mobile-settings-detail.html?view=terms&scenario=terms-invalid"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS29",
+        "title": "问题与支持及打开失败页",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=support",
+        "entry": "Settings → Questions & Support",
+        "states": ["official-support-link", "external-open-failed-fallback"],
+        "copy_keys": ["settings.support", "settings.supportOpenFailed", "common.back"],
+        "document_difference": [],
+        "primary_action": [
+            "调用系统浏览器打开源码固定的 https://fchain.io/。",
+            "若打开失败且设置仍处于焦点，进入支持失败页，显示无法打开官方支持网站。"
+        ],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": ["src/app/navigation/SettingsStackNavigator.tsx", "src/features/settings/TermsScreen.tsx"],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=support"
+            }
+        ]
+    },
+    {
+        "audit_id": "DS30",
+        "title": "关于 Fresnica",
+        "owner": "C",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=about",
+        "entry": "Settings → About；Advanced → About",
+        "states": ["project", "tagline", "current-network"],
+        "copy_keys": [
+            "settings.about",
+            "settings.aboutTagline",
+            "settings.project",
+            "settings.network",
+            "networkManage.name.stellar-mainnet",
+            "networkManage.name.stellar-testnet",
+            "common.back"
+        ],
+        "document_difference": [],
+        "primary_action": ["显示 Fresnica 品牌名、Stellar wallet 标语、项目名 fresnica-mobile 和当前网络。"],
+        "back_target": "mobile-settings.html",
+        "completion_target": "saved setting / original caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "public/fresnica-flow-preview-20261130/mobile-c-ui.css",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "public/fresnica-flow-preview-20261130/mobile-settings-detail.css",
+            "execution/verification-C.json",
+            "execution/c-copy-audit.json"
+        ],
+        "native_evidence": [
+            "src/features/settings/AboutScreen.tsx",
+            "src/app/config/appConfig.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "validation": {
+            "automated": "37 meaningful grouped DOM behavior checks pass in verification-C.json; no native-key fallback leaks in exercised paths",
+            "visual": "pending root browser QA"
+        },
+        "examples": [
+            {
+                "label": "默认流程",
+                "route": "mobile-settings-detail.html?view=about"
+            }
+        ]
+    }
+]

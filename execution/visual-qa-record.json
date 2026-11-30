@@ -1,0 +1,393 @@
+{
+    "generated_at": "2026-11-30T13:39:32.986724+00:00",
+    "browser_observation_count": 10,
+    "browser_observations": [
+        {
+            "id": "BR01",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：first-use network→AS01四选项→创建→12词→随机5/6/8验证→Home",
+            "status": "observed",
+            "audit_ids": ["DS22", "AS01", "AS02", "AS06", "AS07", "W01"],
+            "flow_ids": ["F01", "F02", "F03", "F23"],
+            "locale_theme": "主链通报未注明",
+            "observation": "首次网络确认后显示4种方式；创建只有名称、口令、确认；固定12词后验证第5/6/8位；成功直接Home，没有旧版后置地址/安全/名称/恭喜链。",
+            "limits": "仅这条成功主链；不包含全部导入、弱口令或错误分支。"
+        },
+        {
+            "id": "BR02",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Receive→Request→Scan→结果→关闭恢复草稿",
+            "status": "observed",
+            "audit_ids": ["W31", "W32", "W34"],
+            "flow_ids": ["F11"],
+            "locale_theme": "此链通报未注明",
+            "observation": "收款进入请求，扫描后查看结果，关闭返回时金额、Memo和附言均保留。",
+            "limits": "未由该记录证明所有复制/分享权限和解析错误分支。"
+        },
+        {
+            "id": "BR03",
+            "source_type": "parent_agent_message",
+            "source": "root 前序浏览器直接观察；本轮由主控确认记录",
+            "status": "observed_by_root",
+            "audit_ids": ["W37", "W39", "W40", "W41"],
+            "flow_ids": ["F12"],
+            "locale_theme": "中文/深色",
+            "observation": "中文深色：Actions → Swap来源资产选择 → XLM → 100 → 报价30 USDC → 交易审阅 → 滑动 → 独立App Passphrase（空确认禁用）→ 取消返回审阅 → 重新授权 → 受控口令 → 已提交与历史。",
+            "limits": "主控在前序浏览器会话直接观察，未另存截图文件；不代表其他报价、路径或异常状态均已手测。"
+        },
+        {
+            "id": "BR04",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：响应式台AS06 320亮色、360深色",
+            "status": "observed",
+            "audit_ids": ["AS06", "AS07"],
+            "flow_ids": ["F03", "F06"],
+            "locale_theme": "EN/light 320；EN/dark 360",
+            "observation": "320实际iframe与document均320，横向溢出0；12词不拆行，Verify backup可进入随机词位。360深色备份卡/字号视觉正常。",
+            "measurements": [
+                {
+                    "requested_width": 320,
+                    "iframe_width": 320,
+                    "document_width": 320,
+                    "horizontal_overflow": 0,
+                    "theme": "light",
+                    "language": "en"
+                },
+                {
+                    "requested_width": 360,
+                    "iframe_width": null,
+                    "document_width": null,
+                    "horizontal_overflow": null,
+                    "theme": "dark",
+                    "language": "en",
+                    "visual": "备份卡与字号正常"
+                }
+            ],
+            "limits": "360未单独读取最终尺寸，不标无溢出；没有借这两张状态宣称所有A页面通过。"
+        },
+        {
+            "id": "BR05",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：W32 中文亮色390外壳及仅手机",
+            "status": "observed",
+            "audit_ids": ["W32"],
+            "flow_ids": ["F11"],
+            "locale_theme": "zh/light 390",
+            "observation": "实际iframe/document均390，无横向溢出；点击既有全屏按钮切到仅手机仍为390且无溢出；长公钥正常换行。",
+            "measurements": [
+                {
+                    "requested_width": 390,
+                    "iframe_width": 390,
+                    "document_width": 390,
+                    "horizontal_overflow": 0,
+                    "mode": "gallery"
+                },
+                {
+                    "requested_width": 390,
+                    "iframe_width": 390,
+                    "document_width": 390,
+                    "horizontal_overflow": 0,
+                    "mode": "phone-only"
+                }
+            ],
+            "limits": "限定W32与已描述状态，不替代所有请求条件的手测。"
+        },
+        {
+            "id": "BR06",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Send 393→联系人→busy→12.5XLM复核",
+            "status": "observed_partial_flow",
+            "audit_ids": ["W24", "W06", "W25", "W26", "W28"],
+            "flow_ids": ["F10"],
+            "locale_theme": "zh/light 393",
+            "observation": "实际iframe/document均393，无横向溢出；仅手机资产Sheet完整发行方56字两行，余额/取消可见。选择Exchange联系人自动填公开地址及Memo ID 20261130；准备busy全部输入禁用；已见12.5 XLM付款复核、源/目标/费用/到期信息。",
+            "measurements": [
+                {
+                    "requested_width": 393,
+                    "iframe_width": 393,
+                    "document_width": 393,
+                    "horizontal_overflow": 0
+                }
+            ],
+            "limits": "此条仅覆盖到复核；后续授权与submitted见BR07。两条均未通报Done返回。"
+        },
+        {
+            "id": "BR07",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：付款复核→滑动授权→App Passphrase→付款已提交",
+            "status": "observed_partial_flow",
+            "audit_ids": ["W28", "W29", "W30"],
+            "flow_ids": ["F10"],
+            "locale_theme": "接续zh/light 393发送链；本次未另报尺寸",
+            "observation": "W28后滑动授权，进入独立App Passphrase；空输入时确认禁用。输入受控样例口令后，W30显示付款已提交、hash、ledger，Exchange已保存联系人完整可见。",
+            "limits": "受控UI样例，不是链上提交；未单独通报Done→Home及uncertain/rejected。"
+        },
+        {
+            "id": "BR08",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Orbit连接→仅此一次→交易审阅→Reject→请求已取消",
+            "status": "observed_partial_flow",
+            "audit_ids": ["DS05", "DS08", "DS09"],
+            "flow_ids": ["F18", "F19"],
+            "locale_theme": "zh/dark；430审阅，360/768/1280取消后状态",
+            "observation": "DS09预设先要求Orbit网站连接，选择仅此一次后进入交易审阅，看到origin、network、source、sequence、fee、memo、time、hash和Payment 2.5 XLM；Reject后回到请求已取消。430审阅长公钥正常换行；取消后360、768、1280均无横向溢出，768/1280恢复原gallery侧栏。",
+            "measurements": [
+                {
+                    "requested_width": 430,
+                    "iframe_width": 430,
+                    "document_width": 430,
+                    "horizontal_overflow": 0,
+                    "state": "transaction-review"
+                },
+                {
+                    "requested_width": 360,
+                    "iframe_width": 360,
+                    "document_width": 360,
+                    "horizontal_overflow": 0,
+                    "state": "request-cancelled"
+                },
+                {
+                    "requested_width": 768,
+                    "iframe_width": 768,
+                    "document_width": 768,
+                    "horizontal_overflow": 0,
+                    "state": "request-cancelled",
+                    "gallery_sidebar": true
+                },
+                {
+                    "requested_width": 1280,
+                    "iframe_width": 1280,
+                    "document_width": 1280,
+                    "horizontal_overflow": 0,
+                    "state": "request-cancelled",
+                    "gallery_sidebar": true
+                }
+            ],
+            "limits": "只观察连接、审阅与拒绝；不证明DS12签名授权或签名完成。360几何属于dApp取消页，不属于英文深色备份页。"
+        },
+        {
+            "id": "BR09",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Claim USDC25详情→More全字段→准备→页内授权→confirmed→Done回列表",
+            "status": "observed_success_flow",
+            "audit_ids": ["W13", "W14", "W15", "W16"],
+            "flow_ids": ["F13"],
+            "locale_theme": "主控通报含中文锁定文案；主题与视口宽度未单独注明",
+            "observation": "查看USDC 25领取详情并展开More全部技术字段，准备后进入领取Review；在审阅页输入公开受控假口令，滑动确认后看到confirmed、hash与ledger。Done返回领取列表，已领取的USDC项移除。另实际看到锁定XLM的“3天后解锁”文案，已替换占位符。",
+            "limits": "这是受控UI成功领取主链，不是链上领取；风险标记/恢复、全部时间条件、拒绝、不确定与后续核查分支未因此视为人工全测。"
+        },
+        {
+            "id": "BR10",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：SDEX100 XLM@0.15→新审阅归顶→页内授权→确认→Close→列表新增31742055",
+            "status": "observed_success_flow",
+            "audit_ids": ["W17", "W18", "W21", "W22"],
+            "flow_ids": ["F14"],
+            "locale_theme": "本次主控通报未单独注明语言、主题与视口宽度",
+            "observation": "从已滚动168的挂单表单准备100 XLM、价格0.15的新订单。进入审阅后实测.wallet-sheet-body的scrollTop=0、clientHeight=492、scrollHeight=1078，审阅说明、网络与来源账户从首屏可见。输入公开受控假口令并确认后，Close回订单列表，出现新订单31742055。",
+            "scroll_measurement": {
+                "target": ".wallet-sheet-body",
+                "form_scroll_top_before_review": 168,
+                "review_scroll_top": 0,
+                "client_height": 492,
+                "scroll_height": 1078,
+                "unit": "CSS px"
+            },
+            "limits": "仅覆盖这条新建订单成功链及审阅归顶复验；不是真实链上挂单，不替代修改、取消、未决核查或Claim/Pool全部布局的人工复核。滚动读数不充作新增响应式视口样本。"
+        }
+    ],
+    "scope": "当前新版本已通报的浏览器流程观察与抽样视觉、实际尺寸验收",
+    "version_directory": "public/fresnica-flow-preview-20261130",
+    "method": "来自主控使用CUA在同源iframe中的直接观察及实际iframe/document读数；本子任务整理记录，没有把jsdom属性检查当作浏览器布局。",
+    "source": "主控直接通报的浏览器QA记录；全部BR编号与business-flow-acceptance.json一致。",
+    "sample_count": 9,
+    "geometry_sample_count": 8,
+    "measured_widths_px": [320, 360, 390, 393, 430, 768, 1280],
+    "samples": [
+        {
+            "id": "V01",
+            "browser_evidence": "BR04",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["AS06", "AS07"],
+            "state": "12词备份及进入随机词位验证",
+            "language": "en",
+            "theme": "light",
+            "requested_width_px": 320,
+            "iframe_inner_width_px": 320,
+            "document_width_px": 320,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "主控未单独注明模式",
+            "visual_observation": "320实际iframe与document均320，横向溢出0；12词不拆行，Verify backup可进入随机词位。360深色备份卡/字号视觉正常。",
+            "reproduction_entry": "responsive-review.html?width=320&entry=AS06&lang=en&theme=light",
+            "reproduction_steps": "在响应式台打开AS06，必要时先完成创建进入备份。320状态已点击Verify backup进入验证。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V02",
+            "browser_evidence": "BR04",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["AS06", "AS07"],
+            "state": "12词备份卡片与字号",
+            "language": "en",
+            "theme": "dark",
+            "requested_width_px": 360,
+            "iframe_inner_width_px": null,
+            "document_width_px": null,
+            "horizontal_overflow_px": null,
+            "geometry_status": "本状态未测最终尺寸，不据截图宣称无溢出",
+            "mode": "主控未单独注明模式",
+            "visual_observation": "320实际iframe与document均320，横向溢出0；12词不拆行，Verify backup可进入随机词位。360深色备份卡/字号视觉正常。",
+            "reproduction_entry": "responsive-review.html?width=360&entry=AS06&lang=en&theme=dark",
+            "reproduction_steps": "在响应式台打开AS06，必要时先完成创建进入备份。320状态已点击Verify backup进入验证。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V03",
+            "browser_evidence": "BR05",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["W32"],
+            "state": "收款请求，原有外壳",
+            "language": "zh",
+            "theme": "light",
+            "requested_width_px": 390,
+            "iframe_inner_width_px": 390,
+            "document_width_px": 390,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "gallery",
+            "visual_observation": "实际iframe/document均390，无横向溢出；点击既有全屏按钮切到仅手机仍为390且无溢出；长公钥正常换行。",
+            "reproduction_entry": "responsive-review.html?width=390&entry=W32&lang=zh&theme=light",
+            "reproduction_steps": "打开W32，检查长公钥；在同一宽度点击既有全屏按钮。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V04",
+            "browser_evidence": "BR05",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["W32"],
+            "state": "收款请求，点击既有全屏按钮后的仅手机模式",
+            "language": "zh",
+            "theme": "light",
+            "requested_width_px": 390,
+            "iframe_inner_width_px": 390,
+            "document_width_px": 390,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "phone-only",
+            "visual_observation": "实际iframe/document均390，无横向溢出；点击既有全屏按钮切到仅手机仍为390且无溢出；长公钥正常换行。",
+            "reproduction_entry": "responsive-review.html?width=390&entry=W32&lang=zh&theme=light",
+            "reproduction_steps": "打开W32，检查长公钥；在同一宽度点击既有全屏按钮。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V05",
+            "browser_evidence": "BR06",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["W24", "W06", "W25", "W26", "W28"],
+            "state": "发送资产选择Sheet，后续联系人与付款复核",
+            "language": "zh",
+            "theme": "light",
+            "requested_width_px": 393,
+            "iframe_inner_width_px": 393,
+            "document_width_px": 393,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "主控未单独注明模式",
+            "visual_observation": "实际iframe/document均393，无横向溢出；仅手机资产Sheet完整发行方56字两行，余额/取消可见。选择Exchange联系人自动填公开地址及Memo ID 20261130；准备busy全部输入禁用；已见12.5 XLM付款复核、源/目标/费用/到期信息。",
+            "reproduction_entry": "responsive-review.html?width=393&entry=W24&lang=zh&theme=light",
+            "reproduction_steps": "打开Send的资产选择Sheet；选择Exchange联系人后进入12.5 XLM付款复核。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V06",
+            "browser_evidence": "BR08",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["DS05", "DS08", "DS09"],
+            "state": "Orbit交易审阅，Reject之前",
+            "language": "zh",
+            "theme": "dark",
+            "requested_width_px": 430,
+            "iframe_inner_width_px": 430,
+            "document_width_px": 430,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "主控未单独注明模式",
+            "visual_observation": "DS09预设先要求Orbit网站连接，选择仅此一次后进入交易审阅，看到origin、network、source、sequence、fee、memo、time、hash和Payment 2.5 XLM；Reject后回到请求已取消。430审阅长公钥正常换行；取消后360、768、1280均无横向溢出，768/1280恢复原gallery侧栏。",
+            "reproduction_entry": "responsive-review.html?width=430&entry=DS09&lang=zh&theme=dark",
+            "reproduction_steps": "打开DS09预设，先连接Orbit并选择仅此一次；观察交易审阅后Reject，再在同页切换宽度。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V07",
+            "browser_evidence": "BR08",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["DS05", "DS08", "DS09"],
+            "state": "Reject之后的请求已取消",
+            "language": "zh",
+            "theme": "dark",
+            "requested_width_px": 360,
+            "iframe_inner_width_px": 360,
+            "document_width_px": 360,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "主控未单独注明模式",
+            "visual_observation": "DS09预设先要求Orbit网站连接，选择仅此一次后进入交易审阅，看到origin、network、source、sequence、fee、memo、time、hash和Payment 2.5 XLM；Reject后回到请求已取消。430审阅长公钥正常换行；取消后360、768、1280均无横向溢出，768/1280恢复原gallery侧栏。",
+            "reproduction_entry": "responsive-review.html?width=360&entry=DS09&lang=zh&theme=dark",
+            "reproduction_steps": "打开DS09预设，先连接Orbit并选择仅此一次；观察交易审阅后Reject，再在同页切换宽度。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V08",
+            "browser_evidence": "BR08",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["DS05", "DS08", "DS09"],
+            "state": "Reject之后的请求已取消，gallery侧栏",
+            "language": "zh",
+            "theme": "dark",
+            "requested_width_px": 768,
+            "iframe_inner_width_px": 768,
+            "document_width_px": 768,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "gallery，侧栏恢复",
+            "visual_observation": "DS09预设先要求Orbit网站连接，选择仅此一次后进入交易审阅，看到origin、network、source、sequence、fee、memo、time、hash和Payment 2.5 XLM；Reject后回到请求已取消。430审阅长公钥正常换行；取消后360、768、1280均无横向溢出，768/1280恢复原gallery侧栏。",
+            "reproduction_entry": "responsive-review.html?width=768&entry=DS09&lang=zh&theme=dark",
+            "reproduction_steps": "打开DS09预设，先连接Orbit并选择仅此一次；观察交易审阅后Reject，再在同页切换宽度。",
+            "screenshot_path": null
+        },
+        {
+            "id": "V09",
+            "browser_evidence": "BR08",
+            "source_type": "parent_agent_message",
+            "audit_ids": ["DS05", "DS08", "DS09"],
+            "state": "Reject之后的请求已取消，gallery侧栏",
+            "language": "zh",
+            "theme": "dark",
+            "requested_width_px": 1280,
+            "iframe_inner_width_px": 1280,
+            "document_width_px": 1280,
+            "horizontal_overflow_px": 0,
+            "geometry_status": "已实测，无横向溢出",
+            "mode": "gallery，侧栏恢复",
+            "visual_observation": "DS09预设先要求Orbit网站连接，选择仅此一次后进入交易审阅，看到origin、network、source、sequence、fee、memo、time、hash和Payment 2.5 XLM；Reject后回到请求已取消。430审阅长公钥正常换行；取消后360、768、1280均无横向溢出，768/1280恢复原gallery侧栏。",
+            "reproduction_entry": "responsive-review.html?width=1280&entry=DS09&lang=zh&theme=dark",
+            "reproduction_steps": "打开DS09预设，先连接Orbit并选择仅此一次；观察交易审阅后Reject，再在同页切换宽度。",
+            "screenshot_path": null
+        }
+    ],
+    "claim_boundary": [
+        "这是抽样验收，不是107个核验项或300个场景的逐页人工手测。",
+        "全部10条BR业务观察同步登记；BR09领取与BR10挂单成功链不增加9个响应式状态或8个视口几何样本的计数，BR10滚动读数单列。",
+        "所有宽度都使用真实iframe像素宽度；未缩放手机截图替代视口测试。",
+        "360英文深色备份只有视觉观察；360无溢出的实测证据来自中文深色dApp请求已取消状态。",
+        "768和1280仅实测dApp请求已取消状态，并观察到原gallery侧栏恢复。",
+        "原通报未给独立截图文件路径，因此记录为null，不构造文件证据。",
+        "本记录不证明真实签名、链上提交、系统分享、OS认证或相机权限。"
+    ],
+    "related_reports": [
+        "execution/qa-responsive-review-results.json",
+        "execution/business-flow-acceptance.json",
+        "execution/cross-module-validation.json"
+    ]
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN" data-index-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <meta
+            name="description"
+            content="Fresnica document-aligned flow preview. Browse pages, conditions, and controlled UI scenarios while preserving the original V3 preview."
+        />
+        <title>Fresnica — 页面与流程索引</title>
+        <link rel="icon" type="image/svg+xml" href="./Fresnica-logo.svg" />
+        <link rel="stylesheet" href="./m15-typography.css" />
+        <link rel="stylesheet" href="./mobile-flow-index.css" />
+        <script src="./mobile-flow-i18n.js" defer></script>
+        <script src="./mobile-preview-state.js" defer></script>
+        <script src="./mobile-flow-index.js" defer></script>
+    </head>
+    <body>
+        <a class="flow-skip" href="#flow-main" data-copy="skip">跳到页面列表</a>
+        <div class="flow-index-shell">
+            <aside class="flow-sidebar">
+                <a class="flow-brand" href="./index.html" aria-label="Fresnica">
+                    <img src="./Fresnica-logo-inverted.svg" width="38" height="38" alt="" />
+                    <span>Fresnica<small data-copy="edition">流程核验版</small></span>
+                </a>
+                <p class="flow-nav-caption" data-copy="browse">浏览流程</p>
+                <nav id="flow-group-nav" class="flow-group-nav" aria-label="流程分组"></nav>
+                <div class="flow-sidebar-foot">
+                    <a class="flow-old-version" href="../fresnica-v3-motion-preview/mobile-demo-1-1.html"
+                        ><span aria-hidden="true">↗</span><span data-copy="old">打开旧版 V3</span></a
+                    >
+                    <p data-copy="preserved">旧版内容完整保留</p>
+                    <span class="flow-version">2026.11.30 · DOCUMENT FLOW</span>
+                </div>
+            </aside>
+            <main id="flow-main" class="flow-main">
+                <header class="flow-topbar">
+                    <p class="flow-breadcrumb">
+                        <span>FRESNICA</span><span aria-hidden="true">/</span
+                        ><span data-copy="pageIndex">页面与流程</span>
+                    </p>
+                    <div class="flow-preferences">
+                        <div class="flow-segmented" role="group" aria-label="Language">
+                            <button type="button" data-index-language="en">EN</button>
+                            <button type="button" data-index-language="zh">简中</button>
+                            <button type="button" data-index-language="zh-TW">繁中</button>
+                        </div>
+                        <div class="flow-segmented" role="group" aria-label="Theme">
+                            <button type="button" data-index-theme="light" data-copy="light">浅色</button>
+                            <button type="button" data-index-theme="dark" data-copy="dark">深色</button>
+                        </div>
+                    </div>
+                </header>
+                <section class="flow-hero" aria-labelledby="flow-hero-title">
+                    <div class="flow-hero-copy">
+                        <p class="flow-eyebrow">
+                            <span></span><span data-copy="eyebrow">按核验文档还原的交互预览</span>
+                        </p>
+                        <h1 id="flow-hero-title" data-copy="headline">从入口开始，走完每条流程。</h1>
+                        <p class="flow-hero-description" data-copy="description">
+                            延续现有视觉风格，按原生页面与文案组织账户、资产、交易、dApps 和设置。
+                        </p>
+                        <div class="flow-hero-actions">
+                            <a
+                                class="flow-primary-link"
+                                data-quick-route="mobile-demo-1-1.html?scenario=first-use&start=1"
+                                ><span data-copy="start">开始首次使用流程</span><span aria-hidden="true">→</span></a
+                            >
+                            <a class="flow-hero-secondary" data-quick-route="mobile-demo-1-1.html"
+                                ><span data-copy="openWallet">进入钱包首页</span><span aria-hidden="true">↗</span></a
+                            >
+                        </div>
+                    </div>
+                    <div class="flow-hero-count" aria-label="Applicable audit entries">
+                        <strong id="flow-total">107</strong><span data-copy="entries">页面与条件状态条目</span
+                        ><small data-copy="groupCount">8 个流程分组</small>
+                    </div>
+                </section>
+                <div class="flow-preview-note">
+                    <span class="flow-note-icon" aria-hidden="true">i</span>
+                    <p data-copy="sampleNotice">
+                        本版本使用受控公开样例，只模拟页面信息、交互与跳转；不生成真实密钥，不执行真实签名或提交交易。请勿输入真实助记词、私钥或口令。
+                    </p>
+                </div>
+                <details class="flow-sample-guide">
+                    <summary data-copy="sampleGuide">用于检查的样例输入</summary>
+                    <p data-copy="sampleGuideHint">
+                        下面均为公开测试文本。备份验证请按页面随机提示的词位填写；导入也可使用这些样例。
+                    </p>
+                    <dl>
+                        <div>
+                            <dt data-copy="samplePassphrase">样例 App 口令</dt>
+                            <dd><code>Orbit meadow fixture 2026</code></dd>
+                        </div>
+                        <div>
+                            <dt data-copy="samplePhrase">无效 BIP39 展示标签</dt>
+                            <dd>
+                                <code
+                                    >forest01 harbor02 copper03 meadow04 solar05 canvas06 marble07 bridge08 violet09
+                                    lunar10 maple11 breeze12</code
+                                >
+                            </dd>
+                        </div>
+                        <div>
+                            <dt data-copy="sampleSecret">私钥占位标记</dt>
+                            <dd><code>SAMPLE_SECRET_NOT_A_STELLAR_KEY</code></dd>
+                        </div>
+                        <div>
+                            <dt data-copy="sampleAddress">公开地址样例</dt>
+                            <dd><code>GA52TUG4YSKW5BIEGSTHK7O2IHE25HUVZQDAUPRWBI55KMTWUT7BC6ZD</code></dd>
+                        </div>
+                    </dl>
+                </details>
+                <div class="flow-shortcuts" id="flow-shortcuts"></div>
+                <section class="flow-browser" aria-labelledby="flow-browser-title">
+                    <div class="flow-browser-heading">
+                        <div>
+                            <h2 id="flow-browser-title" data-copy="allPages">全部页面与状态</h2>
+                            <p id="flow-result-count" aria-live="polite"></p>
+                        </div>
+                        <button type="button" class="flow-reset-open" id="flow-reset-open" data-copy="reset">
+                            重置本版本样例
+                        </button>
+                    </div>
+                    <div class="flow-searchbar">
+                        <label class="flow-search"
+                            ><svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="10.8" cy="10.8" r="7" />
+                                <path d="m16 16 5 5" /></svg
+                            ><span class="flow-sr-only" data-copy="searchLabel">搜索页面或核验编号</span
+                            ><input
+                                type="search"
+                                id="flow-search"
+                                autocomplete="off"
+                                placeholder="搜索页面、核验编号或场景…"
+                            /><button type="button" id="flow-clear-search" aria-label="清除搜索" hidden>
+                                ×
+                            </button></label
+                        >
+                        <select id="flow-mobile-group" aria-label="流程分组"></select>
+                    </div>
+                    <div id="flow-records" class="flow-records"></div>
+                </section>
+                <section class="flow-scope-note" aria-labelledby="flow-scope-title">
+                    <h2 id="flow-scope-title" data-copy="scopeTitle">范围说明</h2>
+                    <p data-copy="scopeBody">
+                        AS26 WalletReady 与 W51
+                        旧版资产完整详情屏未接入原生业务导航，明确不适用，不另建伪页面。弹层、授权和结果状态沿实际入口操作进入。
+                    </p>
+                    <p data-copy="stateNote">
+                        样例会保留本版本的账户、网络与偏好状态。需要从头检查时，可手动重置；该操作不会影响旧版 V3。
+                    </p>
+                </section>
+                <footer class="flow-footer">
+                    <span>Fresnica · 2026.11.30</span
+                    ><a href="../fresnica-v3-motion-preview/mobile-demo-1-1.html" data-copy="old">打开旧版 V3</a>
+                </footer>
+            </main>
+        </div>
+        <dialog id="flow-reset-dialog" class="flow-reset-dialog" aria-labelledby="flow-reset-title">
+            <form method="dialog">
+                <h2 id="flow-reset-title" data-copy="resetTitle">重置本版本的样例状态？</h2>
+                <p data-copy="resetBody">
+                    清除本版本保存的账户、联系人、网络、偏好和流程进度，再恢复初始样例。旧版 V3 的内容与状态不受影响。
+                </p>
+                <div class="flow-dialog-actions">
+                    <button type="submit" value="cancel" data-copy="cancel">取消</button
+                    ><button type="button" id="flow-reset-confirm" class="is-primary" data-copy="resetConfirm">
+                        确认重置样例
+                    </button>
+                </div>
+            </form>
+        </dialog>
+        <p id="flow-index-notice" class="flow-index-notice" role="status" hidden></p>
+        <noscript
+            ><p class="flow-noscript">
+                此索引需要 JavaScript。<a href="./mobile-demo-1-1.html">打开钱包示例</a>
+            </p></noscript
+        >
+    </body>
+</html>

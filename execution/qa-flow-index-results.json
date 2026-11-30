@@ -1,0 +1,29 @@
+{
+    "method": "jsdom actual index DOM, real coverage URLs, scoped storage assertions",
+    "checks": [
+        {
+            "name": "107 applicable entries, eight groups, and no fabricated AS26/W51 route",
+            "passed": true
+        },
+        {
+            "name": "Every primary/scenario URL is a real host in this version",
+            "passed": true
+        },
+        {
+            "name": "ID search, clear and group filter retain the relevant real entries",
+            "passed": true
+        },
+        {
+            "name": "Language/theme controls update copy, ARIA state and destination query",
+            "passed": true
+        },
+        {
+            "name": "Explicit reset clears only new-version state and does not resurrect cached preferences",
+            "passed": true
+        }
+    ],
+    "runtimeErrors": [],
+    "entryCount": 107,
+    "exampleCount": 300,
+    "visualQa": "pending root browser verification"
+}

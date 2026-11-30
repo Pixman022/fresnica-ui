@@ -1,0 +1,1495 @@
+/* Accounts UI flow only — visual states and navigation, no wallet mutations. */
+.home11-phone.accounts-flow-phone .accounts-top-action {
+    border: 0;
+    padding: 7px 4px;
+    min-height: 38px;
+    min-width: 47px;
+    background: transparent;
+    color: var(--native-primary);
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.3;
+    font-family: inherit;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-row {
+    display: flex;
+    align-items: center;
+    min-height: 69px;
+    gap: 11px;
+    padding: 12px;
+    border-bottom: 1px solid var(--native-separator);
+    color: var(--native-content-primary);
+    text-decoration: none;
+}
+.home11-phone.accounts-flow-phone .accounts-row:last-child {
+    border-bottom: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--native-background);
+    color: var(--native-primary);
+}
+.home11-phone.accounts-flow-phone .accounts-avatar svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+.home11-phone.accounts-flow-phone .accounts-row-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+}
+.home11-phone.accounts-flow-phone .accounts-row-heading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    max-width: 100%;
+}
+.home11-phone.accounts-flow-phone .accounts-row-heading .accounts-row-name {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 620;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone.accounts-flow-phone .accounts-row-heading .accounts-tag {
+    flex: none;
+    white-space: nowrap;
+}
+.home11-phone.accounts-flow-phone .accounts-row-subtitle {
+    font-size: 10.2px;
+    color: var(--native-content-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home11-phone.accounts-flow-phone .accounts-row-tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.home11-phone.accounts-flow-phone .accounts-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 7px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 6px;
+}
+
+.home11-phone.accounts-flow-phone .accounts-row-chevron {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    stroke: var(--native-content-secondary);
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-row:focus-visible,
+.home11-phone.accounts-flow-phone .accounts-top-action:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
+.home11-phone.accounts-flow-phone .accounts-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 16px;
+    text-align: center;
+    border: 1px solid var(--native-separator);
+    border-radius: 16px;
+    background: var(--native-surface);
+}
+.home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar {
+    width: 49px;
+    height: 49px;
+    border-radius: 15px;
+}
+.home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar svg {
+    width: 25px;
+    height: 25px;
+}
+.home11-phone.accounts-flow-phone .accounts-hero-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+}
+.home11-phone.accounts-flow-phone .accounts-hero-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+}
+.home11-phone.accounts-flow-phone .accounts-hero-heading h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.home11-phone.accounts-flow-phone .accounts-hero-heading .accounts-tag {
+    flex: none;
+    white-space: nowrap;
+}
+.home11-phone.accounts-flow-phone .accounts-rename-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--native-content-secondary);
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-rename-button svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-rename-button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone.accounts-flow-phone .accounts-pair {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 47px;
+    padding: 12px 13px;
+    border-bottom: 1px solid var(--native-separator);
+    font-size: 11.5px;
+}
+.home11-phone.accounts-flow-phone .accounts-pair:last-child {
+    border-bottom: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-pair-label {
+    color: var(--native-content-secondary);
+    flex: none;
+    font-size: 11px;
+}
+.home11-phone.accounts-flow-phone .accounts-pair-value {
+    text-align: right;
+    color: var(--native-content-primary);
+    font-size: 11px;
+    font-weight: 580;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.home11-phone.accounts-flow-phone .accounts-address-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 55px;
+    padding: 12px 13px;
+}
+.home11-phone.accounts-flow-phone .accounts-address-row .accounts-pair-label {
+    flex: none;
+}
+.home11-phone.accounts-flow-phone .accounts-address-value {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    white-space: normal;
+    color: var(--native-content-primary);
+    font:
+        500 10.5px/1.5 ui-monospace,
+        SFMono-Regular,
+        Consolas,
+        monospace;
+}
+.home11-phone.accounts-flow-phone .accounts-copy-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--native-content-secondary);
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-copy-button svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+.home11-phone.accounts-flow-phone .accounts-copy-button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone.accounts-flow-phone .accounts-copy-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-row {
+    min-height: 61px;
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-switch {
+    display: block;
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-switch::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 10px;
+    width: 37px;
+    height: 23px;
+    border-radius: 16px;
+    background: var(--native-border);
+    transition: background 0.15s;
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-switch::after {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 13px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.15s;
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-switch[aria-checked='true']::before {
+    background: var(--native-primary);
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-switch[aria-checked='true']::after {
+    transform: translateX(14px);
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.home11-phone.accounts-flow-phone .accounts-visibility-switch:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 0;
+    border-radius: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .home11-phone.accounts-flow-phone .accounts-visibility-switch::before,
+    .home11-phone.accounts-flow-phone .accounts-visibility-switch::after {
+        transition: none;
+    }
+}
+.home11-phone.accounts-flow-phone .accounts-choice {
+    display: flex;
+    gap: 11px;
+    min-height: 69px;
+    align-items: center;
+    padding: 12px 13px;
+    border-bottom: 1px solid var(--native-separator);
+    color: var(--native-content-primary);
+    text-decoration: none;
+}
+.home11-phone.accounts-flow-phone .accounts-choice:last-child {
+    border-bottom: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-choice-info {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    flex-direction: column;
+}
+.home11-phone.accounts-flow-phone .accounts-choice-info b {
+    font-size: 12.5px;
+    font-weight: 620;
+}
+.home11-phone.accounts-flow-phone .accounts-choice-info small {
+    font-size: 10.5px;
+    color: var(--native-content-secondary);
+}
+.home11-phone.accounts-flow-phone .accounts-choice:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
+.home11-phone.accounts-flow-phone .accounts-sort-control {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.home11-phone.accounts-flow-phone .accounts-sort-control button {
+    width: 34px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--native-separator);
+    border-radius: 9px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.3;
+    font-family: inherit;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-sort-control button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+.home11-phone.accounts-flow-phone .accounts-inline-link {
+    display: block;
+    margin: 8px auto 0;
+    max-width: max-content;
+    text-align: center;
+    text-decoration: none;
+    color: var(--native-primary);
+    font-size: 11px;
+}
+.home11-phone.accounts-flow-phone .accounts-field-demo {
+    padding: 13px;
+}
+.home11-phone.accounts-flow-phone .accounts-field-demo .settings-detail-field {
+    margin: 0;
+    gap: 7px;
+}
+.home11-phone.accounts-flow-phone .accounts-field-demo .settings-detail-field + .settings-detail-field {
+    margin-top: 15px;
+}
+.home11-phone.accounts-flow-phone .accounts-field-demo input:disabled {
+    opacity: 1;
+    cursor: default;
+}
+.home11-phone.accounts-flow-phone .accounts-field-demo input::placeholder,
+.home11-phone.accounts-flow-phone .accounts-field-demo textarea::placeholder {
+    color: var(--native-content-secondary);
+    opacity: 0.8;
+}
+.home11-phone.accounts-flow-phone .accounts-field-demo textarea {
+    display: block;
+    width: 100%;
+    min-height: 82px;
+    padding: 10px 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 11px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font: inherit;
+    font-size: 12px;
+    resize: none;
+}
+.home11-phone.accounts-flow-phone .accounts-field-demo textarea:disabled {
+    opacity: 1;
+    cursor: default;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-guidance {
+    margin: 8px 1px 11px;
+    padding: 0 3px;
+    color: var(--native-content-secondary);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+.home11-phone.accounts-flow-phone .accounts-phrase-length {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 12px 3px;
+}
+.home11-phone.accounts-flow-phone .accounts-phrase-length > span {
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    font-weight: 600;
+}
+.home11-phone.accounts-flow-phone .accounts-phrase-switch {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--native-background);
+    border: 1px solid var(--native-separator);
+}
+.home11-phone.accounts-flow-phone .accounts-phrase-option {
+    display: grid;
+    place-items: center;
+    min-height: 31px;
+    min-width: 57px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.home11-phone.accounts-flow-phone .accounts-phrase-option.is-selected {
+    background: var(--native-primary);
+    color: var(--native-on-primary);
+}
+.home11-phone.accounts-flow-phone .accounts-phrase-option:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-words {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-word {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 7px;
+    border: 1px solid var(--native-separator);
+    border-radius: 9px;
+    background: var(--native-background);
+}
+.home11-phone.accounts-flow-phone .accounts-backup-word small {
+    flex: none;
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--native-content-secondary);
+}
+.home11-phone.accounts-flow-phone .accounts-backup-word b {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 580;
+    letter-spacing: 0;
+    color: var(--native-content-primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-refresh {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 12px 9px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-regenerate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--native-primary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-regenerate svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-regenerate:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 1px;
+    border-radius: 8px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-confirm {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 9px 1px 0;
+    padding: 9px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.45;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-confirm input {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--native-primary);
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-confirm input:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 3px;
+}
+.home11-phone.accounts-flow-phone [data-backup-next]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 9px 12px 8px;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-heading > span:first-child {
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-tools {
+    display: flex;
+    gap: 4px;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-tools button {
+    min-height: 32px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--native-primary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-tools button:disabled {
+    color: var(--native-content-secondary);
+    opacity: 0.45;
+    cursor: default;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 12px 12px;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-slot {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 39px;
+    padding: 7px 6px;
+    border: 1px dashed var(--native-border);
+    border-radius: 9px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-slot:disabled {
+    opacity: 1;
+    cursor: default;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-slot.is-filled {
+    border-style: solid;
+    border-color: var(--native-primary);
+    color: var(--native-content-primary);
+}
+.home11-phone.accounts-flow-phone .accounts-verify-slot small {
+    flex: none;
+    color: var(--native-content-secondary);
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-slot b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-bank {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    padding: 12px;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-word {
+    min-width: 0;
+    min-height: 38px;
+    padding: 7px 5px;
+    border: 1px solid var(--native-separator);
+    border-radius: 9px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-word.is-used {
+    opacity: 0.4;
+    border-style: dashed;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-word:disabled {
+    cursor: default;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-word:focus-visible,
+.home11-phone.accounts-flow-phone .accounts-verify-slot:focus-visible,
+.home11-phone.accounts-flow-phone .accounts-verify-tools button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone.accounts-flow-phone [data-verify-confirm]:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-error {
+    margin: 10px 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--native-background);
+    color: #c36355;
+    font-size: 11px;
+    line-height: 1.55;
+}
+.home11-phone.accounts-flow-phone .accounts-verify-error[hidden] {
+    display: none;
+}
+.home11-phone.accounts-flow-phone .accounts-preview-result,
+.home11-phone.accounts-flow-phone .accounts-preview-failure {
+    margin: 12px 0;
+}
+.home11-phone.accounts-flow-phone .settings-detail-section-title {
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+.home11-phone.accounts-flow-phone .settings-detail-note {
+    margin: 9px 2px 12px;
+    line-height: 1.5;
+}
+.home11-phone.accounts-flow-phone .settings-detail-cta {
+    margin-top: 12px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-words + .settings-detail-note {
+    margin: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-flow-intro {
+    margin: 0;
+    padding: 16px 14px;
+    color: var(--native-content-secondary);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+.home11-phone.accounts-flow-phone .accounts-name-form {
+    padding: 13px;
+}
+.home11-phone.accounts-flow-phone .accounts-name-form .settings-detail-field {
+    margin: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-name-form .settings-detail-cta {
+    margin-top: 16px;
+}
+/* Creation success: a compact confirmation and a fully readable Stellar G address. */
+.home11-phone.accounts-flow-phone .accounts-created-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 25px;
+    text-align: center;
+}
+.home11-phone.accounts-flow-phone .accounts-created-icon {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--native-primary-color-bg, var(--Fresnica-primary-color-bg));
+    color: var(--native-primary);
+}
+.home11-phone.accounts-flow-phone .accounts-created-icon svg {
+    width: 31px;
+    height: 31px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-created-hero h2 {
+    margin: 0;
+    color: var(--native-content-primary);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.home11-phone.accounts-flow-phone .accounts-created-address-card {
+    padding: 13px 14px 16px;
+    border: 1px solid var(--native-separator);
+    border-radius: 15px;
+    background: var(--native-surface);
+}
+.home11-phone.accounts-flow-phone .accounts-created-address-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 9px;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    font-weight: 650;
+}
+.home11-phone.accounts-flow-phone .accounts-created-copy {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--native-primary);
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-created-copy svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-created-copy:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
+.home11-phone.accounts-flow-phone .accounts-created-address {
+    display: block;
+    max-width: 100%;
+    color: var(--native-content-primary);
+    font:
+        500 11px/1.8 ui-monospace,
+        SFMono-Regular,
+        Consolas,
+        monospace;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    white-space: normal;
+    user-select: text;
+}
+/* Setup security choice: passphrase is always required; biometrics are an unlock preference. */
+.home11-phone.accounts-flow-phone .accounts-security-options {
+    padding: 3px 0;
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 74px;
+    padding: 12px 13px;
+    border-bottom: 1px solid var(--native-separator);
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice:last-child {
+    border-bottom: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice:has(input:checked) {
+    background: var(--native-background);
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice input {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--native-primary);
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--native-surface);
+    color: var(--native-primary);
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice-copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice-copy b {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--native-content-primary);
+}
+.home11-phone.accounts-flow-phone .accounts-security-choice-copy small {
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--native-content-secondary);
+}
+.home11-phone.accounts-flow-phone .accounts-security-form {
+    padding: 12px 13px 14px;
+}
+.home11-phone.accounts-flow-phone .accounts-security-form .settings-detail-field {
+    margin: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-security-form .settings-detail-field + .settings-detail-field {
+    margin-top: 13px;
+}
+.home11-phone.accounts-flow-phone .accounts-passphrase-hint {
+    margin: 11px 1px 3px;
+    color: var(--native-content-secondary);
+    font-size: 10.5px;
+    line-height: 1.5;
+}
+.home11-phone.accounts-flow-phone .accounts-short-risk {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 10px 0;
+    padding: 3px 1px;
+    min-height: 35px;
+    font-size: 11px;
+    line-height: 1.45;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-short-risk[hidden],
+.home11-phone.accounts-flow-phone .accounts-passphrase-error[hidden] {
+    display: none;
+}
+.home11-phone.accounts-flow-phone .accounts-short-risk input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--native-primary);
+    flex: none;
+}
+.home11-phone.accounts-flow-phone .accounts-passphrase-error {
+    margin: 7px 0;
+    color: #b14a3f;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.home11-phone.accounts-flow-phone [data-security-next]:disabled,
+.home11-phone.accounts-flow-phone [data-account-name-next]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.home11-phone.accounts-flow-phone .accounts-congratulations {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 365px;
+    padding: 34px 8px 18px;
+    text-align: center;
+}
+.home11-phone.accounts-flow-phone .accounts-congratulations h2 {
+    margin: 6px 0 0;
+    color: var(--native-content-primary);
+    font-size: 23px;
+    font-weight: 750;
+}
+.home11-phone.accounts-flow-phone .accounts-congratulations p {
+    margin: 0;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+}
+.home11-phone.accounts-flow-phone .accounts-congratulations strong {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--native-content-primary);
+    font-size: 14px;
+    font-weight: 650;
+}
+.home11-phone.accounts-flow-phone .accounts-preview-created-name {
+    margin: 5px 0;
+    font-weight: 600;
+    color: var(--native-content-primary);
+    overflow-wrap: anywhere;
+}
+.home11-phone.accounts-flow-phone .accounts-sheet-section {
+    margin: 12px 0 6px;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    line-height: 1.55;
+}
+.home11-phone.accounts-flow-phone .accounts-flow-alert {
+    padding: 11px 12px;
+    border-radius: 11px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.home11-phone.accounts-flow-phone .accounts-flow-alert b {
+    display: block;
+    color: var(--native-content-primary);
+    margin-bottom: 4px;
+}
+@media (max-width: 420px) {
+    .home11-phone.accounts-flow-phone .settings-detail-scroll {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+    .home11-phone.accounts-flow-phone .accounts-row {
+        padding: 11px;
+    }
+}
+
+/* Keep the Reorder action balanced on account-list pages. */
+.home11-phone.accounts-flow-phone.secondary-phone .secondary-header {
+    grid-template-columns: 58px minmax(0, 1fr) 58px;
+}
+.home11-phone.accounts-flow-phone .secondary-back[hidden] {
+    display: none;
+}
+.home11-phone.accounts-flow-phone .secondary-header-end {
+    width: 58px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+.home11-phone.accounts-flow-phone .secondary-title {
+    font-size: 17px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+}
+/* All creation and import steps share the backup header: 44px back and right slot, centered native title. */
+.home11-phone.accounts-flow-phone.accounts-setup-phone.secondary-phone .secondary-header {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.home11-phone.accounts-flow-phone.accounts-setup-phone .secondary-header-end {
+    width: 44px;
+}
+.home11-phone.accounts-flow-phone.accounts-setup-phone .secondary-title {
+    font-size: 20px;
+    font-size: clamp(18px, 5.9cqw, 20px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+}
+html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone .secondary-header {
+    padding: max(16px, env(safe-area-inset-top)) 16px 12px !important;
+}
+.home11-phone.accounts-flow-phone .accounts-preview-error {
+    display: block;
+    min-height: 36px;
+    margin: 7px auto 0;
+    padding: 7px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-preview-error:focus-visible {
+    outline: 2px solid var(--native-primary);
+    border-radius: 8px;
+}
+
+/* Audited account flow additions; the existing surface/token vocabulary remains in use. */
+.home11-phone.accounts-flow-phone .secondary-title {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+}
+.home11-phone.accounts-flow-phone .secondary-header-end {
+    grid-column: 3;
+}
+.home11-phone.accounts-flow-phone .accounts-native-form {
+    padding: 14px;
+    display: grid;
+    gap: 15px;
+}
+.home11-phone.accounts-flow-phone .accounts-native-form .settings-detail-field {
+    margin: 0;
+    min-width: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-native-form h3 {
+    font-size: 16px;
+    margin: 0;
+    line-height: 1.4;
+}
+.home11-phone.accounts-flow-phone .accounts-native-form input,
+.home11-phone.accounts-flow-phone .accounts-native-form textarea,
+.home11-phone.accounts-flow-phone .accounts-native-form select {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    border: 1px solid var(--native-border);
+    border-radius: 11px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    padding: 11px 12px;
+}
+.home11-phone.accounts-flow-phone .accounts-native-form textarea {
+    resize: vertical;
+    min-height: 100px;
+    font-size: 13px;
+}
+.home11-phone.accounts-flow-phone .accounts-native-form input:focus-visible,
+.home11-phone.accounts-flow-phone .accounts-native-form textarea:focus-visible,
+.home11-phone.accounts-flow-phone .accounts-native-form select:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 1px;
+}
+.home11-phone.accounts-flow-phone .accounts-flow-guidance {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--native-content-secondary);
+    margin: 10px 1px 14px;
+    overflow-wrap: anywhere;
+}
+.home11-phone.accounts-flow-phone .accounts-flow-error,
+.home11-phone .accounts-picker-sheet .accounts-flow-error {
+    padding: 11px 12px;
+    border: 1px solid var(--Fresnica-error-color, var(--native-border));
+    border-radius: 11px;
+    color: var(--Fresnica-error-color, #b64d48);
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 12px 0;
+}
+.home11-phone.accounts-flow-phone .accounts-short-risk {
+    display: block;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 10px 0;
+}
+.home11-phone.accounts-flow-phone .accounts-short-risk p {
+    margin: 0 0 10px;
+    color: var(--native-content-secondary);
+}
+.home11-phone.accounts-flow-phone .accounts-short-risk label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    cursor: pointer;
+    min-height: 44px;
+}
+.home11-phone.accounts-flow-phone .accounts-short-risk input {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    padding: 0;
+    margin-top: 3px;
+    flex: none;
+}
+.home11-phone.accounts-flow-phone .accounts-native-card {
+    margin-bottom: 18px;
+}
+.home11-phone.accounts-flow-phone .accounts-native-card.is-hidden .settings-detail-card {
+    opacity: 0.7;
+}
+.home11-phone.accounts-flow-phone .accounts-native-name {
+    font-size: 14px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone.accounts-flow-phone .accounts-row > svg,
+.home11-phone.accounts-flow-phone .accounts-row-chevron svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-row-info > small {
+    font-size: 12px;
+    color: var(--native-content-secondary);
+}
+.home11-phone.accounts-flow-phone .accounts-copy-button {
+    width: 44px;
+    height: 44px;
+}
+.home11-phone.accounts-flow-phone .accounts-inline-sort {
+    display: flex;
+    gap: 8px;
+    margin-top: 7px;
+}
+.home11-phone.accounts-flow-phone .accounts-inline-sort button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: 1;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid var(--native-separator);
+    border-radius: 10px;
+    background: var(--native-surface);
+    color: var(--native-content-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-inline-sort svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+.home11-phone.accounts-flow-phone button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.home11-phone.accounts-flow-phone .accounts-action-pair {
+    display: flex;
+    gap: 9px;
+    align-items: stretch;
+}
+.home11-phone.accounts-flow-phone .accounts-action-pair > .settings-detail-cta {
+    min-width: 0;
+    flex: 1;
+    padding-left: 9px;
+    padding-right: 9px;
+    white-space: normal;
+}
+.home11-phone.accounts-flow-phone .accounts-hero h2 {
+    font-size: 18px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.home11-phone.accounts-flow-phone .accounts-hero .settings-detail-cta {
+    width: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 14px;
+}
+.home11-phone.accounts-flow-phone .accounts-choice {
+    min-height: 76px;
+}
+.home11-phone.accounts-flow-phone .accounts-choice-info b {
+    font-size: 14px;
+    line-height: 1.4;
+}
+.home11-phone.accounts-flow-phone .accounts-choice-info small {
+    font-size: 12px;
+    line-height: 1.5;
+}
+.home11-phone.accounts-flow-phone .accounts-choice.is-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    padding: 18px 4px 8px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-hero .accounts-avatar {
+    width: 48px;
+    height: 48px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+}
+.home11-phone.accounts-flow-phone .accounts-backup-hero h2 {
+    font-size: 20px;
+    line-height: 1.35;
+    margin: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-word {
+    min-height: 44px;
+    padding: 8px 4px;
+    gap: 3px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-word b {
+    font-size: 10.5px;
+    overflow: visible;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    text-overflow: clip;
+}
+.home11-phone.accounts-flow-phone .settings-detail-cta {
+    min-height: 48px;
+    font-size: 14px;
+    white-space: normal;
+    line-height: 1.4;
+}
+.home11-phone .accounts-picker-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 115;
+    border-radius: inherit;
+    overflow: hidden;
+}
+.home11-phone .accounts-picker-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+}
+.home11-phone .accounts-picker-sheet {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 88%;
+    overflow: auto;
+    background: var(--native-surface);
+    border: 1px solid var(--native-border);
+    border-radius: 22px 22px 0 0;
+    padding: 14px 15px max(20px, env(safe-area-inset-bottom));
+    color: var(--native-content-primary);
+}
+.home11-phone .accounts-picker-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+}
+.home11-phone .accounts-picker-heading h2 {
+    font-size: 18px;
+    line-height: 1.35;
+    margin: 0;
+}
+.home11-phone .accounts-picker-heading h2 span {
+    font-weight: 400;
+    color: var(--native-content-secondary);
+}
+.home11-phone .accounts-picker-heading button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    cursor: pointer;
+}
+.home11-phone .accounts-picker-sheet svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone .accounts-picker-note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--native-content-secondary);
+    margin: 9px 0 14px;
+}
+.home11-phone .accounts-picker-list {
+    border: 1px solid var(--native-separator);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.home11-phone .accounts-picker-list > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 10px;
+    min-height: 78px;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid var(--native-separator);
+    background: transparent;
+    color: var(--native-content-primary);
+    font-family: inherit;
+    cursor: pointer;
+}
+.home11-phone .accounts-picker-list > button:last-child {
+    border-bottom: 0;
+}
+.home11-phone .accounts-picker-list > button > span:nth-child(2) {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+.home11-phone .accounts-picker-list b {
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.home11-phone .accounts-picker-list small {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--native-content-secondary);
+    overflow-wrap: anywhere;
+}
+.home11-phone .accounts-picker-list em {
+    font-style: normal;
+    font-size: 10px;
+    font-weight: 650;
+    color: var(--native-primary);
+}
+.home11-phone .accounts-picker-list .accounts-avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    color: var(--native-content-secondary);
+}
+.home11-phone .accounts-picker-add {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    margin: 12px 0 0;
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.home11-phone .accounts-picker-sheet button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
+@media (max-width: 350px) {
+    .home11-phone.accounts-flow-phone .accounts-backup-words {
+        padding: 10px;
+        gap: 5px;
+    }
+    .home11-phone.accounts-flow-phone .accounts-backup-word {
+        padding: 7px 4px;
+        gap: 3px;
+    }
+    .home11-phone.accounts-flow-phone .accounts-backup-word b {
+        font-size: 10.5px;
+    }
+}
+.accounts-flow-phone .accounts-first-intro {
+    padding: 16px 4px 4px;
+}
+.accounts-flow-phone .accounts-first-intro p {
+    margin: 0 0 8px;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.12em;
+    color: var(--native-content-secondary);
+    font-weight: 600;
+}
+.accounts-flow-phone .accounts-first-intro h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.5px;
+    font-weight: 700;
+    color: var(--Fresnica-text-color);
+}
+.home11-phone.accounts-flow-phone [data-account-action][aria-busy='true'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+.home11-phone.accounts-flow-phone [data-account-action][aria-busy='true']::after {
+    content: '';
+    width: 13px;
+    height: 13px;
+    flex: none;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: accounts-busy-spin 0.7s linear infinite;
+}
+@keyframes accounts-busy-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home11-phone.accounts-flow-phone [data-account-action][aria-busy='true']::after {
+        animation: none;
+    }
+}

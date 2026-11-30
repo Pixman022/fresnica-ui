@@ -1,0 +1,86 @@
+{
+    "passed": 20,
+    "total": 20,
+    "results": [
+        {
+            "name": "Complete composition preserves all 109 old paths and adds the actual new source",
+            "passed": true
+        },
+        {
+            "name": "A forged inventory cannot permit changed protected legacy content",
+            "passed": true
+        },
+        {
+            "name": "Deleting an old path is rejected",
+            "passed": true
+        },
+        {
+            "name": "The allowlisted old file accepts only the exact append-only shell entry",
+            "passed": true
+        },
+        {
+            "name": "New content must match checked-out source even if its inventory is forged",
+            "passed": true
+        },
+        {
+            "name": "Unexpected output outside the new directory is rejected",
+            "passed": true
+        },
+        {
+            "name": "Symbolic links cannot enter a Pages artifact",
+            "passed": true
+        },
+        {
+            "name": "Hard links cannot enter a Pages artifact",
+            "passed": true
+        },
+        {
+            "name": "Dirty-source manifests cannot pass a production publication check",
+            "passed": true
+        },
+        {
+            "name": "A source SHA mismatch is rejected",
+            "passed": true
+        },
+        {
+            "name": "Composer refuses to delete an unrelated output directory",
+            "passed": true
+        },
+        {
+            "name": "Broken local asset references block composition",
+            "passed": true
+        },
+        {
+            "name": "A legacy storage key in new JavaScript blocks composition",
+            "passed": true
+        },
+        {
+            "name": "A corrupted frozen baseline cannot be laundered through composition",
+            "passed": true
+        },
+        {
+            "name": "Version entry changes only the outer sidebar and writes no old or new storage",
+            "passed": true
+        },
+        {
+            "name": "Live publisher guard accepts only latest main with the exact retired V3 workflow and no active runs",
+            "passed": true
+        },
+        {
+            "name": "An obsolete main run cannot pass the publisher guard",
+            "passed": true
+        },
+        {
+            "name": "A V3 workflow that still publishes cannot pass the publisher guard",
+            "passed": true
+        },
+        {
+            "name": "An old queued V3 run blocks publishing even after its workflow is replaced",
+            "passed": true
+        },
+        {
+            "name": "An old V3 run awaiting environment review also blocks publishing",
+            "passed": true
+        }
+    ]
+}

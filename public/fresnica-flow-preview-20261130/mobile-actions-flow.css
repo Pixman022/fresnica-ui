@@ -1,0 +1,155 @@
+.actions-flow-overlay {
+    z-index: 70;
+}
+.actions-flow-sheet {
+    padding-top: 6px;
+    box-shadow: none;
+}
+.actions-drag-handle {
+    display: block;
+    width: 100%;
+    height: 24px;
+    border: 0;
+    background: none;
+    cursor: grab;
+    padding: 8px;
+}
+.actions-drag-handle span {
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--flow-border);
+    margin: auto;
+}
+.actions-flow-sheet .flow-sheet-heading {
+    margin-bottom: 12px;
+}
+.actions-flow-sheet section + section {
+    margin-top: 24px;
+}
+.actions-flow-sheet h3 {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--flow-muted);
+    margin: 0 0 12px;
+}
+.actions-flow-avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--native-primary-container, var(--Fresnica-primary-color-bg));
+    color: var(--native-primary);
+    font-size: 18px;
+    font-weight: 600;
+}
+.actions-flow-avatar svg {
+    width: 21px;
+    height: 21px;
+}
+.actions-flow-recent {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.actions-flow-recent button {
+    min-width: 0;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--flow-content);
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 8px;
+}
+.actions-flow-recent strong {
+    width: 100%;
+    font-size: 11px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.actions-flow-suggestions {
+    display: flex;
+    gap: 10px;
+    overflow: auto;
+    padding-bottom: 2px;
+}
+.actions-flow-suggestions button {
+    flex: 1;
+    min-width: 120px;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px;
+    border: 1px solid var(--flow-border);
+    border-radius: 16px;
+    background: var(--native-background);
+    color: var(--flow-content);
+    font-family: inherit;
+    cursor: pointer;
+}
+.actions-flow-suggestions strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+.actions-flow-suggestions small {
+    font-size: 11px;
+    color: var(--flow-muted);
+}
+.actions-flow-quick {
+    display: flex;
+    gap: 8px;
+}
+.actions-flow-quick button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    min-height: 96px;
+    padding: 14px 8px;
+    border: 1px solid var(--flow-border);
+    border-radius: 16px;
+    background: var(--flow-surface);
+    color: var(--flow-content);
+    font-family: inherit;
+    cursor: pointer;
+}
+.actions-flow-quick button > svg {
+    width: 23px;
+    height: 23px;
+    color: var(--native-primary);
+}
+.actions-flow-quick strong {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+.actions-flow-quick small {
+    font-size: 11px;
+    line-height: 15px;
+    color: var(--flow-muted);
+}
+.actions-flow-quick button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.actions-flow-sheet button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 3px;
+}
+.home11-phone .phone-tabs > .home11-action-trigger:disabled {
+    opacity: 0.45;
+    cursor: default;
+}

@@ -1,0 +1,79 @@
+name: Deploy Demo to GitHub Pages
+
+on:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: github-pages
+    cancel-in-progress: false
+
+jobs:
+    deploy:
+        name: GitHub Pages (frozen legacy plus document flows)
+        if: >-
+            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+            (github.event.workflow_run.conclusion == 'success' &&
+             github.event.workflow_run.head_branch == 'main' &&
+             github.event.workflow_run.head_repository.full_name == github.repository)
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            actions: read
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        env:
+            SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        steps:
+            - name: Checkout exact reviewed main source
+              uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.SOURCE_SHA }}
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm audit --omit=dev --audit-level=moderate
+            - name: Full repository quality gate
+              run: npm run ci
+            - name: Document flow DOM and guard coverage
+              run: |
+                  node execution/qa-root.mjs
+                  node execution/qa-A.mjs
+                  node execution/test-wallet-flows.mjs
+                  node execution/verify-c-flows.mjs
+                  node execution/qa-flow-index.mjs
+                  node execution/qa-responsive-review.mjs
+                  node scripts/test-flow-deployment.mjs
+            - name: Verify current demo still builds
+              run: npm run build:demo
+            - name: Compose frozen old site and isolated new preview
+              run: node scripts/compose-flow-preview.mjs --source-sha "$SOURCE_SHA" --require-clean
+            - name: Verify only main can publish and no old publisher is pending
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: node scripts/verify-flow-deployment.mjs --source-sha "$SOURCE_SHA" --require-clean --publisher
+            - uses: actions/configure-pages@v5
+            - uses: actions/upload-pages-artifact@v4
+              with:
+                  path: flow-pages-dist
+            - name: Recheck publication head immediately before deployment
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: node scripts/verify-flow-deployment.mjs --source-sha "$SOURCE_SHA" --require-clean --publisher
+            - name: Deploy complete protected site
+              id: deployment
+              uses: actions/deploy-pages@v4
+            - name: Verify every served legacy and new artifact file
+              env:
+                  PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+              run: node scripts/verify-flow-deployment.mjs --source-sha "$SOURCE_SHA" --require-clean --url "$PAGE_URL"

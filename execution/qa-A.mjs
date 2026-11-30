@@ -1,0 +1,665 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { JSDOM, VirtualConsole } from 'jsdom';
+import assert from 'node:assert/strict';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const base = path.resolve(__dirname, '../public/fresnica-flow-preview-20261130');
+const files = ['mobile-flow-i18n.js', 'mobile-preview-state.js', 'mobile-flow-core.js'];
+const wait = (ms = 280) => new Promise((resolve) => setTimeout(resolve, ms));
+const records = [];
+const errors = [];
+function env(view, options = {}) {
+    const url =
+        'http://localhost/fresnica-flow-preview-20261130/' +
+        (options.file || 'mobile-settings-detail.html') +
+        '?view=' +
+        view +
+        (options.query ? '&' + options.query : '');
+    const html = fs
+        .readFileSync(path.join(base, options.file || 'mobile-settings-detail.html'), 'utf8')
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    const vc = new VirtualConsole();
+    vc.on('jsdomError', (error) => {
+        if (!error.message.includes('navigation')) errors.push(error.message);
+    });
+    const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
+    const w = dom.window;
+    w.TextEncoder = TextEncoder;
+    w.TextDecoder = TextDecoder;
+    let clipboard = '';
+    const navigation = [],
+        longTimers = [];
+    Object.defineProperty(w.navigator, 'clipboard', {
+        value: {
+            writeText: async (text) => {
+                clipboard = text;
+            },
+            readText: async () => clipboard,
+        },
+    });
+    const realTimeout = w.setTimeout.bind(w);
+    w.setTimeout = (callback, ms, ...args) => {
+        if (ms >= 30000) {
+            longTimers.push({ callback, ms });
+            return realTimeout(() => {}, ms);
+        }
+        return realTimeout(callback, ms, ...args);
+    };
+    files.forEach((name) => w.eval(fs.readFileSync(path.join(base, name), 'utf8')));
+    const S = w.FresnicaPreviewState;
+    if (options.accounts !== undefined) S.saveAccounts(options.accounts);
+    if (options.session) S.saveSession(options.session);
+    if (options.settings) S.saveSettings(options.settings);
+    if (options.security) S.saveSecurity(options.security);
+    w.FresnicaFlow = Object.freeze({
+        ...w.FresnicaFlow,
+        go(file, params = {}) {
+            navigation.push({ file, params });
+        },
+        home() {
+            navigation.push({ file: 'mobile-demo-1-1.html', params: {} });
+        },
+    });
+    ['mobile-accounts-flow.js', 'mobile-contacts-flow.js', 'mobile-security-flow.js'].forEach((name) =>
+        w.eval(fs.readFileSync(path.join(base, name), 'utf8'))
+    );
+    function input(selector, value) {
+        const node = w.document.querySelector(selector);
+        assert(node, 'Missing ' + selector);
+        node.value = value;
+        node.dispatchEvent(new w.Event('input', { bubbles: true }));
+        return node;
+    }
+    function change(selector, value) {
+        const node = w.document.querySelector(selector);
+        assert(node, 'Missing ' + selector);
+        if (node.type === 'checkbox') node.checked = value;
+        else node.value = value;
+        node.dispatchEvent(new w.Event('change', { bubbles: true }));
+        return node;
+    }
+    function click(selector) {
+        const node = w.document.querySelector(selector);
+        assert(node, 'Missing ' + selector);
+        assert(!node.disabled, 'Disabled ' + selector);
+        node.click();
+        return node;
+    }
+    return {
+        w,
+        S,
+        doc: w.document,
+        input,
+        change,
+        click,
+        navigation,
+        longTimers,
+        clipboard: () => clipboard,
+        close() {
+            dom.window.close();
+        },
+    };
+}
+async function test(name, fn) {
+    try {
+        await fn();
+        records.push({ name, passed: true });
+        console.log('PASS', name);
+    } catch (error) {
+        records.push({ name, passed: false, error: error.stack });
+        console.error('FAIL', name, error.message);
+    }
+}
+(async () => {
+    await test('AS01 first method screen: four direct choices, no HD/cancel', async () => {
+        const e = env('add-account', { query: 'context=first', accounts: [] });
+        assert.equal(e.doc.querySelectorAll('.accounts-choice').length, 4);
+        assert(e.doc.querySelector('.secondary-back').hidden);
+        assert(!e.doc.querySelector('a[href*="account-hd"]'));
+        e.close();
+    });
+    await test('AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion', async () => {
+        const e = env('account-create', { query: 'context=first', accounts: [] });
+        const submit = () => e.doc.querySelector('[data-account-action="submit"]');
+        assert(submit().disabled);
+        e.input('#account-passphrase', '123456789012345');
+        e.input('#account-confirm', '123456789012345');
+        assert(submit().disabled);
+        e.input('#account-passphrase', 'Orbit horse');
+        e.input('#account-confirm', 'Orbit horse');
+        assert(submit().disabled);
+        e.change('[data-short-risk]', true);
+        assert(!submit().disabled);
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.accounts().length, 1);
+        assert.equal(e.S.accounts()[0].name, '');
+        assert.equal(e.S.accounts()[0].backupStatus, 'pending');
+        assert.equal(e.S.accounts()[0].active, false);
+        assert.equal(e.S.accounts()[0].balance, '0');
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 12);
+        assert(e.doc.querySelector('.secondary-back').hidden);
+        assert(!e.doc.querySelector('.accounts-phrase-switch'));
+        e.click('[data-account-action="verify-start"]');
+        assert.equal(e.doc.querySelectorAll('[data-verification-word]').length, 3);
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 0);
+        [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'wrong'));
+        e.click('[data-account-action="verify-submit"]');
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.doc.querySelector('#backup-word-0').value, 'wrong');
+        const words = e.w.FresnicaAccountUI.words();
+        [...e.doc.querySelectorAll('[data-verification-word]')].forEach((node, i) => {
+            const position = Number(node.getAttribute('aria-label').match(/\d+/)[0]);
+            e.input('#backup-word-' + i, words[position - 1]);
+        });
+        e.click('[data-account-action="verify-submit"]');
+        await wait();
+        assert.equal(e.S.accounts()[0].backupStatus, 'confirmed');
+        assert.equal(e.S.session().pendingAccountId, null);
+        assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
+        e.close();
+    });
+    await test('AS06/08 interruption removes words and requires fresh passphrase', async () => {
+        const e = env('account-backup');
+        e.w.dispatchEvent(new e.w.Event('blur'));
+        assert(e.doc.querySelector('#account-resume-passphrase'));
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 0);
+        e.input('#account-resume-passphrase', 'fixture');
+        e.click('[data-account-action="resume"]');
+        await wait();
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 12);
+        e.close();
+    });
+    await test('AS03 first import omits advanced fields and completes without new backup', async () => {
+        const e = env('account-import-phrase', { query: 'context=first', accounts: [] });
+        assert(!e.doc.querySelector('#account-index'));
+        e.input('#account-passphrase', 'Orbit meadow fixture 2026');
+        e.input('#account-confirm', 'Orbit meadow fixture 2026');
+        assert(!e.doc.querySelector('[data-account-action="submit"]').disabled);
+        e.click('[data-account-action="submit"]');
+        assert(e.doc.querySelector('[role="alert"]'));
+        e.input('#account-material', e.w.FresnicaAccountUI.words().join(' '));
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.accounts()[0].backupStatus, 'imported');
+        assert.equal(e.S.session().pendingAccountId, null);
+        assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
+        e.close();
+    });
+    await test('AS04 and AS05 first private/public imports return directly to Home', async () => {
+        let e = env('account-import-secret', { query: 'context=first', accounts: [] });
+        e.input('#account-material', 'SAMPLE_SECRET_NOT_A_STELLAR_KEY');
+        e.input('#account-passphrase', 'Orbit meadow fixture 2026');
+        e.input('#account-confirm', 'Orbit meadow fixture 2026');
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.accounts()[0].recoveryKind, 'secret');
+        assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
+        e.close();
+        e = env('account-watch-only', { query: 'context=first', accounts: [] });
+        assert(!e.doc.querySelector('input[type="password"]'));
+        assert(!e.doc.querySelector('[data-account-action="submit"]').disabled);
+        e.click('[data-account-action="submit"]');
+        assert(e.doc.querySelector('[role="alert"]'));
+        e.input('#account-address', e.w.FresnicaAccountUI.publicAddress(80));
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.accounts()[0].canSign, false);
+        assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
+        e.close();
+    });
+    await test('AS15/16/18/20: five methods, existing protection and HD derivation', async () => {
+        let e = env('add-account');
+        assert.equal(e.doc.querySelectorAll('.accounts-choice').length, 5);
+        assert(!e.doc.querySelector('a[href*="account-hd"]').hasAttribute('aria-disabled'));
+        e.close();
+        e = env('account-create');
+        assert(e.doc.querySelector('#account-passphrase'));
+        assert(!e.doc.querySelector('#account-confirm'));
+        e.close();
+        e = env('account-import-phrase');
+        assert(e.doc.querySelector('#account-index'));
+        assert(!e.doc.querySelector('#account-confirm'));
+        e.close();
+        e = env('account-hd');
+        e.input('#account-index', '2147483648');
+        e.input('#account-passphrase', 'fixture');
+        assert(e.doc.querySelector('[data-account-action="submit"]').disabled);
+        e.input('#account-index', '2');
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.accounts().at(-1).derivationIndex, 2);
+        assert.equal(e.S.accounts().at(-1).active, false);
+        assert.equal(e.S.accounts().at(-1).balance, '0');
+        assert.equal(e.navigation.at(-1).params.view, 'accounts');
+        e.close();
+    });
+    await test('AS10 picker returns current-network selection and Memo-free account', async () => {
+        const e = env('security');
+        let selected;
+        const handle = e.w.FresnicaAccounts.openPicker({
+            onSelect: (a) => {
+                selected = a;
+            },
+            onAdd: false,
+        });
+        assert.equal(e.doc.querySelectorAll('[data-pick-account]').length, 2);
+        e.click('[data-pick-account="demo-2"]');
+        await wait();
+        assert.equal(selected.id, 'demo-2');
+        assert.equal(e.S.activeAccount().id, 'demo-2');
+        assert(!e.doc.querySelector('.accounts-picker-overlay'));
+        handle.close();
+        e.close();
+    });
+    await test('AS11/13 sort persists and rename accepts an empty label', async () => {
+        let e = env('accounts');
+        e.click('[data-move="down"][data-id="demo-1"]');
+        await wait();
+        assert.equal(e.S.accounts()[0].id, 'demo-2');
+        e.close();
+        e = env('account-details', { query: 'account=demo-1' });
+        e.click('[data-account-action="rename"]');
+        e.input('#account-rename', '');
+        e.click('[data-account-action="rename-save"]');
+        await wait();
+        assert.equal(e.S.accounts()[0].name, '');
+        assert(e.doc.querySelector('.accounts-hero').textContent.includes('Stellar account'));
+        e.close();
+    });
+    await test('AS12/14 last visible cannot hide, last local record can delete', async () => {
+        let sample = env('accounts');
+        const one = sample.S.accounts().slice(0, 1);
+        sample.close();
+        const e = env('account-details', { query: 'account=demo-1', accounts: one });
+        assert(e.doc.querySelector('[data-account-action="visibility"]').disabled);
+        e.click('[data-account-action="remove"]');
+        e.click('[data-account-action="remove-confirm"]');
+        await wait();
+        assert.equal(e.S.accounts().length, 0);
+        assert.equal(e.navigation.at(-1).params.context, 'first');
+        e.close();
+    });
+    await test('AS22/23 security defaults, Android developer warning, save gate and persistence', async () => {
+        const e = env('security', { settings: { developer: true } });
+        assert.equal(e.doc.querySelector('[data-security-toggle="biometric"]').getAttribute('aria-checked'), 'true');
+        assert.equal(e.doc.querySelector('#security-timeout').value, '30');
+        assert.equal(e.doc.querySelectorAll('#security-timeout option').length, 4);
+        e.click('[data-security-toggle="screenshotProtection"]');
+        assert(!e.doc.querySelector('.settings-detail-sheet-overlay').hidden);
+        e.click('[data-security-action="allow-capture"]');
+        assert(e.doc.querySelector('[data-security-action="save"]').disabled);
+        e.input('#security-current', 'fixture');
+        e.click('[data-security-action="save"]');
+        await wait();
+        assert.equal(e.S.security().screenshotProtection, false);
+        assert(e.doc.querySelector('[data-security-action="save"]').disabled);
+        e.close();
+    });
+    await test('AS24 recovery reveal, copy and 60-second hiding', async () => {
+        const e = env('recovery', { query: 'account=demo-1' });
+        e.input('#security-recovery-current', 'fixture');
+        e.click('[data-security-action="reveal"]');
+        await wait();
+        assert(e.doc.querySelector('.security-material-output').value.includes('Derivation index'));
+        e.click('[data-security-action="copy"]');
+        await wait(10);
+        assert(e.clipboard().includes('forest01'));
+        const timer = e.longTimers.find((x) => x.ms === 60000);
+        assert(timer);
+        timer.callback();
+        await wait(10);
+        assert.equal(e.doc.querySelector('.security-material-output').value, '');
+        assert(e.doc.querySelector('#security-recovery-current'));
+        e.close();
+    });
+    await test('AS25 change passphrase clears fields and routes to locked Settings', async () => {
+        const e = env('passphrase');
+        e.input('#security-change-current', 'fixture old');
+        e.input('#security-change-new', 'Orbit meadow fixture 2026');
+        e.input('#security-change-confirm', 'Orbit meadow fixture 2026');
+        e.click('[data-security-action="change"]');
+        await wait();
+        assert.equal(e.S.session().locked, true);
+        assert.equal(e.S.session().returnTo, 'settings');
+        assert.equal(e.navigation.at(-1).params.view, 'lock');
+        e.close();
+    });
+    await test('AS09 unlock and failure state are actionable', async () => {
+        let e = env('lock', { session: { locked: true, returnTo: 'settings' } });
+        e.input('#security-unlock', 'fixture');
+        e.click('[data-security-action="unlock"]');
+        await wait();
+        assert.equal(e.S.session().locked, false);
+        assert.equal(e.navigation.at(-1).file, 'mobile-settings.html');
+        e.close();
+        e = env('lock', { query: 'scenario=wrong-passphrase', session: { locked: true } });
+        e.input('#security-unlock', 'wrong');
+        e.click('[data-security-action="unlock"]');
+        await wait();
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.doc.querySelector('#security-unlock').value, '');
+        assert.equal(e.S.session().locked, true);
+        e.close();
+    });
+    await test('W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete', async () => {
+        const e = env('contacts');
+        assert.equal(e.doc.querySelectorAll('[data-edit-contact]').length, 2);
+        e.click('[data-contact-command="add"]');
+        e.input('#contact-address', e.w.FresnicaAccountUI.publicAddress(50));
+        e.click('[data-contact-command="save"]');
+        assert(e.doc.querySelector('[role="alert"]'));
+        e.input('#contact-name', 'New contact');
+        e.change('#contact-memo-type', 'id');
+        e.input('#contact-memo', '18446744073709551616');
+        e.click('[data-contact-command="save"]');
+        assert(e.doc.querySelector('[role="alert"]'));
+        e.input('#contact-memo', '000123');
+        e.click('[data-contact-command="save"]');
+        await wait();
+        assert.equal(e.S.contacts().length, 3);
+        const created = e.S.contacts().at(-1);
+        assert.equal(created.memo, '123');
+        e.click('[data-edit-contact="' + created.id + '"]');
+        assert(e.doc.querySelector('#contact-name'));
+        e.click('[data-contact-command="ask-delete"]');
+        assert(e.doc.querySelector('.contacts-inline-confirm'));
+        e.click('[data-contact-command="keep"]');
+        assert(!e.doc.querySelector('.contacts-inline-confirm'));
+        e.click('[data-contact-command="ask-delete"]');
+        e.click('[data-contact-command="delete"]');
+        await wait();
+        assert.equal(e.S.contacts().length, 2);
+        e.close();
+    });
+    await test('W49 scanner preserves name draft and fills address/Memo; closed scanner callback is retired', async () => {
+        const e = env('contacts');
+        e.click('[data-contact-command="add"]');
+        e.input('#contact-name', 'Draft stays');
+        e.click('[data-contact-command="scan"]');
+        await wait(1450);
+        assert.equal(e.doc.querySelector('#contact-name').value, 'Draft stays');
+        assert.equal(e.doc.querySelector('#contact-memo-type').value, 'id');
+        assert(e.doc.querySelector('#contact-address').value.startsWith('G'));
+        let called = false;
+        const handle = e.w.FresnicaContacts.openScanner({
+            onScan: () => {
+                called = true;
+            },
+        });
+        handle.close();
+        await wait(1450);
+        assert.equal(called, false);
+        e.close();
+    });
+    await test('W26 shared picker carries Memo and is invalidated by a context change', async () => {
+        const e = env('security');
+        let chosen;
+        e.w.FresnicaContacts.openPicker({
+            onPick: (row) => {
+                chosen = row;
+            },
+        });
+        e.click('[data-recipient="contact:contact-exchange"]');
+        assert.equal(chosen.memoType, 'id');
+        assert.equal(chosen.memo, '20261130');
+        assert(!e.doc.querySelector('.contacts-shared-overlay'));
+        e.w.FresnicaContacts.openPicker({
+            onPick: () => {
+                throw new Error('Stale picker fired');
+            },
+        });
+        e.S.setNetwork('testnet');
+        assert(!e.doc.querySelector('.contacts-shared-overlay'));
+        e.close();
+    });
+    await test('RT01 lock/pending/network/first-use precedence and startup error has no retry', async () => {
+        let e = env('none', {
+            file: 'mobile-demo-1-1.html',
+            session: { locked: true, pendingAccountId: 'demo-1', networkConfirmed: false },
+        });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert.equal(e.navigation.at(-1).params.view, 'lock');
+        e.close();
+        e = env('none', {
+            file: 'mobile-demo-1-1.html',
+            session: { pendingAccountId: 'demo-1', networkConfirmed: false },
+        });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert.equal(e.navigation.at(-1).params.view, 'account-backup-pending');
+        e.close();
+        e = env('none', { file: 'mobile-demo-1-1.html', query: 'scenario=first-use&start=1' });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert.equal(e.navigation.at(-1).params.view, 'network');
+        e.close();
+        e = env('none', { file: 'mobile-demo-1-1.html', session: { networkConfirmed: true, onboardingFixture: true } });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert.equal(e.navigation.at(-1).params.view, 'add-account');
+        e.close();
+        e = env('none', { file: 'mobile-demo-1-1.html', query: 'scenario=startup-error' });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert(e.doc.querySelector('.session-root-screen'));
+        assert.equal(e.doc.querySelectorAll('.session-root-screen button').length, 0);
+        e.close();
+    });
+    await test('RT02 empty-network sample preserves existing accounts and selects Settings first', async () => {
+        const e = env('none', { file: 'mobile-demo-1-1.html', query: 'scenario=empty-network&start=1' });
+        const normalFixture = [
+            {
+                id: 'retained-normal',
+                name: 'Unchanged',
+                address: e.w.FresnicaAccountUI.publicAddress(10),
+                identityKind: 'classic',
+                networkId: 'mainnet',
+            },
+        ];
+        e.S.set('accounts', normalFixture);
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert.equal(e.S.network(), 'testnet');
+        assert.equal(e.S.accounts().length, 1);
+        assert.equal(e.S.accounts()[0].identityKind, 'contract');
+        assert.equal(e.S.activeAccount(), null);
+        assert.equal(e.navigation.at(-1).file, 'mobile-settings.html');
+        assert.equal(JSON.stringify(e.S.get('accounts')), JSON.stringify(normalFixture));
+        e.close();
+    });
+    await test('AS17 additional backup returns to Accounts; selection failure stays protected and pending', async () => {
+        for (const failed of [false, true]) {
+            const e = env('account-create', { query: failed ? 'scenario=backup-default-error' : '' });
+            e.input('#account-passphrase', 'fixture');
+            e.click('[data-account-action="submit"]');
+            await wait();
+            e.click('[data-account-action="verify-start"]');
+            const words = e.w.FresnicaAccountUI.words();
+            [...e.doc.querySelectorAll('[data-verification-word]')].forEach((node, i) => {
+                const position = Number(node.getAttribute('aria-label').match(/\d+/)[0]);
+                e.input('#backup-word-' + i, words[position - 1]);
+            });
+            e.click('[data-account-action="verify-submit"]');
+            await wait();
+            if (failed) {
+                assert.equal(e.S.accounts().at(-1).backupStatus, 'pending');
+                assert(e.S.session().pendingAccountId);
+                assert(e.doc.querySelector('#account-resume-passphrase'));
+                assert(e.doc.querySelector('[role="alert"]'));
+            } else {
+                assert.equal(e.S.accounts().at(-1).backupStatus, 'confirmed');
+                assert.equal(e.navigation.at(-1).params.view, 'accounts');
+            }
+            e.close();
+        }
+    });
+    await test('AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account', async () => {
+        let e = env('account-import-phrase');
+        e.input('#account-material', e.w.FresnicaAccountUI.words().join(' '));
+        e.input('#account-passphrase', 'fixture');
+        for (const value of ['', '1e2', '-1', '1.0']) {
+            e.input('#account-index', value);
+            e.click('[data-account-action="submit"]');
+            assert(e.doc.querySelector('[role="alert"]'));
+            assert.equal(e.S.accounts().length, 2);
+        }
+        e.close();
+        e = env('account-import-secret', { query: 'scenario=account-exists' });
+        e.input('#account-material', 'SAMPLE_SECRET_NOT_A_STELLAR_KEY');
+        e.input('#account-passphrase', 'fixture');
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.S.accounts().length, 2);
+        e.close();
+        e = env('account-watch-only');
+        const previous = e.S.activeAccount().id;
+        e.input('#account-address', e.w.FresnicaAccountUI.publicAddress(77));
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.activeAccount().id, previous);
+        assert.equal(e.navigation.at(-1).params.view, 'accounts');
+        e.close();
+    });
+    await test('AS13/14 rename and pending-transaction errors preserve existing local records', async () => {
+        let e = env('account-details', { query: 'account=demo-1&scenario=rename-error' });
+        e.click('[data-account-action="rename"]');
+        e.input('#account-rename', 'Draft stays');
+        e.click('[data-account-action="rename-save"]');
+        await wait();
+        assert.equal(e.doc.querySelector('#account-rename').value, 'Draft stays');
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.S.accounts()[0].name, 'SuperWallet');
+        e.close();
+        e = env('account-details', { query: 'account=demo-1&scenario=pending-transaction' });
+        e.click('[data-account-action="remove"]');
+        e.click('[data-account-action="remove-confirm"]');
+        await wait();
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.S.accounts().length, 2);
+        e.close();
+    });
+    await test('AS22/24 platform restrictions, protected-save error and multiple-signer clearing', async () => {
+        let e = env('security', { query: 'platform=ios' });
+        assert(!e.doc.querySelector('[data-security-toggle="screenshotProtection"]'));
+        e.close();
+        e = env('security', { query: 'scenario=save-error', settings: { developer: true } });
+        e.click('[data-security-toggle="screenshotProtection"]');
+        e.click('[data-security-action="allow-capture"]');
+        e.input('#security-current', 'fixture');
+        e.click('[data-security-action="save"]');
+        await wait();
+        assert.equal(e.S.security().screenshotProtection, true);
+        assert(e.doc.querySelector('[role="alert"]'));
+        e.close();
+        e = env('recovery', { query: 'account=demo-1&scenario=multiple-signers' });
+        assert.equal(e.doc.querySelectorAll('[data-security-signer]').length, 2);
+        e.input('#security-recovery-current', 'fixture');
+        e.click('[data-security-action="reveal"]');
+        await wait();
+        assert(e.doc.querySelector('.security-material-output').value.includes('forest01'));
+        e.click('[data-security-signer="demo-1-secondary"]');
+        assert.equal(e.doc.querySelector('.security-material-output').value, '');
+        assert(e.doc.querySelector('[data-security-action="reveal"]').disabled);
+        e.input('#security-recovery-current', 'fixture');
+        e.click('[data-security-action="reveal"]');
+        await wait();
+        assert.equal(e.doc.querySelector('.security-material-output').value, 'SAMPLE_SECRET_NOT_A_STELLAR_KEY');
+        e.close();
+        e = env('recovery', { query: 'scenario=recovery-unavailable' });
+        assert(!e.doc.querySelector('#security-recovery-current'));
+        assert(e.doc.querySelector('[data-security-action="hide"]'));
+        e.close();
+    });
+    await test('W49 denied/blocked scanner paths retry successfully without stale callbacks', async () => {
+        const e = env('contacts', { query: 'scenario=camera-blocked' });
+        let chosen;
+        e.w.FresnicaContacts.openScanner({
+            onScan: (row) => {
+                chosen = row;
+            },
+        });
+        await wait();
+        assert(e.doc.querySelector('[data-contact-command="settings"]'));
+        e.click('[data-contact-command="settings"]');
+        await wait(1450);
+        assert(chosen.address.startsWith('G'));
+        assert.equal(chosen.memoType, 'id');
+        e.close();
+    });
+    await test('DS16 native menu groups, account count, conditional lock and support-failure route', async () => {
+        let e = env('none', { file: 'mobile-settings.html' });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-settings-home.js'), 'utf8'));
+        assert.equal(e.doc.querySelectorAll('.settings-home-group').length, 4);
+        assert.equal(e.doc.querySelectorAll('[data-settings-home-view]').length, 9);
+        assert(e.doc.querySelector('[data-settings-home-view="accounts"]').textContent.includes('2 accounts'));
+        assert(e.doc.querySelector('[data-settings-lock]'));
+        e.click('[data-settings-lock]');
+        assert.equal(e.S.session().locked, true);
+        assert.equal(e.navigation.at(-1).params.view, 'lock');
+        e.close();
+        e = env('none', { file: 'mobile-settings.html', accounts: [], query: 'scenario=support-error' });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-settings-home.js'), 'utf8'));
+        assert(!e.doc.querySelector('[data-settings-lock]'));
+        e.click('[data-settings-support]');
+        assert.equal(e.navigation.at(-1).params.view, 'support');
+        e.close();
+    });
+    await test('A native copy resolves in English, Simplified Chinese and Traditional Chinese', async () => {
+        for (const language of ['en', 'zh', 'zh-TW']) {
+            for (const view of [
+                'add-account',
+                'account-create',
+                'account-import-phrase',
+                'account-hd',
+                'account-details',
+                'account-backup-pending',
+                'security',
+                'recovery',
+                'passphrase',
+                'lock',
+                'contacts',
+            ]) {
+                const e = env(view, { query: 'lang=' + language });
+                const content = e.doc.querySelector('#settings-detail-content').textContent;
+                assert(
+                    !/\b(?:accounts\.(?:add|select)|recovery\.(?:title|warning)|contacts\.(?:name|local)|passphrase\.policy)\./.test(
+                        content
+                    ),
+                    view + ': unresolved dictionary key'
+                );
+                e.close();
+            }
+        }
+    });
+    await test('AS07 Show phrase clears verification answers; network changes retire sensitive drafts', async () => {
+        let e = env('account-backup');
+        e.click('[data-account-action="verify-start"]');
+        e.input('#backup-word-0', 'old answer');
+        e.click('[data-account-action="show-phrase"]');
+        e.click('[data-account-action="verify-start"]');
+        assert([...e.doc.querySelectorAll('[data-verification-word]')].every((input) => input.value === ''));
+        assert(e.doc.querySelector('[data-account-action="verify-submit"]').disabled);
+        e.S.setNetwork('testnet');
+        assert(e.doc.querySelector('#account-resume-passphrase'));
+        e.close();
+        e = env('account-create');
+        e.input('#account-passphrase', 'fixture');
+        e.S.setNetwork('testnet');
+        assert.equal(e.doc.querySelector('#account-passphrase').value, '');
+        e.close();
+    });
+    const output = {
+        generatedAt: new Date().toISOString(),
+        method: 'jsdom actual-host interaction tests with isolated fixture storage and navigation recorder',
+        passed: records.filter((r) => r.passed).length,
+        total: records.length,
+        runtimeErrors: errors,
+        tests: records,
+    };
+    fs.writeFileSync(path.join(__dirname, 'qa-A-results.json'), JSON.stringify(output, null, 2));
+    if (records.some((r) => !r.passed) || errors.length) process.exitCode = 1;
+})();

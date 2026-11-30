@@ -1,0 +1,1684 @@
+{
+    "nativeSource": "luneShaoGM/fresnica@698e55a43b886bd5896cce41efc42d502b306f74",
+    "hardcoded_copy": [
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "text": "Choose a network before continuing. Mainnet custom nodes are available here. Developer Mode enables Testnet and custom Testnet nodes.",
+            "zh": "请选择网络后继续。这里可以添加主网自定义节点；开发者模式用于启用测试网及测试网自定义节点。",
+            "zh-TW": "請選擇網路後繼續。這裡可新增主網自訂節點；開發者模式用於啟用測試網及測試網自訂節點。",
+            "context": "line 127; documented first-network copy correction"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "text": "Payments",
+            "zh": "支付",
+            "zh-TW": "付款",
+            "context": "line 20; controlled fixture interface"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Your assets. More possibilities.",
+            "zh": "你的资产，更多可能。",
+            "zh-TW": "你的資產，更多可能。",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Explore swaps, payments and contract assets.",
+            "zh": "探索兑换、支付与合约资产。",
+            "zh-TW": "探索兌換、付款與合約資產。",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Connect wallet",
+            "zh": "连接钱包",
+            "zh-TW": "連接錢包",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Transfer assets",
+            "zh": "转移资产",
+            "zh-TW": "轉移資產",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Review a Stellar payment",
+            "zh": "审阅 Stellar 付款",
+            "zh-TW": "審閱 Stellar 付款",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Verify ownership",
+            "zh": "验证账户所有权",
+            "zh-TW": "驗證帳戶所有權",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Sign a message to sign in",
+            "zh": "签署登录消息",
+            "zh-TW": "簽署登入訊息",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Authorize collateral",
+            "zh": "授权抵押",
+            "zh-TW": "授權抵押",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Review a contract action",
+            "zh": "审阅合约操作",
+            "zh-TW": "審閱合約操作",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Track a contract token",
+            "zh": "跟踪合约代币",
+            "zh-TW": "追蹤合約代幣",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Add to your wallet’s read-only list",
+            "zh": "加入钱包只读列表",
+            "zh-TW": "加入錢包唯讀清單",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Payment notification",
+            "zh": "付款通知",
+            "zh-TW": "付款通知",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Show one system notification",
+            "zh": "显示一条系统通知",
+            "zh-TW": "顯示一則系統通知",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Explore project information",
+            "zh": "了解项目详情",
+            "zh-TW": "了解專案詳情",
+            "context": "line 74; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Website address copied",
+            "zh": "已复制网站地址",
+            "zh-TW": "已複製網站地址",
+            "context": "line 105; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Stellar asset tools and public project information.",
+            "zh": "Stellar 资产工具和公开项目信息。",
+            "zh-TW": "Stellar 資產工具與公開專案資訊。",
+            "context": "line 131; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Explore public Stellar assets, liquidity and payments. Review every wallet request separately.",
+            "zh": "探索公开的 Stellar 资产、流动性与支付，并逐次审阅钱包请求。",
+            "zh-TW": "探索公開的 Stellar 資產、流動性與付款，並逐次審閱錢包請求。",
+            "context": "line 134; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Request cancelled.",
+            "zh": "请求已取消。",
+            "zh-TW": "請求已取消。",
+            "context": "line 176; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Trustline transaction submitted.",
+            "zh": "信任线交易已提交。",
+            "zh-TW": "信任線交易已提交。",
+            "context": "line 189; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Signature returned to the website.",
+            "zh": "签名已返回网站。",
+            "zh-TW": "簽名已傳回網站。",
+            "context": "line 189; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Token added to contract assets.",
+            "zh": "代币已加入合约资产。",
+            "zh-TW": "代幣已加入合約資產。",
+            "context": "line 220; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Your payment is ready for review.",
+            "zh": "你的付款已可供审阅。",
+            "zh-TW": "你的付款已可供審閱。",
+            "context": "line 230; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "text": "Notification displayed.",
+            "zh": "通知已显示。",
+            "zh-TW": "通知已顯示。",
+            "context": "line 234; controlled fixture website / request result"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "text": "Loading permissions…",
+            "zh": "正在加载授权…",
+            "zh-TW": "正在載入授權…",
+            "context": "line 18; controlled fixture interface"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "text": "Explore Stellar asset swaps.",
+            "zh": "探索 Stellar 资产兑换。",
+            "context": "controlled catalog fixture: Orbit Swap"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "text": "Browse liquidity pools and positions.",
+            "zh": "查看流动性池与持仓。",
+            "context": "controlled catalog fixture: Atlas Pools"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "text": "Send and receive on Stellar.",
+            "zh": "通过 Stellar 付款和收款。",
+            "context": "controlled catalog fixture: Nova Payments"
+        }
+    ],
+    "static_keys": [
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-c-ui.js",
+            "key": "common.close",
+            "line": 58
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkHealth.failure.unavailable",
+            "line": 19
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkHealth.readScope",
+            "line": 19
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkHealth.retryPolicy",
+            "line": 19
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkHealth.retry",
+            "line": 19
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.error.failed",
+            "line": 37
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.error.developer-mode-required",
+            "line": 50
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.cancel",
+            "line": 54
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.remove",
+            "line": 61
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.prompt.remove",
+            "line": 61
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.cancel",
+            "line": 61
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.confirm",
+            "line": 61
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.error.built-in-node",
+            "line": 63
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkSwitch.added",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkSwitch.notNow",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkSwitch.useNow",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.prompt.add",
+            "line": 75
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.endpoint",
+            "line": 75
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.cancel",
+            "line": 75
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.add",
+            "line": 75
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.defaultNode",
+            "line": 87
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkSwitch.notTested",
+            "line": 87
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.test",
+            "line": 87
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.select",
+            "line": 87
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.remove",
+            "line": 87
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "settings.activeNetwork",
+            "line": 93
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkSwitch.testNetworks",
+            "line": 93
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.currentNetwork",
+            "line": 93
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.retainedTestnet",
+            "line": 93
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.partitionNotice",
+            "line": 106
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "settings.controlsUnavailable",
+            "line": 106
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkSwitch.title",
+            "line": 107
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkSwitch.title",
+            "line": 108
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.cancel",
+            "line": 113
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.confirm",
+            "line": 113
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.error.protected-signer-required",
+            "line": 116
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.enable",
+            "line": 118
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.prompt.enable",
+            "line": 118
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.error.authorization-context-changed",
+            "line": 118
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.title",
+            "line": 126
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.partitionNotice",
+            "line": 128
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.currentNetwork",
+            "line": 128
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "settings.network",
+            "line": 128
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "settings.networkId",
+            "line": 128
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkHealth.currentNode",
+            "line": 128
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "settings.controlsUnavailable",
+            "line": 128
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.error.node-unavailable",
+            "line": 130
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "key": "networkManage.title",
+            "line": 139
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.theme",
+            "line": 33
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.language",
+            "line": 34
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.currency",
+            "line": 35
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.quoteNote",
+            "line": 36
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.quoteUnavailable",
+            "line": 36
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.estimate",
+            "line": 36
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.activityFexShortcut",
+            "line": 37
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.haptic",
+            "line": 37
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.systemSeparators",
+            "line": 37
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.separatorsNote",
+            "line": 37
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.reserveDisplay",
+            "line": 37
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.savedPalette",
+            "line": 42
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.imageNote",
+            "line": 43
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "networkManage.working",
+            "line": 43
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.pickImage",
+            "line": 43
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "language.fallbackNote",
+            "line": 48
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "language.current",
+            "line": 50
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.network",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.networkDetail",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.releaseInformation",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.about",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.version",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.unavailable",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.debug",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.developerMode",
+            "line": 56
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.controlsUnavailable",
+            "line": 56
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.developerMode",
+            "line": 56
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.sessionId",
+            "line": 57
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.sessionLogs",
+            "line": 57
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.tokenImages",
+            "line": 61
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.tokenImagesInfo",
+            "line": 61
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.tokenImagesNetworkInfo",
+            "line": 61
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.accountAvatars",
+            "line": 62
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.accountAvatarsInfo",
+            "line": 62
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.dappLogos",
+            "line": 63
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.dappLogosInfo",
+            "line": 63
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.logsDisabled",
+            "line": 66
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.logsNote",
+            "line": 68
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.sessionId",
+            "line": 68
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.logsError",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.refresh",
+            "line": 70
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "networkManage.working",
+            "line": 70
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.export",
+            "line": 70
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.clear",
+            "line": 70
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.termsNotAccepted",
+            "line": 77
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "common.back",
+            "line": 81
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.supportOpenFailed",
+            "line": 91
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.support",
+            "line": 91
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.aboutTagline",
+            "line": 92
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.project",
+            "line": 92
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.currentNetwork",
+            "line": 92
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.avatarConsentTitle",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.accountAvatarsInfo",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.avatarConsentDetail",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.avatarConsentAccept",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.avatarConsentCancel",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "settings.privacy.saveFailed",
+            "line": 100
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.imageError",
+            "line": 116
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "key": "preferences.saveError",
+            "line": 130
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.all",
+            "line": 20
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentUnavailable",
+            "line": 23
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentUnavailable",
+            "line": 26
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.unreviewed",
+            "line": 38
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.trustBoundary",
+            "line": 38
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.browser.androidUnavailable",
+            "line": 38
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.openInApp",
+            "line": 38
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.opening",
+            "line": 38
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.confirm",
+            "line": 38
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.cancel",
+            "line": 38
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.preview",
+            "line": 39
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.failed",
+            "line": 45
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.customTitle",
+            "line": 52
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.customNotice",
+            "line": 52
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.input",
+            "line": 52
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.placeholder",
+            "line": 52
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.preview",
+            "line": 52
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.cancel",
+            "line": 52
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.invalid",
+            "line": 55
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.search",
+            "line": 63
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.search",
+            "line": 63
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.all",
+            "line": 63
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.retry",
+            "line": 64
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.previewNotice",
+            "line": 64
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.sample.directory.title",
+            "line": 64
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.sample.directory.body",
+            "line": 64
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.sample.tools.title",
+            "line": 64
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.sample.tools.body",
+            "line": 64
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.previewClear",
+            "line": 64
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.retry",
+            "line": 67
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.featured",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.allApps",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentUnavailable",
+            "line": 72
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.retry",
+            "line": 72
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentNotice",
+            "line": 74
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentRemoveLabel",
+            "line": 74
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentClear",
+            "line": 74
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentEmpty",
+            "line": 74
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "nav.dapps",
+            "line": 78
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.customTitle",
+            "line": 78
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.home",
+            "line": 79
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.catalog.recent",
+            "line": 79
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentUnavailable",
+            "line": 94
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentClearTitle",
+            "line": 99
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentClearNotice",
+            "line": 99
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentClearConfirm",
+            "line": 99
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentClearCancel",
+            "line": 99
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.recentUnavailable",
+            "line": 99
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.invalid",
+            "line": 105
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.invalid",
+            "line": 108
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "key": "dapps.website.failed",
+            "line": 111
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.network",
+            "line": 29
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.source",
+            "line": 29
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.unavailable",
+            "line": 36
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.androidUnavailable",
+            "line": 37
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.signMessage.expired",
+            "line": 51
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "common.close",
+            "line": 51
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "nav.dapps",
+            "line": 68
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "common.close",
+            "line": 68
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.close",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.connection",
+            "line": 69
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.back",
+            "line": 70
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.forward",
+            "line": 70
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.reload",
+            "line": 70
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.unavailable",
+            "line": 71
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.close",
+            "line": 71
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.assetUncertain",
+            "line": 76
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.connectTitle",
+            "line": 82
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.connectMessage",
+            "line": 82
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.manageHint",
+            "line": 82
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.allowOnce",
+            "line": 82
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.allowAlways",
+            "line": 82
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.reject",
+            "line": 82
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.unavailable",
+            "line": 85
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.permission.storageFailed",
+            "line": 89
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.noSigning",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.switchAccount",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.switchNetwork",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.about",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.shareOrigin",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.disconnect",
+            "line": 97
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.connection",
+            "line": 98
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "networkManage.error.network-session-busy",
+            "line": 99
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.resumeNotListed",
+            "line": 101
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.shareFailed",
+            "line": 104
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.shareFailed",
+            "line": 105
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.revokeFailed",
+            "line": 108
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.revokeFailed",
+            "line": 110
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "accounts.select.title",
+            "line": 117
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.switchFailed",
+            "line": 120
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.untrusted",
+            "line": 129
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.loading",
+            "line": 130
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.unavailable",
+            "line": 131
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.retry",
+            "line": 131
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.cached",
+            "line": 134
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.developer",
+            "line": 134
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.networks",
+            "line": 134
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.launchUrlChanged",
+            "line": 134
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.retry",
+            "line": 134
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.title",
+            "line": 136
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.title",
+            "line": 136
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.details.title",
+            "line": 136
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.createAccount",
+            "line": 141
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.pathPayment",
+            "line": 142
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.pathPayment",
+            "line": 143
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.addTrustline",
+            "line": 144
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.trustlineReserve",
+            "line": 144
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.payment",
+            "line": 146
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.assetUncertain",
+            "line": 150
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "activity.detail.hashCopy.action",
+            "line": 150
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "common.close",
+            "line": 150
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.signMessage.notice",
+            "line": 155
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.signMessage.payload",
+            "line": 155
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.signAuth.notice",
+            "line": 157
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.none",
+            "line": 159
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.operations",
+            "line": 159
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.memoRequired",
+            "line": 160
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.memoUnchecked",
+            "line": 161
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.acknowledgeMemo",
+            "line": 161
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.signMessage.expired",
+            "line": 163
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.retryError",
+            "line": 164
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.unavailable",
+            "line": 165
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.signing",
+            "line": 167
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.confirm",
+            "line": 167
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.reject",
+            "line": 167
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.passphrase",
+            "line": 180
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.passphraseRequired",
+            "line": 180
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.passphrase",
+            "line": 180
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.confirm",
+            "line": 180
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.backToReview",
+            "line": 180
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.signing",
+            "line": 180
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.retryError",
+            "line": 180
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.addTrustline",
+            "line": 187
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.sign.assetUncertain",
+            "line": 187
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "activity.detail.hashCopy.action",
+            "line": 187
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "common.close",
+            "line": 187
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.contract.title",
+            "line": 210
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "assets.contract.id",
+            "line": 210
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "assets.contract.privacy",
+            "line": 210
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.contract.confirm",
+            "line": 210
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "common.cancel",
+            "line": 210
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.unavailable",
+            "line": 213
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "assets.contract.error",
+            "line": 217
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "assets.contract.error",
+            "line": 219
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.unavailable",
+            "line": 227
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.notification.title",
+            "line": 230
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.notification.allow",
+            "line": 230
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "common.cancel",
+            "line": 230
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "key": "dapps.browser.unavailable",
+            "line": 253
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "key": "common.back",
+            "line": 10
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "key": "dapps.connected.title",
+            "line": 13
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "key": "dapps.connected.hint",
+            "line": 17
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "key": "dapps.connected.loadFailed",
+            "line": 19
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "key": "dapps.connected.empty",
+            "line": 20
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "key": "dapps.connected.disconnect",
+            "line": 23
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "key": "dapps.connected.revokeFailed",
+            "line": 25
+        }
+    ],
+    "dynamic_keys": [
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "`networkManage.name.${nativeId(id)}`",
+            "context": "conditional native copy at line 8"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "`networkHealth.phase.${phase}`",
+            "context": "conditional native copy at line 19"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "`networkManage.error.${failure}`",
+            "context": "conditional native copy at line 36"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "switching ? 'networkSwitch.switchTitle' : 'networkSwitch.useNodeTitle'",
+            "context": "conditional native copy at line 52"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "switching?'networkSwitch.switchDetail':'networkSwitch.useNodeDetail'",
+            "context": "conditional native copy at line 54"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "switching?'networkSwitch.switchAction':'networkManage.select'",
+            "context": "conditional native copy at line 54"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "source==='sheet'?'networkSwitch.addEndpoint':'networkManage.add'",
+            "context": "conditional native copy at line 75"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "`networkManage.error.${code}`",
+            "context": "conditional native copy at line 79"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "`networkManage.test.${test}`",
+            "context": "conditional native copy at line 87"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "source==='sheet'?'networkSwitch.addEndpoint':'networkManage.add'",
+            "context": "conditional native copy at line 93"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "enabled?'networkManage.enable':'networkManage.disable'",
+            "context": "conditional native copy at line 113"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "enabled?'networkManage.prompt.enable':'networkManage.prompt.disable'",
+            "context": "conditional native copy at line 113"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-network.js",
+            "prefix": "`networkManage.continue.${nativeId(current)}`",
+            "context": "conditional native copy at line 128"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "privacy?'settings.privacy.saveFailed':'preferences.saveError'",
+            "context": "conditional native copy at line 27"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "`preferences.theme.${theme}`",
+            "context": "conditional native copy at line 33"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "`preferences.theme.${value}`",
+            "context": "conditional native copy at line 42"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "translated?'language.translated':'language.fallback'",
+            "context": "conditional native copy at line 50"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "p.developerMode?'networkManage.developerOn':'networkManage.developerOff'",
+            "context": "conditional native copy at line 56"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "ready?'settings.termsDocumentVersion':'settings.termsReferenceVersion'",
+            "context": "conditional native copy at line 76"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "invalid?'settings.termsInvalidDocument':'settings.termsPendingApproval'",
+            "context": "conditional native copy at line 77"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-settings-detail.js",
+            "prefix": "key",
+            "context": "conditional native copy at line 81"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "prefix": "`dapps.catalog.${phase}`",
+            "context": "conditional native copy at line 64"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "prefix": "`dapps.catalog.${phase}`",
+            "context": "conditional native copy at line 67"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapps-features.js",
+            "prefix": "catalog().length?'dapps.catalog.noMatch':'dapps.catalog.empty'",
+            "context": "conditional native copy at line 68"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "kind==='message'?'dapps.signMessage.title':kind==='authorization'?'dapps.signAuth.title':'dapps.sign.title'",
+            "context": "conditional native copy at line 32"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "connected?'dapps.browser.connectedRead':'dapps.browser.disconnected'",
+            "context": "conditional native copy at line 74"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "readAccess?'dapps.browser.connectedRead':'dapps.browser.disconnected'",
+            "context": "conditional native copy at line 97"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "key",
+            "context": "conditional native copy at line 134"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "key",
+            "context": "conditional native copy at line 139"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "operation==='collateral'?'dapps.sign.supplyCollateral':'dapps.sign.contractTransfer'",
+            "context": "conditional native copy at line 145"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "key",
+            "context": "conditional native copy at line 149"
+        },
+        {
+            "file": "public/fresnica-flow-preview-20261130/mobile-dapp-browser.js",
+            "prefix": "request.operation==='trustline'?'dapps.sign.addAssetNotice':'dapps.sign.message'",
+            "context": "conditional native copy at line 159"
+        }
+    ]
+}

@@ -1,0 +1,155 @@
+{
+    "generatedAt": "2026-11-30T13:14:37.755Z",
+    "checks": [
+        {
+            "name": "DS17 preferences persist and failure keeps previous value",
+            "status": "passed"
+        },
+        {
+            "name": "DS18 image mode only exists for saved palette",
+            "status": "passed"
+        },
+        {
+            "name": "DS19 59 language choices and English fallback retain selected locale",
+            "status": "passed"
+        },
+        {
+            "name": "DS20 logs hidden before developer; DS21 enable auth then disable verifies Mainnet",
+            "status": "passed"
+        },
+        {
+            "name": "DS22/24 Mainnet custom node saves without developer and does not switch",
+            "status": "passed"
+        },
+        {
+            "name": "DS23 sheet add offers Use now and changes only after confirmation",
+            "status": "passed"
+        },
+        {
+            "name": "DS24 invalid, duplicate and built-in protection",
+            "status": "passed"
+        },
+        {
+            "name": "DS25/26 avatar consent separate, version2 saved and not repeated",
+            "status": "passed"
+        },
+        {
+            "name": "DS27 logs clear immediate; redacted log fields",
+            "status": "passed"
+        },
+        {
+            "name": "DS28 pending terms do not accept; DS30 About exact project",
+            "status": "passed"
+        },
+        {
+            "name": "DS02 directory tab, category and search; DS03 empty recent is empty",
+            "status": "passed"
+        },
+        {
+            "name": "DS04 URL rejection and review is not a persistent grant",
+            "status": "passed"
+        },
+        {
+            "name": "DS03 delete and clear current network only",
+            "status": "passed"
+        },
+        {
+            "name": "DS08 allow once is ephemeral, always saves origin/account/network triple",
+            "status": "passed"
+        },
+        {
+            "name": "DS09/10/11 distinct reviews; DS12 passphrase follows review and is not stored",
+            "status": "passed"
+        },
+        {
+            "name": "DS09 Memo gate and DS12 back clears input without signing",
+            "status": "passed"
+        },
+        {
+            "name": "DS12 signing failure stays on passphrase; changing account expires request",
+            "status": "passed"
+        },
+        {
+            "name": "DS13 tracks same three-key W23 record, no duplicate",
+            "status": "passed"
+        },
+        {
+            "name": "DS14 notification is Android-only and one request",
+            "status": "passed"
+        },
+        {
+            "name": "DS02 unavailable sample is read-only and can clear; no fabricated catalog rows",
+            "status": "passed"
+        },
+        {
+            "name": "DS04 native URL policy: bare public host, fragments, reserved hosts, credentials and controls",
+            "status": "passed"
+        },
+        {
+            "name": "DS04 scanned URL always reviewed; fixed FEX shortcut never gets directory auto-read",
+            "status": "passed"
+        },
+        {
+            "name": "DS04 external browser failure retains review and does not record a visit",
+            "status": "passed"
+        },
+        {
+            "name": "DS05 browser history is functional and origin change clears one-document read access",
+            "status": "passed"
+        },
+        {
+            "name": "DS06 disconnect affects only current origin/account/network grant",
+            "status": "passed"
+        },
+        {
+            "name": "DS07 details appear only for matching catalog origin and have no launch action",
+            "status": "passed"
+        },
+        {
+            "name": "DS08 context change closes obsolete connection request",
+            "status": "passed"
+        },
+        {
+            "name": "DS09 all supported operation schemas have specific fields",
+            "status": "passed"
+        },
+        {
+            "name": "DS09 uncertain trustline retains original hash across locale, dismissal and context",
+            "status": "passed"
+        },
+        {
+            "name": "DS12 changed Memo revision discards passphrase and requires new acknowledgement",
+            "status": "passed"
+        },
+        {
+            "name": "DS15 current-network list and revocation preserve same origin on another account",
+            "status": "passed"
+        },
+        {
+            "name": "DS15 loading, load failure and empty remain distinct",
+            "status": "passed"
+        },
+        {
+            "name": "DS22 retained Testnet exposes only built-in node without developer mode",
+            "status": "passed"
+        },
+        {
+            "name": "DS24 pending submission permits same-network recovery node but blocks cross-network switch",
+            "status": "passed"
+        },
+        {
+            "name": "DS24 context change during verification does not save a new node",
+            "status": "passed"
+        },
+        {
+            "name": "DS29 failure page links only to official support site",
+            "status": "passed"
+        },
+        {
+            "name": "C modal content switches to native Chinese without losing an entered URL",
+            "status": "passed"
+        }
+    ],
+    "passed": 37,
+    "total": 37
+}

@@ -1,0 +1,1388 @@
+/* Document flow: controlled public account fixtures. No signer or credential is persisted. */
+(() => {
+    const F = window.FresnicaFlow;
+    const S = window.FresnicaPreviewState;
+    if (!F || !S) return;
+    const { t, tx, esc } = F;
+    const query = new URLSearchParams(location.search);
+    const scenario = () => F.scenario();
+    const fail = (...values) => values.includes(scenario());
+    const paths = {
+        wallet: '<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h2"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        phrase: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        key: '<circle cx="8" cy="9" r="5"/><path d="m12 13 9 9M17 18l2-2"/>',
+        hd: '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M8 6.5 11 17M16 6.5 13 17M8 5h8"/>',
+        eye: '<path d="M2 12s3-6 10-6 10 6 10 6-3 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        chevron: '<path d="m9 18 6-6-6-6"/>',
+        copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+        up: '<path d="m6 15 6-6 6 6"/>',
+        down: '<path d="m6 9 6 6 6-6"/>',
+        close: '<path d="m6 6 12 12M6 18 18 6"/>',
+    };
+    const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
+    const WORDS = Object.freeze([
+        'forest01',
+        'harbor02',
+        'copper03',
+        'meadow04',
+        'solar05',
+        'canvas06',
+        'marble07',
+        'bridge08',
+        'violet09',
+        'lunar10',
+        'maple11',
+        'breeze12',
+    ]);
+    const assess = (value) => {
+        const chars = Array.from(value);
+        const text = value.replace(/[A-Z]/g, (c) => c.toLowerCase()).replace(/[\p{White_Space}\uFEFF]/gu, '');
+        const screened = Array.from(text);
+        const common = [
+            'password',
+            'password123',
+            'password123!',
+            'letmein',
+            'qwerty',
+            'qwerty123',
+            'changeme',
+            'iloveyou',
+            'admin',
+            'welcome',
+            'correcthorsebatterystaple',
+        ];
+        const stripped = text.replace(/^[\p{N}\p{P}\p{S}]+|[\p{N}\p{P}\p{S}]+$/gu, '');
+        let repeated = false;
+        for (let width = 1; width <= screened.length / 2; width += 1) {
+            if (screened.length % width === 0 && screened.every((c, i) => c === screened[i % width])) {
+                repeated = true;
+                break;
+            }
+        }
+        const sequences = [
+            'abcdefghijklmnopqrstuvwxyz',
+            'zyxwvutsrqponmlkjihgfedcba',
+            'qwertyuiopasdfghjklzxcvbnm',
+            'mnbvcxzlkjhgfdsapoiuytrewq',
+        ];
+        const rejection = !value
+            ? 'empty'
+            : screened.length < 2
+              ? 'predictable'
+              : /^\p{N}+$/u.test(text)
+                ? 'numeric-only'
+                : common.includes(text) ||
+                    common.includes(stripped) ||
+                    repeated ||
+                    (text.length >= 4 && sequences.some((s) => s.includes(text)))
+                  ? 'predictable'
+                  : null;
+        return { count: chars.length, meetsMinimum: chars.length >= 15, rejection };
+    };
+    const crc = (bytes) => {
+        let value = 0;
+        for (const byte of bytes) {
+            value ^= byte << 8;
+            for (let bit = 0; bit < 8; bit += 1) value = ((value << 1) ^ (value & 0x8000 ? 0x1021 : 0)) & 0xffff;
+        }
+        return value;
+    };
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const publicAddress = (index = 1) => {
+        const bytes = [48, ...Array.from({ length: 32 }, (_, i) => (i * 17 + index * 29) % 256)];
+        const checksum = crc(bytes);
+        bytes.push(checksum & 255, checksum >> 8);
+        let bits = 0,
+            buffer = 0,
+            text = '';
+        for (const byte of bytes) {
+            buffer = (buffer << 8) | byte;
+            bits += 8;
+            while (bits >= 5) {
+                bits -= 5;
+                text += alphabet[(buffer >> bits) & 31];
+            }
+        }
+        return text;
+    };
+    const validAddress = (text, classicOnly = false) => {
+        if (!/^[GC][A-Z2-7]{55}$/.test(text) || (classicOnly && text[0] !== 'G')) return false;
+        let buffer = 0,
+            bits = 0;
+        const bytes = [];
+        for (const char of text) {
+            buffer = (buffer << 5) | alphabet.indexOf(char);
+            bits += 5;
+            if (bits >= 8) {
+                bits -= 8;
+                bytes.push((buffer >> bits) & 255);
+            }
+        }
+        const checksum = crc(bytes.slice(0, -2));
+        return (
+            bytes.length === 35 &&
+            [48, 16].includes(bytes[0]) &&
+            bytes[33] === (checksum & 255) &&
+            bytes[34] === checksum >> 8
+        );
+    };
+    const guidance = (value = '', accepted = false) => {
+        const result = assess(value);
+        return (
+            '<p class="accounts-flow-guidance">' +
+            esc(t('passphrase.policy.recommendation')) +
+            '</p>' +
+            (result.rejection && result.rejection !== 'empty'
+                ? '<p class="accounts-flow-error" role="alert">' +
+                  esc(t('passphrase.policy.' + result.rejection)) +
+                  '</p>'
+                : '') +
+            (value && !result.rejection && !result.meetsMinimum
+                ? '<div class="accounts-short-risk"><p>' +
+                  esc(t('passphrase.policy.shortRisk')) +
+                  '</p><label><input type="checkbox" data-short-risk ' +
+                  (accepted ? 'checked' : '') +
+                  '> <span>' +
+                  esc(t('passphrase.policy.acceptRisk')) +
+                  '</span></label></div>'
+                : '')
+        );
+    };
+    window.FresnicaAccountUI = Object.freeze({
+        assess,
+        guidance,
+        words: () => [...WORDS],
+        publicAddress,
+        validAddress,
+    });
+    const visible = () => S.accounts().filter((a) => !a.hidden && a.networkId === S.network());
+    const label = (a, addressFallback = false) => a.name || (addressFallback ? a.address : 'Stellar account');
+    const typeText = (a) =>
+        t(
+            a.identityKind === 'contract' || a.address?.startsWith('C')
+                ? 'accounts.select.kind.contract'
+                : a.type === 'watch-only' || a.canSign === false
+                  ? 'accounts.add.watchOnly.title'
+                  : 'accounts.select.kind.classic'
+        );
+    const iconButton = (action, title, name, extra = '') =>
+        '<button type="button" class="accounts-copy-button" data-account-action="' +
+        action +
+        '" aria-label="' +
+        esc(title) +
+        '" ' +
+        extra +
+        '>' +
+        svg(name) +
+        '</button>';
+    const field = (id, title, placeholder = '', options = {}) =>
+        '<div class="settings-detail-field"><label for="' +
+        id +
+        '">' +
+        esc(title) +
+        '</label>' +
+        (options.multiline
+            ? '<textarea id="' +
+              id +
+              '" rows="3" autocomplete="off" spellcheck="false" placeholder="' +
+              esc(placeholder) +
+              '">' +
+              esc(options.value || '') +
+              '</textarea>'
+            : '<input id="' +
+              id +
+              '" type="' +
+              (options.type || 'text') +
+              '" autocomplete="off" spellcheck="false" placeholder="' +
+              esc(placeholder) +
+              '" value="' +
+              esc(options.value ?? '') +
+              '" ' +
+              (options.inputmode ? 'inputmode="' + options.inputmode + '"' : '') +
+              '>') +
+        '</div>';
+    const button = (title, action, muted = false, disabled = false) =>
+        '<button type="button" class="settings-detail-cta' +
+        (muted ? ' is-muted' : '') +
+        '" data-account-action="' +
+        action +
+        '"' +
+        (disabled ? ' disabled' : '') +
+        '>' +
+        esc(title) +
+        '</button>';
+    const errorBox = (message) =>
+        message ? '<p class="accounts-flow-error" role="alert">' + esc(message) + '</p>' : '';
+    const busyDelay = () => new Promise((resolve) => setTimeout(resolve, 220));
+
+    let picker = null;
+    function openPicker(options = {}) {
+        picker?.close();
+        const phone = document.querySelector('.home11-phone');
+        if (!phone) return { close() {} };
+        const host = document.createElement('div');
+        host.className = 'accounts-picker-overlay';
+        host.dataset.flowCopy = '';
+        let active = true,
+            busy = false,
+            error = '';
+        const opener = options.opener || document.activeElement;
+        const close = () => {
+            if (!active) return;
+            active = false;
+            host.remove();
+            window.removeEventListener('fresnica-flow-20261130:state', invalidate);
+            window.removeEventListener('blur', close);
+            if (opener?.isConnected) opener.focus();
+            options.onClose?.();
+        };
+        const invalidate = (event) => {
+            if (['network', 'session'].includes(event.detail?.type)) close();
+            else if (!busy) renderPicker();
+        };
+        function renderPicker() {
+            const rows = visible();
+            host.innerHTML =
+                '<div class="accounts-picker-backdrop" data-picker-close></div><section class="accounts-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="accounts-picker-title"><div class="accounts-picker-heading"><h2 id="accounts-picker-title">' +
+                esc(t('accounts.select.title')) +
+                '</h2><button type="button" data-picker-close aria-label="' +
+                esc(t('common.close')) +
+                '"' +
+                (busy ? ' disabled' : '') +
+                '>' +
+                svg('close') +
+                '</button></div><p class="accounts-picker-note">' +
+                esc(
+                    t(rows.length === 1 ? 'settings.accountCount.one' : 'settings.accountCount.other', {
+                        count: rows.length,
+                    })
+                ) +
+                '</p><p class="accounts-picker-note">' +
+                esc(t('accounts.select.description')) +
+                '</p><div class="accounts-picker-list">' +
+                rows
+                    .map(
+                        (a) =>
+                            '<button type="button" role="radio" aria-checked="' +
+                            (S.activeAccount()?.id === a.id) +
+                            '" aria-label="' +
+                            esc(label(a, true) + ', ' + typeText(a)) +
+                            '" data-pick-account="' +
+                            esc(a.id) +
+                            '"' +
+                            (busy ? ' disabled' : '') +
+                            '><span class="accounts-avatar">' +
+                            svg(a.canSign === false ? 'eye' : 'wallet') +
+                            '</span><span><b>' +
+                            esc(label(a, true)) +
+                            '</b><small>' +
+                            esc(a.address) +
+                            '</small><small>' +
+                            esc(typeText(a)) +
+                            '</small></span>' +
+                            (S.activeAccount()?.id === a.id
+                                ? '<em>' + esc(t('accounts.select.current')) + '</em>'
+                                : '') +
+                            '</button>'
+                    )
+                    .join('') +
+                '</div>' +
+                errorBox(error) +
+                (options.onAdd !== false
+                    ? '<button type="button" class="accounts-picker-add" data-picker-add' +
+                      (busy ? ' disabled' : '') +
+                      '>' +
+                      svg('plus') +
+                      esc(t('accounts.add.title')) +
+                      '</button>'
+                    : '') +
+                '</section>';
+        }
+        host.addEventListener('click', async (event) => {
+            if (event.target.closest('[data-picker-close]')) {
+                if (!busy) close();
+                return;
+            }
+            if (event.target.closest('[data-picker-add]')) {
+                if (busy) return;
+                close();
+                if (typeof options.onAdd === 'function') options.onAdd();
+                else F.go('mobile-settings-detail.html', { view: 'add-account', from: 'home' });
+                return;
+            }
+            const row = event.target.closest('[data-pick-account]');
+            if (!row || busy) return;
+            busy = true;
+            error = '';
+            renderPicker();
+            await busyDelay();
+            if (!active) return;
+            if (fail('select-error', 'default-error', 'save-error') || !S.setActiveAccount(row.dataset.pickAccount)) {
+                busy = false;
+                error = t('accounts.select.error');
+                renderPicker();
+                return;
+            }
+            const picked = S.activeAccount();
+            close();
+            options.onSelect?.(picked);
+        });
+        host.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !busy) {
+                event.preventDefault();
+                close();
+            }
+            if (event.key === 'Tab') {
+                const nodes = [...host.querySelectorAll('button:not([disabled])')];
+                const first = nodes[0],
+                    last = nodes[nodes.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last?.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first?.focus();
+                }
+            }
+        });
+        phone.append(host);
+        renderPicker();
+        host.querySelector('button')?.focus();
+        window.addEventListener('fresnica-flow-20261130:state', invalidate);
+        window.addEventListener('blur', close);
+        picker = { close };
+        return picker;
+    }
+    window.FresnicaAccounts = Object.freeze({ openPicker });
+
+    const aliases = {
+        'account-review': 'accounts',
+        'account-sort': 'accounts',
+        'account-import': 'add-account',
+        'account-import-full': 'add-account',
+        'account-created': 'add-account',
+        'account-name': 'account-create',
+        'account-security': 'account-create',
+        'account-congratulations': 'accounts',
+    };
+    let page = aliases[query.get('view')] || query.get('view');
+    const routes = new Set([
+        'accounts',
+        'account-details',
+        'add-account',
+        'account-create',
+        'account-import-phrase',
+        'account-import-secret',
+        'account-hd',
+        'account-watch-only',
+        'account-backup',
+        'account-backup-verify',
+        'account-backup-pending',
+    ]);
+    if (!routes.has(page)) return;
+    const phone = document.querySelector('.settings-detail-phone');
+    if (!phone) return;
+    window.FresnicaAccountsFlowActive = true;
+    phone.classList.add('accounts-flow-phone');
+    phone.dataset.flowCopy = '';
+    const content = phone.querySelector('#settings-detail-content');
+    const heading = phone.querySelector('#settings-detail-title');
+    const back = phone.querySelector('.secondary-back');
+    const header = phone.querySelector('.secondary-header-end');
+    const overlay = phone.querySelector('.settings-detail-sheet-overlay');
+    const sheetTitle = phone.querySelector('#settings-detail-dialog-title');
+    const sheetBody = phone.querySelector('#settings-detail-dialog-body');
+    const sheetClose = phone.querySelector('.settings-detail-sheet-close');
+    const isFirst = query.get('context') === 'first' || (S.accounts().length === 0 && query.get('context') !== 'add');
+    const from = query.get('from') || (isFirst ? 'home' : 'settings');
+    let accountId = query.get('account') || S.session().pendingAccountId || S.activeAccount()?.id;
+    let busy = false,
+        error = '',
+        opener = null,
+        challenge = [],
+        answers = ['', '', ''];
+    let shortAccepted = false;
+    let backupOrigin = page === 'account-backup-pending' || query.get('resume') === 'true';
+    let generation = 0;
+    const formDraft = {};
+    const getAccount = () => S.accounts().find((a) => a.id === accountId) || S.activeAccount();
+    const hasProtected = () =>
+        !isFirst && S.accounts().some((a) => a.canSign !== false && ['mnemonic', 'secret'].includes(a.recoveryKind));
+    const hdSources = () =>
+        fail('no-source')
+            ? []
+            : visible().filter(
+                  (a) => a.recoveryKind === 'mnemonic' && ['confirmed', 'complete', 'imported'].includes(a.backupStatus)
+              );
+    const link = (view, params = {}) => {
+        const p = new URLSearchParams({ view, from, context: isFirst ? 'first' : 'add', ...params });
+        return './mobile-settings-detail.html?' + p;
+    };
+    const navigate = (view, params = {}) =>
+        F.go('mobile-settings-detail.html', { view, from, context: isFirst ? 'first' : 'add', ...params });
+    const complete = () => {
+        clearInputs();
+        if (isFirst || from === 'home') F.home();
+        else F.go('mobile-settings-detail.html', { view: 'accounts' });
+    };
+    function clearInputs() {
+        content.querySelectorAll('input[type="password"],textarea,[data-verification-word]').forEach((node) => {
+            node.value = '';
+        });
+        Object.keys(formDraft).forEach((key) => {
+            if (
+                !['account-label', 'account-address', 'account-index', 'account-source', 'account-language'].includes(
+                    key
+                )
+            )
+                delete formDraft[key];
+        });
+        answers = ['', '', ''];
+        shortAccepted = false;
+    }
+    const section = (title, html) =>
+        (title ? '<h2 class="settings-detail-section-title">' + esc(title) + '</h2>' : '') +
+        '<section class="settings-detail-card">' +
+        html +
+        '</section>';
+    const note = (text) => '<p class="accounts-flow-guidance">' + esc(text) + '</p>';
+    const pair = (title, value) =>
+        '<div class="accounts-pair"><span class="accounts-pair-label">' +
+        esc(title) +
+        '</span><strong class="accounts-pair-value">' +
+        esc(value) +
+        '</strong></div>';
+    function choice(title, description, view, iconName, disabled = false) {
+        return (
+            '<a class="accounts-choice' +
+            (disabled ? ' is-disabled' : '') +
+            '" href="' +
+            esc(disabled ? '#' : link(view)) +
+            '"' +
+            (disabled ? ' aria-disabled="true" tabindex="-1"' : '') +
+            '><span class="settings-detail-row-icon">' +
+            svg(iconName) +
+            '</span><span class="accounts-choice-info"><b>' +
+            esc(title) +
+            '</b><small>' +
+            esc(description) +
+            '</small></span><span class="accounts-row-chevron">' +
+            svg('chevron') +
+            '</span></a>'
+        );
+    }
+    function setStage(next) {
+        page = next;
+        const params = new URLSearchParams(location.search);
+        params.set('view', next);
+        if (accountId) params.set('account', accountId);
+        if (backupOrigin) params.set('resume', 'true');
+        history.replaceState(null, '', '?' + params);
+        error = '';
+        render();
+    }
+    function sampleAccount(kind, name, address) {
+        const id = 'fixture-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 999).toString(36);
+        return {
+            id,
+            name,
+            address: address || publicAddress(S.accounts().length + 9),
+            networkId: S.network(),
+            identityKind: address?.startsWith('C') ? 'contract' : 'classic',
+            type: kind === 'watch-only' ? 'watch-only' : 'sample',
+            hidden: false,
+            canSign: kind !== 'watch-only',
+            recoveryKind: kind === 'watch-only' ? null : kind === 'secret' ? 'secret' : 'mnemonic',
+            backupStatus: kind === 'create' ? 'pending' : kind === 'watch-only' ? null : 'imported',
+            ...(kind === 'create' ? { active: false, balance: '0' } : {}),
+        };
+    }
+    function renderAccounts() {
+        const accounts = S.accounts();
+        return (
+            errorBox(error) +
+            accounts
+                .map(
+                    (a, i) =>
+                        '<div class="accounts-native-card' +
+                        (a.hidden ? ' is-hidden' : '') +
+                        '">' +
+                        section(
+                            '',
+                            '<a class="accounts-row" href="' +
+                                esc(link('account-details', { account: a.id })) +
+                                '"><span class="accounts-avatar">' +
+                                svg(a.canSign === false ? 'eye' : 'wallet') +
+                                '</span><span class="accounts-row-info"><b class="accounts-native-name">' +
+                                esc(label(a)) +
+                                '</b><span class="accounts-row-tags"><span class="accounts-tag">' +
+                                esc(a.identityKind || 'classic') +
+                                '</span>' +
+                                (a.hidden
+                                    ? '<span class="accounts-tag">' + esc(tx('Hidden', '已隐藏')) + '</span>'
+                                    : '') +
+                                '</span><small>' +
+                                esc(a.networkId) +
+                                '</small></span>' +
+                                svg('chevron') +
+                                '</a><div class="accounts-address-row"><span class="accounts-address-value">' +
+                                esc(a.address) +
+                                '</span>' +
+                                iconButton('copy', t('accounts.copy.action'), 'copy', 'data-id="' + esc(a.id) + '"') +
+                                '</div>'
+                        ) +
+                        '<div class="accounts-inline-sort"><button type="button" data-move="up" data-id="' +
+                        esc(a.id) +
+                        '"' +
+                        (busy || i === 0 ? ' disabled' : '') +
+                        '>' +
+                        svg('up') +
+                        esc(t('accounts.sort.moveUp')) +
+                        '</button><button type="button" data-move="down" data-id="' +
+                        esc(a.id) +
+                        '"' +
+                        (busy || i === accounts.length - 1 ? ' disabled' : '') +
+                        '>' +
+                        svg('down') +
+                        esc(t('accounts.sort.moveDown')) +
+                        '</button></div></div>'
+                )
+                .join('') +
+            button(t('accounts.add.title'), 'add')
+        );
+    }
+    function renderDetails() {
+        const a = getAccount();
+        if (!a)
+            return (
+                note(tx('No account is available on this device.', '此设备上没有账户。')) +
+                button(t('accounts.add.title'), 'add')
+            );
+        const canHide = a.hidden || S.accounts().filter((item) => !item.hidden).length > 1;
+        return (
+            '<div class="accounts-hero"><span class="accounts-avatar">' +
+            svg(a.canSign === false ? 'eye' : 'wallet') +
+            '</span><h2>' +
+            esc(label(a)) +
+            '</h2>' +
+            button(t('accounts.rename.open'), 'rename', true) +
+            '</div>' +
+            section(
+                '',
+                pair(tx('Identity', '账户类型'), a.identityKind || 'classic') +
+                    pair(tx('Network', '网络'), a.networkId) +
+                    pair(tx('Visibility', '可见性'), a.hidden ? tx('Hidden', '已隐藏') : tx('Visible', '可见')) +
+                    '<div class="accounts-address-row"><span class="accounts-address-value">' +
+                    esc(a.address) +
+                    '</span>' +
+                    iconButton('copy', t('accounts.copy.action'), 'copy') +
+                    '</div>'
+            ) +
+            (!a.hidden
+                ? '<h2 class="settings-detail-section-title">' +
+                  esc(tx('Wallet actions', '钱包操作')) +
+                  '</h2><div class="accounts-action-pair">' +
+                  button(tx('Send', '发送'), 'send') +
+                  button(tx('Manage assets', '管理资产'), 'manage', true) +
+                  '</div>'
+                : '') +
+            button(t('recovery.title'), 'recovery', true) +
+            '<h2 class="settings-detail-section-title">' +
+            esc(t('accounts.localActions')) +
+            '</h2>' +
+            button(
+                t(a.hidden ? 'accounts.visibility.restore' : 'accounts.visibility.hide'),
+                'visibility',
+                true,
+                busy || !canHide
+            ) +
+            (!canHide ? note(t('accounts.visibility.lastVisible')) : '') +
+            errorBox(error) +
+            button(t('accounts.delete.open'), 'remove', true)
+        );
+    }
+    function renderForm() {
+        const create = page === 'account-create',
+            watch = page === 'account-watch-only',
+            phrase = page === 'account-import-phrase',
+            derive = page === 'account-hd';
+        const newPassphrase = !hasProtected();
+        const intro = create
+            ? t(
+                  isFirst
+                      ? 'onboarding.createDescription'
+                      : newPassphrase
+                        ? 'accounts.add.create.newPassphraseIntro'
+                        : 'accounts.add.create.existingPassphraseIntro'
+              )
+            : phrase
+              ? t(isFirst ? 'onboarding.importMnemonicDescription' : 'accounts.add.importMnemonic.intro')
+              : derive
+                ? t('accounts.add.deriveHd.intro')
+                : t(
+                      watch
+                          ? 'accounts.add.watchOnly.subtitle'
+                          : isFirst
+                            ? 'accounts.add.importSecret.subtitle'
+                            : 'accounts.add.importSecret.intro'
+                  );
+        let fields = field(
+            'account-label',
+            t('accounts.add.label'),
+            isFirst ? tx('Primary account', '主要账户') : t('accounts.add.labelPlaceholder')
+        );
+        if (watch) fields += field('account-address', t('accounts.add.watchOnly.address'), 'G... or C...');
+        if (phrase)
+            fields += field(
+                'account-material',
+                t('accounts.add.import.mnemonic'),
+                t('accounts.add.import.mnemonicPlaceholder'),
+                { multiline: true }
+            );
+        if (!create && !watch && !phrase && !derive)
+            fields += field('account-material', t('accounts.add.import.secret'), 'S...', { type: 'password' });
+        if (derive) {
+            const sources = hdSources();
+            fields +=
+                '<div class="settings-detail-field"><label for="account-source">' +
+                esc(t('accounts.add.deriveHd.source')) +
+                '</label><select id="account-source">' +
+                (sources.length
+                    ? sources
+                          .map((a) => '<option value="' + esc(a.id) + '">' + esc(label(a, true)) + '</option>')
+                          .join('')
+                    : '<option value="">' + esc(t('accounts.add.deriveHd.chooseSource')) + '</option>') +
+                '</select></div>' +
+                field('account-index', t('accounts.add.deriveHd.index'), '', { value: '1', inputmode: 'numeric' }) +
+                '<p class="accounts-flow-guidance" data-hd-path></p>' +
+                (!sources.length ? note(t('accounts.add.deriveHd.unavailableSubtitle')) : '');
+        }
+        if (phrase && !isFirst)
+            fields +=
+                field(
+                    'account-mnemonic-passphrase',
+                    t('accounts.add.import.mnemonicPassphrase'),
+                    t('accounts.add.import.mnemonicPassphrasePlaceholder'),
+                    { type: 'password' }
+                ) +
+                field('account-index', t('accounts.add.import.mnemonicIndex'), '', {
+                    value: '0',
+                    inputmode: 'numeric',
+                }) +
+                field(
+                    'account-language',
+                    t('accounts.add.import.mnemonicLanguage'),
+                    t('accounts.add.import.mnemonicLanguagePlaceholder')
+                );
+        if (!watch) {
+            fields += field(
+                'account-passphrase',
+                isFirst
+                    ? tx('App passphrase', 'App 口令')
+                    : t(newPassphrase && !derive ? 'accounts.add.newPassphrase' : 'accounts.add.currentPassphrase'),
+                t(
+                    newPassphrase && !derive
+                        ? 'accounts.add.newPassphrasePlaceholder'
+                        : 'accounts.add.currentPassphrasePlaceholder'
+                ),
+                { type: 'password' }
+            );
+            if (newPassphrase && !derive)
+                fields +=
+                    field(
+                        'account-confirm',
+                        isFirst ? tx('Confirm app passphrase', '确认 App 口令') : t('accounts.add.confirmPassphrase'),
+                        t('accounts.add.confirmPassphrasePlaceholder'),
+                        { type: 'password' }
+                    ) +
+                    '<div data-passphrase-guidance></div><p class="accounts-flow-guidance" data-passphrase-count></p><p class="accounts-flow-guidance" data-passphrase-match></p>';
+        }
+        const action = isFirst
+            ? watch
+                ? tx('Add account', '添加账户')
+                : tx('Continue', '继续')
+            : t(
+                  create
+                      ? 'accounts.add.create.action'
+                      : watch
+                        ? 'accounts.add.watchOnly.action'
+                        : derive
+                          ? 'accounts.add.deriveHd.action'
+                          : phrase
+                            ? 'accounts.add.importMnemonic.action'
+                            : 'accounts.add.importSecret.action'
+              );
+        return (
+            note(intro) +
+            section(
+                '',
+                '<form class="accounts-native-form" id="account-form" autocomplete="off">' + fields + '</form>'
+            ) +
+            '<div data-account-error>' +
+            errorBox(error) +
+            '</div>' +
+            button(action, 'submit', false, busy) +
+            (!watch ? note(t('security.policy.keys')) : '')
+        );
+    }
+    function backupTitle() {
+        return backupOrigin
+            ? tx('Finish recovery phrase backup', '完成恢复短语备份')
+            : isFirst
+              ? tx('Back up your recovery phrase', '备份你的恢复短语')
+              : t('accounts.add.backup.title');
+    }
+    function renderBackup() {
+        const pending = page === 'account-backup-pending';
+        let html =
+            '<div class="accounts-backup-hero"><span class="accounts-avatar">' +
+            svg('shield') +
+            '</span><h2>' +
+            esc(backupTitle()) +
+            '</h2></div>' +
+            note(
+                pending
+                    ? t('onboarding.resumeBackup')
+                    : backupOrigin
+                      ? t('onboarding.backupStoreOffline')
+                      : t('accounts.add.backup.body')
+            ) +
+            (fail('system-auth-repair') ? note(t('accounts.add.systemAuthRepair')) : '');
+        if (pending)
+            return (
+                html +
+                section(
+                    '',
+                    '<div class="accounts-native-form">' +
+                        field(
+                            'account-resume-passphrase',
+                            tx('App passphrase', 'App 口令'),
+                            tx('Enter your app passphrase', '输入你的 App 口令'),
+                            { type: 'password' }
+                        ) +
+                        '</div>'
+                ) +
+                errorBox(error) +
+                button(tx('Reveal recovery phrase', '显示恢复短语'), 'resume', false, true)
+            );
+        if (page === 'account-backup')
+            return (
+                html +
+                section(
+                    '',
+                    '<div class="accounts-backup-words">' +
+                        WORDS.map(
+                            (word, i) =>
+                                '<div class="accounts-backup-word"><small>' +
+                                (i + 1) +
+                                '</small><b>' +
+                                esc(word) +
+                                '</b></div>'
+                        ).join('') +
+                        '</div>'
+                ) +
+                note(t('backup.verify.presentationHint')) +
+                errorBox(error) +
+                button(t('backup.verify.start'), 'verify-start', false, busy)
+            );
+        if (!challenge.length)
+            challenge = [...Array(12).keys()]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .sort((a, b) => a - b);
+        return (
+            html +
+            section(
+                '',
+                '<div class="accounts-native-form"><h3>' +
+                    esc(t('backup.verify.title')) +
+                    '</h3>' +
+                    note(t('backup.verify.body')) +
+                    challenge
+                        .map(
+                            (position, i) =>
+                                '<div class="settings-detail-field"><label for="backup-word-' +
+                                i +
+                                '">' +
+                                esc(t('backup.verify.wordLabel', { position: position + 1 })) +
+                                '</label><input id="backup-word-' +
+                                i +
+                                '" data-verification-word="' +
+                                i +
+                                '" aria-label="' +
+                                esc(t('backup.verify.wordAccessibilityLabel', { position: position + 1 })) +
+                                '" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="' +
+                                esc(t('backup.verify.wordPlaceholder')) +
+                                '" value="' +
+                                esc(answers[i]) +
+                                '"></div>'
+                        )
+                        .join('') +
+                    '</div>'
+            ) +
+            '<div data-account-error>' +
+            errorBox(error) +
+            '</div>' +
+            button(t('backup.verify.showPhrase'), 'show-phrase', true, busy) +
+            button(t('backup.verify.submit'), 'verify-submit', false, busy || answers.some((a) => !a.trim()))
+        );
+    }
+    function render() {
+        const titles = {
+            accounts: t('settings.accounts'),
+            'account-details': tx('Account', '账户'),
+            'add-account': isFirst ? 'Fresnica' : t('accounts.add.title'),
+            'account-create': t('accounts.add.create.title'),
+            'account-import-phrase': t('accounts.add.importMnemonic.title'),
+            'account-import-secret': t('accounts.add.importSecret.title'),
+            'account-hd': t('accounts.add.deriveHd.title'),
+            'account-watch-only': t('accounts.add.watchOnly.title'),
+            'account-backup': backupOrigin
+                ? 'Fresnica'
+                : isFirst
+                  ? tx('Recovery phrase', '恢复短语')
+                  : t('accounts.add.backup.title'),
+            'account-backup-verify': backupOrigin
+                ? 'Fresnica'
+                : isFirst
+                  ? tx('Recovery phrase', '恢复短语')
+                  : t('accounts.add.backup.title'),
+            'account-backup-pending': 'Fresnica',
+        };
+        heading.textContent = titles[page];
+        document.title = 'Fresnica — ' + titles[page];
+        header.replaceChildren();
+        back.setAttribute('aria-label', t('common.back'));
+        back.hidden = page.startsWith('account-backup') || (page === 'add-account' && isFirst);
+        back.href =
+            page === 'accounts'
+                ? './mobile-settings.html'
+                : page === 'account-details'
+                  ? link('accounts')
+                  : page === 'add-account'
+                    ? from === 'home'
+                        ? './mobile-demo-1-1.html'
+                        : link('accounts')
+                    : link('add-account');
+        phone.classList.toggle('accounts-setup-phone', !['accounts', 'account-details'].includes(page));
+        let html;
+        if (page === 'accounts') html = renderAccounts();
+        else if (page === 'account-details') html = renderDetails();
+        else if (page === 'add-account')
+            html =
+                (isFirst
+                    ? '<div class="accounts-first-intro"><p>' +
+                      esc(tx('STELLAR WALLET', 'STELLAR 钱包', 'STELLAR 錢包')) +
+                      '</p><h2>' +
+                      esc(tx('Set up Fresnica', '设置 Fresnica', '設定 Fresnica')) +
+                      '</h2></div>'
+                    : '') +
+                note(t(isFirst ? 'onboarding.chooseMethod' : 'accounts.add.intro')) +
+                section(
+                    '',
+                    choice(
+                        t('accounts.add.create.title'),
+                        t('accounts.add.create.subtitle'),
+                        'account-create',
+                        'plus'
+                    ) +
+                        choice(
+                            t('accounts.add.importMnemonic.title'),
+                            t('accounts.add.importMnemonic.subtitle'),
+                            'account-import-phrase',
+                            'phrase'
+                        ) +
+                        choice(
+                            t('accounts.add.importSecret.title'),
+                            t('accounts.add.importSecret.subtitle'),
+                            'account-import-secret',
+                            'key'
+                        ) +
+                        (!isFirst
+                            ? choice(
+                                  t('accounts.add.deriveHd.title'),
+                                  t(
+                                      hdSources().length
+                                          ? 'accounts.add.deriveHd.subtitle'
+                                          : 'accounts.add.deriveHd.unavailableSubtitle'
+                                  ),
+                                  'account-hd',
+                                  'hd',
+                                  !hdSources().length
+                              )
+                            : '') +
+                        choice(
+                            t('accounts.add.watchOnly.title'),
+                            t('accounts.add.watchOnly.subtitle'),
+                            'account-watch-only',
+                            'eye'
+                        )
+                );
+        else if (page.startsWith('account-backup')) html = renderBackup();
+        else html = renderForm();
+        content.innerHTML = html;
+        for (const [id, value] of Object.entries(formDraft)) {
+            const node = content.querySelector('#' + id);
+            if (node) node.value = value;
+        }
+        updateReadiness();
+    }
+    function updateReadiness() {
+        if (page === 'account-backup-pending') {
+            const node = content.querySelector('[data-account-action="resume"]');
+            const input = content.querySelector('#account-resume-passphrase');
+            if (input) input.disabled = busy;
+            if (node) {
+                node.disabled = busy || !input?.value;
+                node.setAttribute('aria-busy', String(busy));
+            }
+            return;
+        }
+        if (page === 'account-backup-verify') {
+            const node = content.querySelector('[data-account-action="verify-submit"]');
+            content.querySelectorAll('[data-verification-word]').forEach((input) => {
+                input.disabled = busy;
+            });
+            if (node) {
+                node.disabled = busy || answers.some((value) => !value.trim());
+                node.setAttribute('aria-busy', String(busy));
+            }
+            return;
+        }
+        const submit = content.querySelector('[data-account-action="submit"]');
+        if (!submit) return;
+        const value = (id) => content.querySelector('#' + id)?.value || '';
+        const watch = page === 'account-watch-only';
+        const derive = page === 'account-hd';
+        let ready = watch ? isFirst || !!value('account-address').trim() : !!value('account-passphrase');
+        if (!watch && !hasProtected() && !derive) {
+            const assessment = assess(value('account-passphrase'));
+            const node = content.querySelector('[data-passphrase-guidance]');
+            if (node) {
+                const focused = node.contains(document.activeElement);
+                node.innerHTML = guidance(value('account-passphrase'), shortAccepted);
+                if (focused) node.querySelector('[data-short-risk]')?.focus();
+            }
+            content.querySelector('[data-passphrase-count]').textContent = t('onboarding.passphraseCount', {
+                count: assessment.count,
+                minimum: 15,
+            });
+            content.querySelector('[data-passphrase-match]').textContent =
+                value('account-confirm') && value('account-confirm') === value('account-passphrase')
+                    ? t('onboarding.confirmationMatches')
+                    : '';
+            ready =
+                !assessment.rejection &&
+                (assessment.meetsMinimum || shortAccepted) &&
+                value('account-confirm') === value('account-passphrase');
+        }
+        if (!isFirst && ['account-import-phrase', 'account-import-secret'].includes(page))
+            ready = ready && !!value('account-material').trim();
+        if (derive) {
+            const index = Number(value('account-index'));
+            const valid =
+                /^\d+$/.test(value('account-index').trim()) &&
+                Number.isSafeInteger(index) &&
+                index >= 0 &&
+                index <= 2147483647;
+            content.querySelector('[data-hd-path]').textContent = valid
+                ? t('accounts.add.deriveHd.path') + ': m/44′/148′/' + index + '′'
+                : t('accounts.add.deriveHd.invalidPath');
+            ready = ready && valid && !!value('account-source');
+        }
+        submit.disabled = busy || !ready;
+        submit.setAttribute('aria-busy', String(busy));
+        content.querySelectorAll('#account-form input,#account-form textarea,#account-form select').forEach((input) => {
+            input.disabled = busy;
+        });
+    }
+    function showError(message) {
+        error = message;
+        const slot = content.querySelector('[data-account-error]');
+        if (slot) slot.innerHTML = errorBox(error);
+        else render();
+    }
+    function closeDialog() {
+        if (busy) return;
+        overlay.hidden = true;
+        sheetBody.replaceChildren();
+        if (opener?.isConnected) opener.focus();
+    }
+    function openDialog(kind) {
+        opener = document.activeElement;
+        const a = getAccount();
+        if (!a) return;
+        sheetTitle.textContent = t(kind === 'rename' ? 'accounts.rename.title' : 'accounts.delete.title');
+        sheetBody.innerHTML =
+            kind === 'rename'
+                ? note(t('accounts.rename.description')) +
+                  field('account-rename', t('accounts.rename.field'), t('accounts.rename.placeholder'), {
+                      value: a.name,
+                  }) +
+                  '<div data-dialog-error></div><div class="accounts-action-pair">' +
+                  button(t('accounts.rename.cancel'), 'dialog-close', true) +
+                  button(t('accounts.rename.save'), 'rename-save') +
+                  '</div>'
+                : note(t('accounts.delete.description')) +
+                  '<div data-dialog-error></div><div class="accounts-action-pair">' +
+                  button(t('accounts.delete.cancel'), 'dialog-close', true) +
+                  button(t('accounts.delete.confirm'), 'remove-confirm') +
+                  '</div>';
+        overlay.hidden = false;
+        (sheetBody.querySelector('input') || sheetBody.querySelector('button'))?.focus();
+    }
+    async function submitForm() {
+        if (busy) return;
+        const val = (id) => content.querySelector('#' + id)?.value || '';
+        const create = page === 'account-create',
+            watch = page === 'account-watch-only',
+            phrase = page === 'account-import-phrase',
+            derive = page === 'account-hd';
+        const material = val('account-material').trim();
+        const name = val('account-label').trim(),
+            address = val('account-address').trim().toUpperCase();
+        let invalid = '';
+        if (watch && !validAddress(address)) invalid = t('contacts.error.address');
+        if (phrase && (!material || ![12, 15, 18, 21, 24].includes(material.split(/\s+/).length)))
+            invalid = t('accounts.add.import.invalidMaterial');
+        if (!create && !watch && !phrase && !derive && !/^S[A-Z0-9_-]{8,}$/i.test(material))
+            invalid = t('accounts.add.import.invalidMaterial');
+        if (
+            phrase &&
+            !isFirst &&
+            (!/^\d+$/.test(val('account-index').trim()) ||
+                !Number.isSafeInteger(Number(val('account-index'))) ||
+                Number(val('account-index')) < 0)
+        )
+            invalid = t('accounts.add.import.invalidIndex');
+        if (invalid) {
+            showError(invalid);
+            return;
+        }
+        busy = true;
+        error = '';
+        updateReadiness();
+        const owner = ++generation;
+        const action = content.querySelector('[data-account-action="submit"]');
+        action?.setAttribute('aria-busy', 'true');
+        await busyDelay();
+        if (owner !== generation) return;
+        busy = false;
+        const errors = {
+            'wrong-passphrase': 'accounts.add.import.invalidPassphrase',
+            'invalid-material': 'accounts.add.import.invalidMaterial',
+            'account-exists': derive ? 'accounts.add.deriveHd.accountExists' : 'accounts.add.import.accountExists',
+            'account-hidden': derive ? 'accounts.add.deriveHd.accountHidden' : 'accounts.add.import.accountHidden',
+            'protected-missing': 'accounts.add.import.protectedSignerMissing',
+            'default-error': 'accounts.add.defaultError',
+            'save-error': 'accounts.add.error',
+            'source-unavailable': 'accounts.add.deriveHd.sourceUnavailable',
+        };
+        if (errors[scenario()] && !(create && scenario() === 'default-error')) {
+            showError(t(errors[scenario()]));
+            updateReadiness();
+            return;
+        }
+        const record = sampleAccount(
+            create ? 'create' : watch ? 'watch-only' : phrase || derive ? 'mnemonic' : 'secret',
+            name,
+            watch ? address : undefined
+        );
+        if (derive) {
+            record.sourceId = val('account-source');
+            record.derivationIndex = Number(val('account-index'));
+            record.backupStatus = 'confirmed';
+            record.active = false;
+            record.balance = '0';
+        }
+        if (!S.saveAccounts([...S.accounts(), record])) {
+            showError(t('accounts.add.error'));
+            updateReadiness();
+            return;
+        }
+        accountId = record.id;
+        clearInputs();
+        if (create) {
+            S.saveSession({ pendingAccountId: record.id, returnTo: isFirst || from === 'home' ? 'home' : 'accounts' });
+            backupOrigin = false;
+            challenge = [];
+            setStage('account-backup');
+        } else {
+            if (!watch && !S.setActiveAccount(record.id)) {
+                showError(t('accounts.add.defaultError'));
+                return;
+            }
+            if (isFirst) S.saveSession({ networkConfirmed: true, pendingAccountId: null, onboardingFixture: false });
+            complete();
+        }
+    }
+    async function confirmBackup() {
+        if (busy || answers.some((value) => !value.trim())) return;
+        if (!challenge.every((position, i) => answers[i].trim().toLowerCase() === WORDS[position].toLowerCase())) {
+            showError(t('backup.verify.mismatch'));
+            return;
+        }
+        busy = true;
+        answers = ['', '', ''];
+        clearInputs();
+        content.innerHTML = note(tx('Saving…', '正在保存…'));
+        const owner = ++generation;
+        await busyDelay();
+        if (owner !== generation) return;
+        busy = false;
+        const a = getAccount();
+        if (fail('default-error', 'backup-default-error', 'backup-error', 'save-error') || !a) {
+            if (a) {
+                S.saveAccounts(
+                    S.accounts().map((row) => (row.id === a.id ? { ...row, backupStatus: 'pending' } : row))
+                );
+                S.saveSession({ pendingAccountId: a.id });
+            }
+            backupOrigin = true;
+            setStage('account-backup-pending');
+            error = t('accounts.add.defaultError');
+            render();
+            return;
+        }
+        const saved = S.saveAccounts(
+            S.accounts().map((row) => (row.id === a.id ? { ...row, backupStatus: 'confirmed' } : row))
+        );
+        if (!saved || !S.setActiveAccount(a.id)) {
+            S.saveAccounts(S.accounts().map((row) => (row.id === a.id ? { ...row, backupStatus: 'pending' } : row)));
+            backupOrigin = true;
+            setStage('account-backup-pending');
+            error = t('accounts.add.defaultError');
+            render();
+            return;
+        }
+        S.saveSession({
+            pendingAccountId: null,
+            networkConfirmed: true,
+            onboardingFixture: false,
+            fixturePendingComplete: true,
+        });
+        complete();
+    }
+    content.addEventListener('input', (event) => {
+        const node = event.target;
+        if (node.id && node.id !== 'account-resume-passphrase' && !node.matches('[data-verification-word]'))
+            formDraft[node.id] = node.value;
+        if (node.matches('[data-verification-word]')) answers[Number(node.dataset.verificationWord)] = node.value;
+        if (node.id === 'account-passphrase') shortAccepted = false;
+        updateReadiness();
+    });
+    content.addEventListener('change', (event) => {
+        if (event.target.id && event.target.matches('select')) formDraft[event.target.id] = event.target.value;
+        if (event.target.matches('[data-short-risk]')) shortAccepted = event.target.checked;
+        updateReadiness();
+    });
+    content.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!content.querySelector('[data-account-action="submit"]')?.disabled) submitForm();
+    });
+    phone.addEventListener('click', async (event) => {
+        const move = event.target.closest('[data-move]');
+        if (move && !busy) {
+            busy = true;
+            error = '';
+            const list = S.accounts();
+            const i = list.findIndex((a) => a.id === move.dataset.id);
+            const j = i + (move.dataset.move === 'up' ? -1 : 1);
+            render();
+            await busyDelay();
+            busy = false;
+            if (j < 0 || j >= list.length) return;
+            [list[i], list[j]] = [list[j], list[i]];
+            if (fail('sort-error', 'save-error') || !S.saveAccounts(list)) error = t('accounts.sort.error');
+            render();
+            return;
+        }
+        const node = event.target.closest('[data-account-action]');
+        if (!node || node.disabled) return;
+        const action = node.dataset.accountAction;
+        const a = getAccount();
+        if (action === 'add') {
+            navigate('add-account');
+            return;
+        }
+        if (action === 'submit') {
+            submitForm();
+            return;
+        }
+        if (action === 'verify-start') {
+            challenge = [];
+            answers = ['', '', ''];
+            setStage('account-backup-verify');
+            return;
+        }
+        if (action === 'show-phrase') {
+            answers = ['', '', ''];
+            challenge = [];
+            setStage('account-backup');
+            return;
+        }
+        if (action === 'verify-submit') {
+            confirmBackup();
+            return;
+        }
+        if (action === 'resume') {
+            if (busy) return;
+            busy = true;
+            updateReadiness();
+            const owner = ++generation;
+            const input = content.querySelector('#account-resume-passphrase');
+            if (input) input.value = '';
+            await busyDelay();
+            if (owner !== generation) return;
+            busy = false;
+            if (fail('wrong-passphrase', 'resume-error')) {
+                error = t('accounts.add.import.invalidPassphrase');
+                render();
+            } else {
+                backupOrigin = true;
+                setStage('account-backup');
+            }
+            return;
+        }
+        if (action === 'copy') {
+            const target = S.accounts().find((item) => item.id === node.dataset.id) || a;
+            const copied = target && !fail('copy-error') && (await F.copy(target.address));
+            F.notify(t(copied ? 'accounts.copy.success' : 'accounts.copy.error'));
+            return;
+        }
+        if (action === 'rename' || action === 'remove') {
+            openDialog(action === 'rename' ? 'rename' : 'remove');
+            return;
+        }
+        if (action === 'dialog-close') {
+            closeDialog();
+            return;
+        }
+        if (action === 'rename-save' || action === 'remove-confirm') {
+            if (busy || !a) return;
+            busy = true;
+            const name = sheetBody.querySelector('#account-rename')?.value.trim() || '';
+            sheetBody.querySelectorAll('button,input').forEach((el) => {
+                el.disabled = true;
+            });
+            sheetClose.disabled = true;
+            node.textContent = t(action === 'rename-save' ? 'accounts.rename.saving' : 'accounts.delete.deleting');
+            await busyDelay();
+            busy = false;
+            sheetClose.disabled = false;
+            let message = '';
+            if (action === 'remove-confirm') {
+                const remaining = S.accounts().filter((item) => item.id !== a.id);
+                if (
+                    fail('pending-transaction') ||
+                    (Array.isArray(a.pendingTransactions) ? a.pendingTransactions.length > 0 : !!a.pendingTransactions)
+                )
+                    message = t('accounts.delete.pendingError');
+                else if (!a.hidden && remaining.length && remaining.every((item) => item.hidden))
+                    message = t('accounts.delete.visibleRequired');
+                else if (fail('delete-error', 'save-error') || !S.saveAccounts(remaining))
+                    message = t('accounts.delete.error');
+                else {
+                    closeDialog();
+                    if (!remaining.length) {
+                        S.saveSession({ pendingAccountId: null, locked: false });
+                        F.go('mobile-settings-detail.html', { view: 'add-account', context: 'first' });
+                    } else F.go('mobile-settings.html');
+                    return;
+                }
+            } else if (
+                fail('rename-error', 'save-error') ||
+                !S.saveAccounts(S.accounts().map((item) => (item.id === a.id ? { ...item, name } : item)))
+            )
+                message = t('accounts.rename.error');
+            else {
+                closeDialog();
+                render();
+                return;
+            }
+            sheetBody.querySelectorAll('button,input').forEach((el) => {
+                el.disabled = false;
+            });
+            node.textContent = t(action === 'rename-save' ? 'accounts.rename.save' : 'accounts.delete.confirm');
+            sheetBody.querySelector('[data-dialog-error]').innerHTML = errorBox(message);
+            return;
+        }
+        if (action === 'visibility' && a && !busy) {
+            busy = true;
+            error = '';
+            render();
+            await busyDelay();
+            busy = false;
+            if (
+                fail('visibility-error', 'save-error') ||
+                !S.saveAccounts(
+                    S.accounts().map((item) => (item.id === a.id ? { ...item, hidden: !item.hidden } : item))
+                )
+            )
+                error = t('accounts.visibility.error');
+            render();
+            return;
+        }
+        if (action === 'send' || action === 'manage') {
+            if (!a || !S.setActiveAccount(a.id)) {
+                showError(t('accounts.select.error'));
+                return;
+            }
+            F.go(action === 'send' ? 'mobile-send.html' : 'mobile-manage-assets.html', {
+                account: a.id,
+                from: 'account-detail',
+            });
+            return;
+        }
+        if (action === 'recovery')
+            F.go('mobile-settings-detail.html', { view: 'account-recovery', account: a?.id, from: 'account-detail' });
+    });
+    sheetClose?.addEventListener('click', closeDialog);
+    overlay?.addEventListener('click', (event) => {
+        if (event.target === overlay) closeDialog();
+    });
+    overlay?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeDialog();
+        }
+        if (event.key === 'Tab' && !overlay.hidden) {
+            const nodes = [...overlay.querySelectorAll('button:not([disabled]),input:not([disabled])')];
+            if (event.shiftKey && document.activeElement === nodes[0]) {
+                event.preventDefault();
+                nodes[nodes.length - 1]?.focus();
+            } else if (!event.shiftKey && document.activeElement === nodes[nodes.length - 1]) {
+                event.preventDefault();
+                nodes[0]?.focus();
+            }
+        }
+    });
+    function retire() {
+        generation += 1;
+        busy = false;
+        clearInputs();
+        if (page === 'account-backup' || page === 'account-backup-verify') {
+            backupOrigin = true;
+            challenge = [];
+            setStage('account-backup-pending');
+        } else if (page !== 'account-backup-pending') updateReadiness();
+    }
+    window.addEventListener('blur', retire);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) retire();
+    });
+    window.addEventListener('pagehide', clearInputs);
+    window.addEventListener('fresnica-flow-20261130:language-change', render);
+    window.addEventListener('fresnica-flow-20261130:state', (event) => {
+        if (event.detail?.type === 'network') retire();
+        if (
+            !busy &&
+            ['accounts', 'network'].includes(event.detail?.type) &&
+            ['accounts', 'account-details', 'add-account'].includes(page)
+        )
+            render();
+    });
+    render();
+})();

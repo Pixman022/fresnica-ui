@@ -1,0 +1,580 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { JSDOM, VirtualConsole } from 'jsdom';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const base = path.join(__dirname, '../public/fresnica-flow-preview-20261130');
+const results = [];
+const sleep = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+async function fixture(file, query = '', seeds = {}) {
+    const errors = [],
+        navigations = [],
+        externals = [];
+    const vc = new VirtualConsole();
+    vc.on('jsdomError', (error) => {
+        if (!String(error).includes('navigation')) errors.push(String(error));
+    });
+    const dom = new JSDOM(fs.readFileSync(path.join(base, file), 'utf8'), {
+        url: `https://example.test/fresnica-flow-preview-20261130/${file}${query}`,
+        runScripts: 'outside-only',
+        pretendToBeVisual: true,
+        virtualConsole: vc,
+    });
+    const { window: w } = dom;
+    w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    w.ResizeObserver = class {
+        observe() {}
+        disconnect() {}
+    };
+    w.TextEncoder = TextEncoder;
+    w.HTMLElement.prototype.scrollIntoView = function () {};
+    Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async () => {} } });
+    for (const [key, value] of Object.entries(seeds))
+        w.localStorage.setItem(`fresnica-flow-20261130:${key}`, JSON.stringify(value));
+    const load = (name) => {
+        try {
+            w.eval(fs.readFileSync(path.join(base, name), 'utf8'));
+        } catch (error) {
+            errors.push(`${name}: ${error.stack}`);
+        }
+    };
+    for (const name of ['mobile-flow-i18n.js', 'mobile-preview-state.js', 'mobile-flow-core.js']) load(name);
+    const original = w.FresnicaFlow;
+    w.FresnicaFlow = {
+        ...original,
+        go: (file, params) => navigations.push({ file, params }),
+        home: () => navigations.push({ file: 'mobile-demo-1-1.html', params: {} }),
+        openExternal: async (url) => {
+            externals.push(url);
+            return !query.includes('external-open-failed');
+        },
+    };
+    for (const name of ['mobile-accounts-flow.js', 'mobile-contacts-flow.js', 'mobile-wallet-flow.js']) load(name);
+    const modules = file.includes('mobile-send')
+        ? ['mobile-send-flow.js']
+        : file.includes('mobile-swap')
+          ? ['mobile-swap-flow.js']
+          : /activity|transaction-details/.test(file)
+            ? ['mobile-activity-flow.js']
+            : file.includes('mobile-markets')
+              ? ['mobile-markets-flow.js']
+              : ['mobile-home-features.js', 'mobile-markets-flow.js'];
+    modules.forEach(load);
+    await sleep();
+    const q = (selector) => w.document.querySelector(selector);
+    const click = (selector) => {
+        const node = q(selector);
+        assert(node, `Missing ${selector}`);
+        assert(!node.disabled, `Disabled ${selector}`);
+        node.click();
+        return node;
+    };
+    const action = (name) => click(`[data-wallet-action="${name}"]`);
+    const input = (selector, value, type = 'input') => {
+        const node = q(selector);
+        assert(node, `Missing ${selector}`);
+        node.value = value;
+        node.dispatchEvent(new w.Event(type, { bubbles: true }));
+        return node;
+    };
+    const slide = () => input('[data-wallet-slide]', '100');
+    const text = () => q('.home11-phone').textContent;
+    const clean = () => {
+        assert.deepEqual(errors, [], 'Runtime errors');
+        dom.window.close();
+    };
+    return { w, q, click, action, input, slide, text, errors, navigations, externals, clean };
+}
+async function test(name, run) {
+    try {
+        await run();
+        results.push({ name, status: 'passed' });
+    } catch (error) {
+        results.push({ name, status: 'failed', error: error.stack });
+    }
+}
+(async () => {
+    await test('Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage', async () => {
+        for (const lang of ['en', 'zh', 'zh-TW'])
+            for (const [file, query] of [
+                ['mobile-demo-1-1.html', ''],
+                ['mobile-manage-assets.html', ''],
+                ['mobile-send.html', ''],
+                ['mobile-swap.html', ''],
+                ['mobile-markets.html', ''],
+                ['mobile-activity.html', ''],
+                ['mobile-transaction-details.html', '&tx=received-usdc'],
+            ]) {
+                const f = await fixture(file, `?lang=${lang}${query}`);
+                assert(
+                    !/\b(?:home\.asset|activity\.(?:detail|filter)|send\.form|market\.|claimable\.)/.test(f.text()),
+                    `${file} ${lang}: raw native key`
+                );
+                f.clean();
+            }
+    });
+    await test('Amount maximum and StrKey CRC validation', async () => {
+        const f = await fixture('mobile-send.html');
+        const W = f.w.FresnicaWallet;
+        assert(W.validAmount('922337203685.4775807'));
+        assert(!W.validAmount('922337203685.4775808'));
+        assert(!W.validAmount('1.00000001'));
+        assert(!W.validAmount('-1'));
+        assert(!W.validAmount('0'));
+        assert(W.validAddress(W.issuerA));
+        assert(W.validAddress(W.issuerB));
+        assert(
+            !f.w.FresnicaPreviewState.accounts().some((account) => [W.issuerA, W.issuerB].includes(account.address))
+        );
+        assert(!W.validAddress(W.issuerB.slice(0, -1) + 'A'));
+        f.clean();
+    });
+    await test('Send amount validation, contact Memo reset, independent auth cancel and submitted result', async () => {
+        const f = await fixture('mobile-send.html');
+        f.input('#wallet-send-amount', '1.00000001');
+        f.action('to-recipient');
+        assert(f.q('#wallet-send-amount'));
+        f.input('#wallet-send-amount', '10');
+        f.action('to-recipient');
+        assert(f.q('#wallet-send-destination'));
+        const address = f.w.FresnicaWallet.issuerB;
+        f.w.FresnicaPreviewState.saveContacts([
+            { id: 'exchange', name: 'Exchange', address, memoType: 'id', memo: '001234', networkId: 'testnet' },
+        ]);
+        f.action('contacts');
+        f.click('[data-recipient="contact:exchange"]');
+        assert.equal(f.q('#wallet-send-memo').value, '001234');
+        f.input('#wallet-send-destination', f.w.FresnicaWallet.issuerA);
+        assert.equal(f.q('#wallet-send-memo-type').value, 'none');
+        assert(!f.q('#wallet-send-memo'));
+        f.action('to-review');
+        await sleep(280);
+        assert(f.q('[data-wallet-slide]'));
+        f.slide();
+        assert(f.q('[data-auth-form]'));
+        f.click('[data-auth-close]');
+        assert(!f.q('[data-auth-form]'));
+        assert(f.q('[data-wallet-slide]'));
+        f.slide();
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+        await sleep(60);
+        assert(f.q('.wallet-result-submitted'));
+        assert(f.q('[data-wallet-action="result-participant"]'));
+        f.action('result-participant');
+        f.action('edit');
+        assert(f.q('[data-contact-field="address"]'));
+        assert(
+            ![...Object.keys(f.w.localStorage)]
+                .map((key) => f.w.localStorage.getItem(key))
+                .join(' ')
+                .includes('local fixture phrase')
+        );
+        f.clean();
+    });
+    await test('Send read-only gate and account context invalidation', async () => {
+        const readonly = await fixture('mobile-send.html', '?scenario=readonly');
+        assert(!readonly.q('#wallet-send-amount'));
+        readonly.clean();
+        const f = await fixture('mobile-send.html');
+        f.input('#wallet-send-amount', '1');
+        f.action('to-recipient');
+        f.input('#wallet-send-destination', f.w.FresnicaWallet.issuerB);
+        f.action('to-review');
+        await sleep(280);
+        f.slide();
+        f.w.FresnicaPreviewState.setNetwork('testnet');
+        assert(!f.q('[data-auth-form]'));
+        assert(f.q('#wallet-send-amount'));
+        f.clean();
+    });
+    await test('Trustline add review requires inline phrase and persists only local asset', async () => {
+        const f = await fixture(
+            'mobile-manage-assets.html',
+            '?action=add&asset=EURC&issuer=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C'
+        );
+        await sleep(280);
+        assert(f.q('#wallet-trustline-passphrase'));
+        f.slide();
+        assert(!f.q('.wallet-result'));
+        f.input('#wallet-trustline-passphrase', 'local fixture phrase');
+        f.slide();
+        await sleep(250);
+        assert(f.q('.wallet-result-submitted'));
+        assert(f.w.FresnicaWallet.asset('eurc'));
+        f.action('home');
+        assert.equal(f.navigations.at(-1).file, 'mobile-demo-1-1.html');
+        f.clean();
+    });
+    await test('Trustline limit floor and nonzero removal gates', async () => {
+        const f = await fixture('mobile-manage-assets.html');
+        f.click('[data-wallet-action="limit"][data-asset="usdc"]');
+        f.input('#wallet-limit', '1');
+        f.action('review-limit');
+        assert(f.q('#wallet-limit'));
+        assert(!f.q('#wallet-trustline-passphrase'));
+        f.action('cancel-limit');
+        f.click('[data-wallet-action="remove"][data-asset="usdc"]');
+        assert(!f.q('#wallet-trustline-passphrase'));
+        f.clean();
+    });
+    await test('Home native reserve, contract validation, asset issuer warning', async () => {
+        const f = await fixture('mobile-demo-1-1.html');
+        assert(f.q('.wallet-reserve-row'));
+        f.click('[data-wallet-action="asset"][data-asset="usdc"]');
+        f.action('copy-issuer');
+        assert(f.q('[data-issuer-warning]').textContent.length > 20);
+        f.w.FresnicaWallet.closeSheet();
+        f.w.FresnicaHome.setCategory('contracts');
+        assert(f.q('[data-wallet-action="track-contract"]').disabled);
+        f.input('#wallet-contract-id', f.w.FresnicaWallet.contractId);
+        f.action('track-contract');
+        assert.equal(f.w.FresnicaPreviewState.trackedAssets().length, 1);
+        f.input('#wallet-contract-id', f.w.FresnicaWallet.contractId);
+        f.action('track-contract');
+        assert.equal(f.w.FresnicaPreviewState.trackedAssets().length, 1);
+        f.clean();
+    });
+    await test('Swap quote invalidation, explicit review, independent auth, result and Explorer', async () => {
+        const f = await fixture('mobile-swap.html');
+        f.input('#wallet-swap-pay', '100');
+        f.action('quote');
+        await sleep(280);
+        assert(f.q('[data-wallet-action="review"]'));
+        f.input('#wallet-swap-pay', '101');
+        assert(!f.q('[data-wallet-quote]'));
+        f.action('quote');
+        await sleep(280);
+        f.action('review');
+        f.slide();
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+        await sleep(50);
+        assert(f.q('.wallet-result-submitted'));
+        f.action('explorer');
+        await sleep();
+        assert(f.externals[0].includes('/tx/'));
+        assert.equal(f.navigations.length, 0);
+        f.clean();
+    });
+    await test('Activity nine types, failed-type visibility override, search resets filters, Cancel discards', async () => {
+        const f = await fixture('mobile-activity.html');
+        f.action('filters');
+        f.click('[data-filter-select="type"]');
+        assert.equal(f.w.document.querySelectorAll('[data-filter-choice]').length, 9);
+        f.click('[data-filter-choice="failed"]');
+        f.action('apply-filters');
+        assert(!f.q('[data-tx="received-usdc"]'));
+        f.action('load-older');
+        assert(f.q('[data-tx="failed-payment"]'));
+        f.input('#wallet-activity-search', 'USDC');
+        assert(f.q('[data-tx="received-usdc"]'));
+        assert(!f.q('[data-filter="type"]'));
+        f.action('filters');
+        f.click('[data-filter-select="type"]');
+        f.click('[data-filter-choice="offers"]');
+        f.action('cancel-filters');
+        assert(f.q('[data-tx="received-usdc"]'));
+        f.clean();
+    });
+    await test('Activity operation families, unknown identifier and Explorer failure', async () => {
+        for (const tx of [
+            'sent-xlm',
+            'swapped-xlm',
+            'trust-usdc',
+            'offer-usdc',
+            'pool-exit',
+            'account-create',
+            'contract-call',
+        ]) {
+            const f = await fixture('mobile-transaction-details.html', `?tx=${tx}`);
+            assert(f.q('.wallet-detail-hero'));
+            assert(!/\bactivity\./.test(f.text()));
+            f.clean();
+        }
+        const missing = await fixture('mobile-transaction-details.html', '?tx=does-not-exist');
+        assert(!missing.q('.wallet-detail-hero'));
+        missing.clean();
+        const fail = await fixture('mobile-transaction-details.html', '?tx=sent-xlm&scenario=external-open-failed');
+        fail.action('explorer');
+        await sleep();
+        assert(fail.q('[role="alert"]'));
+        fail.clean();
+    });
+    await test('Claimable grouping, detail technical fields, full review, Back returns list', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=claimable');
+        assert.equal(f.w.document.querySelectorAll('[data-wallet-action="claim-detail"]').length, 4);
+        f.action('claim-suspect');
+        assert.equal(f.w.document.querySelectorAll('[data-wallet-action="claim-detail"]').length, 2);
+        f.action('claim-detail');
+        f.action('claim-technical');
+        assert(f.text().includes('Balance ID'));
+        f.q('.wallet-sheet-body').scrollTop = 168;
+        f.action('claim-prepare');
+        await sleep(290);
+        assert(f.q('.wallet-overlay-modal'));
+        assert(f.q('#wallet-market-passphrase'));
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'Claim review starts at its warning and asset');
+        f.q('.wallet-sheet-body').scrollTop = 120;
+        f.slide();
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 120, 'Review validation retains the reading position');
+        f.click('.wallet-overlay-modal [data-wallet-dismiss][aria-label]');
+        assert(!f.q('.wallet-overlay'));
+        assert(f.q('[data-wallet-category="claimable"]'));
+        f.action('claim-detail');
+        f.q('.wallet-sheet-body').scrollTop = 96;
+        f.action('claim-prepare');
+        await sleep(290);
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'A newly prepared Claim review resets again');
+        f.click('.wallet-overlay-modal [data-wallet-dismiss][aria-label]');
+        f.clean();
+    });
+    await test('Claimable inline authorization and uncertain reconciliation mutate once', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=claimable&scenario=uncertain');
+        f.action('claim-detail');
+        f.action('claim-prepare');
+        await sleep(290);
+        f.input('#wallet-market-passphrase', 'local fixture phrase');
+        f.slide();
+        await sleep(290);
+        assert(f.q('.wallet-result-uncertain'));
+        f.action('market-check');
+        await sleep(310);
+        assert(f.q('.wallet-result-submitted'));
+        assert.equal(f.w.FresnicaWallet.get('claimed', []).length, 1);
+        f.action('market-close');
+        assert(!f.q('.wallet-overlay'));
+        f.clean();
+    });
+    await test('SDEX create picker stack, exact review, inline auth and result', async () => {
+        const f = await fixture('mobile-markets.html');
+        f.action('offer-create');
+        f.action('market-base');
+        assert.equal(f.w.document.querySelectorAll('.wallet-overlay').length, 2);
+        f.click('[data-wallet-pick="xlm"]');
+        assert.equal(f.w.document.querySelectorAll('.wallet-overlay').length, 1);
+        f.q('.wallet-sheet-body').scrollTop = 168;
+        f.input('#wallet-order-amount', '100');
+        f.input('#wallet-order-price', '0.15');
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 168, 'Form input preserves its scroll position');
+        f.click('[data-wallet-action="market-side"][data-side="sell"]');
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 168, 'Same-stage rendering does not reset scrolling');
+        f.action('offer-prepare');
+        await sleep(290);
+        assert(f.q('#wallet-market-passphrase'));
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'SDEX review starts at its warning and network');
+        assert(f.q('[data-wallet-slide]').disabled);
+        f.q('.wallet-sheet-body').scrollTop = 200;
+        f.input('#wallet-market-passphrase', 'local fixture phrase');
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 200, 'Passphrase input retains the reading position');
+        f.slide();
+        await sleep(290);
+        assert(f.q('.wallet-result-submitted'));
+        f.action('market-close');
+        assert.equal(f.w.FresnicaWallet.get('offers', []).length, 3);
+        f.clean();
+    });
+    await test('SDEX cancellation goes through exact review before removal', async () => {
+        const f = await fixture('mobile-markets.html');
+        f.click('[data-wallet-action="offer-detail"][data-offer="31742051"]');
+        f.action('offer-cancel');
+        await sleep(290);
+        assert(f.q('#wallet-market-passphrase'));
+        assert.equal(f.w.FresnicaWallet.get('offers', []).length, 0);
+        f.input('#wallet-market-passphrase', 'local fixture phrase');
+        f.slide();
+        await sleep(290);
+        assert(f.q('.wallet-result-submitted'));
+        f.action('market-close');
+        assert.equal(f.w.FresnicaWallet.get('offers', []).length, 1);
+        f.clean();
+    });
+    await test('Pool partial disables cleanup, invalid slippage blocked, exact minimum review', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=pools');
+        f.action('pool-detail');
+        f.q('#wallet-pool-close').checked = true;
+        f.click('[data-wallet-action="pool-mode"][data-all="false"]');
+        assert(f.q('#wallet-pool-close').disabled);
+        assert(!f.q('#wallet-pool-close').checked);
+        f.q('.wallet-sheet-body').scrollTop = 212;
+        f.input('#wallet-pool-shares', '5');
+        f.input('#wallet-pool-slippage', '1001');
+        f.action('pool-prepare');
+        assert(f.q('#wallet-pool-slippage'));
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 212, 'Pool validation keeps the configuration position');
+        f.input('#wallet-pool-slippage', '50');
+        f.action('pool-prepare');
+        await sleep(290);
+        assert(f.text().includes('Minimum asset A received'));
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'Pool review starts at its warning and network');
+        f.input('#wallet-market-passphrase', 'local fixture phrase');
+        f.slide();
+        await sleep(290);
+        assert(f.q('.wallet-result-submitted'));
+        f.clean();
+    });
+    await test('Add asset explicit selection then action, native sources and manual URL state', async () => {
+        const f = await fixture('mobile-demo-1-1.html');
+        f.action('add-asset');
+        assert.equal(f.w.document.querySelectorAll('[data-directory-source]').length, 3);
+        f.click('[data-add-asset="eurc"]');
+        assert.equal(f.navigations.length, 0);
+        f.action('add-selected');
+        assert.equal(f.navigations.at(-1).file, 'mobile-manage-assets.html');
+        f.action('add-asset');
+        f.action('toggle-catalog-mode');
+        assert(f.q('[data-wallet-action="add-selected"]').disabled);
+        f.input('#wallet-asset-domain', 'https://example.org/.well-known/stellar.toml');
+        f.action('load-catalog');
+        assert(f.q('#wallet-asset-code').disabled);
+        await sleep(300);
+        assert.equal(f.q('#wallet-asset-code').value, 'EURC');
+        assert(!f.q('[data-wallet-action="add-selected"]').disabled);
+        f.clean();
+    });
+    await test('Extended operation families resolve native fields in three locales', async () => {
+        const records = [
+            'claim-created',
+            'claim-received',
+            'claim-unknown',
+            'claim-clawback',
+            'clawback',
+            'trust-authorized',
+            'trust-flags',
+            'sponsorship-begin',
+            'sponsorship-end',
+            'account-options',
+            'account-merge',
+            'sponsorship-revoked',
+            'historical-inflation',
+            'data-change',
+            'extend-ttl',
+            'restore-entries',
+            'sequence-bump',
+            'contract-create',
+            'contract-constructor',
+            'contract-upload',
+            'contract-events-unavailable',
+            'unsupported-shape',
+        ];
+        for (const lang of ['en', 'zh', 'zh-TW'])
+            for (const tx of records) {
+                const f = await fixture('mobile-transaction-details.html', `?lang=${lang}&tx=${tx}`);
+                assert(f.q('.wallet-detail-hero'));
+                assert(!/\bactivity\./.test(f.text()), `${tx} ${lang}`);
+                if (tx === 'claim-unknown') assert(!f.q('.wallet-amount'));
+                f.clean();
+            }
+    });
+    await test('Asset missing reserve metadata and inactive states never fabricate zero', async () => {
+        const f = await fixture('mobile-asset-details.html', '?asset=xlm&scenario=reserve-unavailable');
+        assert(f.text().includes('has not been calculated'));
+        assert(!f.q('.wallet-sheet-body').textContent.includes('12 XLM'));
+        f.clean();
+        const f2 = await fixture('mobile-asset-details.html', '?asset=xlm&scenario=inactive');
+        assert(f2.q('.wallet-sheet-body').textContent.includes('not activated'));
+        assert(!f2.q('.wallet-sheet-body .wallet-amount'));
+        f2.clean();
+    });
+    await test('Participant address-only label keeps transaction Memo and read-only menu', async () => {
+        const f = await fixture('mobile-send.html');
+        const address = f.w.FresnicaWallet.issuerB;
+        f.w.FresnicaPreviewState.saveContacts([
+            { id: 'plain', name: 'Saved address', address, memoType: 'none', memo: '' },
+        ]);
+        f.w.FresnicaWallet.participant(address, { editable: false, memoType: 'id', memo: '99' });
+        assert(f.q('.wallet-sheet-body').textContent.includes('99'));
+        assert(f.q('.wallet-sheet-header').textContent.includes('Saved address'));
+        assert(!f.q('[data-wallet-action="edit"]'));
+        f.action('share');
+        await sleep();
+        assert(f.q('[data-participant-error] [role="alert"]'));
+        f.clean();
+    });
+    await test('Home fiat toggle is mainnet-only, reserve preference independent', async () => {
+        const f = await fixture('mobile-demo-1-1.html');
+        const before = f.q('.wallet-native-amount').textContent;
+        f.action('toggle-fiat');
+        assert.notEqual(f.q('.wallet-native-amount').textContent, before);
+        assert(f.q('.wallet-native-amount').textContent.includes('USD'));
+        f.w.FresnicaPreviewState.saveSettings({ reserveDisplay: false });
+        assert(!f.q('.wallet-reserve-row'));
+        f.w.FresnicaPreviewState.setNetwork('testnet');
+        assert(f.q('.wallet-native-amount').disabled);
+        f.clean();
+    });
+    await test('Orders and Claimable cancel pending preparation without late review', async () => {
+        const f = await fixture('mobile-markets.html');
+        f.action('offer-create');
+        f.input('#wallet-order-amount', '10');
+        f.input('#wallet-order-price', '0.3');
+        f.action('offer-prepare');
+        f.action('market-close');
+        await sleep(300);
+        assert(!f.q('.wallet-overlay'));
+        f.clean();
+        const f2 = await fixture('mobile-demo-1-1.html', '?category=claimable');
+        f2.action('claim-detail');
+        f2.action('claim-prepare');
+        f2.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
+        await sleep(300);
+        assert(!f2.q('.wallet-overlay'));
+        f2.clean();
+    });
+    await test('New inactive account has zero native-only fixture and transaction gates', async () => {
+        const f = await fixture('mobile-demo-1-1.html');
+        const address = f.w.FresnicaWallet.issuerB;
+        f.w.FresnicaPreviewState.saveAccounts([
+            {
+                id: 'new-account',
+                name: 'New account',
+                address,
+                type: 'software',
+                identityKind: 'classic',
+                networkId: 'mainnet',
+                active: false,
+                balance: '0',
+                canSign: true,
+                hidden: false,
+            },
+        ]);
+        f.w.FresnicaPreviewState.setActiveAccount('new-account');
+        assert.equal(f.w.FresnicaWallet.assets().length, 1);
+        assert.equal(f.w.FresnicaWallet.assets()[0].balance, '0');
+        assert(f.q('[data-wallet-action="send"]').disabled);
+        assert(f.q('[data-wallet-action="swap"]').disabled);
+        assert(!f.q('[data-wallet-action="receive"]').disabled);
+        assert(f.q('.wallet-inactive'));
+        f.w.FresnicaPreviewState.setNetwork('testnet');
+        f.action('friendbot');
+        await sleep(310);
+        assert.equal(f.w.FresnicaPreviewState.activeAccount().active, false);
+        assert.equal(f.w.FresnicaWallet.assets()[0].balance, '10000.0000000');
+        assert(f.w.FresnicaWallet.capabilities().canSend);
+        f.w.FresnicaPreviewState.setNetwork('mainnet');
+        assert.equal(f.w.FresnicaWallet.assets()[0].balance, '0');
+        assert(!f.w.FresnicaWallet.capabilities().canSend);
+        f.clean();
+    });
+    await test('Actions source loading and route intermediate never repeat endpoints', async () => {
+        const loading = await fixture('mobile-swap.html', '?entry=actions&scenario=loading');
+        assert(loading.q('.wallet-loading'));
+        assert(!loading.q('[data-wallet-action="source"]'));
+        loading.clean();
+        const f = await fixture('mobile-swap.html', '?asset=aqua');
+        f.input('#wallet-swap-pay', '100');
+        f.action('quote');
+        await sleep(280);
+        f.action('settings');
+        assert(f.q('#wallet-swap-path'));
+        assert(!f.q('#wallet-swap-path').textContent.includes('AQUA → AQUA'));
+        f.clean();
+    });
+    fs.writeFileSync(
+        path.join(__dirname, 'wallet-dom-test-results.json'),
+        JSON.stringify({ timestamp: new Date().toISOString(), results }, null, 2)
+    );
+    console.log(JSON.stringify(results, null, 2));
+    process.exitCode = results.some((r) => r.status === 'failed') ? 1 : 0;
+})();

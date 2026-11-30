@@ -1,0 +1,739 @@
+/* Address book and recipient components share only public, local fixture metadata. */
+(() => {
+    const F = window.FresnicaFlow,
+        S = window.FresnicaPreviewState;
+    if (!F || !S) return;
+    const { t, tx, esc } = F;
+    const query = new URLSearchParams(location.search),
+        page = query.get('view');
+    const scenario = () => F.scenario();
+    const fail = (...values) => values.includes(scenario());
+    const phone = document.querySelector('.home11-phone');
+    if (!phone) return;
+    const dialogs = new Set();
+    let picker = null,
+        scanner = null,
+        pageEditor = null;
+    const paths = {
+        close: '<path d="m6 6 12 12M6 18 18 6"/>',
+        search: '<circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/>',
+        scan: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M8 12h8"/>',
+        chevron: '<path d="m9 18 6-6-6-6"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+    };
+    const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths[name] + '</svg>';
+    const list = () =>
+        S.contacts().map((item) => ({ ...item, memoType: item.memoType || 'none', memo: item.memo || '' }));
+    const note = (text) => '<p class="contacts-flow-note">' + esc(text) + '</p>';
+    const errorBox = (text) => (text ? '<p class="contacts-flow-error" role="alert">' + esc(text) + '</p>' : '');
+    const button = (label, action, muted = false, disabled = false) =>
+        '<button type="button" class="contacts-flow-button' +
+        (muted ? ' is-muted' : '') +
+        '" data-contact-command="' +
+        action +
+        '"' +
+        (disabled ? ' disabled' : '') +
+        '>' +
+        esc(label) +
+        '</button>';
+    const avatar = (name) =>
+        '<span class="contacts-avatar" aria-hidden="true">' + esc((name || 'G').slice(0, 1).toUpperCase()) + '</span>';
+    const addressValid = (address) => {
+        if (window.FresnicaAccountUI) return window.FresnicaAccountUI.validAddress(address, true);
+        if (!/^G[A-Z2-7]{55}$/.test(address)) return false;
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        let buffer = 0,
+            bits = 0;
+        const bytes = [];
+        for (const char of address) {
+            buffer = (buffer << 5) | alphabet.indexOf(char);
+            bits += 5;
+            if (bits >= 8) {
+                bits -= 8;
+                bytes.push((buffer >> bits) & 255);
+            }
+        }
+        let checksum = 0;
+        for (const byte of bytes.slice(0, -2)) {
+            checksum ^= byte << 8;
+            for (let i = 0; i < 8; i += 1) checksum = ((checksum << 1) ^ (checksum & 0x8000 ? 0x1021 : 0)) & 65535;
+        }
+        return bytes[0] === 48 && bytes[33] === (checksum & 255) && bytes[34] === checksum >> 8;
+    };
+    const memoValid = (type, text) => {
+        if (type === 'none') return true;
+        if (type === 'text') return text.length > 0 && new TextEncoder().encode(text).length <= 28;
+        if (type === 'id') {
+            try {
+                return /^\d+$/.test(text) && BigInt(text) <= 18446744073709551615n;
+            } catch {
+                return false;
+            }
+        }
+        return ['hash', 'return'].includes(type) && /^[0-9a-fA-F]{64}$/.test(text);
+    };
+    function sheet(title, options = {}) {
+        phone.classList.add('contacts-flow-phone');
+        const host = document.createElement('div');
+        host.className = 'contacts-shared-overlay';
+        host.dataset.flowCopy = '';
+        const id = 'contact-dialog-' + Math.random().toString(36).slice(2);
+        host.innerHTML =
+            '<div class="contacts-shared-backdrop" data-contact-dismiss></div><section class="contacts-shared-sheet" role="dialog" aria-modal="true" aria-labelledby="' +
+            id +
+            '"><div class="contacts-shared-heading"><h2 id="' +
+            id +
+            '">' +
+            esc(title) +
+            '</h2><button type="button" data-contact-dismiss aria-label="' +
+            esc(t('common.close')) +
+            '">' +
+            svg('close') +
+            '</button></div><div class="contacts-shared-body"></div></section>';
+        const body = host.querySelector('.contacts-shared-body'),
+            opener = options.opener || document.activeElement;
+        let active = true,
+            closeGuard = () => true;
+        const api = {
+            body,
+            host,
+            title: host.querySelector('h2'),
+            get active() {
+                return active;
+            },
+            setGuard(fn) {
+                closeGuard = fn;
+            },
+            close(reason = 'cancelled') {
+                if (!active || (reason === 'cancelled' && !closeGuard())) return;
+                active = false;
+                host.remove();
+                dialogs.delete(api);
+                if (opener?.isConnected) opener.focus();
+                options.onClose?.(reason);
+            },
+        };
+        host.addEventListener('click', (event) => {
+            if (event.target.closest('[data-contact-dismiss]')) api.close();
+        });
+        host.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                api.close();
+            }
+            if (event.key === 'Tab') {
+                const nodes = [
+                    ...host.querySelectorAll(
+                        'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]'
+                    ),
+                ];
+                const first = nodes[0],
+                    last = nodes[nodes.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last?.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first?.focus();
+                }
+            }
+        });
+        phone.append(host);
+        dialogs.add(api);
+        host.querySelector('button')?.focus();
+        return api;
+    }
+    function openPicker(options = {}) {
+        picker?.close('expired');
+        let search = '',
+            pickerError = '';
+        const modal = sheet(t('contacts.choose'), { opener: options.opener, onClose: options.onClose });
+        picker = modal;
+        const own = () =>
+            S.accounts()
+                .filter((a) => !a.hidden && a.networkId === S.network() && /^G/.test(a.address))
+                .map((a) => ({
+                    id: a.id,
+                    name: a.name || a.address,
+                    address: a.address,
+                    memoType: 'none',
+                    memo: '',
+                    kind: 'account',
+                }));
+        const failed = fail('storage-error', 'contact-error');
+        const people = () => (failed ? [] : list()).map((person) => ({ ...person, kind: 'contact' }));
+        const item = (person) =>
+            '<button type="button" class="contacts-recipient-row" data-recipient="' +
+            esc(person.kind + ':' + person.id) +
+            '">' +
+            avatar(person.name) +
+            '<span><b>' +
+            esc(person.name) +
+            '</b><small>' +
+            esc(person.address) +
+            '</small>' +
+            (person.memo
+                ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
+                : '') +
+            '</span></button>';
+        modal.body.innerHTML =
+            '<div class="contacts-search">' +
+            svg('search') +
+            '<input type="search" data-recipient-search autocomplete="off" aria-label="' +
+            esc(t('contacts.search')) +
+            '" placeholder="' +
+            esc(t('contacts.search')) +
+            '"></div><div data-recipient-results></div>' +
+            button(t('common.cancel'), 'cancel', true);
+        function results() {
+            const matches = (rows) =>
+                rows.filter((person) =>
+                    [person.name, person.address, person.memo, person.memoType].some((value) =>
+                        value.toLowerCase().includes(search.toLowerCase())
+                    )
+                );
+            const contacts = matches(people()),
+                accounts = matches(own());
+            modal.body.querySelector('[data-recipient-results]').innerHTML =
+                errorBox(pickerError || (failed ? t('contacts.error.storage') : '')) +
+                '<h3 class="contacts-section-heading">' +
+                esc(t('settings.addressBook')) +
+                '</h3><div class="contacts-recipient-list">' +
+                contacts.map(item).join('') +
+                '</div><h3 class="contacts-section-heading">' +
+                esc(t('settings.accounts')) +
+                '</h3><div class="contacts-recipient-list">' +
+                accounts.map(item).join('') +
+                '</div>' +
+                (!failed && !contacts.length && !accounts.length ? note(t('contacts.noMatches')) : '');
+        }
+        modal.body.addEventListener('input', (event) => {
+            if (event.target.matches('[data-recipient-search]')) {
+                search = event.target.value;
+                results();
+            }
+        });
+        modal.body.addEventListener('click', (event) => {
+            if (event.target.closest('[data-contact-command="cancel"]')) {
+                modal.close();
+                return;
+            }
+            const picked = event.target.closest('[data-recipient]');
+            if (!picked || !modal.active) return;
+            if (fail('contact-missing') && picked.dataset.recipient.startsWith('contact:')) {
+                pickerError = t('contacts.error.missing');
+                results();
+                return;
+            }
+            const chosen = [...people(), ...own()].find((row) => row.kind + ':' + row.id === picked.dataset.recipient);
+            if (!chosen) return;
+            modal.close('selected');
+            options.onPick?.(chosen);
+        });
+        results();
+        modal.body.querySelector('input')?.focus();
+        return { close: () => modal.close('expired') };
+    }
+    function openScanner(options = {}) {
+        scanner?.close('expired');
+        let status = 'checking',
+            torch = false,
+            active = true,
+            timer = null,
+            session = 0,
+            error = '';
+        const modal = sheet(t('contacts.scan.title'), {
+            opener: options.opener,
+            onClose: (reason) => {
+                active = false;
+                session += 1;
+                clearTimeout(timer);
+                options.onClose?.(reason);
+            },
+        });
+        scanner = modal;
+        function render() {
+            if (!active) return;
+            modal.body.innerHTML =
+                note(t('contacts.scan.purpose')) +
+                (status === 'granted'
+                    ? '<div class="contacts-scanner-frame" role="img" aria-label="' +
+                      esc(t('contacts.scan.title')) +
+                      '">' +
+                      svg('scan') +
+                      '</div>' +
+                      button(t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn'), 'torch', true)
+                    : '<div class="contacts-scan-status" role="status">' +
+                      esc(error || t(status === 'checking' ? 'contacts.scan.checking' : 'contacts.scan.permission')) +
+                      '</div>' +
+                      (status !== 'checking'
+                          ? button(t('activity.retry'), 'retry', true) +
+                            (status === 'blocked' ? button(t('contacts.scan.settings'), 'settings', true) : '')
+                          : '')) +
+                button(t('common.cancel'), 'cancel', true);
+        }
+        function check(retry = false) {
+            const current = ++session;
+            status = 'checking';
+            error = '';
+            render();
+            clearTimeout(timer);
+            if (fail('camera-checking') && !retry) return;
+            timer = setTimeout(() => {
+                if (!active || current !== session) return;
+                if (!retry && fail('camera-denied')) status = 'denied';
+                else if (!retry && fail('camera-blocked')) status = 'blocked';
+                else if (!retry && fail('camera-error')) {
+                    status = 'error';
+                    error = t('contacts.scan.cameraError');
+                } else {
+                    status = 'granted';
+                }
+                render();
+                if (status === 'granted' && !fail('camera-granted'))
+                    timer = setTimeout(() => {
+                        if (!active || current !== session) return;
+                        if (!retry && fail('scan-invalid')) {
+                            status = 'error';
+                            error = t('contacts.scan.invalid');
+                            render();
+                            return;
+                        }
+                        const fixture = list().find((row) => row.memoType !== 'none') ||
+                            list()[0] || {
+                                address: 'GA52TUG4YSKW5BIEGSTHK7O2IHE25HUVZQDAUPRWBI55KMTWUT7BC6ZD',
+                                memoType: 'none',
+                                memo: '',
+                            };
+                        modal.close('scanned');
+                        options.onScan?.({ ...fixture, kind: 'scan' });
+                    }, 1100);
+            }, 220);
+        }
+        modal.body.addEventListener('click', (event) => {
+            const action = event.target.closest('[data-contact-command]')?.dataset.contactCommand;
+            if (action === 'cancel') modal.close();
+            else if (action === 'torch') {
+                torch = !torch;
+                render();
+            } else if (action === 'retry' || action === 'settings') check(true);
+        });
+        check();
+        return { close: () => modal.close('expired') };
+    }
+    function createEditor(container, options = {}) {
+        const initial = options.contactId ? list().find((person) => person.id === options.contactId) : null;
+        const draft = {
+            name: initial?.name || options.name || '',
+            address: initial?.address || options.address || '',
+            memoType: initial?.memoType || options.memoType || 'none',
+            memo: initial?.memo || options.memo || '',
+        };
+        let error = options.contactId && !initial ? t('contacts.error.missing') : '',
+            deleting = false,
+            busy = false,
+            sharing = false,
+            active = true,
+            scan = null,
+            owner = 0;
+        const close = (reason = 'cancelled') => {
+            if (!active || (busy && reason === 'cancelled')) return;
+            active = false;
+            owner += 1;
+            scan?.close();
+            options.onClose?.(reason);
+        };
+        const api = {
+            close,
+            get busy() {
+                return busy;
+            },
+        };
+        const normalize = () => ({
+            ...draft,
+            name: draft.name.trim(),
+            address: draft.address.trim().toUpperCase(),
+            memo:
+                draft.memoType === 'none'
+                    ? ''
+                    : draft.memoType === 'id' && /^\d+$/.test(draft.memo)
+                      ? BigInt(draft.memo).toString()
+                      : ['hash', 'return'].includes(draft.memoType)
+                        ? draft.memo.toLowerCase()
+                        : draft.memo,
+        });
+        const field = (name, title, extra = '') =>
+            '<div class="contacts-field"><label for="contact-' +
+            name +
+            '">' +
+            esc(title) +
+            '</label><input id="contact-' +
+            name +
+            '" data-contact-field="' +
+            name +
+            '" type="text" autocomplete="off" spellcheck="false" value="' +
+            esc(draft[name]) +
+            '"' +
+            extra +
+            (busy || deleting ? ' disabled' : '') +
+            '></div>';
+        function render() {
+            if (!active) return;
+            const uri = initial
+                ? 'web+stellar:pay?destination=' +
+                  encodeURIComponent(initial.address) +
+                  (initial.memoType !== 'none'
+                      ? '&memo_type=' +
+                        encodeURIComponent(initial.memoType) +
+                        '&memo=' +
+                        encodeURIComponent(initial.memo)
+                      : '')
+                : '';
+            container.innerHTML =
+                note(t('contacts.local')) +
+                '<div class="contacts-field-group">' +
+                field('name', t('contacts.name'), ' maxlength="30"') +
+                field('address', t('contacts.address')) +
+                button(t('contacts.scan.open'), 'scan', true, busy || deleting) +
+                note(t('contacts.classicOnly')) +
+                '<div class="contacts-field"><label for="contact-memo-type">' +
+                esc(t('contacts.memo')) +
+                '</label><select id="contact-memo-type" data-contact-field="memoType"' +
+                (busy || deleting ? ' disabled' : '') +
+                '>' +
+                ['none', 'text', 'id', 'hash', 'return']
+                    .map(
+                        (type) =>
+                            '<option value="' +
+                            type +
+                            '"' +
+                            (draft.memoType === type ? ' selected' : '') +
+                            '>' +
+                            esc(t('send.memo.type.' + type)) +
+                            '</option>'
+                    )
+                    .join('') +
+                '</select></div>' +
+                (draft.memoType !== 'none'
+                    ? field(
+                          'memo',
+                          t('send.memo.input.' + draft.memoType),
+                          ' placeholder="' +
+                              esc(t('send.memo.placeholder.' + draft.memoType)) +
+                              '"' +
+                              (draft.memoType === 'id' ? ' inputmode="numeric"' : '')
+                      ) + note(t('send.memo.hint.' + draft.memoType))
+                    : '') +
+                '</div>' +
+                errorBox(error) +
+                '<div class="contacts-editor-actions">' +
+                button(t('contacts.save'), 'save', false, busy || deleting || !!scan) +
+                button(t('common.cancel'), 'cancel', true, busy) +
+                (options.contactId
+                    ? button(t('contacts.share'), 'share', true, busy || deleting || !!scan) +
+                      (!deleting ? button(t('contacts.delete'), 'ask-delete', true, busy || !!scan) : '')
+                    : '') +
+                '</div>' +
+                (deleting
+                    ? '<div class="contacts-inline-confirm" role="group" aria-label="' +
+                      esc(t('contacts.deleteConfirm')) +
+                      '"><h3>' +
+                      esc(t('contacts.deleteConfirm')) +
+                      '</h3>' +
+                      note(t('contacts.deleteDetail')) +
+                      button(t('contacts.keep'), 'keep', true, busy) +
+                      button(t('contacts.delete'), 'delete', false, busy) +
+                      '</div>'
+                    : '') +
+                (sharing
+                    ? '<div class="contacts-inline-share"><h3>' +
+                      esc(t('contacts.share')) +
+                      '</h3><textarea readonly rows="4" aria-label="' +
+                      esc(t('contacts.share')) +
+                      '">' +
+                      esc(uri) +
+                      '</textarea>' +
+                      button(tx('Copy link', '复制链接'), 'copy-share', true) +
+                      button(t('common.close'), 'close-share', true) +
+                      '</div>'
+                    : '');
+        }
+        async function save(remove = false) {
+            if (!active || busy || scan) return;
+            const record = normalize();
+            error = '';
+            if (!remove) {
+                if (!record.name || Array.from(record.name).length > 30) error = t('contacts.error.name');
+                else if (!addressValid(record.address)) error = t('contacts.error.address');
+                else if (!memoValid(record.memoType, record.memo)) error = t('contacts.error.memo');
+                else if (
+                    list().some(
+                        (row) =>
+                            row.id !== options.contactId &&
+                            row.address === record.address &&
+                            row.memoType === record.memoType &&
+                            row.memo === record.memo
+                    )
+                )
+                    error = t('contacts.error.duplicate');
+            }
+            if (options.contactId && !list().some((row) => row.id === options.contactId))
+                error = t('contacts.error.missing');
+            if (error) {
+                render();
+                return;
+            }
+            busy = true;
+            const request = ++owner;
+            render();
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            if (!active || request !== owner) return;
+            busy = false;
+            if (fail('contact-error', 'storage-error', 'save-error', ...(remove ? ['delete-error'] : []))) {
+                error = t('contacts.error.storage');
+                render();
+                return;
+            }
+            const saved = { ...record, id: options.contactId || 'contact-' + Date.now().toString(36) };
+            const items = remove
+                ? list().filter((row) => row.id !== options.contactId)
+                : options.contactId
+                  ? list().map((row) => (row.id === options.contactId ? saved : row))
+                  : [...list(), saved];
+            if (!S.saveContacts(items)) {
+                error = t('contacts.error.storage');
+                render();
+                return;
+            }
+            if (!remove) options.onSave?.(saved);
+            else options.onDelete?.(options.contactId);
+            close(remove ? 'deleted' : 'saved');
+        }
+        container.addEventListener('input', (event) => {
+            if (!active || busy || deleting) return;
+            const key = event.target.dataset.contactField;
+            if (key && key !== 'memoType') draft[key] = event.target.value;
+        });
+        container.addEventListener('change', (event) => {
+            if (event.target.dataset.contactField === 'memoType' && !busy && !deleting) {
+                draft.memoType = event.target.value;
+                draft.memo = '';
+                error = '';
+                render();
+            }
+        });
+        container.addEventListener('click', async (event) => {
+            const node = event.target.closest('[data-contact-command]');
+            if (!node || node.disabled || !active) return;
+            const action = node.dataset.contactCommand;
+            if (action === 'save') save();
+            else if (action === 'delete') save(true);
+            else if (action === 'cancel') close();
+            else if (action === 'ask-delete') {
+                deleting = true;
+                sharing = false;
+                error = '';
+                render();
+            } else if (action === 'keep') {
+                deleting = false;
+                error = '';
+                render();
+            } else if (action === 'share') {
+                sharing = true;
+                error = '';
+                render();
+            } else if (action === 'close-share') {
+                sharing = false;
+                render();
+            } else if (action === 'copy-share') {
+                const uri = container.querySelector('.contacts-inline-share textarea')?.value;
+                const ok = uri && (await F.copy(uri));
+                if (!ok) {
+                    error = t('contacts.error.storage');
+                    render();
+                } else F.notify(tx('Link copied.', '链接已复制。'));
+            } else if (action === 'scan') {
+                scan = openScanner({
+                    opener: node,
+                    onScan: (result) => {
+                        if (!active) return;
+                        draft.address = result.address;
+                        draft.memoType = result.memoType || 'none';
+                        draft.memo = result.memo || '';
+                        error = '';
+                        render();
+                    },
+                    onClose: () => {
+                        scan = null;
+                        if (active) render();
+                    },
+                });
+                render();
+            }
+        });
+        render();
+        container.querySelector('input')?.focus();
+        return api;
+    }
+    function openEditor(options = {}) {
+        let editor;
+        const modal = sheet(t(options.contactId ? 'contacts.edit' : 'contacts.add'), {
+            opener: options.opener,
+            onClose: (reason) => {
+                editor?.close(reason);
+            },
+        });
+        editor = createEditor(modal.body, {
+            ...options,
+            onClose: (reason) => {
+                modal.close(reason);
+                options.onClose?.(reason);
+            },
+        });
+        modal.setGuard(() => !editor.busy);
+        return { close: () => modal.close('expired') };
+    }
+    window.FresnicaContacts = Object.freeze({ list, openPicker, openScanner, openEditor });
+    window.addEventListener('fresnica-flow-20261130:state', (event) => {
+        if (['network', 'active-account', 'session', 'context'].includes(event.detail?.type)) {
+            [...dialogs].forEach((modal) => modal.close('expired'));
+            if (pageEditor && ['network', 'session'].includes(event.detail?.type)) pageEditor.close('expired');
+        }
+    });
+    window.addEventListener('blur', () => {
+        [...dialogs].forEach((modal) => modal.close('expired'));
+        pageEditor?.close('expired');
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            [...dialogs].forEach((modal) => modal.close('expired'));
+            pageEditor?.close('expired');
+        }
+    });
+
+    if (!['contacts', 'contact-details'].includes(page) || !phone.classList.contains('settings-detail-phone')) return;
+    window.FresnicaContactsFlowActive = true;
+    phone.classList.add('contacts-flow-phone');
+    phone.dataset.flowCopy = '';
+    const content = phone.querySelector('#settings-detail-content'),
+        heading = phone.querySelector('#settings-detail-title'),
+        back = phone.querySelector('.secondary-back');
+    let searching = '',
+        storageErrorDismissed = false;
+    function showList() {
+        pageEditor = null;
+        heading.textContent = t('settings.addressBook');
+        document.title = 'Fresnica — ' + heading.textContent;
+        back.href = './mobile-settings.html';
+        back.hidden = false;
+        back.setAttribute('aria-label', t('common.back'));
+        phone.querySelector('.secondary-header-end').replaceChildren();
+        content.innerHTML =
+            '<div class="contacts-search" role="search">' +
+            svg('search') +
+            '<input type="search" data-contact-search autocomplete="off" aria-label="' +
+            esc(t('contacts.search')) +
+            '" placeholder="' +
+            esc(t('contacts.search')) +
+            '" value="' +
+            esc(searching) +
+            '"></div><div data-contacts-list></div>' +
+            button(t('contacts.add'), 'add') +
+            note(t('contacts.local'));
+        renderList();
+    }
+    function renderList() {
+        const target = content.querySelector('[data-contacts-list]');
+        if (!target) return;
+        if ((fail('contacts-error', 'storage-error') || query.get('state') === 'error') && !storageErrorDismissed) {
+            target.innerHTML = errorBox(t('contacts.error.storage')) + button(t('activity.retry'), 'retry', true);
+            return;
+        }
+        const rows = (fail('contacts-empty') || query.get('state') === 'empty' ? [] : list())
+            .filter((row) =>
+                [row.name, row.address, row.memo, row.memoType].some((text) =>
+                    text.toLowerCase().includes(searching.toLowerCase())
+                )
+            )
+            .sort((a, b) => a.name.localeCompare(b.name));
+        if (!rows.length) {
+            target.innerHTML =
+                '<div class="contacts-empty"><h2>' +
+                esc(t(searching ? 'contacts.noMatches' : 'contacts.empty')) +
+                '</h2>' +
+                (searching ? '' : note(t('contacts.emptyDetail'))) +
+                '</div>';
+            return;
+        }
+        let letter = '';
+        target.innerHTML = rows
+            .map((person) => {
+                const current = /^[A-Za-z]/.test(person.name) ? person.name[0].toUpperCase() : '#';
+                const title =
+                    current === letter ? '' : '<h2 class="contacts-section-heading">' + esc(current) + '</h2>';
+                letter = current;
+                return (
+                    title +
+                    '<button type="button" class="contacts-list-row" data-edit-contact="' +
+                    esc(person.id) +
+                    '">' +
+                    avatar(person.name) +
+                    '<span class="contacts-item-copy"><b>' +
+                    esc(person.name) +
+                    '</b><small>' +
+                    esc(person.address) +
+                    '</small>' +
+                    (person.memo
+                        ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
+                        : '') +
+                    '</span><span class="contacts-list-chevron">' +
+                    svg('chevron') +
+                    '</span></button>'
+                );
+            })
+            .join('');
+    }
+    function showEditor(id) {
+        heading.textContent = t(id ? 'contacts.edit' : 'contacts.add');
+        document.title = 'Fresnica — ' + heading.textContent;
+        back.href = './mobile-settings-detail.html?view=contacts';
+        content.innerHTML = '<div class="contacts-page-editor"></div>';
+        pageEditor = createEditor(content.firstElementChild, { contactId: id, onClose: showList });
+    }
+    content.addEventListener('input', (event) => {
+        if (event.target.matches('[data-contact-search]')) {
+            searching = event.target.value;
+            renderList();
+        }
+    });
+    content.addEventListener('click', (event) => {
+        const row = event.target.closest('[data-edit-contact]');
+        if (row) {
+            showEditor(row.dataset.editContact);
+            return;
+        }
+        if (pageEditor) return;
+        const action = event.target.closest('[data-contact-command]')?.dataset.contactCommand;
+        if (action === 'add') showEditor();
+        else if (action === 'retry') {
+            storageErrorDismissed = true;
+            renderList();
+        }
+    });
+    back.addEventListener('click', (event) => {
+        if (pageEditor) {
+            event.preventDefault();
+            pageEditor.close();
+        }
+    });
+    window.addEventListener('fresnica-flow-20261130:state', (event) => {
+        if (event.detail?.type === 'contacts' && !pageEditor) renderList();
+    });
+    window.addEventListener('fresnica-flow-20261130:language-change', () => {
+        pageEditor?.close('expired');
+        showList();
+    });
+    if (page === 'contact-details') showEditor(query.get('contact'));
+    else showList();
+})();

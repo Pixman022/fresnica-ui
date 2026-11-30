@@ -1,0 +1,23 @@
+{
+  "mode": "Read-only snapshot of an already deployed artifact; no deployment or repository mutation",
+  "repository": "Pixman022/fresnica-ui",
+  "workflow_run_id": 46380438319,
+  "artifact_id": 15358432260,
+  "head_sha": "8fd936dd25f3593583698c514ddb893c8adab23a",
+  "artifact_name": "github-pages",
+  "archive_filename": "fresnica-pages-baseline-8fd936d.zip",
+  "archive_bytes": 8211149,
+  "archive_sha256": "4b1fa9c7dede1d026d1b7cdabdbe56c6b5ecb094127eefc79f8af2c3361d3ac1",
+  "github_api_digest": "sha256:4b1fa9c7dede1d026d1b7cdabdbe56c6b5ecb094127eefc79f8af2c3361d3ac1",
+  "digest_matches": true,
+  "artifact_created_at": "2026-11-30T08:18:42Z",
+  "artifact_expires_at": "2026-12-01T08:18:40Z",
+  "tar_sha256": "bb3d3e71e1cba3fec03dfa214b99678443afbab88c9d3b11390f87621f70394a",
+  "run_url": "https://github.com/Pixman022/fresnica-ui/actions/runs/46380438319",
+  "artifact_api_url": "https://api.github.com/repos/Pixman022/fresnica-ui/actions/artifacts/15358432260",
+  "extraction": "ZIP contains only artifact.tar. Validated all TAR paths; rejected links/devices/duplicates; bounded count and size; manually wrote regular files.",
+  "site_root": "site",
+  "file_count": 109,
+  "total_bytes": 9966020,
+  "note": "This is the latest successful Pages run in the inspected API page, not a fresh byte crawl of every live CDN resource. Recheck run/deployment immediately before release."
+}

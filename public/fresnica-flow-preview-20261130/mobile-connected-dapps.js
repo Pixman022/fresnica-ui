@@ -1,0 +1,84 @@
+/* Persistent public-account access, scoped by origin + account + network. */
+(() => {
+    const view = new URLSearchParams(location.search).get('view');
+    if (!['connected', 'connected-dapps'].includes(view)) return;
+    const F = window.FresnicaFlow,
+        S = window.FresnicaPreviewState,
+        C = window.FresnicaC;
+    const host = document.querySelector('#settings-detail-content'),
+        title = document.querySelector('#settings-detail-title');
+    if (!F || !S || !C || !host || !title) return;
+    const { t, tx, esc: e } = F;
+    host.classList.add('flow-c', 'fc-connected-dapps');
+    host.dataset.flowCopy = '';
+    title.dataset.flowCopy = '';
+    const back = document.querySelector('.secondary-back');
+    if (back) {
+        back.href = './mobile-settings.html';
+        back.setAttribute('aria-label', t('common.back'));
+    }
+    let revokeFailed = false,
+        networkId = S.network();
+    function render() {
+        title.textContent = t('dapps.connected.title');
+        const scenario = F.scenario();
+        let readFailed = ['connected-load-failed', 'permission-load-failed'].includes(scenario);
+        let records = [];
+        try {
+            records = S.permissions().filter((x) => x.networkId === S.network());
+        } catch {
+            readFailed = true;
+        }
+        let body =
+            C.note(t('dapps.connected.hint')) +
+            `<span class="fc-tag">${e(window.FresnicaNetworkSheet?.name(S.network()) || S.network())}</span>`;
+        if (scenario === 'permissions-loading')
+            body += `<div class="fc-empty" role="status" aria-busy="true"><span class="fc-spinner" aria-hidden="true"></span>${e(tx('Loading permissions…', '正在加载授权…', '正在載入授權…'))}</div>`;
+        else if (readFailed) body += C.note(t('dapps.connected.loadFailed'), 'error');
+        else if (!records.length)
+            body += `<div class="fc-empty">${C.icon('globe')}<div>${e(t('dapps.connected.empty'))}</div></div>`;
+        else
+            body += `<div class="fc-connected-list">${records
+                .map((record, index) => {
+                    const account = S.accounts().find(
+                        (x) =>
+                            x.id === record.accountId &&
+                            (x.networkId === record.networkId || x.identityKind === 'classic')
+                    );
+                    return `<article class="fc-connected-record"><div class="fc-connected-origin">${C.icon('globe')}<strong>${e(record.origin)}</strong></div><p>${e(account?.name ?? record.accountId)}</p><button type="button" class="fc-button quiet small" data-disconnect="${index}">${e(t('dapps.connected.disconnect'))}</button></article>`;
+                })
+                .join('')}</div>`;
+        if (revokeFailed) body += C.note(t('dapps.connected.revokeFailed'), 'error');
+        host.innerHTML = body;
+    }
+    host.addEventListener('click', (event) => {
+        const target = event.target.closest('[data-disconnect]');
+        if (!target) return;
+        const records = S.permissions().filter((x) => x.networkId === S.network()),
+            record = records[Number(target.dataset.disconnect)];
+        if (!record) return;
+        revokeFailed = false;
+        if (['connected-revoke-failed', 'permission-revoke-failed'].includes(F.scenario())) revokeFailed = true;
+        else {
+            const remaining = S.permissions().filter(
+                (x) =>
+                    !(
+                        x.origin === record.origin &&
+                        x.accountId === record.accountId &&
+                        x.networkId === record.networkId
+                    )
+            );
+            if (!S.savePermissions(remaining)) revokeFailed = true;
+        }
+        render();
+    });
+    window.addEventListener('fresnica-flow-20261130:language-change', render);
+    window.addEventListener('fresnica-flow-20261130:state', (event) => {
+        if (S.network() !== networkId) {
+            networkId = S.network();
+            revokeFailed = false;
+        }
+        if (['network', 'accounts', 'permissions', 'context'].includes(event.detail?.type)) render();
+    });
+    render();
+})();

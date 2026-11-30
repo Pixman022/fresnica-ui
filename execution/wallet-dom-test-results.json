@@ -1,0 +1,97 @@
+{
+    "timestamp": "2026-11-30T13:33:23.689Z",
+    "results": [
+        {
+            "name": "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+            "status": "passed"
+        },
+        {
+            "name": "Amount maximum and StrKey CRC validation",
+            "status": "passed"
+        },
+        {
+            "name": "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+            "status": "passed"
+        },
+        {
+            "name": "Send read-only gate and account context invalidation",
+            "status": "passed"
+        },
+        {
+            "name": "Trustline add review requires inline phrase and persists only local asset",
+            "status": "passed"
+        },
+        {
+            "name": "Trustline limit floor and nonzero removal gates",
+            "status": "passed"
+        },
+        {
+            "name": "Home native reserve, contract validation, asset issuer warning",
+            "status": "passed"
+        },
+        {
+            "name": "Swap quote invalidation, explicit review, independent auth, result and Explorer",
+            "status": "passed"
+        },
+        {
+            "name": "Activity nine types, failed-type visibility override, search resets filters, Cancel discards",
+            "status": "passed"
+        },
+        {
+            "name": "Activity operation families, unknown identifier and Explorer failure",
+            "status": "passed"
+        },
+        {
+            "name": "Claimable grouping, detail technical fields, full review, Back returns list",
+            "status": "passed"
+        },
+        {
+            "name": "Claimable inline authorization and uncertain reconciliation mutate once",
+            "status": "passed"
+        },
+        {
+            "name": "SDEX create picker stack, exact review, inline auth and result",
+            "status": "passed"
+        },
+        {
+            "name": "SDEX cancellation goes through exact review before removal",
+            "status": "passed"
+        },
+        {
+            "name": "Pool partial disables cleanup, invalid slippage blocked, exact minimum review",
+            "status": "passed"
+        },
+        {
+            "name": "Add asset explicit selection then action, native sources and manual URL state",
+            "status": "passed"
+        },
+        {
+            "name": "Extended operation families resolve native fields in three locales",
+            "status": "passed"
+        },
+        {
+            "name": "Asset missing reserve metadata and inactive states never fabricate zero",
+            "status": "passed"
+        },
+        {
+            "name": "Participant address-only label keeps transaction Memo and read-only menu",
+            "status": "passed"
+        },
+        {
+            "name": "Home fiat toggle is mainnet-only, reserve preference independent",
+            "status": "passed"
+        },
+        {
+            "name": "Orders and Claimable cancel pending preparation without late review",
+            "status": "passed"
+        },
+        {
+            "name": "New inactive account has zero native-only fixture and transaction gates",
+            "status": "passed"
+        },
+        {
+            "name": "Actions source loading and route intermediate never repeat endpoints",
+            "status": "passed"
+        }
+    ]
+}

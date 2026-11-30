@@ -1,0 +1,21 @@
+{
+    "started_at_utc": "2026-11-30T12:25:41Z",
+    "started_at_beijing": "2026-11-30T20:25:41+08:00",
+    "duration_minutes": 360,
+    "phase": "T05 integrated verification and protected publication",
+    "source_preview_sha": "8fd936dd25f3593583698c514ddb893c8adab23a",
+    "base_main_sha": "e8c14b319f6a7e0773abb082e99d8b5561747455",
+    "new_directory": "public/fresnica-flow-preview-20261130",
+    "legacy_modified": false,
+    "implementation_active_entries": 107,
+    "excluded_entries": ["AS26", "W51"],
+    "repository_quality_gate": "passed: formatting, token/docs/contrast checks, lint, 561 component tests, 49 a11y tests, library build",
+    "last_updated_utc": "2026-11-30T13:13:53.701543+00:00",
+    "planned_deployment": "same site isolated directory plus append-only legacy outer-shell entry",
+    "flow_suites_passed": 143,
+    "flow_suites_total": 143,
+    "url_load_checks": 342,
+    "v3_protection_pr": 90,
+    "v3_protection_merge_sha": "403a6e8d4ea7c7f9e426b134651951255a9c972d",
+    "publication_status": "new release awaiting remote review and deployment"
+}

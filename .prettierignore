@@ -24,3 +24,10 @@ docs/img/
 
 # Temporary standalone Fresnica website preview
 public/fresnica-website-preview/
+
+# Exact published baseline bytes are protected by the deployment hash verifier.
+deployment/frozen-baseline/
+flow-pages-dist/
+
+# Vendored QR generator is retained byte-for-byte with its upstream license.
+public/fresnica-flow-preview-20261130/vendor/

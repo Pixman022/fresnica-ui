@@ -1,0 +1,704 @@
+/* Public payment-request flows. Fixture adapters never sign or submit a transaction. */
+(() => {
+    'use strict';
+    const F = window.FresnicaFlow,
+        S = window.FresnicaPreviewState,
+        W = window.FresnicaWallet;
+    if (!F || !S || !W) return;
+    const { t, tx, esc: e } = F;
+    const query = new URLSearchParams(location.search);
+    const NETWORKS = {
+        mainnet: 'Public Global Stellar Network ; September 2015',
+        testnet: 'Test SDF Network ; September 2015',
+    };
+    const FIXTURE_ADDRESS = 'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C';
+    const bytes = (value) => new TextEncoder().encode(value).length;
+    const sensitive = (value) => {
+        const text = String(value).trim(),
+            words = text.split(/\s+/);
+        return (
+            /(^|[^A-Z2-7])S[A-Z2-7]{55}($|[^A-Z2-7])/.test(text) ||
+            ([12, 15, 18, 21, 24].includes(words.length) && words.every((word) => /^[A-Za-z]+$/.test(word)))
+        );
+    };
+    const validAddress = (value) => !!window.FresnicaAccountUI?.validAddress(value, true);
+    const amountValue = (value) => {
+        const text = String(value).trim();
+        if (!/^\d+(?:\.\d{1,7})?$/.test(text)) throw new Error('amount');
+        const [whole, fraction = ''] = text.split('.'),
+            stroops = BigInt(whole) * 10000000n + BigInt(fraction.padEnd(7, '0'));
+        if (stroops <= 0n || stroops > 9223372036854775807n) throw new Error('amount');
+        return text;
+    };
+    const memoValue = (type, value) => {
+        if (!type || type === 'none') return undefined;
+        const text = String(value),
+            trimmed = text.trim();
+        if (type === 'text') {
+            if (sensitive(text)) throw new Error('sensitive');
+            if (!text || bytes(text) > 28) throw new Error('memo');
+            return { type, value: text };
+        }
+        if (type === 'id' && /^\d+$/.test(trimmed) && BigInt(trimmed) <= 18446744073709551615n)
+            return { type, value: BigInt(trimmed).toString() };
+        if (['hash', 'return'].includes(type) && /^[a-fA-F0-9]{64}$/.test(trimmed))
+            return { type, value: trimmed.toLowerCase() };
+        throw new Error('memo');
+    };
+    const hashBase64 = (value) => btoa(String.fromCharCode(...value.match(/../g).map((byte) => parseInt(byte, 16))));
+    const base64Hash = (value) => {
+        if (!/^[A-Za-z0-9+/]{43}=$/.test(value)) throw new Error('memo');
+        const decoded = atob(value);
+        if (decoded.length !== 32 || btoa(decoded) !== value) throw new Error('memo');
+        return Array.from(decoded, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+    };
+    function build(input) {
+        if (!validAddress(input.destination)) throw new Error('account');
+        const pairs = [['destination', input.destination]];
+        if (input.amount !== undefined) pairs.push(['amount', amountValue(input.amount)]);
+        if (input.asset?.kind === 'credit') {
+            if (!/^[A-Za-z0-9]{1,12}$/.test(input.asset.code) || !validAddress(input.asset.issuer))
+                throw new Error('asset');
+            pairs.push(['asset_code', input.asset.code], ['asset_issuer', input.asset.issuer]);
+        }
+        const memo = input.memo ? memoValue(input.memo.type, input.memo.value) : undefined;
+        if (memo)
+            pairs.push(
+                ['memo', ['hash', 'return'].includes(memo.type) ? hashBase64(memo.value) : memo.value],
+                ['memo_type', 'MEMO_' + memo.type.toUpperCase()]
+            );
+        if (input.message !== undefined && input.message !== '') {
+            if (sensitive(input.message)) throw new Error('sensitive');
+            if (Array.from(input.message).length > 300) throw new Error('message');
+            pairs.push(['msg', input.message]);
+        }
+        if (input.networkId !== 'mainnet') {
+            if (!NETWORKS[input.networkId]) throw new Error('network');
+            pairs.push(['network_passphrase', NETWORKS[input.networkId]]);
+        }
+        return 'web+stellar:pay?' + pairs.map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&');
+    }
+    function parse(raw, networkId = S.network()) {
+        const input = String(raw || '').trim();
+        const rejected = (reason) => ({ status: 'rejected', reason });
+        const unsupported = (feature) => ({ status: 'unsupported', feature });
+        const accepted = (intent) => ({
+            status: 'accepted',
+            intent: { ...intent, networkId, networkPassphrase: NETWORKS[networkId] },
+        });
+        if (!input) return rejected('empty-input');
+        if (validAddress(input)) return accepted({ syntax: 'address', destination: input, asset: { kind: 'native' } });
+        if (input.startsWith('M')) return unsupported('muxed-destination');
+        if (sensitive(input)) return rejected('sensitive-input');
+        if (!input.startsWith('web+stellar:')) return rejected('unrecognized-input');
+        if (input.includes('#')) return rejected('malformed-uri');
+        const match = /^web\+stellar:([^?&]+)(?:\?(.*))?$/.exec(input);
+        if (!match) return rejected('malformed-uri');
+        if (match[1] === 'tx') return unsupported('sep7-tx');
+        if (match[1] !== 'pay') return unsupported('unsupported-operation');
+        const entries = new Map(),
+            supported = new Set([
+                'destination',
+                'amount',
+                'asset_code',
+                'asset_issuer',
+                'memo',
+                'memo_type',
+                'msg',
+                'network_passphrase',
+            ]);
+        try {
+            for (const pair of match[2] ? match[2].split('&') : []) {
+                if (!pair) return rejected('malformed-uri');
+                const split = pair.indexOf('='),
+                    key = decodeURIComponent((split < 0 ? pair : pair.slice(0, split)).replace(/\+/g, ' '));
+                const value = decodeURIComponent((split < 0 ? '' : pair.slice(split + 1)).replace(/\+/g, ' '));
+                if (supported.has(key) && entries.has(key)) return rejected('duplicate-parameter');
+                entries.set(key, value);
+            }
+        } catch {
+            return rejected('malformed-uri');
+        }
+        if (entries.has('callback')) return unsupported('callback');
+        if (entries.has('origin_domain') || entries.has('signature')) return unsupported('signed-origin');
+        if ([...entries.keys()].some((key) => !supported.has(key))) return unsupported('unsupported-parameter');
+        const destination = entries.get('destination');
+        if (!destination) return rejected('missing-destination');
+        if (destination.startsWith('M')) return unsupported('muxed-destination');
+        if (!validAddress(destination)) return rejected('invalid-destination');
+        if ((entries.get('network_passphrase') ?? NETWORKS.mainnet) !== NETWORKS[networkId])
+            return rejected('network-mismatch');
+        let amount,
+            asset = { kind: 'native' },
+            memo;
+        try {
+            if (entries.has('amount')) amount = amountValue(entries.get('amount'));
+        } catch {
+            return rejected('invalid-amount');
+        }
+        if (entries.has('asset_code') !== entries.has('asset_issuer')) return rejected('invalid-asset');
+        if (entries.has('asset_code')) {
+            asset = { kind: 'credit', code: entries.get('asset_code'), issuer: entries.get('asset_issuer') };
+            if (!/^[A-Za-z0-9]{1,12}$/.test(asset.code) || !validAddress(asset.issuer))
+                return rejected('invalid-asset');
+        }
+        if (entries.has('memo') !== entries.has('memo_type')) return rejected('invalid-memo');
+        if (entries.has('memo')) {
+            const type = { MEMO_TEXT: 'text', MEMO_ID: 'id', MEMO_HASH: 'hash', MEMO_RETURN: 'return' }[
+                entries.get('memo_type')
+            ];
+            try {
+                if (!type) throw new Error('memo');
+                const value = ['hash', 'return'].includes(type) ? base64Hash(entries.get('memo')) : entries.get('memo');
+                memo = memoValue(type, value);
+            } catch (error) {
+                return rejected(error.message === 'sensitive' ? 'sensitive-input' : 'invalid-memo');
+            }
+        }
+        const message = entries.get('msg');
+        if (message !== undefined && sensitive(message)) return rejected('sensitive-input');
+        if (message !== undefined && Array.from(message).length > 300) return rejected('message-too-long');
+        return accepted({ syntax: 'sep7-pay', destination, asset, amount, memo, message });
+    }
+    function qr(value, label) {
+        if (bytes(value) > 2953) return `<p class="wallet-note">${e(t('request.qr.tooLong'))}</p>`;
+        try {
+            const code = window.qrcode(0, 'L');
+            code.addData(value, 'Byte');
+            code.make();
+            const size = code.getModuleCount(),
+                paths = [];
+            for (let y = 0; y < size; y++)
+                for (let x = 0; x < size; x++) if (code.isDark(y, x)) paths.push(`M${x + 4} ${y + 4}h1v1h-1z`);
+            return `<svg class="request-qr" role="img" aria-label="${e(label)}" viewBox="0 0 ${size + 8} ${size + 8}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#fff"/><path d="${paths.join('')}" fill="#101312"/></svg>`;
+        } catch {
+            return `<p class="wallet-note">${e(t('request.qr.tooLong'))}</p>`;
+        }
+    }
+    let receiveSheet = null;
+    function openReceive(options = {}) {
+        receiveSheet?.close();
+        const account = S.activeAccount(),
+            captured = F.contextKey();
+        if (!account || account.identityKind !== 'classic' || account.hidden || !validAddress(account.address)) {
+            F.notify(t('request.error.account'));
+            return { close() {} };
+        }
+        const controller = new AbortController();
+        receiveSheet = W.sheet({
+            title: t('receive.title'),
+            id: 'receive',
+            content: `<p class="request-network">${e(W.networkLabel())}</p>${qr(account.address, t('receive.qr.accessibility', { address: account.address }))}<button type="button" class="request-address" data-request-copy-address aria-label="${e(t('request.addressAccessibility', { address: account.address }))}">${e(account.address)} ${W.icon('copy')}</button><p class="flow-error" role="alert" data-receive-error></p><button type="button" class="wallet-button wallet-button-primary" data-request-create>${e(t('receive.createRequestLink'))}</button>`,
+            onClose(reason) {
+                controller.abort();
+                receiveSheet = null;
+                options.onClose?.(reason);
+            },
+        });
+        const current = receiveSheet;
+        current.body.querySelector('[data-request-copy-address]').addEventListener('click', async () => {
+            const ok = F.scenario() !== 'copy-failed' && (await F.copy(account.address));
+            if (captured !== F.contextKey() || !current.body.isConnected) return;
+            if (ok) F.notify(tx('Address copied.', '地址已复制。'));
+            else current.body.querySelector('[data-receive-error]').textContent = t('request.error.copy');
+        });
+        current.body.querySelector('[data-request-create]').addEventListener('click', () => {
+            if (captured !== F.contextKey()) return;
+            current.close('request');
+            F.go('mobile-request.html');
+        });
+        window.addEventListener(
+            'fresnica-flow-20261130:state',
+            () => {
+                if (captured !== F.contextKey() || S.session().locked) current.close('expired');
+            },
+            { signal: controller.signal }
+        );
+        document.addEventListener(
+            'visibilitychange',
+            () => {
+                if (document.hidden) current.close('expired');
+            },
+            { signal: controller.signal }
+        );
+        return current;
+    }
+    window.FresnicaRequest = Object.freeze({ openReceive, parse, build, qr, amountValue, memoValue, sensitive });
+    const isRequest = location.pathname.endsWith('/mobile-request.html');
+    if (location.pathname.endsWith('/mobile-receive.html')) {
+        openReceive({
+            onClose(reason) {
+                if (reason !== 'request') F.home();
+            },
+        });
+        return;
+    }
+    if (!isRequest) return;
+    const root = W.phone();
+    const generalScan = query.get('from') === 'actions';
+    const draft = { assetId: 'xlm', fixed: false, amount: '', memoType: 'none', memo: '', message: '' };
+    let view = ['paste', 'scan', 'external'].includes(query.get('view')) ? query.get('view') : 'form';
+    let context = F.contextKey(),
+        result = null,
+        permission = 'checking',
+        platformError = '',
+        continueError = '',
+        torch = false,
+        photoBusy = false,
+        epoch = 0,
+        busy = false,
+        suspended = false;
+    let uri = '',
+        validation = '',
+        lastCode = '';
+    const assetWarning = () => ['request-assets-failed', 'asset-read-failed'].includes(F.scenario());
+    const assets = () =>
+        assetWarning()
+            ? W.assets().filter((item) => item.kind === 'native')
+            : W.assets().filter((item) => ['native', 'credit'].includes(item.kind) && item.authorized !== false);
+    const chosen = () => assets().find((item) => item.id === draft.assetId) || assets()[0];
+    const receiveEligible = () =>
+        S.activeAccount()?.identityKind === 'classic' &&
+        validAddress(S.activeAccount()?.address || '') &&
+        !S.activeAccount()?.hidden;
+    const sendEligible = () =>
+        W.capabilities().canSend &&
+        !S.session().locked &&
+        !['account-ineligible', 'no-account', 'continue-blocked'].includes(F.scenario());
+    const button = (label, action, variant = 'secondary', disabled = false) =>
+        `<button type="button" class="wallet-button wallet-button-${variant}" data-request-action="${e(action)}"${disabled ? ' disabled' : ''}>${e(label)}</button>`;
+    const note = W.note;
+    const fixtureUri = () =>
+        build({ destination: FIXTURE_ADDRESS, amount: '25.5', networkId: S.network(), message: 'Lunch' });
+    function generate() {
+        uri = '';
+        validation = '';
+        if (!receiveEligible()) {
+            validation = t('request.error.account');
+            return;
+        }
+        if (context !== F.contextKey()) {
+            validation = t('request.error.network');
+            return;
+        }
+        try {
+            uri = build({
+                destination: S.activeAccount().address,
+                networkId: S.network(),
+                asset: chosen(),
+                amount: draft.fixed ? draft.amount : undefined,
+                memo: draft.memoType === 'none' ? undefined : { type: draft.memoType, value: draft.memo },
+                message: draft.message,
+            });
+        } catch (error) {
+            validation = t(
+                'request.error.' +
+                    (['amount', 'memo', 'sensitive', 'message', 'account', 'network', 'asset'].includes(error.message)
+                        ? error.message
+                        : 'invalid')
+            );
+        }
+    }
+    function previewMarkup() {
+        return (
+            (validation ? note(validation, 'error') : '') +
+            (uri
+                ? `<div class="request-link-card"><h2>${e(t('request.uri'))}</h2><code class="request-uri">${e(uri)}</code><div class="request-buttons">${button(t('request.copy'), 'copy', 'primary')}${button(t('request.share'), 'share')}</div>${qr(uri, t('request.qr.accessibility', { address: S.activeAccount().address, uri }))}<p data-request-status role="status" class="wallet-note"></p></div>`
+                : '')
+        );
+    }
+    function formMarkup() {
+        if (!receiveEligible()) return note(t('request.error.account'), 'error');
+        generate();
+        const account = S.activeAccount(),
+            asset = chosen();
+        return (
+            W.accountCard({ label: t('request.receiveTo', { label: account.name || t('request.accountFallback') }) }) +
+            `<label class="wallet-field"><span>${e(t('request.asset'))}</span><select id="request-asset">${assets()
+                .map(
+                    (item) =>
+                        `<option value="${e(item.id)}"${item.id === asset?.id ? ' selected' : ''}>${e(item.kind === 'native' ? 'XLM' : item.code + ' · ' + W.short(item.issuer))}</option>`
+                )
+                .join('')}</select></label>` +
+            (assetWarning() ? note(t('request.asset.warning'), 'warning') : '') +
+            `<fieldset class="request-fieldset"><legend>${e(t('request.amount'))}</legend><div class="request-segments"><button type="button" data-request-action="open-amount" aria-pressed="${!draft.fixed}">${e(t('request.amount.open'))}</button><button type="button" data-request-action="fixed-amount" aria-pressed="${draft.fixed}">${e(t('request.amount.fixed'))}</button></div>${draft.fixed ? W.field('request-amount', t('request.amount.input'), draft.amount, { inputmode: 'decimal', placeholder: '0', hint: t('request.amount.hint') }) : ''}</fieldset>` +
+            W.select(
+                'request-memo-type',
+                t('request.memo'),
+                draft.memoType,
+                ['none', 'text', 'id', 'hash', 'return'].map((type) => [type, t('request.memo.type.' + type)])
+            ) +
+            (draft.memoType === 'none'
+                ? ''
+                : W.field('request-memo', t('request.memo.input.' + draft.memoType), draft.memo, {
+                      placeholder: t('request.memo.placeholder.' + draft.memoType),
+                  })) +
+            `<label class="wallet-field" for="request-message"><span>${e(t('request.message'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label><div id="request-preview">${previewMarkup()}</div><section class="request-import"><h2>${e(t('request.ingress.section'))}</h2>${note(t('request.ingress.helper'))}<div class="request-buttons">${button(t('request.ingress.paste'), 'paste')}${button(t('request.ingress.scan'), 'scan')}</div></section>`
+        );
+    }
+    const details = (intent) =>
+        W.pairs([
+            [t('request.ingress.accepted.destination'), intent.destination, { address: true }],
+            [
+                t('request.ingress.accepted.asset'),
+                intent.asset.kind === 'native' ? 'XLM' : intent.asset.code + ' · ' + W.short(intent.asset.issuer),
+            ],
+            [t('request.ingress.accepted.amount'), intent.amount || t('request.ingress.accepted.openAmount')],
+        ]);
+    function parseFailure(parsed) {
+        if (parsed.status === 'unsupported')
+            return `<h2>${e(t('request.ingress.unsupported.title'))}</h2>${note(t('request.ingress.unsupported.body'))}`;
+        return `<h2>${e(t('request.ingress.rejected.title'))}</h2>${note(t('request.ingress.rejected.' + (parsed.reason === 'sensitive-input' ? 'sensitive' : parsed.reason === 'network-mismatch' ? 'network' : 'invalid')), 'error')}`;
+    }
+    function deepMarkup() {
+        const parsed = result || parse(query.get('uri') || fixtureUri());
+        let reason =
+            parsed.status === 'unsupported'
+                ? 'unsupported'
+                : parsed.status === 'rejected'
+                  ? parsed.reason === 'network-mismatch'
+                      ? 'network-mismatch'
+                      : 'invalid'
+                  : '';
+        if (!reason && (!S.activeAccount() || F.scenario() === 'no-account')) reason = 'no-account';
+        if (!reason && !sendEligible()) reason = 'account-ineligible';
+        if (['invalid', 'unsupported', 'network-mismatch', 'no-account', 'account-ineligible'].includes(F.scenario()))
+            reason = F.scenario();
+        if (reason)
+            return `<div class="request-result"><h2>${e(t('request.deepLink.blocked.title'))}</h2>${note(t('request.deepLink.blocked.' + reason), 'error')}</div>`;
+        result = parsed;
+        return `<div class="request-result"><h2>${e(t('request.deepLink.ready.title'))}</h2>${note(t('request.deepLink.ready.body'))}${details(parsed.intent)}${continueError ? note(continueError, 'error') : ''}${button(t('request.continueToSend'), 'continue', 'primary', busy)}</div>`;
+    }
+    function ingressMarkup() {
+        if (result) {
+            return `<div class="request-result">${result.status === 'accepted' ? `<h2>${e(t('request.ingress.accepted.title'))}</h2>${note(t('request.ingress.accepted.body', { carrier: t('request.ingress.carrier.' + view) }))}${details(result.intent)}${continueError ? note(continueError, 'error') : ''}${button(t('request.continueToSend'), 'continue', 'primary', busy)}` : parseFailure(result)}${button(t('request.ingress.retry'), 'retry', 'quiet', busy)}</div>`;
+        }
+        if (platformError)
+            return `<div class="request-result"><h2>${e(t('request.ingress.platformError.title'))}</h2>${note(t('request.ingress.platformError.' + platformError), 'error')}${button(t('request.ingress.retry'), 'retry')}${view === 'scan' ? button(t('request.ingress.scan.photo'), 'photo', 'quiet', photoBusy) : ''}</div>`;
+        if (view === 'paste')
+            return `<div class="request-result" role="status">${note(t('request.ingress.paste.loading'))}</div>`;
+        const photo = button(t('request.ingress.scan.photo'), 'photo', 'secondary', photoBusy);
+        if (permission === 'checking')
+            return `<div class="request-result" role="status"><h2>${e(t('request.ingress.permission.checking'))}</h2>${note(t(generalScan ? 'actions.scanPurpose' : 'request.ingress.scan.purpose'))}${photo}</div>`;
+        if (permission === 'granted')
+            return `${note(t(generalScan ? 'actions.scanPurpose' : 'request.ingress.scan.purpose'))}<div class="request-scanner${torch ? ' is-lit' : ''}" role="img" aria-label="${e(t('request.ingress.scan.camera'))}"><span></span><i></i></div><div class="request-buttons">${button(t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn'), 'torch')}${photo}</div>`;
+        return `<div class="request-result"><h2>${e(t('request.ingress.permission.' + permission + '.title'))}</h2>${note(t('request.ingress.permission.' + permission + '.body'))}${['denied', 'blocked', 'error'].includes(permission) ? button(t('request.ingress.retry'), 'retry') : ''}${photo}${permission === 'blocked' ? button(t('request.ingress.permission.settings'), 'settings', 'quiet') : ''}</div>`;
+    }
+    function render() {
+        const title =
+            view === 'form'
+                ? t('request.title')
+                : view === 'external'
+                  ? t('request.deepLink.title')
+                  : generalScan
+                    ? t('actions.scan')
+                    : t('request.ingress.title.' + view);
+        W.renderPage(title, view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup(), '', {
+            back: 'request-back',
+        });
+        root.dataset.requestView = view;
+        root.querySelector('[data-wallet-action="request-back"]')?.setAttribute(
+            'aria-label',
+            t(view === 'form' ? 'request.back' : 'request.ingress.close')
+        );
+        renderFixtureControls();
+    }
+    function refreshPreview() {
+        generate();
+        const target = root.querySelector('#request-preview');
+        if (target) target.innerHTML = previewMarkup();
+    }
+    async function readClipboard() {
+        const token = ++epoch,
+            captured = F.contextKey();
+        result = null;
+        platformError = '';
+        continueError = '';
+        render();
+        try {
+            if (F.scenario() === 'clipboard-failed') throw new Error('clipboard');
+            let value;
+            if (F.scenario() === 'paste-ready') value = fixtureUri();
+            else if (F.scenario() === 'paste-unsupported') value = 'web+stellar:tx?xdr=controlled';
+            else if (F.scenario() === 'paste-invalid') value = 'invalid payment request';
+            else value = await navigator.clipboard.readText();
+            if (token !== epoch || view !== 'paste' || captured !== F.contextKey() || suspended) return;
+            result = parse(value);
+            value = '';
+            render();
+        } catch {
+            if (token === epoch && view === 'paste') {
+                platformError = 'clipboard';
+                render();
+            }
+        }
+    }
+    function beginScan(retry = false) {
+        epoch++;
+        result = null;
+        platformError = '';
+        continueError = '';
+        lastCode = '';
+        permission = 'checking';
+        render();
+        const token = epoch;
+        setTimeout(() => {
+            if (token !== epoch || view !== 'scan' || suspended) return;
+            const state = F.scenario().replace(/^camera-/, '');
+            permission = ['denied', 'blocked', 'unavailable', 'error'].includes(state) && !retry ? state : 'granted';
+            if (F.scenario() === 'camera-failed') platformError = 'camera';
+            render();
+        }, 300);
+    }
+    function acceptCode(raw) {
+        if (
+            view !== 'scan' ||
+            permission !== 'granted' ||
+            suspended ||
+            busy ||
+            result ||
+            context !== F.contextKey() ||
+            lastCode === raw
+        )
+            return;
+        lastCode = raw;
+        if (generalScan) {
+            const website = window.FresnicaC?.publicWebsite(raw, { promoteBareDomain: false, allowHash: false });
+            if (website) {
+                epoch++;
+                F.go('mobile-dapps.html', { scannedUrl: website.href });
+                return;
+            }
+        }
+        result = parse(raw);
+        render();
+    }
+    async function pickPhoto() {
+        if (photoBusy || suspended) return;
+        if (F.scenario() === 'photo-cancelled') return;
+        if (['photo-failed', 'photo-empty'].includes(F.scenario())) {
+            platformError = F.scenario() === 'photo-empty' ? 'photo-empty' : 'photo';
+            result = null;
+            render();
+            return;
+        }
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.addEventListener(
+            'change',
+            async () => {
+                if (!input.files?.length) return;
+                const token = ++epoch;
+                photoBusy = true;
+                render();
+                try {
+                    if (!window.BarcodeDetector) throw new Error('photo');
+                    const bitmap = await createImageBitmap(input.files[0]);
+                    const codes = await new window.BarcodeDetector({ formats: ['qr_code'] }).detect(bitmap);
+                    bitmap.close();
+                    if (token !== epoch || suspended || view !== 'scan') return;
+                    if (!codes.length) throw new Error('photo-empty');
+                    permission = 'granted';
+                    result = null;
+                    platformError = '';
+                    photoBusy = false;
+                    acceptCode(codes[0].rawValue);
+                } catch (error) {
+                    if (token === epoch && view === 'scan')
+                        platformError = error.message === 'photo-empty' ? 'photo-empty' : 'photo';
+                } finally {
+                    if (token === epoch) {
+                        photoBusy = false;
+                        render();
+                    }
+                    input.value = '';
+                }
+            },
+            { once: true }
+        );
+        input.click();
+    }
+    function continueToSend() {
+        if (busy || result?.status !== 'accepted') return;
+        if (context !== F.contextKey() || !sendEligible() || suspended) {
+            continueError = t('request.ingress.continueBlocked');
+            render();
+            return;
+        }
+        const intent = result.intent;
+        const asset =
+            intent.asset.kind === 'native'
+                ? W.assets().find((item) => item.kind === 'native')
+                : W.assets().find(
+                      (item) =>
+                          item.kind === 'credit' &&
+                          item.code === intent.asset.code &&
+                          item.issuer === intent.asset.issuer
+                  );
+        busy = true;
+        render();
+        F.go('mobile-send.html', {
+            asset: asset?.id || 'request-unavailable',
+            destination: intent.destination,
+            amount: intent.amount,
+            memoType: intent.memo?.type,
+            memo: intent.memo?.value,
+            message: intent.message,
+        });
+    }
+    function closeIngress() {
+        epoch++;
+        photoBusy = false;
+        result = null;
+        platformError = '';
+        lastCode = '';
+        if (generalScan || view === 'external' || view === 'form') F.home();
+        else {
+            view = 'form';
+            render();
+        }
+    }
+    function renderFixtureControls() {
+        let controls = document.querySelector('[data-request-fixture-controls]');
+        if (view !== 'scan' || permission !== 'granted' || result || platformError) {
+            controls?.remove();
+            return;
+        }
+        if (!controls) {
+            controls = document.createElement('section');
+            controls.dataset.requestFixtureControls = '';
+            controls.className = 'request-fixture-controls';
+            document.querySelector('.home11-display')?.append(controls);
+        }
+        controls.innerHTML = `<p>${e(tx('Scanner preview controls · public sample data', '扫码预览控制 · 公开示例数据'))}</p><button type="button" data-fixture-scan="payment">${e(tx('Recognize payment QR', '识别付款二维码'))}</button><button type="button" data-fixture-scan="address">${e(tx('Recognize address QR', '识别地址二维码'))}</button>${generalScan ? `<button type="button" data-fixture-scan="website">${e(tx('Recognize website QR', '识别网站二维码'))}</button>` : ''}`;
+    }
+    root.addEventListener('input', (event) => {
+        const field = { 'request-amount': 'amount', 'request-memo': 'memo', 'request-message': 'message' }[
+            event.target.id
+        ];
+        if (field) {
+            draft[field] = event.target.value;
+            refreshPreview();
+        }
+    });
+    root.addEventListener('change', (event) => {
+        if (event.target.id === 'request-asset') {
+            draft.assetId = event.target.value;
+            refreshPreview();
+        }
+        if (event.target.id === 'request-memo-type') {
+            draft.memoType = event.target.value;
+            draft.memo = '';
+            render();
+        }
+    });
+    root.addEventListener('click', async (event) => {
+        if (event.target.closest('[data-wallet-action="request-back"]')) {
+            closeIngress();
+            return;
+        }
+        const target = event.target.closest('[data-request-action]');
+        if (!target || target.disabled) return;
+        const action = target.dataset.requestAction;
+        if (action === 'open-amount' || action === 'fixed-amount') {
+            draft.fixed = action === 'fixed-amount';
+            render();
+        }
+        if (action === 'paste') {
+            view = 'paste';
+            readClipboard();
+        }
+        if (action === 'scan') {
+            view = 'scan';
+            beginScan();
+        }
+        if (action === 'retry') {
+            if (view === 'paste') readClipboard();
+            else beginScan(true);
+        }
+        if (action === 'photo') pickPhoto();
+        if (action === 'torch') {
+            torch = !torch;
+            render();
+        }
+        if (action === 'settings') {
+            platformError = 'settings';
+            render();
+        }
+        if (action === 'continue') continueToSend();
+        if (['copy', 'share'].includes(action) && uri) {
+            const captured = context,
+                currentUri = uri;
+            target.disabled = true;
+            let ok = false,
+                cancelled = false;
+            try {
+                if (F.scenario() === action + '-failed') throw new Error(action);
+                if (action === 'copy') ok = await F.copy(currentUri);
+                else {
+                    if (!navigator.share) throw new Error('share');
+                    await navigator.share({ title: t('request.title'), text: currentUri });
+                    ok = true;
+                }
+            } catch (error) {
+                cancelled = error.name === 'AbortError';
+            }
+            if (captured !== F.contextKey() || view !== 'form' || currentUri !== uri || !target.isConnected) return;
+            target.disabled = false;
+            if (cancelled) return;
+            const status = root.querySelector('[data-request-status]');
+            if (status) {
+                status.textContent = t(
+                    ok ? 'request.status.' + (action === 'copy' ? 'copied' : 'shared') : 'request.error.' + action
+                );
+                status.setAttribute('role', ok ? 'status' : 'alert');
+            }
+        }
+    });
+    document.addEventListener('click', (event) => {
+        const fixture = event.target.closest('[data-fixture-scan]');
+        if (!fixture) return;
+        acceptCode(
+            fixture.dataset.fixtureScan === 'address'
+                ? FIXTURE_ADDRESS
+                : fixture.dataset.fixtureScan === 'website'
+                  ? 'https://orbit.example/swap'
+                  : fixtureUri()
+        );
+    });
+    window.addEventListener('fresnica-flow-20261130:state', () => {
+        if (context === F.contextKey()) return;
+        epoch++;
+        context = F.contextKey();
+        result = null;
+        platformError = '';
+        continueError = '';
+        lastCode = '';
+        busy = false;
+        photoBusy = false;
+        if (view === 'form') render();
+        else {
+            continueError = t('request.ingress.continueBlocked');
+            view = 'form';
+            render();
+        }
+    });
+    document.addEventListener('visibilitychange', () => {
+        suspended = document.hidden;
+        if (suspended) {
+            epoch++;
+            photoBusy = false;
+        } else if (view === 'scan' && !result) beginScan();
+    });
+    window.addEventListener('fresnica-flow-20261130:language-change', render);
+    window.addEventListener('pagehide', () => {
+        epoch++;
+        draft.memo = '';
+        draft.message = '';
+        result = null;
+    });
+    render();
+    if (view === 'paste') readClipboard();
+    if (view === 'scan') beginScan();
+})();

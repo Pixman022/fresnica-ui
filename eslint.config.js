@@ -21,12 +21,31 @@ export default tseslint.config(
             '**/*.min.js',
             '**/*.min.d.ts',
             '**/Fresnica/**',
+            // Pinned third-party QR encoder; provenance and license are recorded in ADR 0006.
+            'public/fresnica-flow-preview-20261130/vendor/**',
+            // Captured deployment artifact, verified byte-for-byte by its hash manifest.
+            'deployment/frozen-baseline/**',
+            'flow-pages-dist/**',
         ],
     },
 
     // 基础规则：浏览器侧 + Node 侧共享
     js.configs.recommended,
     ...tseslint.configs.recommended,
+
+    // The isolated document-flow preview is plain browser JavaScript.
+    {
+        files: ['public/fresnica-flow-preview-20261130/**/*.js'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'script',
+            globals: globals.browser,
+        },
+    },
+    {
+        files: ['execution/**/*.{js,cjs,mjs}'],
+        languageOptions: { globals: globals.node },
+    },
 
     // 业务源码
     {
