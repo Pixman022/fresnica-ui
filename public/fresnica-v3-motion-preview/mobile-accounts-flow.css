@@ -72,6 +72,10 @@
 .home11-phone.accounts-flow-phone .accounts-backup-word{display:flex;align-items:center;gap:5px;min-width:0;min-height:38px;padding:8px 7px;border:1px solid var(--native-separator);border-radius:9px;background:var(--native-background)}
 .home11-phone.accounts-flow-phone .accounts-backup-word small{flex:none;font-size:9.5px;font-variant-numeric:tabular-nums;color:var(--native-content-secondary)}
 .home11-phone.accounts-flow-phone .accounts-backup-word b{min-width:0;overflow:hidden;font-size:11px;font-weight:580;letter-spacing:0;color:var(--native-content-primary);text-overflow:ellipsis;white-space:nowrap}
+.home11-phone.accounts-flow-phone .accounts-backup-confirm{display:flex;align-items:center;gap:10px;min-height:44px;margin:11px 1px 0;padding:10px 12px;border:1px solid var(--native-separator);border-radius:11px;background:var(--native-surface);color:var(--native-content-primary);font-size:12px;font-weight:550;line-height:1.45;cursor:pointer}
+.home11-phone.accounts-flow-phone .accounts-backup-confirm input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--native-primary);cursor:pointer}
+.home11-phone.accounts-flow-phone .accounts-backup-confirm:focus-within{outline:2px solid var(--native-primary);outline-offset:2px}
+.home11-phone.accounts-flow-phone [data-backup-next]:disabled{opacity:.45;cursor:not-allowed}
 .home11-phone.accounts-flow-phone .accounts-verify-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 12px 8px}
 .home11-phone.accounts-flow-phone .accounts-verify-heading>span:first-child{color:var(--native-content-secondary);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
 .home11-phone.accounts-flow-phone .accounts-verify-tools{display:flex;gap:4px}
