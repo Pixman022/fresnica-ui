@@ -2,7 +2,7 @@
    Never create/import/delete accounts or process recovery phrases or private keys. */
 (() => {
   const routes = new Set(["accounts","account-details","account-sort","add-account",
-    "account-create","account-backup","account-backup-verify",
+    "account-create","account-backup","account-backup-verify","account-name",
     "account-import","account-import-full","account-import-phrase","account-import-secret",
     "account-hd","account-watch-only","account-recovery"]);
   const query = new URLSearchParams(location.search);
@@ -55,6 +55,7 @@
     "account-create":["Create account","创建账户"],
     "account-backup":["Back up recovery phrase","备份助记词"],
     "account-backup-verify":["Verify recovery phrase","验证助记词"],
+    "account-name":["Name account","设置账户名称"],
     "account-import":["Import account","导入账户"],
     "account-import-full":["Full access","完全访问"],
     "account-import-phrase":["Import recovery phrase","导入助记词"],
@@ -147,7 +148,7 @@
     else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
     else if(page==="account-backup-verify") back.href=linkFor("account-backup");
     else back.href=linkFor("add-account");
-    back.hidden=["account-backup","account-backup-verify"].includes(page);
+    back.hidden=["account-backup","account-backup-verify","account-name"].includes(page);
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
     if(page==="accounts"){
@@ -169,8 +170,11 @@
           (hidden.length?section("HIDDEN","已隐藏",hidden.map((a,i)=>listRow(a,false,i,hidden.length)).join("")):"")+
           actionLink("Add account","添加账户","add-account");
         if(["created","phrase","secret","watch","hd"].includes(previewOutcome)) {
+          const chosenName=previewOutcome==="created"?(query.get("name")||"").trim().slice(0,36):"";
           html='<div class="accounts-flow-alert accounts-preview-result" role="status"><b>'+
             esc(tr("Flow preview complete","流程演示完成"))+'</b>'+
+            (chosenName?'<div class="accounts-preview-created-name">'+
+              esc(tr("Account name: ","账户名称：")+chosenName)+'</div>':"")+
             esc(tr(previewOutcome==="watch"
               ? "In the native app the watch-only account is registered, then the account view is updated. No account was added in this preview."
               : "In the native app the new account is registered and selected. No account was added in this preview.",
@@ -239,12 +243,10 @@
         break;
       }
       case "account-create": {
-        html=section("ACCOUNT INFORMATION","账户信息",
-          fields([{en:"Account name (optional)",zh:"账户名称（选填）",
-            example:"My wallet",exampleZh:"我的钱包"}]))+
-          errorPreview("account-create")+
-          note("A new 12-word recovery phrase will be generated. Back it up on the next screen.",
-            "创建后会生成 12 词助记词，请在下一页完成备份。")+
+        html=section("NEW ACCOUNT","新账户",
+          '<p class="accounts-flow-intro">'+
+            esc(tr("Create a new account and back up its recovery phrase before finishing the setup.",
+              "创建新账户后，请先备份并验证助记词，再设置账户名称。"))+'</p>')+
           actionLink("Create account","创建账户","account-backup")+
           errorLink("account-create");
         break;
@@ -272,7 +274,21 @@
           note("The native app checks 3 randomly selected words. These positions are illustrative.",
             "原生 App 会随机核验 3 个单词，此处位置仅作示意。")+
           backLink("Show recovery phrase again","重新查看助记词","account-backup")+
-          actionLink("Verify recovery phrase","验证助记词","accounts",{preview:"created"});
+          actionLink("Verify recovery phrase","验证助记词","account-name");
+        break;
+      }
+      case "account-name": {
+        html=section("ACCOUNT NAME","账户名称",
+          '<form class="accounts-name-form" method="get" action="./mobile-settings-detail.html">'+
+            '<input type="hidden" name="view" value="accounts">'+
+            '<input type="hidden" name="preview" value="created">'+
+            (fromHome?'<input type="hidden" name="from" value="home">':"")+
+            '<div class="settings-detail-field"><label for="accounts-created-name">'+
+              esc(tr("Account name (optional)","账户名称（选填）"))+'</label>'+
+              '<input id="accounts-created-name" name="name" type="text" maxlength="36" autocomplete="off" '+
+                'placeholder="'+esc(tr("My wallet","我的钱包"))+'"></div>'+
+            '<button type="submit" class="settings-detail-cta">'+
+              esc(tr("Finish","完成"))+'</button></form>');
         break;
       }
       case "account-import-phrase": {
