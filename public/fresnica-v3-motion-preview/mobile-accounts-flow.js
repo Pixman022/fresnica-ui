@@ -68,6 +68,7 @@
   const accounts = state.accounts();
   const account = accounts.find(a=>a.id===selectedId) || accounts.find(a=>!a.hidden) || accounts[0];
   let previewHidden = Boolean(account?.hidden); // page-only switch; never persisted
+  const canPreviewHide = () => previewHidden || accounts.filter(a=>!a.hidden).length + Number(Boolean(account?.hidden)) > 1;
   let displayAccounts = accounts.map(a=>({...a})); // visual sort only
   let openedBy = null;
   let initialDialogMarkup = "";
@@ -185,12 +186,12 @@
             '<div class="settings-detail-row accounts-visibility-row">'+
               '<span class="settings-detail-row-icon">'+icon(marks.hide)+'</span>'+
               '<span class="settings-detail-row-copy"><b>'+esc(tr("Hide account","隐藏账户"))+'</b>'+
-              (!previewHidden&&accounts.filter(a=>!a.hidden).length<=1?
+              (!canPreviewHide()?
                 '<small>'+esc(tr("Keep at least one visible account","至少保留一个可见账户"))+'</small>':"")+
               '</span><button type="button" role="switch" class="accounts-visibility-switch" '+
               'data-account-action="toggle-visibility" aria-label="'+esc(tr("Hide account","隐藏账户"))+'" '+
               'aria-checked="'+String(previewHidden)+'" '+
-              (!previewHidden&&accounts.filter(a=>!a.hidden).length<=1?'disabled aria-disabled="true"':"")+
+              (!canPreviewHide()?'disabled aria-disabled="true"':"")+
               '></button></div>'+
             buttonRow("Remove from Fresnica","从 Fresnica 中移除","trash","remove",
               ["Removes local data only","仅移除本地记录"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1));
@@ -333,7 +334,7 @@
         sheetButtons(),control);return;
     }
     if(key==="toggle-visibility"){
-      if(!previewHidden&&accounts.filter(a=>!a.hidden).length<=1)return;
+      if(!canPreviewHide())return;
       previewHidden=!previewHidden;
       render();
       content.querySelector(".accounts-visibility-switch")?.focus();
