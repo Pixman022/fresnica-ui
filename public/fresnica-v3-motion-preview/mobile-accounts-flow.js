@@ -66,7 +66,6 @@
     watch:{view:"account-watch-only",name:["Watch-only account","只读账户"],detail:["G / C public address","G / C 公开地址"],icon:"eye"}
   };
   const accounts = state.accounts();
-  const activeId = state.activeAccount()?.id;
   const account = accounts.find(a=>a.id===selectedId) || accounts.find(a=>!a.hidden) || accounts[0];
   let displayAccounts = accounts.map(a=>({...a})); // visual sort only
   let openedBy = null;
@@ -84,7 +83,8 @@
   const note = (en,cn) => '<p class="settings-detail-note">'+esc(tr(en,cn))+'</p>';
   const avatar = type => '<span class="accounts-avatar">'+icon(marks[type==="watch-only"?"eye":"wallet"])+'</span>';
   const chevron = '<svg class="accounts-row-chevron" viewBox="0 0 24 24" aria-hidden="true">'+marks.chevron+'</svg>';
-  const tag = (en,cn,current=false) => '<span class="accounts-tag'+(current?" is-current":"")+'">'+esc(tr(en,cn))+'</span>';
+  const tag = (en,cn) => '<span class="accounts-tag">'+esc(tr(en,cn))+'</span>';
+  const accessTag = a => a.type==="watch-only" ? tag("Watch-only","只读账户") : tag("Full access","完全访问");
   const pair = (en,cn,value) => '<div class="accounts-pair"><span class="accounts-pair-label">'+
     esc(tr(en,cn))+'</span><strong class="accounts-pair-value">'+esc(value)+'</strong></div>';
   const row = (en,cn,mark,url,detail) =>
@@ -101,15 +101,12 @@
     '</span><svg class="settings-detail-chevron" viewBox="0 0 24 24" aria-hidden="true">'+marks.chevron+'</svg></button>';
   const displayAddress = a => a.address==="—" ? tr("Example account","示例账户") : a.address;
   const accountType = a => a.type==="watch-only" ?
-    tr("Watch-only","只读") : tr("Example","示例");
+    tr("Watch-only","只读账户") : tr("Full access","完全访问");
   const listRow = (a,sorting,index,total) => {
-    const isCurrent=a.id===activeId;
-    const currentTag=isCurrent?tag("Current","当前",true):"";
-    const typeTag=a.type==="watch-only"?tag("Watch-only","只读"):tag("Example","示例");
-    const hiddenTag=a.hidden?tag("Hidden","已隐藏"):"";
-    const info='<span class="accounts-row-info"><span class="accounts-row-name">'+esc(a.name)+'</span>'+
+    const info='<span class="accounts-row-info"><span class="accounts-row-heading">'+
+      '<span class="accounts-row-name">'+esc(a.name)+'</span>'+accessTag(a)+'</span>'+
       '<span class="accounts-row-subtitle">'+esc(displayAddress(a))+'</span>'+
-      '<span class="accounts-row-tags">'+currentTag+typeTag+hiddenTag+'</span></span>';
+      (a.hidden?'<span class="accounts-row-tags">'+tag("Hidden","已隐藏")+'</span>':"")+'</span>';
     if (sorting) {
       return '<div class="accounts-row">'+avatar(a.type)+info+
         '<span class="accounts-sort-control"><button type="button" data-visual-move="up" data-id="'+esc(a.id)+
@@ -142,6 +139,14 @@
     else back.href=linkFor("add-account");
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
+    if(page==="accounts"){
+      const edit=document.createElement("a");
+      edit.className="accounts-top-action";
+      edit.href=linkFor("account-sort");
+      edit.textContent=tr("Reorder","排序");
+      edit.setAttribute("aria-label",tr("Reorder account list","排列账户"));
+      headerActions.appendChild(edit);
+    }
     let html="";
     switch(page){
       case "accounts": {
@@ -163,13 +168,11 @@
       }
       case "account-details": {
         if(!account){html=section("ACCOUNT","账户",'<div class="settings-detail-empty">'+esc(tr("Account not available","账户不可用"))+'</div>');break;}
-        html='<div class="accounts-hero">'+avatar(account.type)+'<h2>'+esc(account.name)+'</h2>'+
+        html='<div class="accounts-hero">'+avatar(account.type)+
+          '<div class="accounts-hero-heading"><h2>'+esc(account.name)+'</h2>'+accessTag(account)+'</div>'+
           '<span class="accounts-row-subtitle">'+esc(displayAddress(account))+'</span>'+
-          '<div class="accounts-row-tags">'+
-          (account.id===activeId?tag("Current","当前",true):"")+
-          (account.hidden?tag("Hidden","已隐藏"):"")+
-          (account.type==="watch-only"?tag("Watch-only","只读"):tag("Example","示例"))+
-          '</div></div>'+
+          (account.hidden?'<div class="accounts-row-tags">'+tag("Hidden","已隐藏")+'</div>':"")+
+          '</div>'+
           section("ACCOUNT INFORMATION","账户信息",
             pair("Address","地址",displayAddress(account))+
             pair("Type","类型",accountType(account))+
