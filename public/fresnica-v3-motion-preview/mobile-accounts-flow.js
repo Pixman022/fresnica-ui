@@ -264,7 +264,10 @@
           '</div>')+
           note("After saving the phrase offline, verify all words in order before Fresnica marks the backup complete.",
             "离线保存恢复短语后，请按原顺序验证全部单词，验证通过后 Fresnica 才会将备份标记为完成。")+
-          actionLink("Verify backup","验证备份","account-backup-verify");
+          '<label class="accounts-backup-confirm"><input type="checkbox" data-backup-confirm autocomplete="off">'+
+            '<span>'+esc(tr("I have safely backed up my recovery phrase","我已安全备份助记词"))+'</span></label>'+
+          '<button type="button" class="settings-detail-cta" data-backup-next disabled>'+
+            esc(tr("Verify backup","验证备份"))+'</button>';
         break;
       }
       case "account-backup-verify": {
@@ -428,7 +431,21 @@
   const sheetButtons = () => '<div class="settings-detail-dialog-actions">'+
     '<button type="button" data-dialog-close class="secondary">'+esc(tr("Cancel","取消"))+'</button>'+
     '<button type="button" data-dialog-preview>'+esc(tr("Confirm","确认"))+'</button></div>';
+  content.addEventListener("change",event=>{
+    if(page!=="account-backup"||!event.target.matches("[data-backup-confirm]"))return;
+    const next=content.querySelector("[data-backup-next]");
+    if(next)next.disabled=!event.target.checked;
+  });
   content.addEventListener("click",event=>{
+    if(page==="account-backup"){
+      const next=event.target.closest("[data-backup-next]");
+      if(next){
+        if(!next.disabled && content.querySelector("[data-backup-confirm]")?.checked){
+          location.href=linkFor("account-backup-verify");
+        }
+        return;
+      }
+    }
     if(page==="account-backup-verify"){
       const choice=event.target.closest("[data-verify-word]");
       if(choice){
