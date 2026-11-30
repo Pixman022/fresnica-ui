@@ -2,11 +2,12 @@
    Never create/import/delete accounts or process recovery phrases or private keys. */
 (() => {
   const routes = new Set(["accounts","account-details","account-sort","add-account",
-    "account-create","account-backup","account-backup-verify","account-backup-pending",
+    "account-create","account-backup","account-backup-verify",
     "account-import","account-import-full","account-import-phrase","account-import-secret",
     "account-hd","account-watch-only","account-recovery"]);
   const query = new URLSearchParams(location.search);
-  const page = query.get("view")==="account-review" ? "accounts" : query.get("view");
+  const page = query.get("view")==="account-review" ? "accounts" :
+    query.get("view")==="account-backup-pending" ? "account-backup" : query.get("view");
   if (!routes.has(page)) return;
   window.FresnicaAccountsFlowActive = true;
   const phone = document.querySelector(".settings-detail-phone");
@@ -23,8 +24,6 @@
   const closeButton = phone.querySelector(".settings-detail-sheet-close");
   const fromHome = query.get("from")==="home";
   const selectedId = query.get("account") || "";
-  // Only a UI preview: this query chooses a mock credential state, never reads signer protection.
-  const needsNewProtection = query.get("protection")==="new";
   const previewOutcome = query.get("preview") || "";
   const locale = () => {
     try {return localStorage.getItem("fresnica-gallery-language")==="zh" ? "zh" : "en";}
@@ -56,14 +55,12 @@
     "account-create":["Create account","创建账户"],
     "account-backup":["Back up recovery phrase","备份助记词"],
     "account-backup-verify":["Verify recovery phrase","验证助记词"],
-    "account-backup-pending":["Finish recovery backup","完成助记词备份"],
     "account-import":["Import account","导入账户"],
     "account-import-full":["Full access","完全访问"],
     "account-import-phrase":["Import recovery phrase","导入助记词"],
     "account-import-secret":["Import secret key","导入私钥"],
     "account-hd":["Derive HD account","HD 派生账户"],
     "account-watch-only":["Watch-only account","只读账户"],
-    "account-review":["Review account","确认账户"],
     "account-recovery":["View keys","查看密钥"]
   };
   const accounts = state.accounts();
@@ -76,7 +73,6 @@
   const linkFor = (view,options={}) => {
     const args = new URLSearchParams({view});
     if (fromHome) args.set("from","home");
-    if (needsNewProtection) args.set("protection","new");
     for (const [key,value] of Object.entries(options)) if (value!==undefined && value!==null) args.set(key,String(value));
     return "./mobile-settings-detail.html?"+args.toString();
   };
@@ -127,19 +123,11 @@
         (item.value===undefined?'placeholder="'+example+'"':'value="'+esc(item.value)+'"')+'>';
     return '<div class="settings-detail-field"><label>'+esc(tr(item.en,item.zh))+'</label>'+control+'</div>';
   }).join("")+'</div>';
-  const protectionFields = () => needsNewProtection
-    ? fields([
-        {en:"Set app passphrase",zh:"设置应用口令",sensitive:true,example:"Native app only",exampleZh:"仅原生 App"},
-        {en:"Confirm app passphrase",zh:"确认应用口令",sensitive:true,example:"Native app only",exampleZh:"仅原生 App"}
-      ])+note("The native app recommends 15 or more characters, checks the confirmation and requires explicit acceptance of short-passphrase risk when applicable.",
-        "原生 App 建议口令至少 15 个字符、确认两次输入一致；必要时需明确接受短口令风险。")
-    : fields([{en:"Current app passphrase",zh:"当前应用口令",sensitive:true,
-        example:"Native app only",exampleZh:"仅原生 App"}]);
   const errorPreview = view => query.get("error")==="invalid" ?
     '<div class="accounts-flow-alert accounts-preview-failure" role="alert"><b>'+
       esc(tr("Unable to add account","添加账户失败"))+'</b>'+
-      esc(tr("The native app reports the specific validation or protection error. Existing accounts remain unchanged.",
-        "原生 App 会显示具体输入或口令错误，现有账户保持不变。"))+'</div>'+
+      esc(tr("The native app reports input validation or account registration errors. Existing accounts remain unchanged.",
+        "原生 App 会显示具体输入校验或账户添加错误，现有账户保持不变。"))+'</div>'+
       backLink("Retry","重试",view) : "";
   const errorLink = view => '<a class="accounts-inline-link" href="'+esc(linkFor(view,{error:"invalid"}))+'">'+
     esc(tr("Preview error state","预览错误状态"))+'</a>';
@@ -157,9 +145,9 @@
     else if(page==="account-recovery") back.href=linkFor("account-details",{account:account.id});
     else if(page==="account-import-full"||page==="account-watch-only") back.href=linkFor("account-import");
     else if(page==="account-import-phrase"||page==="account-import-secret") back.href=linkFor("account-import-full");
-    else if(page==="account-backup-verify"||page==="account-backup-pending") back.href=linkFor("account-backup");
+    else if(page==="account-backup-verify") back.href=linkFor("account-backup");
     else back.href=linkFor("add-account");
-    back.hidden=["account-backup","account-backup-verify","account-backup-pending"].includes(page);
+    back.hidden=["account-backup","account-backup-verify"].includes(page);
     back.setAttribute("aria-label",tr("Back","返回"));
     headerActions.replaceChildren();
     if(page==="accounts"){
@@ -254,7 +242,6 @@
         html=section("CREATE ACCOUNT","创建账户",
           fields([{en:"Account name (optional)",zh:"账户名称（选填）",
             example:"My wallet",exampleZh:"我的钱包"}]))+
-          section("ACCOUNT PROTECTION","账户保护",protectionFields())+
           errorPreview("account-create")+
           note("The native app generates a new 12-word English recovery phrase at account index 0.",
             "原生 App 将在账户索引 0 生成新的 12 词英文助记词。")+
@@ -288,15 +275,6 @@
           actionLink("Preview verified backup","预览备份完成","accounts",{preview:"created"});
         break;
       }
-      case "account-backup-pending": {
-        html=section("RESUME BACKUP","恢复未完成的备份",
-          fields([{en:"App passphrase",zh:"应用口令",sensitive:true,
-            example:"Native app only",exampleZh:"仅原生 App"}]))+
-          note("If backup is interrupted, the native app re-authenticates before revealing the pending phrase and resuming verification.",
-            "备份中断后，原生 App 需重新验证应用口令，才能再次显示待备份助记词并继续核验。")+
-          actionLink("Preview reveal phrase","预览重新查看助记词","account-backup");
-        break;
-      }
       case "account-import-phrase": {
         html=section("IMPORT RECOVERY PHRASE","导入助记词",
           fields([
@@ -308,10 +286,9 @@
             {en:"Mnemonic language (optional)",zh:"助记词语言（选填）",
               example:"For example: english",exampleZh:"例如：english"}
           ]))+
-          section("ACCOUNT PROTECTION","账户保护",protectionFields())+
           errorPreview("account-import-phrase")+
           note("The native app validates the phrase, index and passphrase, imports directly and selects the account. Never enter real recovery material here.",
-            "原生 App 会校验助记词、索引和口令，直接导入并选中新账户。不要在此输入真实恢复材料。")+
+            "原生 App 会校验助记词、派生索引及可选附加口令，直接导入并选中新账户。不要在此输入真实恢复材料。")+
           actionLink("Preview import account","预览导入账户","accounts",{preview:"phrase"})+
           errorLink("account-import-phrase");
         break;
@@ -323,10 +300,9 @@
             {en:"Stellar secret key (S...)",zh:"Stellar 私钥（S...）",sensitive:true,
               example:"Native app only",exampleZh:"仅原生 App"}
           ]))+
-          section("ACCOUNT PROTECTION","账户保护",protectionFields())+
           errorPreview("account-import-secret")+
-          note("The native app validates the S secret key and protection, then imports and selects the account. Never enter a real secret key here.",
-            "原生 App 会验证 S 私钥和应用保护，成功后导入并选中新账户。不要在此输入真实私钥。")+
+          note("The native app validates the S secret key, then imports and selects the account. Never enter a real secret key here.",
+            "原生 App 会验证 S 私钥，成功后导入并选中新账户。不要在此输入真实私钥。")+
           actionLink("Preview import account","预览导入账户","accounts",{preview:"secret"})+
           errorLink("account-import-secret");
         break;
@@ -340,11 +316,8 @@
             '<div class="settings-detail-field"><label>'+esc(tr("Account index","账户索引"))+
               '</label><input type="text" disabled aria-disabled="true" value="1"></div></div>'+
           pair("SEP-5 path","SEP-5 路径","m/44'/148'/1'"))+
-          section("ACCOUNT PROTECTION","账户保护",
-            fields([{en:"Current app passphrase",zh:"当前应用口令",sensitive:true,
-              example:"Native app only",exampleZh:"仅原生 App"}]))+
-          note("The native app requires an eligible mnemonic source and an existing app passphrase.",
-            "原生 App 要求已有符合条件的助记词来源和当前应用口令。")+
+          note("The native app requires an eligible backed-up mnemonic source.",
+            "原生 App 需要符合条件且已备份的助记词来源。")+
           actionLink("Preview derived account","预览派生账户","accounts",{preview:"hd"});
         break;
       }
