@@ -104,6 +104,17 @@
 .home11-phone.accounts-flow-phone .accounts-name-form{padding:13px}
 .home11-phone.accounts-flow-phone .accounts-name-form .settings-detail-field{margin:0}
 .home11-phone.accounts-flow-phone .accounts-name-form .settings-detail-cta{margin-top:16px}
+/* Creation success: a compact confirmation and a fully readable Stellar G address. */
+.home11-phone.accounts-flow-phone .accounts-created-hero{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0 25px;text-align:center}
+.home11-phone.accounts-flow-phone .accounts-created-icon{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--native-primary-color-bg,var(--Fresnica-primary-color-bg));color:var(--native-primary)}
+.home11-phone.accounts-flow-phone .accounts-created-icon svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.home11-phone.accounts-flow-phone .accounts-created-hero h2{margin:0;color:var(--native-content-primary);font-size:18px;font-weight:700;line-height:1.35}
+.home11-phone.accounts-flow-phone .accounts-created-address-card{padding:13px 14px 16px;border:1px solid var(--native-separator);border-radius:15px;background:var(--native-surface)}
+.home11-phone.accounts-flow-phone .accounts-created-address-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;color:var(--native-content-secondary);font-size:11px;font-weight:650}
+.home11-phone.accounts-flow-phone .accounts-created-copy{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:12px;border:0;border-radius:11px;background:transparent;color:var(--native-primary);cursor:pointer}
+.home11-phone.accounts-flow-phone .accounts-created-copy svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.home11-phone.accounts-flow-phone .accounts-created-copy:focus-visible{outline:2px solid var(--native-primary);outline-offset:-2px}
+.home11-phone.accounts-flow-phone .accounts-created-address{display:block;max-width:100%;color:var(--native-content-primary);font:500 11px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:0;overflow-wrap:anywhere;word-break:break-all;white-space:normal;user-select:text}
 .home11-phone.accounts-flow-phone .accounts-preview-created-name{margin:5px 0;font-weight:600;color:var(--native-content-primary);overflow-wrap:anywhere}
 .home11-phone.accounts-flow-phone .accounts-sheet-section{margin:12px 0 6px;color:var(--native-content-secondary);font-size:11px;line-height:1.55}
 .home11-phone.accounts-flow-phone .accounts-flow-alert{padding:11px 12px;border-radius:11px;background:var(--native-background);color:var(--native-content-secondary);font-size:11px;line-height:1.5}
