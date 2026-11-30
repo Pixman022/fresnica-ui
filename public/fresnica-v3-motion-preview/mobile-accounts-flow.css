@@ -17,9 +17,13 @@
 .home11-phone.accounts-flow-phone .accounts-hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;text-align:center;border:1px solid var(--native-separator);border-radius:16px;background:var(--native-surface)}
 .home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar{width:49px;height:49px;border-radius:15px}
 .home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar svg{width:25px;height:25px}
-.home11-phone.accounts-flow-phone .accounts-hero-heading{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%;flex-wrap:wrap}
-.home11-phone.accounts-flow-phone .accounts-hero-heading h2{margin:2px 0 0;font-size:17px;font-weight:650;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.home11-phone.accounts-flow-phone .accounts-hero-heading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;max-width:100%}
+.home11-phone.accounts-flow-phone .accounts-hero-name-row{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%}
+.home11-phone.accounts-flow-phone .accounts-hero-heading h2{margin:0;font-size:17px;font-weight:650;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .home11-phone.accounts-flow-phone .accounts-hero-heading .accounts-tag{flex:none;white-space:nowrap}
+.home11-phone.accounts-flow-phone .accounts-rename-button{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:7px;border:0;border-radius:9px;background:transparent;color:var(--native-content-secondary);cursor:pointer}
+.home11-phone.accounts-flow-phone .accounts-rename-button svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.home11-phone.accounts-flow-phone .accounts-rename-button:focus-visible{outline:2px solid var(--native-primary);outline-offset:2px}
 .home11-phone.accounts-flow-phone .accounts-pair{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:47px;padding:12px 13px;border-bottom:1px solid var(--native-separator);font-size:11.5px}
 .home11-phone.accounts-flow-phone .accounts-pair:last-child{border-bottom:0}
 .home11-phone.accounts-flow-phone .accounts-pair-label{color:var(--native-content-secondary);flex:none;font-size:11px}
