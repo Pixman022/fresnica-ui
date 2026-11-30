@@ -1,0 +1,1954 @@
+[
+    {
+        "audit_id": "AS01",
+        "title": "首次使用方式选择",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=add-account&context=first",
+        "entry": "本地无账户且初始网络选择已确认",
+        "entry_action": "首次使用选择四种方式；首次完整链从 RT01 先确认网络。",
+        "states": ["first-four-choices", "no-cancel", "no-hd"],
+        "state_routes": [],
+        "primary_action": "首次使用选择四种方式；首次完整链从 RT01 先确认网络。",
+        "back_target": "none",
+        "completion_target": "chosen form",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS01 first method screen: four direct choices, no HD/cancel",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.create.subtitle",
+            "accounts.add.importMnemonic.subtitle",
+            "accounts.add.importSecret.subtitle",
+            "accounts.add.watchOnly.subtitle",
+            "onboarding.chooseMethod"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": ["src/features/onboarding/OnboardingScreen.tsx", "src/app/navigation/AppNavigator.tsx"],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS02",
+        "title": "首次创建钱包表单",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-create&context=first",
+        "entry": "AS01 选择 Create new wallet",
+        "entry_action": "输入可空名称与新口令/确认；提交后保存待备份的样例账户。",
+        "states": ["empty", "optional-name", "weak-passphrase", "short-risk", "confirmation", "busy", "error"],
+        "state_routes": [
+            {
+                "label": "wrong-passphrase",
+                "route": "mobile-settings-detail.html?view=account-create&context=first&scenario=wrong-passphrase"
+            },
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=account-create&context=first&scenario=save-error"
+            }
+        ],
+        "primary_action": "输入可空名称与新口令/确认；提交后保存待备份的样例账户。",
+        "back_target": "AS01",
+        "completion_target": "AS06",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "security.policy.keys",
+            "passphrase.policy.recommendation",
+            "passphrase.policy.numeric-only",
+            "passphrase.policy.predictable",
+            "passphrase.policy.shortRisk",
+            "passphrase.policy.acceptRisk",
+            "onboarding.createDescription",
+            "onboarding.passphraseCount",
+            "onboarding.confirmationMatches"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/onboarding/OnboardingScreen.tsx",
+            "src/features/onboarding/runOnboardingProvisioning.ts",
+            "src/capabilities/account/provisionAccount.ts",
+            "src/features/security/NewPassphraseGuidance/NewPassphraseGuidance.tsx",
+            "src/capabilities/application-security/newPassphrasePolicy.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS03",
+        "title": "首次导入助记词表单",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-import-phrase&context=first",
+        "entry": "AS01 选择 Import recovery phrase",
+        "entry_action": "首次助记词导入不显示高级选项；样例提交直接回 Home。",
+        "states": ["empty", "invalid-material", "new-passphrase", "busy", "complete"],
+        "state_routes": [
+            {
+                "label": "invalid-material",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=first&scenario=invalid-material"
+            },
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=first&scenario=save-error"
+            }
+        ],
+        "primary_action": "首次助记词导入不显示高级选项；样例提交直接回 Home。",
+        "back_target": "AS01",
+        "completion_target": "Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS03 first import omits advanced fields and completes without new backup",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "security.policy.keys",
+            "passphrase.policy.recommendation",
+            "passphrase.policy.numeric-only",
+            "passphrase.policy.predictable",
+            "passphrase.policy.shortRisk",
+            "passphrase.policy.acceptRisk",
+            "onboarding.importMnemonicDescription"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/onboarding/OnboardingScreen.tsx",
+            "src/features/onboarding/runOnboardingProvisioning.ts",
+            "src/capabilities/account/provisionAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS04",
+        "title": "首次导入 Stellar 私钥表单",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-import-secret&context=first",
+        "entry": "AS01 选择 Import Stellar secret",
+        "entry_action": "使用受控私钥标记演示导入；不保存输入。",
+        "states": ["empty", "invalid-material", "new-passphrase", "busy", "complete"],
+        "state_routes": [
+            {
+                "label": "invalid-material",
+                "route": "mobile-settings-detail.html?view=account-import-secret&context=first&scenario=invalid-material"
+            },
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=account-import-secret&context=first&scenario=save-error"
+            }
+        ],
+        "primary_action": "使用受控私钥标记演示导入；不保存输入。",
+        "back_target": "AS01",
+        "completion_target": "Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS04 and AS05 first private/public imports return directly to Home",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.importSecret.subtitle",
+            "security.policy.keys",
+            "passphrase.policy.recommendation",
+            "passphrase.policy.numeric-only",
+            "passphrase.policy.predictable",
+            "passphrase.policy.shortRisk",
+            "passphrase.policy.acceptRisk"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/onboarding/OnboardingScreen.tsx",
+            "src/features/onboarding/runOnboardingProvisioning.ts",
+            "src/capabilities/account/provisionAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS05",
+        "title": "首次添加只读账户",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-watch-only&context=first",
+        "entry": "AS01 选择 Watch-only account",
+        "entry_action": "公开 G/C 地址校验；不出现应用口令。",
+        "states": ["empty", "invalid-address", "busy", "complete"],
+        "state_routes": [
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=account-watch-only&context=first&scenario=save-error"
+            }
+        ],
+        "primary_action": "公开 G/C 地址校验；不出现应用口令。",
+        "back_target": "AS01",
+        "completion_target": "Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS04 and AS05 first private/public imports return directly to Home",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["accounts.add.watchOnly.subtitle"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/onboarding/OnboardingScreen.tsx",
+            "src/features/onboarding/runOnboardingProvisioning.ts",
+            "src/capabilities/account/provisionAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS06",
+        "title": "首次创建后的助记词备份",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-backup&context=first",
+        "entry": "AS02 成功生成账户且助记词仍在本次前台流程内",
+        "entry_action": "查看固定 12 项无效 BIP39 标签；进入 3 词验证。",
+        "states": ["12-fixed-fixture-words", "no-back", "no-regenerate", "no-checkbox", "interruption"],
+        "state_routes": [],
+        "primary_action": "查看固定 12 项无效 BIP39 标签；进入 3 词验证。",
+        "back_target": "none",
+        "completion_target": "AS07 / AS08",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS06/08 interruption removes words and requires fresh passphrase",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["backup.verify.presentationHint", "backup.verify.start", "backup.verify.wordAccessibilityLabel"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/onboarding/OnboardingScreen.tsx",
+            "src/features/onboarding/MnemonicBackupVerification.tsx",
+            "src/features/onboarding/onboardingBootstrap.ts",
+            "src/features/onboarding/useSensitiveFlowLifetime.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS07",
+        "title": "助记词指定词位验证",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-backup-verify&context=first",
+        "entry": "首次备份、添加账户备份或中断恢复页点击验证备份",
+        "entry_action": "手动输入指定词位；Show phrase 清空答案；成功清除输入并回来源。",
+        "states": [
+            "three-random-distinct-sorted-positions",
+            "empty-disabled",
+            "mismatch-retained",
+            "show-phrase-clears",
+            "busy",
+            "complete"
+        ],
+        "state_routes": [],
+        "primary_action": "手动输入指定词位；Show phrase 清空答案；成功清除输入并回来源。",
+        "back_target": "Show phrase → AS06/AS17",
+        "completion_target": "Home / Accounts",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS07 Show phrase clears verification answers; network changes retire sensitive drafts",
+                "AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "backup.verify.presentationHint",
+            "backup.verify.start",
+            "backup.verify.title",
+            "backup.verify.body",
+            "backup.verify.wordLabel",
+            "backup.verify.wordAccessibilityLabel",
+            "backup.verify.wordPlaceholder",
+            "backup.verify.mismatch",
+            "backup.verify.showPhrase",
+            "backup.verify.submit"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/onboarding/MnemonicBackupVerification.tsx",
+            "src/features/onboarding/mnemonicBackupVerificationState.ts",
+            "src/features/onboarding/onboardingBootstrap.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS08",
+        "title": "中断后的待备份恢复",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-backup-pending",
+        "entry": "存在一个 pending 的助记词 signer，或备份过程中敏感材料已清除",
+        "entry_action": "已经保存为 pending 的账户重新输入口令后继续同一短语；无返回/取消。",
+        "states": [
+            "fresh-passphrase",
+            "wrong-passphrase",
+            "resume-error",
+            "system-auth-repair",
+            "same-phrase",
+            "verification"
+        ],
+        "state_routes": [
+            {
+                "label": "wrong-passphrase",
+                "route": "mobile-settings-detail.html?view=account-backup-pending&scenario=wrong-passphrase"
+            },
+            {
+                "label": "resume-error",
+                "route": "mobile-settings-detail.html?view=account-backup-pending&scenario=resume-error"
+            },
+            {
+                "label": "system-auth-repair",
+                "route": "mobile-settings-detail.html?view=account-backup-pending&scenario=system-auth-repair"
+            }
+        ],
+        "primary_action": "已经保存为 pending 的账户重新输入口令后继续同一短语；无返回/取消。",
+        "back_target": "none",
+        "completion_target": "AS07",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS06/08 interruption removes words and requires fresh passphrase"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "backup.verify.presentationHint",
+            "backup.verify.start",
+            "backup.verify.title",
+            "backup.verify.body",
+            "backup.verify.wordLabel",
+            "backup.verify.wordAccessibilityLabel",
+            "backup.verify.wordPlaceholder",
+            "backup.verify.mismatch",
+            "backup.verify.showPhrase",
+            "backup.verify.submit",
+            "accounts.add.systemAuthRepair",
+            "onboarding.backupStoreOffline",
+            "onboarding.resumeBackup"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/onboarding/PendingMnemonicBackupScreen.tsx",
+            "src/features/onboarding/onboardingBootstrap.ts",
+            "src/app/navigation/AppNavigator.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS09",
+        "title": "应用锁定与解锁",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=lock",
+        "entry": "已有安全会话被锁定且应用处于前台",
+        "entry_action": "输入口令或选择可用生物识别的样例解锁；恢复原路由。",
+        "states": [
+            "passphrase",
+            "biometric-available",
+            "biometric-unavailable",
+            "busy",
+            "wrong-passphrase",
+            "unlock-error",
+            "biometric-error",
+            "complete"
+        ],
+        "state_routes": [
+            {
+                "label": "wrong-passphrase",
+                "route": "mobile-settings-detail.html?view=lock&scenario=wrong-passphrase"
+            },
+            {
+                "label": "biometric-unavailable",
+                "route": "mobile-settings-detail.html?view=lock&scenario=biometric-unavailable"
+            },
+            {
+                "label": "biometric-error",
+                "route": "mobile-settings-detail.html?view=lock&scenario=biometric-error"
+            }
+        ],
+        "primary_action": "输入口令或选择可用生物识别的样例解锁；恢复原路由。",
+        "back_target": "none",
+        "completion_target": "stored returnTo",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS09 unlock and failure state are actionable",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "session.locked",
+            "session.explanation",
+            "session.passphrase",
+            "session.failed",
+            "session.unlock",
+            "session.unlocking",
+            "session.lockNow",
+            "session.biometricUnlock",
+            "session.biometricReason",
+            "session.usePassphrase"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-security-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/security/SessionUnlockScreen/SessionUnlockScreen.tsx",
+            "src/app/SessionGate.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS10",
+        "title": "账户切换弹层",
+        "owner": "A",
+        "surface": "mobile-demo-1-1.html",
+        "route": "mobile-demo-1-1.html",
+        "entry": "首页、Activity 或 dApp 浏览器调用 AccountPickerSheet",
+        "entry_action": "点击 Home 账户名称打开共享选择器；选择写入当前账户。",
+        "states": [
+            "current-network-visible-accounts",
+            "count",
+            "current",
+            "contract-classic-watch-only",
+            "empty-name-address",
+            "busy",
+            "select-error"
+        ],
+        "state_routes": [
+            {
+                "label": "select-error",
+                "route": "mobile-demo-1-1.html?scenario=select-error"
+            }
+        ],
+        "primary_action": "点击 Home 账户名称打开共享选择器；选择写入当前账户。",
+        "back_target": "close → caller",
+        "completion_target": "caller refresh",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS10 picker returns current-network selection and Memo-free account",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "settings.accountCount.one",
+            "settings.accountCount.other",
+            "accounts.select.title",
+            "accounts.select.description",
+            "accounts.select.current",
+            "accounts.select.kind.classic",
+            "accounts.select.kind.contract",
+            "accounts.select.error",
+            "accounts.add.title",
+            "accounts.add.watchOnly.title",
+            "common.close"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": ["src/features/accounts/AccountPickerSheet.tsx", "src/app/navigation/MainTabsNavigator.tsx"],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS11",
+        "title": "账户列表与排序",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=accounts",
+        "entry": "Settings → Accounts",
+        "entry_action": "列表内上移/下移持久化；显示完整地址与 identity/network。",
+        "states": ["visible-hidden", "inline-order", "sort-error", "copy-error", "empty-name-fallback"],
+        "state_routes": [
+            {
+                "label": "sort-error",
+                "route": "mobile-settings-detail.html?view=accounts&scenario=sort-error"
+            },
+            {
+                "label": "copy-error",
+                "route": "mobile-settings-detail.html?view=accounts&scenario=copy-error"
+            }
+        ],
+        "primary_action": "列表内上移/下移持久化；显示完整地址与 identity/network。",
+        "back_target": "Settings",
+        "completion_target": "AS12 / AS15",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS11/13 sort persists and rename accepts an empty label",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "settings.accounts",
+            "accounts.sort.moveUp",
+            "accounts.sort.moveDown",
+            "accounts.sort.error",
+            "common.back",
+            "accounts.copy.success",
+            "accounts.copy.error",
+            "accounts.copy.action"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AccountsScreen.tsx",
+            "src/features/accounts/CopyAddressButton.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS12",
+        "title": "账户详情与本地管理",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-details&account=demo-1",
+        "entry": "账户列表点击一个账户",
+        "entry_action": "重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。",
+        "states": [
+            "identity-network-visibility",
+            "wallet-actions",
+            "hidden-no-wallet-actions",
+            "last-visible-disabled",
+            "visibility-error",
+            "copy-error"
+        ],
+        "state_routes": [
+            {
+                "label": "visibility-error",
+                "route": "mobile-settings-detail.html?view=account-details&account=demo-1&scenario=visibility-error"
+            },
+            {
+                "label": "copy-error",
+                "route": "mobile-settings-detail.html?view=account-details&account=demo-1&scenario=copy-error"
+            }
+        ],
+        "primary_action": "重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。",
+        "back_target": "AS11",
+        "completion_target": "Send / Manage assets / AS24",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS12/14 last visible cannot hide, last local record can delete",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.rename.open",
+            "accounts.rename.title",
+            "accounts.rename.description",
+            "accounts.rename.field",
+            "accounts.rename.placeholder",
+            "accounts.rename.cancel",
+            "accounts.rename.save",
+            "accounts.rename.saving",
+            "accounts.rename.error",
+            "accounts.localActions",
+            "accounts.visibility.hide",
+            "accounts.visibility.restore",
+            "accounts.visibility.saving",
+            "accounts.visibility.lastVisible",
+            "accounts.visibility.error",
+            "accounts.delete.open",
+            "common.back",
+            "accounts.copy.success",
+            "accounts.copy.error",
+            "recovery.title",
+            "accounts.copy.action"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AccountDetailsScreen.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx",
+            "src/features/accounts/CopyAddressButton.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS13",
+        "title": "账户重命名",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-details&account=demo-1",
+        "entry": "AS12 点击重命名",
+        "entry_action": "点击 Rename 打开弹层；空名称可保存。",
+        "states": ["rename-dialog", "empty-allowed", "saving", "rename-error-retains-draft", "cancel"],
+        "state_routes": [
+            {
+                "label": "rename-error",
+                "route": "mobile-settings-detail.html?view=account-details&account=demo-1&scenario=rename-error"
+            }
+        ],
+        "primary_action": "点击 Rename 打开弹层；空名称可保存。",
+        "back_target": "cancel → AS12",
+        "completion_target": "AS12",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS13/14 rename and pending-transaction errors preserve existing local records",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS11/13 sort persists and rename accepts an empty label"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.rename.open",
+            "accounts.rename.title",
+            "accounts.rename.description",
+            "accounts.rename.field",
+            "accounts.rename.placeholder",
+            "accounts.rename.cancel",
+            "accounts.rename.save",
+            "accounts.rename.saving",
+            "accounts.rename.error"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AccountDetailsScreen.tsx",
+            "src/capabilities/account/renameAccount.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS14",
+        "title": "删除本地账户确认",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-details&account=demo-1",
+        "entry": "AS12 点击删除本地账户",
+        "entry_action": "点击 Remove；仅本地删除。最后本地账户允许删除；有其他全隐藏账户时阻止。",
+        "states": [
+            "delete-dialog",
+            "deleting",
+            "pending-transaction",
+            "visible-required",
+            "delete-error",
+            "last-account-first-use"
+        ],
+        "state_routes": [
+            {
+                "label": "pending-transaction",
+                "route": "mobile-settings-detail.html?view=account-details&account=demo-1&scenario=pending-transaction"
+            },
+            {
+                "label": "delete-error",
+                "route": "mobile-settings-detail.html?view=account-details&account=demo-1&scenario=delete-error"
+            }
+        ],
+        "primary_action": "点击 Remove；仅本地删除。最后本地账户允许删除；有其他全隐藏账户时阻止。",
+        "back_target": "cancel → AS12",
+        "completion_target": "Settings / first-use",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS12/14 last visible cannot hide, last local record can delete",
+                "AS13/14 rename and pending-transaction errors preserve existing local records"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.delete.open",
+            "accounts.delete.title",
+            "accounts.delete.description",
+            "accounts.delete.cancel",
+            "accounts.delete.confirm",
+            "accounts.delete.deleting",
+            "accounts.delete.error",
+            "accounts.delete.pendingError",
+            "accounts.delete.visibleRequired"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AccountDetailsScreen.tsx",
+            "src/capabilities/account/deleteLocalAccount.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS15",
+        "title": "已有钱包的添加方式",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=add-account&context=add",
+        "entry": "Home 账户切换 → 添加账户 或 Settings → Accounts → Add account",
+        "entry_action": "已有钱包五个直接入口；无合格助记词来源时 HD 禁用。",
+        "states": ["five-methods", "hd-source-available", "no-source"],
+        "state_routes": [
+            {
+                "label": "no-source",
+                "route": "mobile-settings-detail.html?view=add-account&context=add&scenario=no-source"
+            }
+        ],
+        "primary_action": "已有钱包五个直接入口；无合格助记词来源时 HD 禁用。",
+        "back_target": "Accounts / Home",
+        "completion_target": "selected form",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS15/16/18/20: five methods, existing protection and HD derivation",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.title",
+            "accounts.add.intro",
+            "accounts.add.create.title",
+            "accounts.add.create.subtitle",
+            "accounts.add.importMnemonic.title",
+            "accounts.add.importMnemonic.subtitle",
+            "accounts.add.importSecret.title",
+            "accounts.add.importSecret.subtitle",
+            "accounts.add.deriveHd.title",
+            "accounts.add.deriveHd.subtitle",
+            "accounts.add.deriveHd.unavailableSubtitle",
+            "accounts.add.watchOnly.title",
+            "accounts.add.watchOnly.subtitle",
+            "common.back"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AddAccountScreen.tsx",
+            "src/features/accounts/deriveExistingWalletAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS16",
+        "title": "已有钱包创建附加账户",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-create&context=add",
+        "entry": "AS15 选择创建新钱包",
+        "entry_action": "已有保护使用当前口令；没有保护时设置新口令和确认。",
+        "states": [
+            "optional-name",
+            "existing-current-passphrase",
+            "new-passphrase-if-no-protected-signer",
+            "busy",
+            "error"
+        ],
+        "state_routes": [
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=account-create&context=add&scenario=save-error"
+            }
+        ],
+        "primary_action": "已有保护使用当前口令；没有保护时设置新口令和确认。",
+        "back_target": "AS15",
+        "completion_target": "AS17",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS15/16/18/20: five methods, existing protection and HD derivation"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.create.title",
+            "accounts.add.create.subtitle",
+            "accounts.add.label",
+            "accounts.add.labelPlaceholder",
+            "accounts.add.create.existingPassphraseIntro",
+            "accounts.add.create.newPassphraseIntro",
+            "accounts.add.currentPassphrase",
+            "accounts.add.currentPassphrasePlaceholder",
+            "accounts.add.newPassphrase",
+            "accounts.add.newPassphrasePlaceholder",
+            "accounts.add.confirmPassphrase",
+            "accounts.add.confirmPassphrasePlaceholder",
+            "accounts.add.create.action",
+            "accounts.add.error",
+            "passphrase.policy.recommendation",
+            "passphrase.policy.numeric-only",
+            "passphrase.policy.predictable",
+            "passphrase.policy.shortRisk",
+            "passphrase.policy.acceptRisk"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AddAccountScreen.tsx",
+            "src/features/accounts/createExistingWalletAccount.ts",
+            "src/capabilities/application-security/authorizeAccountProtection.ts",
+            "src/features/security/NewPassphraseGuidance/NewPassphraseGuidance.tsx",
+            "src/capabilities/application-security/newPassphrasePolicy.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS17",
+        "title": "附加账户的助记词备份",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-backup&context=add",
+        "entry": "AS16 成功且本次材料可见",
+        "entry_action": "附加账户创建后固定短语备份；默认选择失败回 pending。",
+        "states": ["12-words", "three-word-verifier", "backup-default-error", "pending-resume"],
+        "state_routes": [
+            {
+                "label": "backup-default-error",
+                "route": "mobile-settings-detail.html?view=account-backup&context=add&scenario=backup-default-error"
+            }
+        ],
+        "primary_action": "附加账户创建后固定短语备份；默认选择失败回 pending。",
+        "back_target": "none",
+        "completion_target": "Accounts / Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS17 additional backup returns to Accounts; selection failure stays protected and pending",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.backup.title",
+            "accounts.add.backup.body",
+            "backup.verify.presentationHint",
+            "backup.verify.start",
+            "backup.verify.title",
+            "backup.verify.body",
+            "backup.verify.wordLabel",
+            "backup.verify.wordAccessibilityLabel",
+            "backup.verify.wordPlaceholder",
+            "backup.verify.mismatch",
+            "backup.verify.showPhrase",
+            "backup.verify.submit",
+            "accounts.add.systemAuthRepair",
+            "accounts.add.defaultError"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AddAccountScreen.tsx",
+            "src/features/onboarding/MnemonicBackupVerification.tsx",
+            "src/features/onboarding/onboardingBootstrap.ts",
+            "src/app/navigation/HomeStackNavigator.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx",
+            "src/app/navigation/MainTabsNavigator.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS18",
+        "title": "已有钱包导入助记词",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-import-phrase&context=add",
+        "entry": "AS15 选择导入助记词",
+        "entry_action": "校验索引与材料输入；导入样例直接回来源，不再备份。",
+        "states": [
+            "current-or-new-passphrase",
+            "advanced-passphrase-index-language",
+            "invalid-index",
+            "invalid-material",
+            "account-exists",
+            "account-hidden",
+            "protected-missing",
+            "default-error"
+        ],
+        "state_routes": [
+            {
+                "label": "wrong-passphrase",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=add&scenario=wrong-passphrase"
+            },
+            {
+                "label": "invalid-material",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=add&scenario=invalid-material"
+            },
+            {
+                "label": "account-exists",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=add&scenario=account-exists"
+            },
+            {
+                "label": "account-hidden",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=add&scenario=account-hidden"
+            },
+            {
+                "label": "protected-missing",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=add&scenario=protected-missing"
+            },
+            {
+                "label": "default-error",
+                "route": "mobile-settings-detail.html?view=account-import-phrase&context=add&scenario=default-error"
+            }
+        ],
+        "primary_action": "校验索引与材料输入；导入样例直接回来源，不再备份。",
+        "back_target": "AS15",
+        "completion_target": "Accounts / Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS15/16/18/20: five methods, existing protection and HD derivation"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.importMnemonic.title",
+            "accounts.add.importMnemonic.subtitle",
+            "accounts.add.importMnemonic.intro",
+            "accounts.add.importMnemonic.action",
+            "accounts.add.import.secret",
+            "accounts.add.import.secretPlaceholder",
+            "accounts.add.import.mnemonic",
+            "accounts.add.import.mnemonicPlaceholder",
+            "accounts.add.import.mnemonicPassphrase",
+            "accounts.add.import.mnemonicPassphrasePlaceholder",
+            "accounts.add.import.mnemonicIndex",
+            "accounts.add.import.mnemonicLanguage",
+            "accounts.add.import.mnemonicLanguagePlaceholder",
+            "accounts.add.import.error",
+            "accounts.add.import.invalidPassphrase",
+            "accounts.add.import.passphraseTooShort",
+            "accounts.add.import.passphraseMismatch",
+            "accounts.add.import.protectedSignerMissing",
+            "accounts.add.import.accountExists",
+            "accounts.add.import.accountHidden",
+            "accounts.add.import.invalidIndex",
+            "accounts.add.import.invalidMaterial",
+            "accounts.add.label",
+            "accounts.add.labelPlaceholder",
+            "accounts.add.currentPassphrase",
+            "accounts.add.currentPassphrasePlaceholder",
+            "accounts.add.newPassphrase",
+            "accounts.add.newPassphrasePlaceholder",
+            "accounts.add.confirmPassphrase",
+            "accounts.add.confirmPassphrasePlaceholder",
+            "passphrase.policy.recommendation",
+            "passphrase.policy.numeric-only",
+            "passphrase.policy.predictable",
+            "passphrase.policy.shortRisk",
+            "passphrase.policy.acceptRisk"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AddAccountScreen.tsx",
+            "src/features/accounts/importExistingWalletAccount.ts",
+            "src/capabilities/account/provisionAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS19",
+        "title": "已有钱包导入 Stellar 私钥",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-import-secret&context=add",
+        "entry": "AS15 选择导入 Stellar 私钥",
+        "entry_action": "Stellar secret 样例导入；不存储真实私钥。",
+        "states": [
+            "current-or-new-passphrase",
+            "invalid-material",
+            "wrong-passphrase",
+            "account-exists",
+            "account-hidden",
+            "default-error"
+        ],
+        "state_routes": [
+            {
+                "label": "wrong-passphrase",
+                "route": "mobile-settings-detail.html?view=account-import-secret&context=add&scenario=wrong-passphrase"
+            },
+            {
+                "label": "invalid-material",
+                "route": "mobile-settings-detail.html?view=account-import-secret&context=add&scenario=invalid-material"
+            },
+            {
+                "label": "account-exists",
+                "route": "mobile-settings-detail.html?view=account-import-secret&context=add&scenario=account-exists"
+            },
+            {
+                "label": "default-error",
+                "route": "mobile-settings-detail.html?view=account-import-secret&context=add&scenario=default-error"
+            }
+        ],
+        "primary_action": "Stellar secret 样例导入；不存储真实私钥。",
+        "back_target": "AS15",
+        "completion_target": "Accounts / Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.importSecret.title",
+            "accounts.add.importSecret.subtitle",
+            "accounts.add.importSecret.intro",
+            "accounts.add.importSecret.action",
+            "accounts.add.import.secret",
+            "accounts.add.import.secretPlaceholder",
+            "accounts.add.import.error",
+            "accounts.add.import.invalidPassphrase",
+            "accounts.add.import.accountExists",
+            "accounts.add.import.accountHidden",
+            "accounts.add.import.invalidMaterial",
+            "accounts.add.label",
+            "accounts.add.labelPlaceholder",
+            "accounts.add.currentPassphrase",
+            "accounts.add.currentPassphrasePlaceholder",
+            "accounts.add.newPassphrase",
+            "accounts.add.newPassphrasePlaceholder",
+            "accounts.add.confirmPassphrase",
+            "accounts.add.confirmPassphrasePlaceholder",
+            "passphrase.policy.recommendation",
+            "passphrase.policy.numeric-only",
+            "passphrase.policy.predictable",
+            "passphrase.policy.shortRisk",
+            "passphrase.policy.acceptRisk"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AddAccountScreen.tsx",
+            "src/features/accounts/importExistingWalletAccount.ts",
+            "src/capabilities/account/provisionAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS20",
+        "title": "从已有助记词派生账户",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-hd&context=add",
+        "entry": "AS15 的 HD 派生入口可用",
+        "entry_action": "选已有助记词来源和索引，验证当前口令，更新样例账户。",
+        "states": [
+            "source-selector",
+            "index-0-to-2147483647",
+            "path-preview",
+            "no-source",
+            "source-unavailable",
+            "account-exists",
+            "account-hidden"
+        ],
+        "state_routes": [
+            {
+                "label": "no-source",
+                "route": "mobile-settings-detail.html?view=account-hd&context=add&scenario=no-source"
+            },
+            {
+                "label": "source-unavailable",
+                "route": "mobile-settings-detail.html?view=account-hd&context=add&scenario=source-unavailable"
+            },
+            {
+                "label": "account-exists",
+                "route": "mobile-settings-detail.html?view=account-hd&context=add&scenario=account-exists"
+            },
+            {
+                "label": "account-hidden",
+                "route": "mobile-settings-detail.html?view=account-hd&context=add&scenario=account-hidden"
+            }
+        ],
+        "primary_action": "选已有助记词来源和索引，验证当前口令，更新样例账户。",
+        "back_target": "AS15",
+        "completion_target": "Accounts / Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS15/16/18/20: five methods, existing protection and HD derivation"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.deriveHd.title",
+            "accounts.add.deriveHd.subtitle",
+            "accounts.add.deriveHd.unavailableSubtitle",
+            "accounts.add.deriveHd.intro",
+            "accounts.add.deriveHd.source",
+            "accounts.add.deriveHd.index",
+            "accounts.add.deriveHd.path",
+            "accounts.add.deriveHd.invalidPath",
+            "accounts.add.deriveHd.action",
+            "accounts.add.deriveHd.error",
+            "accounts.add.deriveHd.invalidPassphrase",
+            "accounts.add.deriveHd.sourceUnavailable",
+            "accounts.add.deriveHd.accountExists",
+            "accounts.add.deriveHd.accountHidden",
+            "accounts.add.deriveHd.invalidIndex",
+            "accounts.add.label",
+            "accounts.add.labelPlaceholder",
+            "accounts.add.currentPassphrase",
+            "accounts.add.currentPassphrasePlaceholder",
+            "accounts.add.defaultError",
+            "accounts.add.deriveHd.chooseSource"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AddAccountScreen.tsx",
+            "src/features/accounts/deriveExistingWalletAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS21",
+        "title": "已有钱包添加只读账户",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=account-watch-only&context=add",
+        "entry": "AS15 选择只读账户",
+        "entry_action": "添加只读账户不要求口令，成功不主动切换当前账户。",
+        "states": ["public-address", "invalid-address", "busy", "save-error", "complete-no-default-change"],
+        "state_routes": [
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=account-watch-only&context=add&scenario=save-error"
+            }
+        ],
+        "primary_action": "添加只读账户不要求口令，成功不主动切换当前账户。",
+        "back_target": "AS15",
+        "completion_target": "Accounts / Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "accounts.add.watchOnly.title",
+            "accounts.add.watchOnly.subtitle",
+            "accounts.add.label",
+            "accounts.add.labelPlaceholder",
+            "accounts.add.watchOnly.address",
+            "accounts.add.watchOnly.addressPlaceholder",
+            "accounts.add.watchOnly.action",
+            "accounts.add.error"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/accounts/AddAccountScreen.tsx",
+            "src/features/onboarding/runOnboardingProvisioning.ts",
+            "src/capabilities/account/provisionAccount.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS22",
+        "title": "安全设置",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=security",
+        "entry": "Settings → Security",
+        "entry_action": "安全偏好为本地样例；生物识别仅 app 解锁，敏感操作仍需口令。",
+        "states": [
+            "biometric-default-on",
+            "autolock-0-30-60-300",
+            "capture-android-only",
+            "developer-gate",
+            "changed-save",
+            "fresh-passphrase",
+            "save-error",
+            "security-unavailable"
+        ],
+        "state_routes": [
+            {
+                "label": "security-unavailable",
+                "route": "mobile-settings-detail.html?view=security&scenario=security-unavailable"
+            },
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=security&scenario=save-error"
+            },
+            {
+                "label": "developer",
+                "route": "mobile-settings-detail.html?view=security&scenario=developer"
+            },
+            {
+                "label": "iOS 无截屏设置",
+                "route": "mobile-settings-detail.html?view=security&platform=ios"
+            }
+        ],
+        "primary_action": "安全偏好为本地样例；生物识别仅 app 解锁，敏感操作仍需口令。",
+        "back_target": "Settings",
+        "completion_target": "same screen / AS24 / AS25",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS22/23 security defaults, Android developer warning, save gate and persistence",
+                "AS22/24 platform restrictions, protected-save error and multiple-signer clearing",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "common.cancel",
+            "security.policy.title",
+            "security.policy.keys",
+            "recovery.title",
+            "recovery.current",
+            "recovery.fresh",
+            "recovery.change",
+            "recovery.changeNote",
+            "recovery.changeError",
+            "security.settings.biometric",
+            "security.settings.timeout",
+            "security.settings.timeout0",
+            "security.settings.timeout30000",
+            "security.settings.timeout60000",
+            "security.settings.timeout300000",
+            "security.settings.capture",
+            "security.settings.captureNote",
+            "security.settings.captureWarning",
+            "security.settings.allowCapture",
+            "security.settings.save",
+            "security.settings.error",
+            "security.settings.biometricNote"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-security-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/security/SecuritySettingsScreen.tsx",
+            "src/capabilities/application-security/securitySettings.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS23",
+        "title": "允许截屏风险确认",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=security&scenario=developer",
+        "entry": "Android 且 Developer Mode 中尝试关闭截屏保护",
+        "entry_action": "点击截屏保护开关；确认只改草稿，仍需 Save。",
+        "states": ["capture-warning", "cancel", "allow-draft", "save-required"],
+        "state_routes": [
+            {
+                "label": "developer",
+                "route": "mobile-settings-detail.html?view=security&scenario=developer"
+            }
+        ],
+        "primary_action": "点击截屏保护开关；确认只改草稿，仍需 Save。",
+        "back_target": "same screen",
+        "completion_target": "AS22",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS22/23 security defaults, Android developer warning, save gate and persistence"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["common.cancel", "security.settings.captureWarning", "security.settings.allowCapture"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-security-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/security/SecuritySettingsScreen.tsx",
+            "src/capabilities/application-security/securitySettings.ts"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "AS24",
+        "title": "恢复材料查看与复制",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=recovery&account=demo-1",
+        "entry": "Security 的账户入口或 Account details 的 Recovery material",
+        "entry_action": "来源共用 renderer；切换签名器、失焦/背景/离开或到期清除材料。",
+        "states": [
+            "fresh-passphrase",
+            "multiple-signers",
+            "visible",
+            "copied",
+            "hide",
+            "60-second-expiry",
+            "30-second-owned-clipboard-clear",
+            "recovery-unavailable",
+            "recovery-error",
+            "copy-error"
+        ],
+        "state_routes": [
+            {
+                "label": "multiple-signers",
+                "route": "mobile-settings-detail.html?view=recovery&account=demo-1&scenario=multiple-signers"
+            },
+            {
+                "label": "recovery-unavailable",
+                "route": "mobile-settings-detail.html?view=recovery&account=demo-1&scenario=recovery-unavailable"
+            },
+            {
+                "label": "recovery-error",
+                "route": "mobile-settings-detail.html?view=recovery&account=demo-1&scenario=recovery-error"
+            },
+            {
+                "label": "copy-error",
+                "route": "mobile-settings-detail.html?view=recovery&account=demo-1&scenario=copy-error"
+            }
+        ],
+        "primary_action": "来源共用 renderer；切换签名器、失焦/背景/离开或到期清除材料。",
+        "back_target": "Security / Account details",
+        "completion_target": "same screen",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS24 recovery reveal, copy and 60-second hiding",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                "AS22/24 platform restrictions, protected-save error and multiple-signer clearing"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "common.back",
+            "recovery.title",
+            "recovery.warning",
+            "recovery.unavailable",
+            "recovery.current",
+            "recovery.fresh",
+            "recovery.reveal",
+            "recovery.copy",
+            "recovery.copied",
+            "recovery.hide",
+            "recovery.error"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-security-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/security/RecoveryManagement/RecoveryMaterialScreen.tsx",
+            "src/capabilities/application-security/recoveryManagement.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx",
+            "src/platform/system/sensitiveClipboard.ts",
+            "android/app/src/main/java/com/fresnica/wallet/SensitiveClipboardModule.kt",
+            "ios/Fresnica/SessionAuthentication.swift"
+        ],
+        "document_difference": [
+            "受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。",
+            "浏览器剪贴板清除受权限支持限制；只在读取结果仍为本组件样例文本时清除。",
+            "multiple-signers 是局部受控场景，公开签名器地址不代表真实链上权限。"
+        ]
+    },
+    {
+        "audit_id": "AS25",
+        "title": "修改应用口令",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=passphrase",
+        "entry": "Security → Change App Passphrase",
+        "entry_action": "修改样例保护流程；成功到 Settings 锁屏。",
+        "states": [
+            "current-new-confirm",
+            "same-rejected",
+            "weak-short-risk",
+            "pending-backup",
+            "pending-transaction",
+            "protected-missing",
+            "change-error",
+            "complete-locked"
+        ],
+        "state_routes": [
+            {
+                "label": "pending-transaction",
+                "route": "mobile-settings-detail.html?view=passphrase&scenario=pending-transaction"
+            },
+            {
+                "label": "protected-missing",
+                "route": "mobile-settings-detail.html?view=passphrase&scenario=protected-missing"
+            },
+            {
+                "label": "change-error",
+                "route": "mobile-settings-detail.html?view=passphrase&scenario=change-error"
+            }
+        ],
+        "primary_action": "修改样例保护流程；成功到 Settings 锁屏。",
+        "back_target": "Security",
+        "completion_target": "AS09 → Settings",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "AS25 change passphrase clears fields and routes to locked Settings",
+                "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "common.cancel",
+            "recovery.current",
+            "recovery.fresh",
+            "recovery.change",
+            "recovery.new",
+            "recovery.confirm",
+            "recovery.changeNote",
+            "recovery.changeError",
+            "passphrase.policy.recommendation",
+            "passphrase.policy.numeric-only",
+            "passphrase.policy.predictable",
+            "passphrase.policy.shortRisk",
+            "passphrase.policy.acceptRisk"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-security-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/security/RecoveryManagement/ChangePassphraseScreen.tsx",
+            "src/capabilities/application-security/recoveryManagement.ts",
+            "src/features/security/NewPassphraseGuidance/NewPassphraseGuidance.tsx",
+            "src/capabilities/application-security/newPassphrasePolicy.ts",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    },
+    {
+        "audit_id": "RT01",
+        "title": "启动加载与启动错误",
+        "owner": "A",
+        "surface": "mobile-demo-1-1.html",
+        "route": "mobile-demo-1-1.html?scenario=startup-loading",
+        "entry": "冷启动或运行服务重建。",
+        "entry_action": "根分流优先级：锁定、待备份、网络确认、首次/主界面。",
+        "states": ["startup-loading", "startup-error", "locked", "pending-backup", "first-network", "first-use"],
+        "state_routes": [
+            {
+                "label": "启动错误",
+                "route": "mobile-demo-1-1.html?scenario=startup-error"
+            },
+            {
+                "label": "首次完整流程",
+                "route": "mobile-demo-1-1.html?scenario=first-use&start=1"
+            },
+            {
+                "label": "锁定",
+                "route": "mobile-demo-1-1.html?scenario=locked"
+            },
+            {
+                "label": "待备份",
+                "route": "mobile-demo-1-1.html?scenario=pending-backup"
+            }
+        ],
+        "primary_action": "根分流优先级：锁定、待备份、网络确认、首次/主界面。",
+        "back_target": "none",
+        "completion_target": "resolved destination",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": ["RT01 lock/pending/network/first-use precedence and startup error has no retry"],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["app.opening", "app.startErrorTitle", "app.unknownStartError"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-session-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/app/App.tsx",
+            "src/app/SessionGate.tsx",
+            "src/app/navigation/AppNavigator.tsx",
+            "src/app/resolveBootstrap.ts"
+        ],
+        "document_difference": []
+    },
+    {
+        "audit_id": "RT02",
+        "title": "当前网络没有可见账户",
+        "owner": "A",
+        "surface": "mobile-demo-1-1.html",
+        "route": "mobile-demo-1-1.html?scenario=empty-network&start=1",
+        "entry": "当前网络可选择账户列表为空。",
+        "entry_action": "独立账户样例分区；正常主分区保留。Classic 随当前网络投影，空场景只保留其他网络 Contract。",
+        "states": ["settings-first", "home-empty", "activity-empty", "dapps-browse", "restore-available-account"],
+        "state_routes": [
+            {
+                "label": "Home 空网络",
+                "route": "mobile-demo-1-1.html?scenario=empty-network&start=1&tab=home"
+            },
+            {
+                "label": "Activity 空网络",
+                "route": "mobile-activity.html?scenario=empty-network&start=1&tab=activity"
+            },
+            {
+                "label": "dApps 可浏览",
+                "route": "mobile-dapps.html?scenario=empty-network"
+            }
+        ],
+        "primary_action": "独立账户样例分区；正常主分区保留。Classic 随当前网络投影，空场景只保留其他网络 Contract。",
+        "back_target": "main tabs",
+        "completion_target": "Settings / Accounts / restored Home",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": ["RT02 empty-network sample preserves existing accounts and selects Settings first"],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["nav.emptyNetworkTitle", "nav.emptyNetworkMessage", "settings.accounts"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-session-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/app/navigation/MainTabsNavigator.tsx",
+            "src/app/navigation/accountSelection.ts",
+            "src/app/navigation/MainTabBar.tsx"
+        ],
+        "document_difference": [
+            "修正规划文档概述：Classic 账户在各网络投影；只有 Contract 保留网络范围。空网络场景是独立样例账户分区，正常分区不变。"
+        ]
+    },
+    {
+        "audit_id": "W46",
+        "title": "通讯录列表",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=contacts",
+        "entry": "Settings Address book",
+        "entry_action": "联系人本地共享；点击行直接编辑。",
+        "states": [
+            "letter-groups",
+            "search-name-address-memo-type",
+            "contacts-empty",
+            "no-match",
+            "storage-error",
+            "retry"
+        ],
+        "state_routes": [
+            {
+                "label": "contacts-empty",
+                "route": "mobile-settings-detail.html?view=contacts&scenario=contacts-empty"
+            },
+            {
+                "label": "storage-error",
+                "route": "mobile-settings-detail.html?view=contacts&scenario=storage-error"
+            }
+        ],
+        "primary_action": "联系人本地共享；点击行直接编辑。",
+        "back_target": "Settings",
+        "completion_target": "W47",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": ["W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete"],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["settings.addressBook", "contacts.local", "contacts.search", "contacts.add"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-contacts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/contacts/AddressBookScreen.tsx",
+            "src/features/contacts/contactSections.ts",
+            "src/features/contacts/useContactList.ts",
+            "src/platform/persistence/realm/RealmContactStore.ts",
+            "src/app/createAppServices.ts"
+        ],
+        "document_difference": []
+    },
+    {
+        "audit_id": "W47",
+        "title": "添加或编辑联系人",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=contact-details",
+        "entry": "Add contact；通讯录行；参与方菜单",
+        "entry_action": "保存公开联系人样例；扫描保留名称草稿；分享只展示公开 URI。",
+        "states": [
+            "new-editor",
+            "existing-editor",
+            "name-required-max30",
+            "classic-only",
+            "memo-types",
+            "memo-validation",
+            "duplicate",
+            "storage-error",
+            "share-public-link"
+        ],
+        "state_routes": [
+            {
+                "label": "save-error",
+                "route": "mobile-settings-detail.html?view=contact-details&scenario=save-error"
+            }
+        ],
+        "primary_action": "保存公开联系人样例；扫描保留名称草稿；分享只展示公开 URI。",
+        "back_target": "Address book / participant caller",
+        "completion_target": "Address book / caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": ["W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete"],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["contacts.edit", "contacts.name", "contacts.address", "contacts.save", "contacts.share"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-contacts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": ["src/features/contacts/ContactEditor.tsx", "src/features/contacts/contactBook.ts"],
+        "document_difference": ["网页分享演示为公开 SEP-7 URI 面板及 Copy link，不启动 OS Share 或向外发送信息。"]
+    },
+    {
+        "audit_id": "W48",
+        "title": "删除联系人确认",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=contact-details&contact=contact-exchange",
+        "entry": "已有联系人 Delete",
+        "entry_action": "编辑器内删除确认；删除成功实际更新样例列表。",
+        "states": ["inline-delete-confirmation", "keep", "deleting", "delete-error", "complete"],
+        "state_routes": [
+            {
+                "label": "delete-error",
+                "route": "mobile-settings-detail.html?view=contact-details&contact=contact-exchange&scenario=delete-error"
+            }
+        ],
+        "primary_action": "编辑器内删除确认；删除成功实际更新样例列表。",
+        "back_target": "Keep → editor",
+        "completion_target": "Address book / caller",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": ["W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete"],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["contacts.deleteConfirm", "contacts.deleteDetail", "contacts.keep", "contacts.delete"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-contacts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": ["src/features/contacts/ContactEditor.tsx"],
+        "document_difference": []
+    },
+    {
+        "audit_id": "W49",
+        "title": "联系人二维码扫描",
+        "owner": "A",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=contact-details",
+        "entry": "ContactEditor Scan QR",
+        "entry_action": "点击 Scan 打开同一共享扫描组件；自动填入受控公开地址和 Memo。",
+        "states": [
+            "checking",
+            "camera-granted",
+            "camera-denied",
+            "camera-blocked",
+            "camera-error",
+            "scan-invalid",
+            "torch",
+            "retry",
+            "scan-result"
+        ],
+        "state_routes": [
+            {
+                "label": "camera-checking",
+                "route": "mobile-settings-detail.html?view=contact-details&scenario=camera-checking"
+            },
+            {
+                "label": "camera-granted",
+                "route": "mobile-settings-detail.html?view=contact-details&scenario=camera-granted"
+            },
+            {
+                "label": "camera-denied",
+                "route": "mobile-settings-detail.html?view=contact-details&scenario=camera-denied"
+            },
+            {
+                "label": "camera-blocked",
+                "route": "mobile-settings-detail.html?view=contact-details&scenario=camera-blocked"
+            },
+            {
+                "label": "camera-error",
+                "route": "mobile-settings-detail.html?view=contact-details&scenario=camera-error"
+            },
+            {
+                "label": "scan-invalid",
+                "route": "mobile-settings-detail.html?view=contact-details&scenario=scan-invalid"
+            }
+        ],
+        "primary_action": "点击 Scan 打开同一共享扫描组件；自动填入受控公开地址和 Memo。",
+        "back_target": "editor",
+        "completion_target": "editor with draft preserved",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": [
+                "W49 scanner preserves name draft and fills address/Memo; closed scanner callback is retired",
+                "W49 denied/blocked scanner paths retry successfully without stale callbacks"
+            ],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": ["contacts.scan.title", "contacts.scan.purpose", "contacts.scan.invalid"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-contacts-flow.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": ["src/features/contacts/ContactEditor.tsx", "src/features/contacts/contactBook.ts"],
+        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+    }
+]

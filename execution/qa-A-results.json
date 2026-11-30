@@ -1,0 +1,113 @@
+{
+    "generatedAt": "2026-11-30T13:14:13.775Z",
+    "method": "jsdom actual-host interaction tests with isolated fixture storage and navigation recorder",
+    "passed": 26,
+    "total": 26,
+    "runtimeErrors": [],
+    "tests": [
+        {
+            "name": "AS01 first method screen: four direct choices, no HD/cancel",
+            "passed": true
+        },
+        {
+            "name": "AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion",
+            "passed": true
+        },
+        {
+            "name": "AS06/08 interruption removes words and requires fresh passphrase",
+            "passed": true
+        },
+        {
+            "name": "AS03 first import omits advanced fields and completes without new backup",
+            "passed": true
+        },
+        {
+            "name": "AS04 and AS05 first private/public imports return directly to Home",
+            "passed": true
+        },
+        {
+            "name": "AS15/16/18/20: five methods, existing protection and HD derivation",
+            "passed": true
+        },
+        {
+            "name": "AS10 picker returns current-network selection and Memo-free account",
+            "passed": true
+        },
+        {
+            "name": "AS11/13 sort persists and rename accepts an empty label",
+            "passed": true
+        },
+        {
+            "name": "AS12/14 last visible cannot hide, last local record can delete",
+            "passed": true
+        },
+        {
+            "name": "AS22/23 security defaults, Android developer warning, save gate and persistence",
+            "passed": true
+        },
+        {
+            "name": "AS24 recovery reveal, copy and 60-second hiding",
+            "passed": true
+        },
+        {
+            "name": "AS25 change passphrase clears fields and routes to locked Settings",
+            "passed": true
+        },
+        {
+            "name": "AS09 unlock and failure state are actionable",
+            "passed": true
+        },
+        {
+            "name": "W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete",
+            "passed": true
+        },
+        {
+            "name": "W49 scanner preserves name draft and fills address/Memo; closed scanner callback is retired",
+            "passed": true
+        },
+        {
+            "name": "W26 shared picker carries Memo and is invalidated by a context change",
+            "passed": true
+        },
+        {
+            "name": "RT01 lock/pending/network/first-use precedence and startup error has no retry",
+            "passed": true
+        },
+        {
+            "name": "RT02 empty-network sample preserves existing accounts and selects Settings first",
+            "passed": true
+        },
+        {
+            "name": "AS17 additional backup returns to Accounts; selection failure stays protected and pending",
+            "passed": true
+        },
+        {
+            "name": "AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account",
+            "passed": true
+        },
+        {
+            "name": "AS13/14 rename and pending-transaction errors preserve existing local records",
+            "passed": true
+        },
+        {
+            "name": "AS22/24 platform restrictions, protected-save error and multiple-signer clearing",
+            "passed": true
+        },
+        {
+            "name": "W49 denied/blocked scanner paths retry successfully without stale callbacks",
+            "passed": true
+        },
+        {
+            "name": "DS16 native menu groups, account count, conditional lock and support-failure route",
+            "passed": true
+        },
+        {
+            "name": "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+            "passed": true
+        },
+        {
+            "name": "AS07 Show phrase clears verification answers; network changes retire sensitive drafts",
+            "passed": true
+        }
+    ]
+}

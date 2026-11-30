@@ -1,0 +1,142 @@
+[
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+        "en": "No other assets.",
+        "zh": "没有其他资产。",
+        "zh-TW": "沒有其他資產。",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+        "en": "Read-only",
+        "zh": "只读",
+        "zh-TW": "唯讀",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+        "en": "Contract",
+        "zh": "合约",
+        "zh-TW": "合約",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Unable to complete Send.",
+        "zh": "无法完成发送。",
+        "zh-TW": "無法完成傳送。",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Send unavailable",
+        "zh": "无法发送",
+        "zh-TW": "無法傳送",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Classic payment Send is not applied to contract accounts.",
+        "zh": "经典支付发送不适用于合约账户。",
+        "zh-TW": "經典支付傳送不適用於合約帳戶。",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Account not activated",
+        "zh": "账户未激活",
+        "zh-TW": "帳戶尚未啟用",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "This Stellar account must exist on Testnet before it can send a payment.",
+        "zh": "此 Stellar 账户必须先存在于测试网上，才能发送付款。",
+        "zh-TW": "此 Stellar 帳戶必須先存在於測試網上，才能傳送付款。",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Unable to load account balances",
+        "zh": "无法加载账户余额",
+        "zh-TW": "無法載入帳戶餘額",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "No assets available",
+        "zh": "没有可用资产",
+        "zh-TW": "沒有可用資產",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "No displayable balance is available for this account.",
+        "zh": "此账户没有可显示的余额。",
+        "zh-TW": "此帳戶沒有可顯示的餘額。",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "CREATE ACCOUNT",
+        "zh": "创建账户",
+        "zh-TW": "建立帳戶",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "SEND",
+        "zh": "发送",
+        "zh-TW": "傳送",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "To",
+        "zh": "收款方",
+        "zh-TW": "收款方",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Operation",
+        "zh": "操作",
+        "zh-TW": "操作",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "From",
+        "zh": "付款方",
+        "zh-TW": "付款方",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Memo",
+        "zh": "备注",
+        "zh-TW": "備註",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Fee",
+        "zh": "费用",
+        "zh-TW": "費用",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+        "en": "Expires",
+        "zh": "到期时间",
+        "zh-TW": "到期時間",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    },
+    {
+        "file": "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+        "en": "Stellar account",
+        "zh": "Stellar 账户",
+        "zh-TW": "Stellar 帳戶",
+        "context": "原生硬编码可见文案的忠实翻译；动态账户/资产/哈希不作为文案"
+    }
+]

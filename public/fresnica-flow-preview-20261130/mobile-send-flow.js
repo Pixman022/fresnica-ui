@@ -1,0 +1,357 @@
+/* Send: amount -> recipient -> exact review -> independent passphrase -> result. */
+(() => {
+    'use strict';
+    const W = window.FresnicaWallet;
+    if (!W || document.body.dataset.walletPage !== 'send') return;
+    const { F, t, tx, esc, button, pairs, note, field } = W;
+    const root = W.phone();
+    const initialAsset = W.query.get('asset') || 'xlm';
+    const draft = {
+        step: 'details',
+        assetId: W.asset(initialAsset)?.id || initialAsset,
+        amount: W.query.get('amount') || '',
+        destination: W.query.get('destination') || W.query.get('address') || '',
+        memoType: W.query.get('memoType') || 'none',
+        memo: W.query.get('memo') || W.query.get('memoValue') || '',
+        message: W.query.get('message') || '',
+        pickedAddress: '',
+        error: '',
+        busy: false,
+        outcome: '',
+        context: F.contextKey(),
+        expires: new Date(Date.now() + 300000).toISOString(),
+    };
+    let auth = null;
+    let contactSurface = null;
+    let prepareEpoch = 0;
+    const genericError = () => tx('Unable to complete Send.', '无法完成发送。', '無法完成傳送。');
+    const selected = () => W.asset(draft.assetId);
+    const currentValues = () => {
+        if (root.querySelector('#wallet-send-amount')) draft.amount = root.querySelector('#wallet-send-amount').value;
+        if (root.querySelector('#wallet-send-destination'))
+            draft.destination = root.querySelector('#wallet-send-destination').value;
+        if (root.querySelector('#wallet-send-memo')) draft.memo = root.querySelector('#wallet-send-memo').value;
+    };
+    const showError = (message) => {
+        draft.error = message;
+        render();
+    };
+    const validateMemo = () => {
+        if (draft.memoType === 'none') return W.scenario() === 'memo-required' ? t('send.memo.error.required') : '';
+        if (draft.memoType === 'text')
+            return new TextEncoder().encode(draft.memo).length > 28 ? t('send.memo.error.textTooLong') : '';
+        if (draft.memoType === 'id') {
+            if (!/^\d+$/.test(draft.memo) || BigInt(draft.memo) > 18446744073709551615n)
+                return t('send.memo.error.idInvalid');
+            draft.memo = BigInt(draft.memo).toString();
+        }
+        if (['hash', 'return'].includes(draft.memoType) && !/^[a-fA-F0-9]{64}$/.test(draft.memo))
+            return t(`send.memo.error.${draft.memoType}Invalid`);
+        return '';
+    };
+    const acceptRecipient = (entry) => {
+        if (draft.context !== F.contextKey()) return;
+        draft.destination = entry.address;
+        draft.pickedAddress = entry.address;
+        draft.memoType = ['none', 'text', 'id', 'hash', 'return'].includes(entry.memoType) ? entry.memoType : 'none';
+        draft.memo = entry.memo || '';
+        draft.error = '';
+        render();
+    };
+    const participant = (editable) =>
+        W.participant(draft.destination, { editable, memoType: draft.memoType, memo: draft.memo });
+    function render() {
+        const asset = selected();
+        const caps = W.capabilities();
+        let title = t('nav.send');
+        let content = '';
+        let footer = '';
+        let back = 'home';
+        if (W.scenario() === 'loading') {
+            content = `<div class="wallet-loading" role="status" aria-label="${esc(t('send.loading.balances'))}"></div>${note(t('send.loading.balances'))}`;
+        } else if (!caps.classic) {
+            content = `<h2 class="wallet-section-title">${esc(tx('Send unavailable', '无法发送', '無法傳送'))}</h2>${note(tx('Classic payment Send is not applied to contract accounts.', '经典支付发送不适用于合约账户。', '經典支付傳送不適用於合約帳戶。'))}`;
+        } else if (!caps.active) {
+            content = `<h2 class="wallet-section-title">${esc(tx('Account not activated', '账户未激活', '帳戶尚未啟用'))}</h2>${note(tx('This Stellar account must exist on Testnet before it can send a payment.', '此 Stellar 账户必须先存在于测试网上，才能发送付款。', '此 Stellar 帳戶必須先存在於測試網上，才能傳送付款。'))}`;
+        } else if (W.scenario() === 'error') {
+            content = `<h2 class="wallet-section-title">${esc(tx('Unable to load account balances', '无法加载账户余额', '無法載入帳戶餘額'))}</h2>${note(genericError(), 'error')}`;
+        } else if (!asset) {
+            content = note(t('send.request.assetUnavailable'), 'error');
+        } else if (!caps.canSign && draft.step !== 'result') {
+            content = note(t('send.result.watch-only.description'));
+        } else if (['no-assets', 'empty-assets'].includes(W.scenario())) {
+            content = `<h2 class="wallet-section-title">${esc(tx('No assets available', '没有可用资产', '沒有可用資產'))}</h2>${note(tx('No displayable balance is available for this account.', '此账户没有可显示的余额。', '此帳戶沒有可顯示的餘額。'))}`;
+        } else if (draft.step === 'details') {
+            content =
+                W.accountCard({ label: t('send.form.from', { account: W.accountName() }) }) +
+                W.assetButton('choose-asset', t('send.form.asset'), asset, W.assets().length < 2) +
+                field('wallet-send-amount', t('send.form.amount'), draft.amount, {
+                    inputmode: 'decimal',
+                    placeholder: '0.00',
+                    hint: t('send.form.amountHint'),
+                }) +
+                pairs([[t('assets.availability.available'), `${W.amount(asset.available)} ${asset.code}`]]);
+            if (!caps.fresh) content += note(t('assets.availability.refreshRequired'), 'warning');
+            if (draft.message)
+                content += `<h2 class="wallet-section-title">${esc(t('send.request.context'))}</h2>${note(draft.message)}${note(t('send.request.untrusted'))}`;
+            if (draft.error) content += note(draft.error, 'error');
+            footer = button(
+                t('send.step.toRecipient'),
+                'to-recipient',
+                'primary',
+                !caps.canSend || !asset.authorized || Number(asset.available) <= 0
+            );
+        } else if (draft.step === 'recipient') {
+            title = t('send.step.recipient');
+            back = 'back-details';
+            content =
+                `<div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>` +
+                field('wallet-send-destination', t('send.step.recipient'), draft.destination, {
+                    maxlength: 56,
+                    placeholder: t('send.form.destinationPlaceholder'),
+                }) +
+                `<div class="wallet-inline-actions">${button(t('contacts.choose'), 'contacts')}${button(t('contacts.scan.title'), 'scan')}</div>` +
+                W.select(
+                    'wallet-send-memo-type',
+                    t('send.form.memo'),
+                    draft.memoType,
+                    ['none', 'text', 'id', 'hash', 'return'].map((type) => [type, t(`send.memo.type.${type}`)])
+                ) +
+                (draft.memoType === 'none'
+                    ? note(t('send.memo.hint.none'))
+                    : field('wallet-send-memo', t(`send.memo.input.${draft.memoType}`), draft.memo, {
+                          placeholder: t(`send.memo.placeholder.${draft.memoType}`),
+                          hint: t(`send.memo.hint.${draft.memoType}`),
+                          inputmode: draft.memoType === 'id' ? 'numeric' : 'text',
+                      })) +
+                (draft.message
+                    ? `<h2 class="wallet-section-title">${esc(t('send.request.context'))}</h2>${note(draft.message)}${note(t('send.request.untrusted'))}`
+                    : '') +
+                (draft.error ? note(draft.error, 'error') : '');
+            footer =
+                button(
+                    t(draft.busy ? 'send.step.preparing' : 'send.step.toSummary'),
+                    'to-review',
+                    'primary',
+                    draft.busy
+                ) + button(t('common.cancel'), 'home', 'quiet', draft.busy);
+        } else if (draft.step === 'review') {
+            title = t('send.step.summary');
+            back = 'back-recipient';
+            content =
+                `<p class="wallet-note">${esc(W.scenario() === 'create-account' ? tx('CREATE ACCOUNT', '创建账户', '建立帳戶') : tx('SEND', '发送', '傳送'))}</p><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${asset.issuer ? `<code class="wallet-address">${esc(asset.issuer)}</code>` : ''}` +
+                W.participantCard(
+                    draft.destination,
+                    tx('To', '收款方', '收款方'),
+                    'review-participant',
+                    false,
+                    draft.memoType,
+                    draft.memo
+                ) +
+                pairs([
+                    [tx('Operation', '操作', '操作'), W.scenario() === 'create-account' ? 'CreateAccount' : 'Payment'],
+                    [tx('From', '付款方', '付款方'), W.account()?.address, { address: true }],
+                    [tx('To', '收款方', '收款方'), draft.destination, { address: true }],
+                    [
+                        tx('Memo', '备注', '備註'),
+                        draft.memoType === 'none'
+                            ? t('send.memo.type.none')
+                            : `${t(`send.memo.type.${draft.memoType}`)} · ${draft.memo}`,
+                    ],
+                    [tx('Fee', '费用', '費用'), '100 stroops'],
+                    [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
+                ]) +
+                (draft.error ? note(draft.error, 'error') : '');
+            footer = W.slider(t('send.authorization.slideToAuthorize'), draft.busy);
+        } else if (draft.step === 'result') {
+            content =
+                W.result('send', draft.outcome) +
+                (draft.outcome === 'submitted'
+                    ? W.participantCard(
+                          draft.destination,
+                          tx('To', '收款方', '收款方'),
+                          'result-participant',
+                          true,
+                          draft.memoType,
+                          draft.memo
+                      )
+                    : '');
+            footer = button(t('send.navigation.done'), 'home', 'primary');
+        }
+        W.renderPage(title, content, footer, { back });
+        root.dataset.walletState = draft.step;
+        if (draft.busy)
+            root.querySelectorAll(
+                '.wallet-page-header button,.wallet-page-scroll input,.wallet-page-scroll select,.wallet-page-scroll button'
+            ).forEach((node) => {
+                node.disabled = true;
+            });
+        const amountInput = root.querySelector('#wallet-send-amount');
+        amountInput?.addEventListener('input', (event) => {
+            draft.amount = event.target.value;
+        });
+        const addressInput = root.querySelector('#wallet-send-destination');
+        addressInput?.addEventListener('input', (event) => {
+            draft.destination = event.target.value;
+            if (draft.pickedAddress && draft.pickedAddress !== draft.destination) {
+                draft.pickedAddress = '';
+                draft.memoType = 'none';
+                draft.memo = '';
+                const caret = addressInput.selectionStart;
+                render();
+                const next = root.querySelector('#wallet-send-destination');
+                next.focus();
+                next.setSelectionRange(caret, caret);
+            }
+        });
+        root.querySelector('#wallet-send-memo')?.addEventListener('input', (event) => {
+            draft.memo = event.target.value;
+        });
+        root.querySelector('#wallet-send-memo-type')?.addEventListener('change', (event) => {
+            currentValues();
+            draft.memoType = event.target.value;
+            draft.memo = '';
+            draft.error = '';
+            render();
+        });
+        if (draft.step === 'review') W.bindSlide(root, authorize);
+    }
+    function authorize() {
+        if (draft.busy || auth) return;
+        if (Date.now() >= Date.parse(draft.expires) || draft.context !== F.contextKey()) {
+            draft.step = 'recipient';
+            draft.error = genericError();
+            render();
+            return;
+        }
+        draft.error = '';
+        auth = F.requestPassphrase({
+            title: t('passphrase.prompt.title'),
+            description: t('send.authorization.passphraseHint'),
+            contextKey: draft.context,
+            onCancel: (reason) => {
+                auth = null;
+                if (reason === 'expired') {
+                    draft.step = 'recipient';
+                    draft.error = tx('Unable to complete Send.', '无法完成发送。', '無法完成傳送。');
+                }
+                render();
+            },
+            onConfirm: () => {
+                auth = null;
+                if (draft.context !== F.contextKey()) return;
+                draft.busy = false;
+                draft.outcome = W.outcome();
+                draft.step = 'result';
+                if (['submitted', 'uncertain'].includes(draft.outcome)) {
+                    const history = W.get('activity', []);
+                    history.unshift({
+                        id: `send-${Date.now()}`,
+                        family: 'payments',
+                        status: draft.outcome,
+                        amount: draft.amount,
+                        code: selected().code,
+                        direction: 'outgoing',
+                        source: W.account().address,
+                        destination: draft.destination,
+                        memoType: draft.memoType,
+                        memo: draft.memo,
+                        time: new Date().toISOString(),
+                        hash: W.recordHash,
+                    });
+                    W.set('activity', history.slice(0, 50));
+                }
+                render();
+            },
+        });
+    }
+    W.bindActions(root, {
+        'choose-asset': () => {
+            currentValues();
+            W.openAssetPicker({
+                selected: draft.assetId,
+                onPick: (asset) => {
+                    draft.assetId = asset.id;
+                    draft.amount = '';
+                    draft.error = '';
+                    render();
+                },
+            });
+        },
+        'to-recipient': () => {
+            currentValues();
+            if (!W.validAmount(draft.amount)) return showError(t('send.step.amountInvalid'));
+            if (Number(draft.amount) > Number(selected().available)) return showError(genericError());
+            draft.error = '';
+            draft.step = 'recipient';
+            render();
+        },
+        'back-details': () => {
+            if (draft.busy) return;
+            prepareEpoch += 1;
+            currentValues();
+            draft.step = 'details';
+            draft.error = '';
+            render();
+        },
+        'back-recipient': () => {
+            if (!draft.busy) {
+                draft.step = 'recipient';
+                draft.error = '';
+                render();
+            }
+        },
+        contacts: () => {
+            currentValues();
+            contactSurface = window.FresnicaContacts?.openPicker({
+                opener: document.activeElement,
+                onPick: acceptRecipient,
+            });
+        },
+        scan: () => {
+            currentValues();
+            contactSurface = window.FresnicaContacts?.openScanner({
+                opener: document.activeElement,
+                purpose: 'send',
+                onScan: acceptRecipient,
+                onClose: () => {},
+            });
+        },
+        'to-review': () => {
+            currentValues();
+            if (!W.validAddress(draft.destination)) return showError(genericError());
+            const error = validateMemo();
+            if (error) return showError(error);
+            if (['prepare-error', 'insufficient-fee'].includes(W.scenario())) return showError(genericError());
+            draft.error = '';
+            draft.busy = true;
+            render();
+            const captured = F.contextKey();
+            const epoch = ++prepareEpoch;
+            setTimeout(() => {
+                if (epoch !== prepareEpoch || captured !== F.contextKey()) return;
+                draft.busy = false;
+                draft.context = captured;
+                draft.step = 'review';
+                draft.expires = new Date(Date.now() + 300000).toISOString();
+                render();
+            }, 250);
+        },
+        'review-participant': () => participant(false),
+        'result-participant': () => participant(true),
+    });
+    W.watch(render, () => {
+        prepareEpoch += 1;
+        auth?.close();
+        auth = null;
+        contactSurface?.close();
+        draft.step = 'details';
+        draft.destination = '';
+        draft.memo = '';
+        draft.memoType = 'none';
+        draft.busy = false;
+        draft.context = F.contextKey();
+        draft.error = genericError();
+    });
+    render();
+})();

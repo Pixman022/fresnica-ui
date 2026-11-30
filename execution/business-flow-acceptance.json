@@ -1,0 +1,2529 @@
+{
+    "generated_at": "2026-11-30T13:24:49.747624+00:00",
+    "status": "root_reviewed_prepublication_evidence",
+    "scope": "按已核验原生文档的原编号保留25条业务流；本轮为受控静态UI样例。",
+    "authority": "artifacts/Fresnica_六小时页面完善执行计划_2026-11-30.md §12",
+    "version_directory": "public/fresnica-flow-preview-20261130",
+    "claim_boundary": [
+        "107个有效核验项已有入口，300个显式场景URL可达宿主；这些数字不代表107/300项已人工逐一浏览器验收。",
+        "自动报告使用DOM、受控样例状态和导航记录；没有证明真实密码学、OS认证、相机、RPC、链上签名或提交。",
+        "同一用例可以支持多条业务流，不能将下面的关联次数当独立测试数量。",
+        "浏览器观察来自主控直接通报或明确标识的协作者转述；未记录截图文件时不虚构截图路径。",
+        "所有尚待复核项都是证据缺口；除明确指出的行为外，不自动等同实现缺陷。"
+    ],
+    "automated_sources": {
+        "A": {
+            "file": "execution/qa-A-results.json",
+            "sha256": "cbb545160dcb2496c97351b49969f2136329b0fb9e599135b92c04633482ff43",
+            "passed": 26,
+            "total": 26,
+            "generated_at": "2026-11-30T13:14:13.775Z",
+            "checks": [
+                {
+                    "id": "A01",
+                    "name": "AS01 first method screen: four direct choices, no HD/cancel",
+                    "passed": true
+                },
+                {
+                    "id": "A02",
+                    "name": "AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion",
+                    "passed": true
+                },
+                {
+                    "id": "A03",
+                    "name": "AS06/08 interruption removes words and requires fresh passphrase",
+                    "passed": true
+                },
+                {
+                    "id": "A04",
+                    "name": "AS03 first import omits advanced fields and completes without new backup",
+                    "passed": true
+                },
+                {
+                    "id": "A05",
+                    "name": "AS04 and AS05 first private/public imports return directly to Home",
+                    "passed": true
+                },
+                {
+                    "id": "A06",
+                    "name": "AS15/16/18/20: five methods, existing protection and HD derivation",
+                    "passed": true
+                },
+                {
+                    "id": "A07",
+                    "name": "AS10 picker returns current-network selection and Memo-free account",
+                    "passed": true
+                },
+                {
+                    "id": "A08",
+                    "name": "AS11/13 sort persists and rename accepts an empty label",
+                    "passed": true
+                },
+                {
+                    "id": "A09",
+                    "name": "AS12/14 last visible cannot hide, last local record can delete",
+                    "passed": true
+                },
+                {
+                    "id": "A10",
+                    "name": "AS22/23 security defaults, Android developer warning, save gate and persistence",
+                    "passed": true
+                },
+                {
+                    "id": "A11",
+                    "name": "AS24 recovery reveal, copy and 60-second hiding",
+                    "passed": true
+                },
+                {
+                    "id": "A12",
+                    "name": "AS25 change passphrase clears fields and routes to locked Settings",
+                    "passed": true
+                },
+                {
+                    "id": "A13",
+                    "name": "AS09 unlock and failure state are actionable",
+                    "passed": true
+                },
+                {
+                    "id": "A14",
+                    "name": "W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete",
+                    "passed": true
+                },
+                {
+                    "id": "A15",
+                    "name": "W49 scanner preserves name draft and fills address/Memo; closed scanner callback is retired",
+                    "passed": true
+                },
+                {
+                    "id": "A16",
+                    "name": "W26 shared picker carries Memo and is invalidated by a context change",
+                    "passed": true
+                },
+                {
+                    "id": "A17",
+                    "name": "RT01 lock/pending/network/first-use precedence and startup error has no retry",
+                    "passed": true
+                },
+                {
+                    "id": "A18",
+                    "name": "RT02 empty-network sample preserves existing accounts and selects Settings first",
+                    "passed": true
+                },
+                {
+                    "id": "A19",
+                    "name": "AS17 additional backup returns to Accounts; selection failure stays protected and pending",
+                    "passed": true
+                },
+                {
+                    "id": "A20",
+                    "name": "AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account",
+                    "passed": true
+                },
+                {
+                    "id": "A21",
+                    "name": "AS13/14 rename and pending-transaction errors preserve existing local records",
+                    "passed": true
+                },
+                {
+                    "id": "A22",
+                    "name": "AS22/24 platform restrictions, protected-save error and multiple-signer clearing",
+                    "passed": true
+                },
+                {
+                    "id": "A23",
+                    "name": "W49 denied/blocked scanner paths retry successfully without stale callbacks",
+                    "passed": true
+                },
+                {
+                    "id": "A24",
+                    "name": "DS16 native menu groups, account count, conditional lock and support-failure route",
+                    "passed": true
+                },
+                {
+                    "id": "A25",
+                    "name": "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
+                    "passed": true
+                },
+                {
+                    "id": "A26",
+                    "name": "AS07 Show phrase clears verification answers; network changes retire sensitive drafts",
+                    "passed": true
+                }
+            ],
+            "kind": "DOM / 受控样例状态自动检查"
+        },
+        "B": {
+            "file": "execution/wallet-dom-test-results.json",
+            "sha256": "e9f535c65fc63cd8a39b458217b467c96278f167f6c4d10e10bc1629680affc8",
+            "passed": 23,
+            "total": 23,
+            "generated_at": "2026-11-30T13:14:27.445Z",
+            "checks": [
+                {
+                    "id": "B01",
+                    "name": "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                    "passed": true
+                },
+                {
+                    "id": "B02",
+                    "name": "Amount maximum and StrKey CRC validation",
+                    "passed": true
+                },
+                {
+                    "id": "B03",
+                    "name": "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+                    "passed": true
+                },
+                {
+                    "id": "B04",
+                    "name": "Send read-only gate and account context invalidation",
+                    "passed": true
+                },
+                {
+                    "id": "B05",
+                    "name": "Trustline add review requires inline phrase and persists only local asset",
+                    "passed": true
+                },
+                {
+                    "id": "B06",
+                    "name": "Trustline limit floor and nonzero removal gates",
+                    "passed": true
+                },
+                {
+                    "id": "B07",
+                    "name": "Home native reserve, contract validation, asset issuer warning",
+                    "passed": true
+                },
+                {
+                    "id": "B08",
+                    "name": "Swap quote invalidation, explicit review, independent auth, result and Explorer",
+                    "passed": true
+                },
+                {
+                    "id": "B09",
+                    "name": "Activity nine types, failed-type visibility override, search resets filters, Cancel discards",
+                    "passed": true
+                },
+                {
+                    "id": "B10",
+                    "name": "Activity operation families, unknown identifier and Explorer failure",
+                    "passed": true
+                },
+                {
+                    "id": "B11",
+                    "name": "Claimable grouping, detail technical fields, full review, Back returns list",
+                    "passed": true
+                },
+                {
+                    "id": "B12",
+                    "name": "Claimable inline authorization and uncertain reconciliation mutate once",
+                    "passed": true
+                },
+                {
+                    "id": "B13",
+                    "name": "SDEX create picker stack, exact review, inline auth and result",
+                    "passed": true
+                },
+                {
+                    "id": "B14",
+                    "name": "SDEX cancellation goes through exact review before removal",
+                    "passed": true
+                },
+                {
+                    "id": "B15",
+                    "name": "Pool partial disables cleanup, invalid slippage blocked, exact minimum review",
+                    "passed": true
+                },
+                {
+                    "id": "B16",
+                    "name": "Add asset explicit selection then action, native sources and manual URL state",
+                    "passed": true
+                },
+                {
+                    "id": "B17",
+                    "name": "Extended operation families resolve native fields in three locales",
+                    "passed": true
+                },
+                {
+                    "id": "B18",
+                    "name": "Asset missing reserve metadata and inactive states never fabricate zero",
+                    "passed": true
+                },
+                {
+                    "id": "B19",
+                    "name": "Participant address-only label keeps transaction Memo and read-only menu",
+                    "passed": true
+                },
+                {
+                    "id": "B20",
+                    "name": "Home fiat toggle is mainnet-only, reserve preference independent",
+                    "passed": true
+                },
+                {
+                    "id": "B21",
+                    "name": "Orders and Claimable cancel pending preparation without late review",
+                    "passed": true
+                },
+                {
+                    "id": "B22",
+                    "name": "New inactive account has zero native-only fixture and transaction gates",
+                    "passed": true
+                },
+                {
+                    "id": "B23",
+                    "name": "Actions source loading and route intermediate never repeat endpoints",
+                    "passed": true
+                }
+            ],
+            "kind": "DOM / 受控样例状态自动检查"
+        },
+        "C": {
+            "file": "execution/verification-C.json",
+            "sha256": "0d4012996041d12b61fffbb52e235fac72419ee8c4708c9ee43d9b9d260f638b",
+            "passed": 37,
+            "total": 37,
+            "generated_at": "2026-11-30T13:14:37.755Z",
+            "checks": [
+                {
+                    "id": "C01",
+                    "name": "DS17 preferences persist and failure keeps previous value",
+                    "passed": true
+                },
+                {
+                    "id": "C02",
+                    "name": "DS18 image mode only exists for saved palette",
+                    "passed": true
+                },
+                {
+                    "id": "C03",
+                    "name": "DS19 59 language choices and English fallback retain selected locale",
+                    "passed": true
+                },
+                {
+                    "id": "C04",
+                    "name": "DS20 logs hidden before developer; DS21 enable auth then disable verifies Mainnet",
+                    "passed": true
+                },
+                {
+                    "id": "C05",
+                    "name": "DS22/24 Mainnet custom node saves without developer and does not switch",
+                    "passed": true
+                },
+                {
+                    "id": "C06",
+                    "name": "DS23 sheet add offers Use now and changes only after confirmation",
+                    "passed": true
+                },
+                {
+                    "id": "C07",
+                    "name": "DS24 invalid, duplicate and built-in protection",
+                    "passed": true
+                },
+                {
+                    "id": "C08",
+                    "name": "DS25/26 avatar consent separate, version2 saved and not repeated",
+                    "passed": true
+                },
+                {
+                    "id": "C09",
+                    "name": "DS27 logs clear immediate; redacted log fields",
+                    "passed": true
+                },
+                {
+                    "id": "C10",
+                    "name": "DS28 pending terms do not accept; DS30 About exact project",
+                    "passed": true
+                },
+                {
+                    "id": "C11",
+                    "name": "DS02 directory tab, category and search; DS03 empty recent is empty",
+                    "passed": true
+                },
+                {
+                    "id": "C12",
+                    "name": "DS04 URL rejection and review is not a persistent grant",
+                    "passed": true
+                },
+                {
+                    "id": "C13",
+                    "name": "DS03 delete and clear current network only",
+                    "passed": true
+                },
+                {
+                    "id": "C14",
+                    "name": "DS08 allow once is ephemeral, always saves origin/account/network triple",
+                    "passed": true
+                },
+                {
+                    "id": "C15",
+                    "name": "DS09/10/11 distinct reviews; DS12 passphrase follows review and is not stored",
+                    "passed": true
+                },
+                {
+                    "id": "C16",
+                    "name": "DS09 Memo gate and DS12 back clears input without signing",
+                    "passed": true
+                },
+                {
+                    "id": "C17",
+                    "name": "DS12 signing failure stays on passphrase; changing account expires request",
+                    "passed": true
+                },
+                {
+                    "id": "C18",
+                    "name": "DS13 tracks same three-key W23 record, no duplicate",
+                    "passed": true
+                },
+                {
+                    "id": "C19",
+                    "name": "DS14 notification is Android-only and one request",
+                    "passed": true
+                },
+                {
+                    "id": "C20",
+                    "name": "DS02 unavailable sample is read-only and can clear; no fabricated catalog rows",
+                    "passed": true
+                },
+                {
+                    "id": "C21",
+                    "name": "DS04 native URL policy: bare public host, fragments, reserved hosts, credentials and controls",
+                    "passed": true
+                },
+                {
+                    "id": "C22",
+                    "name": "DS04 scanned URL always reviewed; fixed FEX shortcut never gets directory auto-read",
+                    "passed": true
+                },
+                {
+                    "id": "C23",
+                    "name": "DS04 external browser failure retains review and does not record a visit",
+                    "passed": true
+                },
+                {
+                    "id": "C24",
+                    "name": "DS05 browser history is functional and origin change clears one-document read access",
+                    "passed": true
+                },
+                {
+                    "id": "C25",
+                    "name": "DS06 disconnect affects only current origin/account/network grant",
+                    "passed": true
+                },
+                {
+                    "id": "C26",
+                    "name": "DS07 details appear only for matching catalog origin and have no launch action",
+                    "passed": true
+                },
+                {
+                    "id": "C27",
+                    "name": "DS08 context change closes obsolete connection request",
+                    "passed": true
+                },
+                {
+                    "id": "C28",
+                    "name": "DS09 all supported operation schemas have specific fields",
+                    "passed": true
+                },
+                {
+                    "id": "C29",
+                    "name": "DS09 uncertain trustline retains original hash across locale, dismissal and context",
+                    "passed": true
+                },
+                {
+                    "id": "C30",
+                    "name": "DS12 changed Memo revision discards passphrase and requires new acknowledgement",
+                    "passed": true
+                },
+                {
+                    "id": "C31",
+                    "name": "DS15 current-network list and revocation preserve same origin on another account",
+                    "passed": true
+                },
+                {
+                    "id": "C32",
+                    "name": "DS15 loading, load failure and empty remain distinct",
+                    "passed": true
+                },
+                {
+                    "id": "C33",
+                    "name": "DS22 retained Testnet exposes only built-in node without developer mode",
+                    "passed": true
+                },
+                {
+                    "id": "C34",
+                    "name": "DS24 pending submission permits same-network recovery node but blocks cross-network switch",
+                    "passed": true
+                },
+                {
+                    "id": "C35",
+                    "name": "DS24 context change during verification does not save a new node",
+                    "passed": true
+                },
+                {
+                    "id": "C36",
+                    "name": "DS29 failure page links only to official support site",
+                    "passed": true
+                },
+                {
+                    "id": "C37",
+                    "name": "C modal content switches to native Chinese without losing an entered URL",
+                    "passed": true
+                }
+            ],
+            "kind": "DOM / 受控样例状态自动检查"
+        },
+        "R": {
+            "file": "execution/verification-root.json",
+            "sha256": "570052ef1b878800de27f0b15bf45dc11beca1038bdba7e1c5b29a1e1061a882",
+            "passed": 28,
+            "total": 28,
+            "generated_at": "2026-11-30T13:16:23.094Z",
+            "checks": [
+                {
+                    "id": "R01",
+                    "name": "Host dependency order and initial rendering: mobile-activity.html",
+                    "passed": true
+                },
+                {
+                    "id": "R02",
+                    "name": "Host dependency order and initial rendering: mobile-asset-details.html",
+                    "passed": true
+                },
+                {
+                    "id": "R03",
+                    "name": "Host dependency order and initial rendering: mobile-dapp-browser.html",
+                    "passed": true
+                },
+                {
+                    "id": "R04",
+                    "name": "Host dependency order and initial rendering: mobile-dapps.html",
+                    "passed": true
+                },
+                {
+                    "id": "R05",
+                    "name": "Host dependency order and initial rendering: mobile-demo-1-1.html",
+                    "passed": true
+                },
+                {
+                    "id": "R06",
+                    "name": "Host dependency order and initial rendering: mobile-manage-assets.html",
+                    "passed": true
+                },
+                {
+                    "id": "R07",
+                    "name": "Host dependency order and initial rendering: mobile-markets.html",
+                    "passed": true
+                },
+                {
+                    "id": "R08",
+                    "name": "Host dependency order and initial rendering: mobile-network-nodes.html",
+                    "passed": true
+                },
+                {
+                    "id": "R09",
+                    "name": "Host dependency order and initial rendering: mobile-receive.html",
+                    "passed": true
+                },
+                {
+                    "id": "R10",
+                    "name": "Host dependency order and initial rendering: mobile-request.html",
+                    "passed": true
+                },
+                {
+                    "id": "R11",
+                    "name": "Host dependency order and initial rendering: mobile-send.html",
+                    "passed": true
+                },
+                {
+                    "id": "R12",
+                    "name": "Host dependency order and initial rendering: mobile-settings-detail.html",
+                    "passed": true
+                },
+                {
+                    "id": "R13",
+                    "name": "Host dependency order and initial rendering: mobile-settings.html",
+                    "passed": true
+                },
+                {
+                    "id": "R14",
+                    "name": "Host dependency order and initial rendering: mobile-swap.html",
+                    "passed": true
+                },
+                {
+                    "id": "R15",
+                    "name": "Host dependency order and initial rendering: mobile-transaction-details.html",
+                    "passed": true
+                },
+                {
+                    "id": "R16",
+                    "name": "Classic projection preserves provenance and independent network balances",
+                    "passed": true
+                },
+                {
+                    "id": "R17",
+                    "name": "First-use and empty-network fixture partitions do not erase ordinary accounts",
+                    "passed": true
+                },
+                {
+                    "id": "R18",
+                    "name": "Request public address and memo round trips, exact amount bounds",
+                    "passed": true
+                },
+                {
+                    "id": "R19",
+                    "name": "Request rejects malformed, sensitive, unsupported and wrong-network inputs",
+                    "passed": true
+                },
+                {
+                    "id": "R20",
+                    "name": "Request QR encodes public value and over-capacity output retains usable URI",
+                    "passed": true
+                },
+                {
+                    "id": "R21",
+                    "name": "Request draft survives scan close; same-context copy and share work",
+                    "passed": true
+                },
+                {
+                    "id": "R22",
+                    "name": "Paste outcomes and current-account eligibility are explicit",
+                    "passed": true
+                },
+                {
+                    "id": "R23",
+                    "name": "All external-link blocked states do not offer Continue",
+                    "passed": true
+                },
+                {
+                    "id": "R24",
+                    "name": "Actions conditional Activity, no extra Send/Receive, catalog empty hidden",
+                    "passed": true
+                },
+                {
+                    "id": "R25",
+                    "name": "Actions closes on context change and Receive preserves watch-only eligibility",
+                    "passed": true
+                },
+                {
+                    "id": "R26",
+                    "name": "Native single-brace and double-brace interpolation render values in all three locales",
+                    "passed": true
+                },
+                {
+                    "id": "R27",
+                    "name": "Traditional Chinese stays consistent across gallery, navigation and storage failure",
+                    "passed": true
+                },
+                {
+                    "id": "R28",
+                    "name": "New preview does not modify legacy keys",
+                    "passed": true
+                }
+            ],
+            "kind": "DOM / 受控样例状态自动检查"
+        }
+    },
+    "automated_record_count": 114,
+    "browser_observations": [
+        {
+            "id": "BR01",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：first-use network→AS01四选项→创建→12词→随机5/6/8验证→Home",
+            "status": "observed",
+            "audit_ids": ["DS22", "AS01", "AS02", "AS06", "AS07", "W01"],
+            "flow_ids": ["F01", "F02", "F03", "F23"],
+            "locale_theme": "主链通报未注明",
+            "observation": "首次网络确认后显示4种方式；创建只有名称、口令、确认；固定12词后验证第5/6/8位；成功直接Home，没有旧版后置地址/安全/名称/恭喜链。",
+            "limits": "仅这条成功主链；不包含全部导入、弱口令或错误分支。"
+        },
+        {
+            "id": "BR02",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Receive→Request→Scan→结果→关闭恢复草稿",
+            "status": "observed",
+            "audit_ids": ["W31", "W32", "W34"],
+            "flow_ids": ["F11"],
+            "locale_theme": "此链通报未注明",
+            "observation": "收款进入请求，扫描后查看结果，关闭返回时金额、Memo和附言均保留。",
+            "limits": "未由该记录证明所有复制/分享权限和解析错误分支。"
+        },
+        {
+            "id": "BR03",
+            "source_type": "parent_agent_message",
+            "source": "root 前序浏览器直接观察；本轮由主控确认记录",
+            "status": "observed_by_root",
+            "audit_ids": ["W37", "W39", "W40", "W41"],
+            "flow_ids": ["F12"],
+            "locale_theme": "中文/深色",
+            "observation": "中文深色：Actions → Swap来源资产选择 → XLM → 100 → 报价30 USDC → 交易审阅 → 滑动 → 独立App Passphrase（空确认禁用）→ 取消返回审阅 → 重新授权 → 受控口令 → 已提交与历史。",
+            "limits": "主控在前序浏览器会话直接观察，未另存截图文件；不代表其他报价、路径或异常状态均已手测。"
+        },
+        {
+            "id": "BR04",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：响应式台AS06 320亮色、360深色",
+            "status": "observed",
+            "audit_ids": ["AS06", "AS07"],
+            "flow_ids": ["F03", "F06"],
+            "locale_theme": "EN/light 320；EN/dark 360",
+            "observation": "320实际iframe与document均320，横向溢出0；12词不拆行，Verify backup可进入随机词位。360深色备份卡/字号视觉正常。",
+            "measurements": [
+                {
+                    "requested_width": 320,
+                    "iframe_width": 320,
+                    "document_width": 320,
+                    "horizontal_overflow": 0,
+                    "theme": "light",
+                    "language": "en"
+                },
+                {
+                    "requested_width": 360,
+                    "iframe_width": null,
+                    "document_width": null,
+                    "horizontal_overflow": null,
+                    "theme": "dark",
+                    "language": "en",
+                    "visual": "备份卡与字号正常"
+                }
+            ],
+            "limits": "360未单独读取最终尺寸，不标无溢出；没有借这两张状态宣称所有A页面通过。"
+        },
+        {
+            "id": "BR05",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：W32 中文亮色390外壳及仅手机",
+            "status": "observed",
+            "audit_ids": ["W32"],
+            "flow_ids": ["F11"],
+            "locale_theme": "zh/light 390",
+            "observation": "实际iframe/document均390，无横向溢出；点击既有全屏按钮切到仅手机仍为390且无溢出；长公钥正常换行。",
+            "measurements": [
+                {
+                    "requested_width": 390,
+                    "iframe_width": 390,
+                    "document_width": 390,
+                    "horizontal_overflow": 0,
+                    "mode": "gallery"
+                },
+                {
+                    "requested_width": 390,
+                    "iframe_width": 390,
+                    "document_width": 390,
+                    "horizontal_overflow": 0,
+                    "mode": "phone-only"
+                }
+            ],
+            "limits": "限定W32与已描述状态，不替代所有请求条件的手测。"
+        },
+        {
+            "id": "BR06",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Send 393→联系人→busy→12.5XLM复核",
+            "status": "observed_partial_flow",
+            "audit_ids": ["W24", "W06", "W25", "W26", "W28"],
+            "flow_ids": ["F10"],
+            "locale_theme": "zh/light 393",
+            "observation": "实际iframe/document均393，无横向溢出；仅手机资产Sheet完整发行方56字两行，余额/取消可见。选择Exchange联系人自动填公开地址及Memo ID 20261130；准备busy全部输入禁用；已见12.5 XLM付款复核、源/目标/费用/到期信息。",
+            "measurements": [
+                {
+                    "requested_width": 393,
+                    "iframe_width": 393,
+                    "document_width": 393,
+                    "horizontal_overflow": 0
+                }
+            ],
+            "limits": "此条仅覆盖到复核；后续授权与submitted见BR07。两条均未通报Done返回。"
+        },
+        {
+            "id": "BR07",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：付款复核→滑动授权→App Passphrase→付款已提交",
+            "status": "observed_partial_flow",
+            "audit_ids": ["W28", "W29", "W30"],
+            "flow_ids": ["F10"],
+            "locale_theme": "接续zh/light 393发送链；本次未另报尺寸",
+            "observation": "W28后滑动授权，进入独立App Passphrase；空输入时确认禁用。输入受控样例口令后，W30显示付款已提交、hash、ledger，Exchange已保存联系人完整可见。",
+            "limits": "受控UI样例，不是链上提交；未单独通报Done→Home及uncertain/rejected。"
+        },
+        {
+            "id": "BR08",
+            "source_type": "parent_agent_message",
+            "source": "主控直接通报：Orbit连接→仅此一次→交易审阅→Reject→请求已取消",
+            "status": "observed_partial_flow",
+            "audit_ids": ["DS05", "DS08", "DS09"],
+            "flow_ids": ["F18", "F19"],
+            "locale_theme": "zh/dark；430审阅，360/768/1280取消后状态",
+            "observation": "DS09预设先要求Orbit网站连接，选择仅此一次后进入交易审阅，看到origin、network、source、sequence、fee、memo、time、hash和Payment 2.5 XLM；Reject后回到请求已取消。430审阅长公钥正常换行；取消后360、768、1280均无横向溢出，768/1280恢复原gallery侧栏。",
+            "measurements": [
+                {
+                    "requested_width": 430,
+                    "iframe_width": 430,
+                    "document_width": 430,
+                    "horizontal_overflow": 0,
+                    "state": "transaction-review"
+                },
+                {
+                    "requested_width": 360,
+                    "iframe_width": 360,
+                    "document_width": 360,
+                    "horizontal_overflow": 0,
+                    "state": "request-cancelled"
+                },
+                {
+                    "requested_width": 768,
+                    "iframe_width": 768,
+                    "document_width": 768,
+                    "horizontal_overflow": 0,
+                    "state": "request-cancelled",
+                    "gallery_sidebar": true
+                },
+                {
+                    "requested_width": 1280,
+                    "iframe_width": 1280,
+                    "document_width": 1280,
+                    "horizontal_overflow": 0,
+                    "state": "request-cancelled",
+                    "gallery_sidebar": true
+                }
+            ],
+            "limits": "只观察连接、审阅与拒绝；不证明DS12签名授权或签名完成。360几何属于dApp取消页，不属于英文深色备份页。"
+        }
+    ],
+    "auxiliary_verification": [
+        {
+            "file": "execution/qa-A-busy.json",
+            "sha256": "aa2c16a5694fb38fca23b2a2e430fa0a41c271c1bf05e2de9fb4417ea90ca368",
+            "title": "A准备阶段失焦取消专项",
+            "passed": 1,
+            "total": 1,
+            "assertion_count": 3,
+            "note": "辅助证据单列，不计入25条业务流的浏览器通过数。本文件是一项准备阶段中断测试，含3个断言，不记成3项独立测试。"
+        },
+        {
+            "file": "execution/qa-flow-index-results.json",
+            "sha256": "12fc5feb92920204f5f8f1cf9cf943cf4eac3a7f4c9d8616b6248dfba838cd4d",
+            "title": "107项索引DOM",
+            "passed": 5,
+            "total": 5,
+            "assertion_count": 5,
+            "note": "辅助证据单列，不计入25条业务流的浏览器通过数。"
+        },
+        {
+            "file": "execution/qa-responsive-review-results.json",
+            "sha256": "f885108e21cb795813c01e9d906c490a0ad30d795061ecd1e8265952165036a4",
+            "title": "响应式验收台DOM属性与路由",
+            "passed": 4,
+            "total": 4,
+            "assertion_count": 4,
+            "note": "辅助证据单列，不计入25条业务流的浏览器通过数。"
+        },
+        {
+            "file": "execution/verification-qr.json",
+            "sha256": "2281cd1bafd34afe678b946d8be9df09965234c1eabc9846f7ebd142eb0071f0",
+            "title": "二维码独立解码",
+            "passed": 3,
+            "total": 3,
+            "assertion_count": 3,
+            "note": "辅助证据单列，不计入25条业务流的浏览器通过数。"
+        },
+        {
+            "file": "execution/verification-deployment.json",
+            "sha256": "69d50b2135005444271a1432db81dbbdfceef5a4666d415410e34b4fdfded1df",
+            "title": "旧内容保护与打包边界",
+            "passed": 20,
+            "total": 20,
+            "assertion_count": 20,
+            "note": "辅助证据单列，不计入25条业务流的浏览器通过数。"
+        }
+    ],
+    "flow_count": 25,
+    "flows": [
+        {
+            "id": "F01",
+            "title": "应用启动与导航分流",
+            "document_steps": [
+                "初始化服务与读取本地状态。",
+                "若应用已锁定，完成会话解锁；若在后台则隐藏内容。",
+                "待备份状态进入继续备份；其他状态若首次网络未确认，先选网络。",
+                "无账户进入首次引导；已有账户按当前网络进入主界面。",
+                "就绪状态收到付款链接时进入链接审阅，继续后使用发送流程。"
+            ],
+            "document_conditions": "根流程和条件弹层不能仅按 productRoutes.ts 的概念枚举统计。 本轮使用实际 JSX 与 Navigator 注册和回调判断可达性。",
+            "audit_ids": ["RT01", "RT02", "AS01", "AS08", "AS09", "DS22", "W35"],
+            "entry_route": "mobile-demo-1-1.html?scenario=first-use&start=1",
+            "implemented_routes": [
+                "mobile-demo-1-1.html?scenario=startup-loading",
+                "mobile-demo-1-1.html?scenario=empty-network&start=1",
+                "mobile-settings-detail.html?view=add-account&context=first",
+                "mobile-settings-detail.html?view=account-backup-pending",
+                "mobile-settings-detail.html?view=lock",
+                "mobile-settings-detail.html?view=network",
+                "mobile-request.html?view=external"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "启动错误无凭空添加的重试按钮；后台隐藏产品；锁屏不提供越过认证的返回。",
+            "expected_completion": "根状态满足条件后转至待备份、首次网络、首次方式、主界面或付款链接审阅。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A17",
+                    "test_name": "RT01 lock/pending/network/first-use precedence and startup error has no retry",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A18",
+                    "test_name": "RT02 empty-network sample preserves existing accounts and selects Settings first",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A13",
+                    "test_name": "AS09 unlock and failure state are actionable",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R17",
+                    "test_name": "First-use and empty-network fixture partitions do not erase ordinary accounts",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R23",
+                    "test_name": "All external-link blocked states do not offer Continue",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR01"],
+            "overall_status": "浏览器已观察部分步骤；DOM证据通过",
+            "remaining_verification": [
+                "待在同一次浏览器会话补“就绪时外部请求→审阅→Send”完整往返；自动报告不证明真实 OS Deep Link。"
+            ]
+        },
+        {
+            "id": "F02",
+            "title": "启动与首用分流",
+            "document_steps": [
+                "加载运行服务；失败显示启动错误。",
+                "若未完成初始网络确认且不是 pending backup，先进入 NetworkSettingsScreen。",
+                "无账户进入首次引导；有一个 pending 助记词 signer 则直接进入待备份恢复；已就绪进入 MainTabs。",
+                "SessionGate 在锁定且前台时以真实解锁屏覆盖产品。"
+            ],
+            "document_conditions": "pending backup 不能被普通网络初次确认流程抢占。 多个 pending signer 或关联账户异常是错误，不应当作正常成功进入。",
+            "audit_ids": ["RT01", "RT02", "AS01", "AS08", "AS09", "DS22"],
+            "entry_route": "mobile-demo-1-1.html?scenario=startup-loading",
+            "implemented_routes": [
+                "mobile-demo-1-1.html?scenario=startup-loading",
+                "mobile-demo-1-1.html?scenario=empty-network&start=1",
+                "mobile-settings-detail.html?view=add-account&context=first",
+                "mobile-settings-detail.html?view=account-backup-pending",
+                "mobile-settings-detail.html?view=lock",
+                "mobile-settings-detail.html?view=network"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "pending 优先于首次网络；初次网络页没有普通返回。",
+            "expected_completion": "完成必要步骤后进入 MainTabs；不会把 pending 当普通就绪。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A17",
+                    "test_name": "RT01 lock/pending/network/first-use precedence and startup error has no retry",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A18",
+                    "test_name": "RT02 empty-network sample preserves existing accounts and selects Settings first",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A13",
+                    "test_name": "AS09 unlock and failure state are actionable",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C33",
+                    "test_name": "DS22 retained Testnet exposes only built-in node without developer mode",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R17",
+                    "test_name": "First-use and empty-network fixture partitions do not erase ordinary accounts",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR01"],
+            "overall_status": "浏览器已观察部分步骤；DOM证据通过",
+            "remaining_verification": [
+                "多 pending signer 或异常账户关联的错误条件未有独立记录/断言，不能据启动通用错误页宣称该异常通过。",
+                "后台隐藏和自动锁定的实际浏览器前后台时序尚未有手测记录。"
+            ]
+        },
+        {
+            "id": "F03",
+            "title": "首次创建钱包",
+            "document_steps": [
+                "选择 Create new wallet。",
+                "同页输入账户名称、应用口令与确认；必要时接受短口令风险。",
+                "创建加密账户并显示助记词。",
+                "点击验证备份并填写随机 3 个词位。",
+                "全部正确则标记 confirmed 并刷新至主流程。"
+            ],
+            "document_conditions": "默认 english、128 位强度、空附加口令、索引 0；页面没有长度选项。 名称当前并非必填；没有后置命名/安全等级/完整地址成功页。",
+            "audit_ids": ["AS01", "AS02", "AS06", "AS07"],
+            "entry_route": "mobile-demo-1-1.html?scenario=first-use&start=1",
+            "implemented_routes": [
+                "mobile-settings-detail.html?view=add-account&context=first",
+                "mobile-settings-detail.html?view=account-create&context=first",
+                "mobile-settings-detail.html?view=account-backup&context=first",
+                "mobile-settings-detail.html?view=account-backup-verify&context=first"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "创建表单返回方式选择清敏感输入；备份父屏无返回/取消；验证可显示完整短语并清答案。",
+            "expected_completion": "三词正确后样例 backupStatus=confirmed，直接回 Home；新创建账户未激活且余额为0。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A01",
+                    "test_name": "AS01 first method screen: four direct choices, no HD/cancel",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A02",
+                    "test_name": "AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A26",
+                    "test_name": "AS07 Show phrase clears verification answers; network changes retire sensitive drafts",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B22",
+                    "test_name": "New inactive account has zero native-only fixture and transaction gates",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR01", "BR04"],
+            "overall_status": "成功主链已观察；DOM关键分支通过，非全状态手测",
+            "remaining_verification": [
+                "320英文亮色备份已实测无横向溢出；360英文深色备份仅作视觉观察，未读取该状态最终尺寸。360另有中文深色dApp取消页的几何记录，不能挪作备份页证明。",
+                "较短口令接受风险、错误三词及返回清空已由DOM覆盖，未另作浏览器全分支复测。"
+            ]
+        },
+        {
+            "id": "F04",
+            "title": "首次导入",
+            "document_steps": [
+                "选择助记词或 S 私钥导入。",
+                "填账户名称、导入材料、应用口令与确认。",
+                "校验并保存，backupState=not-required。",
+                "刷新至主流程。"
+            ],
+            "document_conditions": "助记词首用导入固定空附加口令和索引 0。 不会要求导入者重新完成生成助记词的备份验证。",
+            "audit_ids": ["AS03", "AS04"],
+            "entry_route": "mobile-demo-1-1.html?scenario=first-use&start=1",
+            "implemented_routes": [
+                "mobile-settings-detail.html?view=account-import-phrase&context=first",
+                "mobile-settings-detail.html?view=account-import-secret&context=first"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "表单返回方式选择；无效材料留在表单。",
+            "expected_completion": "样例导入标记为 imported（对应不需新备份的界面分支），直接回主流程。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A04",
+                    "test_name": "AS03 first import omits advanced fields and completes without new backup",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A05",
+                    "test_name": "AS04 and AS05 first private/public imports return directly to Home",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["两种首次导入的浏览器完整点击链尚未记录；现有证据为受控DOM。"]
+        },
+        {
+            "id": "F05",
+            "title": "已有钱包创建与导入",
+            "document_steps": [
+                "从 Home 账户选择或 Settings 账户列表打开 Add account。",
+                "选择新建/助记词导入/私钥导入/HD 派生/只读。",
+                "软件账户验证当前应用口令；没有软件 signer 时创建新的保护口令。",
+                "新建必须备份验证；导入与 HD 派生成功直接完成。",
+                "受保护新账户完成后持久化当前/默认选择并返回原入口。"
+            ],
+            "document_conditions": "只读成功分支只刷新列表，不自动调用默认账户选择。 HD 来源仅限符合当前网络、未隐藏、备份合格和加密材料要求的助记词 signer。",
+            "audit_ids": ["AS10", "AS15", "AS16", "AS17", "AS18", "AS19", "AS20", "AS21", "AS07", "AS08"],
+            "entry_route": "mobile-settings-detail.html?view=add-account&context=add",
+            "implemented_routes": [
+                "mobile-demo-1-1.html",
+                "mobile-settings-detail.html?view=add-account&context=add",
+                "mobile-settings-detail.html?view=account-create&context=add",
+                "mobile-settings-detail.html?view=account-backup&context=add",
+                "mobile-settings-detail.html?view=account-import-phrase&context=add",
+                "mobile-settings-detail.html?view=account-import-secret&context=add",
+                "mobile-settings-detail.html?view=account-hd&context=add",
+                "mobile-settings-detail.html?view=account-watch-only&context=add",
+                "mobile-settings-detail.html?view=account-backup-verify&context=first",
+                "mobile-settings-detail.html?view=account-backup-pending"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "返回正确来源；创建后的备份父屏不新增取消；导入错误留原表单。",
+            "expected_completion": "新建确认备份，导入/HD 直接完成；只读添加不主动切当前账户。新建/派生账户为未激活零余额样例。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A06",
+                    "test_name": "AS15/16/18/20: five methods, existing protection and HD derivation",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A19",
+                    "test_name": "AS17 additional backup returns to Accounts; selection failure stays protected and pending",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A20",
+                    "test_name": "AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A07",
+                    "test_name": "AS10 picker returns current-network selection and Memo-free account",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B22",
+                    "test_name": "New inactive account has zero native-only fixture and transaction gates",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["已有钱包的五种方式、两种保护条件及不同来源返回尚未逐一浏览器跑完。"]
+        },
+        {
+            "id": "F06",
+            "title": "备份中断后的恢复",
+            "document_steps": [
+                "后台/失焦清除可见助记词及输入。",
+                "若已保存 pending signer，则进入 Finish recovery phrase backup。",
+                "重新输入 App Passphrase 解密原有助记词。",
+                "展示并验证随机 3 个词位，完成后进入主流程。"
+            ],
+            "document_conditions": "恢复原有材料，不是重新生成账户。 完成回调失败会回滚 backupState，避免误标完成。",
+            "audit_ids": ["AS06", "AS07", "AS08", "AS17"],
+            "entry_route": "mobile-settings-detail.html?view=account-backup-pending",
+            "implemented_routes": [
+                "mobile-settings-detail.html?view=account-backup&context=first",
+                "mobile-settings-detail.html?view=account-backup-verify&context=first",
+                "mobile-settings-detail.html?view=account-backup-pending",
+                "mobile-settings-detail.html?view=account-backup&context=add"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "失焦/后台清词与答案；再次显示需新口令；不能重新生成材料跳过 pending。",
+            "expected_completion": "同一短语确认成功清 pending；默认选择/完成失败保留 pending。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A03",
+                    "test_name": "AS06/08 interruption removes words and requires fresh passphrase",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A19",
+                    "test_name": "AS17 additional backup returns to Accounts; selection failure stays protected and pending",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A26",
+                    "test_name": "AS07 Show phrase clears verification answers; network changes retire sensitive drafts",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR04"],
+            "overall_status": "浏览器已观察部分步骤；DOM证据通过",
+            "remaining_verification": ["真实切出/切回浏览器及默认选择失败的可见恢复分支尚未手测。"]
+        },
+        {
+            "id": "F07",
+            "title": "本地账户管理",
+            "document_steps": [
+                "账户列表可复制地址、调整顺序、添加或打开详情。",
+                "详情可重命名、隐藏/恢复、删除本地账户。",
+                "隐藏保留最低可见账户；删除需二次确认并检查待决工作及可见账户约束。"
+            ],
+            "document_conditions": "账户列表的本地管理与链上发交易不同。 详情页未隐藏账户才展示发送与管理资产入口。",
+            "audit_ids": ["AS10", "AS11", "AS12", "AS13", "AS14"],
+            "entry_route": "mobile-settings-detail.html?view=accounts",
+            "implemented_routes": [
+                "mobile-demo-1-1.html",
+                "mobile-settings-detail.html?view=accounts",
+                "mobile-settings-detail.html?view=account-details&account=demo-1"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "重命名取消保留旧名；删除 Keep 返回详情；失败保留记录及必要草稿。",
+            "expected_completion": "排序/标签/可见性写入本版本样例；最后本地账户删除后进入首用，有其他全隐藏账户时阻止删除。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A07",
+                    "test_name": "AS10 picker returns current-network selection and Memo-free account",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A08",
+                    "test_name": "AS11/13 sort persists and rename accepts an empty label",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A09",
+                    "test_name": "AS12/14 last visible cannot hide, last local record can delete",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A21",
+                    "test_name": "AS13/14 rename and pending-transaction errors preserve existing local records",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": [
+                "浏览器未逐一记录排序、空名称、隐藏/恢复与删除确认；实际剪贴板成功/拒绝也未单列。"
+            ]
+        },
+        {
+            "id": "F08",
+            "title": "恢复材料与口令更改",
+            "document_steps": [
+                "从安全设置或账户详情打开恢复材料。",
+                "输入新鲜应用口令查看材料；按需复制或隐藏。",
+                "更改口令另开页面，输入旧、新、确认并满足策略。",
+                "成功重新保护所有网络本地软件 signer 并锁定 App。"
+            ],
+            "document_conditions": "生物识别不替代恢复材料、签名或更改口令的认证。 待备份、未决交易和保护材料缺失会阻止重新保护。",
+            "audit_ids": ["AS09", "AS22", "AS23", "AS24", "AS25"],
+            "entry_route": "mobile-settings-detail.html?view=security",
+            "implemented_routes": [
+                "mobile-settings-detail.html?view=lock",
+                "mobile-settings-detail.html?view=security",
+                "mobile-settings-detail.html?view=security&scenario=developer",
+                "mobile-settings-detail.html?view=recovery&account=demo-1",
+                "mobile-settings-detail.html?view=passphrase"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "隐藏/离开/到期清恢复材料；更改口令失败不完成，返回 Security。",
+            "expected_completion": "更改成功走锁屏，解锁后回 Settings；生物识别不替代敏感操作的新鲜口令。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "A",
+                    "test_id": "A10",
+                    "test_name": "AS22/23 security defaults, Android developer warning, save gate and persistence",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A11",
+                    "test_name": "AS24 recovery reveal, copy and 60-second hiding",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A12",
+                    "test_name": "AS25 change passphrase clears fields and routes to locked Settings",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A22",
+                    "test_name": "AS22/24 platform restrictions, protected-save error and multiple-signer clearing",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A13",
+                    "test_name": "AS09 unlock and failure state are actionable",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["浏览器权限下剪贴板30秒清除、60秒隐藏和更改口令→锁定→解锁完整链未单列手测。"]
+        },
+        {
+            "id": "F09",
+            "title": "从首页查看和管理资产",
+            "document_steps": [
+                "Home 资产分类选择",
+                "XLM 或发行资产详情",
+                "发行资产 Send 进入转账；Remove 进入授信线审查",
+                "Home Add asset 打开目录或手动选择",
+                "添加资产进入审查并输入口令",
+                "提交结果后 Done 回 Home"
+            ],
+            "document_conditions": "只读账户可查看，但交易操作需当前可签名账户及新鲜余额。 完整管理页另有 Settings 账户详情入口；限额修改在完整管理页内。",
+            "audit_ids": ["W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W10", "W11", "W12", "AS12"],
+            "entry_route": "mobile-demo-1-1.html",
+            "implemented_routes": [
+                "mobile-demo-1-1.html",
+                "mobile-demo-1-1.html?scenario=inactive",
+                "mobile-asset-details.html?asset=xlm",
+                "mobile-asset-details.html?asset=usdc",
+                "mobile-send.html",
+                "mobile-demo-1-1.html?scenario=no-catalog",
+                "mobile-manage-assets.html",
+                "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS",
+                "mobile-settings-detail.html?view=account-details&account=demo-1"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "目录/手动选择取消返回调用方；审阅返回相应配置；过期上下文使旧审阅失效。",
+            "expected_completion": "受控结果后 Done 回 Home；完整管理入口来自账户详情，限额修改留在完整管理宿主。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B05",
+                    "test_name": "Trustline add review requires inline phrase and persists only local asset",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B06",
+                    "test_name": "Trustline limit floor and nonzero removal gates",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B07",
+                    "test_name": "Home native reserve, contract validation, asset issuer warning",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B16",
+                    "test_name": "Add asset explicit selection then action, native sources and manual URL state",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B18",
+                    "test_name": "Asset missing reserve metadata and inactive states never fabricate zero",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B20",
+                    "test_name": "Home fiat toggle is mainnet-only, reserve preference independent",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R06",
+                    "test_name": "Host dependency order and initial rendering: mobile-manage-assets.html",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["资产目录→添加→审阅→授权→结果、修改限额和移除授信线尚未逐一浏览器跑完。"]
+        },
+        {
+            "id": "F10",
+            "title": "发送或支付外部请求",
+            "document_steps": [
+                "Home/账户/资产发起 Send，或扫描/Deep Link 解析后 Continue to Send",
+                "加载余额并校验上下文",
+                "选择资产和金额",
+                "输入/选择/扫描收款人并填写 Memo",
+                "复核付款摘要",
+                "滑动打开 App Passphrase 提示",
+                "输入口令确认签名并提交",
+                "显示结果，Done 回 Home"
+            ],
+            "document_conditions": "请求携带的值只是预填，必须经过 Send 审阅和独立授权。 不能把 submitted、uncertain、rejected 合并成单一“成功”。",
+            "audit_ids": ["W24", "W25", "W26", "W27", "W28", "W29", "W30", "W33", "W34", "W35", "AS12"],
+            "entry_route": "mobile-send.html",
+            "implemented_routes": [
+                "mobile-send.html",
+                "mobile-send.html?amount=10",
+                "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C",
+                "mobile-request.html?view=paste&scenario=paste-ready",
+                "mobile-request.html?view=scan&from=actions",
+                "mobile-request.html?view=external",
+                "mobile-settings-detail.html?view=account-details&account=demo-1"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "授权取消回复核并清口令；上下文失效不能沿旧复核提交。",
+            "expected_completion": "submitted/uncertain/rejected 为不同受控结果；Done 回 Home。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B02",
+                    "test_name": "Amount maximum and StrKey CRC validation",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B03",
+                    "test_name": "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B04",
+                    "test_name": "Send read-only gate and account context invalidation",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A16",
+                    "test_name": "W26 shared picker carries Memo and is invalidated by a context change",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R18",
+                    "test_name": "Request public address and memo round trips, exact amount bounds",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R19",
+                    "test_name": "Request rejects malformed, sensitive, unsupported and wrong-network inputs",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R23",
+                    "test_name": "All external-link blocked states do not offer Continue",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR06", "BR07"],
+            "overall_status": "联系人至submitted已观察；Done与其他结果未手测完",
+            "remaining_verification": [
+                "联系人→12.5 XLM复核→滑动授权→独立口令→submitted已观察；Done返回Home尚无单独通报。",
+                "uncertain/rejected与外部请求预填后完整发送链仍需浏览器复核。"
+            ]
+        },
+        {
+            "id": "F11",
+            "title": "收款和创建收款请求",
+            "document_steps": [
+                "Home Receive",
+                "复制完整地址或使用公开地址二维码",
+                "Create request link",
+                "设置资产、固定/不限金额、Memo 与附言",
+                "复制/分享生成 URI 或展示请求二维码"
+            ],
+            "document_conditions": "该流程不签名或发送资产。 只读 Classic 账户可按网络与地址条件进入；合约地址不套用 Classic 请求。",
+            "audit_ids": ["W31", "W32"],
+            "entry_route": "mobile-receive.html",
+            "implemented_routes": ["mobile-receive.html", "mobile-request.html"],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "扫码关闭恢复原请求草稿；结果关闭仍保留金额、Memo与附言。",
+            "expected_completion": "生成可复制/可分享的公开 URI 或二维码；不签名、不发送资产。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "R",
+                    "test_id": "R18",
+                    "test_name": "Request public address and memo round trips, exact amount bounds",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R20",
+                    "test_name": "Request QR encodes public value and over-capacity output retains usable URI",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R21",
+                    "test_name": "Request draft survives scan close; same-context copy and share work",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R25",
+                    "test_name": "Actions closes on context change and Receive preserves watch-only eligibility",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR02", "BR05"],
+            "overall_status": "浏览器已观察部分步骤；DOM证据通过",
+            "remaining_verification": ["收款/请求/扫码返回已观察；复制、系统分享可用性以及各URI错误态未全部手测。"]
+        },
+        {
+            "id": "F12",
+            "title": "兑换",
+            "document_steps": [
+                "Home Swap 或 Actions Swap 来源选择",
+                "选择支付/获得资产并输入金额",
+                "获取报价",
+                "可选滑点和路径设置",
+                "准备精确交易审查",
+                "滑动打开 App Passphrase 提示",
+                "输入口令确认提交",
+                "查看结果与本地待决历史；必要时核查"
+            ],
+            "document_conditions": "编辑支付额为 strict_send；编辑获得额为 strict_receive。 报价过期、未决记录、账户/网络变化阻止旧交易继续。",
+            "audit_ids": ["W36", "W37", "W38", "W39", "W40", "W41", "W42", "DS01"],
+            "entry_route": "mobile-swap.html",
+            "implemented_routes": [
+                "mobile-swap.html?entry=actions",
+                "mobile-swap.html",
+                "mobile-swap.html?view=history",
+                "mobile-demo-1-1.html?panel=actions"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "报价或上下文变化使旧复核/口令无效；授权返回复核。",
+            "expected_completion": "不同结果及待决核查保持原哈希；历史内核查不重复记账。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B08",
+                    "test_name": "Swap quote invalidation, explicit review, independent auth, result and Explorer",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B23",
+                    "test_name": "Actions source loading and route intermediate never repeat endpoints",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R24",
+                    "test_name": "Actions conditional Activity, no extra Send/Receive, catalog empty hidden",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR03"],
+            "overall_status": "浏览器已观察部分步骤；DOM证据通过",
+            "remaining_verification": ["strict_receive、报价过期与未决核查未有单独浏览器记录。"]
+        },
+        {
+            "id": "F13",
+            "title": "领取资产",
+            "document_steps": [
+                "Home Claimable 分类",
+                "按风险和时间状态浏览",
+                "详情及技术字段",
+                "Claim 重新准备审查",
+                "页内输入 App Passphrase 并滑动领取",
+                "查看结果/必要时核查",
+                "Done 返回列表刷新"
+            ],
+            "document_conditions": "SPAM、锁定、未知、陈旧或只读状态不能直接领取。 将可疑记录标为垃圾只是本地展示管理。",
+            "audit_ids": ["W03", "W13", "W14", "W15", "W16"],
+            "entry_route": "mobile-demo-1-1.html?category=claimable",
+            "implemented_routes": ["mobile-demo-1-1.html", "mobile-demo-1-1.html?category=claimable"],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "审阅 Back 回领取列表；准备阶段取消时不允许晚到回调再弹审阅。",
+            "expected_completion": "页内授权后显示结果/核查；Done 回列表刷新且样例只修改一次。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B11",
+                    "test_name": "Claimable grouping, detail technical fields, full review, Back returns list",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B12",
+                    "test_name": "Claimable inline authorization and uncertain reconciliation mutate once",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B21",
+                    "test_name": "Orders and Claimable cancel pending preparation without late review",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["风险/时间禁领状态与领取结果各分支尚未浏览器逐项观察。"]
+        },
+        {
+            "id": "F14",
+            "title": "SDEX 订单",
+            "document_steps": [
+                "Home Orders",
+                "Create 或选择既有订单",
+                "填写数量价格/选择取消挂单",
+                "准备交易审查",
+                "页内输入口令并滑动确认",
+                "结果或未决核查",
+                "Close 返回订单列表"
+            ],
+            "document_conditions": "取消订单也需交易授权。 当前 UI 的买卖配置并不自动等于即时成交。",
+            "audit_ids": ["W17", "W18", "W21", "W22"],
+            "entry_route": "mobile-markets.html",
+            "implemented_routes": ["mobile-markets.html"],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "创建/编辑/取消配置有对应返回；准备阶段取消不弹迟到审阅。",
+            "expected_completion": "必须经过确切审阅与页内授权；结果 Close 回订单列表。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B13",
+                    "test_name": "SDEX create picker stack, exact review, inline auth and result",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B14",
+                    "test_name": "SDEX cancellation goes through exact review before removal",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B21",
+                    "test_name": "Orders and Claimable cancel pending preparation without late review",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["创建和取消有DOM链路；修改订单与未决核查尚需浏览器完整往返。"]
+        },
+        {
+            "id": "F15",
+            "title": "退出流动性池",
+            "document_steps": [
+                "Home Pools 分类",
+                "选择池持仓",
+                "全部或部分退出份额、滑点、可选关闭份额授信线",
+                "准备交易审查",
+                "页内口令及滑动确认",
+                "结果/未决核查",
+                "Close 返回池持仓"
+            ],
+            "document_conditions": "当前界面无对应的新建池/存入池表单。 部分退出不允许同时关闭份额授信线。",
+            "audit_ids": ["W03", "W19", "W20", "W21", "W22"],
+            "entry_route": "mobile-demo-1-1.html?category=pools",
+            "implemented_routes": [
+                "mobile-demo-1-1.html",
+                "mobile-demo-1-1.html?category=pools",
+                "mobile-markets.html"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "配置/审阅可返回池持仓；部分退出不得同时关闭份额授信线。",
+            "expected_completion": "结果/未决核查后 Close 回池持仓；没有额外新建池或存入池表单。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B15",
+                    "test_name": "Pool partial disables cleanup, invalid slippage blocked, exact minimum review",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": [
+                "自动证据明确覆盖部分退出/滑点/精确最小值审阅；池授权到结果及Close仍需浏览器链路。"
+            ]
+        },
+        {
+            "id": "F16",
+            "title": "历史与联系人",
+            "document_steps": [
+                "Activity 搜索或筛选",
+                "操作详情",
+                "参与方菜单",
+                "复制/分享或保存联系人",
+                "返回详情或 Settings Address book 管理"
+            ],
+            "document_conditions": "搜索与应用筛选会互相清空部分条件，搜索保留 hideDust。 操作详情使用真实可解析数据；缺失金额/合约事件须保留其限制提示。",
+            "audit_ids": ["W43", "W44", "W45", "W46", "W47", "W48", "W49", "W50"],
+            "entry_route": "mobile-activity.html",
+            "implemented_routes": [
+                "mobile-activity.html",
+                "mobile-transaction-details.html?tx=received-usdc",
+                "mobile-settings-detail.html?view=contacts",
+                "mobile-settings-detail.html?view=contact-details",
+                "mobile-settings-detail.html?view=contact-details&contact=contact-exchange"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "筛选取消丢弃草稿；联系人编辑取消不覆盖原输入；扫描关闭保留编辑草稿。",
+            "expected_completion": "活动详情保持交易原 Memo；联系人保存/删除更新公开样例并回原上下文。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B09",
+                    "test_name": "Activity nine types, failed-type visibility override, search resets filters, Cancel discards",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B10",
+                    "test_name": "Activity operation families, unknown identifier and Explorer failure",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B17",
+                    "test_name": "Extended operation families resolve native fields in three locales",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "B",
+                    "test_id": "B19",
+                    "test_name": "Participant address-only label keeps transaction Memo and read-only menu",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A14",
+                    "test_name": "W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A15",
+                    "test_name": "W49 scanner preserves name draft and fills address/Memo; closed scanner callback is retired",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A23",
+                    "test_name": "W49 denied/blocked scanner paths retry successfully without stale callbacks",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["参与方菜单→保存联系人→返回原详情的跨模块浏览器链，及各种活动类型尚未手测完。"]
+        },
+        {
+            "id": "F17",
+            "title": "合约资产只读跟踪",
+            "document_steps": [
+                "Home Contract assets",
+                "输入合约 C 地址",
+                "Track 查询并保存本地跟踪",
+                "Refresh 更新余额与观察时间",
+                "Remove 移除本地跟踪"
+            ],
+            "document_conditions": "向配置的 Soroban RPC 发送公开账户与合约地址，无签名无交易。 不能将此余额与可能重合的 Classic 资产直接相加。",
+            "audit_ids": ["W23"],
+            "entry_route": "mobile-demo-1-1.html?category=contracts",
+            "implemented_routes": ["mobile-demo-1-1.html?category=contracts"],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "移除只移除本版本跟踪记录；未可用的余额保留未知/失败状态。",
+            "expected_completion": "添加/刷新/移除使用同一账户+网络+合约三键记录；不产生签名/交易。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "B",
+                    "test_id": "B07",
+                    "test_name": "Home native reserve, contract validation, asset issuer warning",
+                    "source_file": "execution/wallet-dom-test-results.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C18",
+                    "test_name": "DS13 tracks same three-key W23 record, no duplicate",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["本地跟踪的刷新/移除链及未知余额状态尚未浏览器观察；不将UI样例等同真实RPC读数。"]
+        },
+        {
+            "id": "F18",
+            "title": "目录与手动网站打开",
+            "document_steps": [
+                "dApps Home 加载目录并搜索或分类",
+                "目录条目优先应用内打开；手动 URL、Recent 和 Actions 条目先核对网站",
+                "在系统浏览器或 Fresnica 内打开",
+                "若应用内网站请求公开账户访问，按当前来源权限触发连接授权",
+                "浏览器菜单可切换账户/网络、查看目录详情、分享或断开关闭"
+            ],
+            "document_conditions": "目录一次性自动只读连接需新鲜在线且服务核实条目及原始文档一致；手动地址不享有该条件 Android 需 Network Guard；系统浏览器交接不具备钱包桥能力",
+            "audit_ids": ["DS01", "DS02", "DS03", "DS04", "DS05", "DS06", "DS07", "DS08"],
+            "entry_route": "mobile-dapps.html",
+            "implemented_routes": [
+                "mobile-demo-1-1.html?panel=actions",
+                "mobile-dapps.html",
+                "mobile-dapps.html?tab=recent",
+                "mobile-dapps.html?scannedUrl=https%3A%2F%2Fpublic.example",
+                "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap",
+                "mobile-dapp-browser.html?catalog=orbit",
+                "mobile-dapp-browser.html?request=connect"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "核对网站可取消；打开失败保留核对；文档来源或上下文变化清一次性权限。",
+            "expected_completion": "目录、手动、Recent/FEX使用各自条件；允许后进入受控浏览器及当前来源权限上下文。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C11",
+                    "test_name": "DS02 directory tab, category and search; DS03 empty recent is empty",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C12",
+                    "test_name": "DS04 URL rejection and review is not a persistent grant",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C21",
+                    "test_name": "DS04 native URL policy: bare public host, fragments, reserved hosts, credentials and controls",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C22",
+                    "test_name": "DS04 scanned URL always reviewed; fixed FEX shortcut never gets directory auto-read",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C23",
+                    "test_name": "DS04 external browser failure retains review and does not record a visit",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C24",
+                    "test_name": "DS05 browser history is functional and origin change clears one-document read access",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C25",
+                    "test_name": "DS06 disconnect affects only current origin/account/network grant",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C26",
+                    "test_name": "DS07 details appear only for matching catalog origin and have no launch action",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C14",
+                    "test_name": "DS08 allow once is ephemeral, always saves origin/account/network triple",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C27",
+                    "test_name": "DS08 context change closes obsolete connection request",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C20",
+                    "test_name": "DS02 unavailable sample is read-only and can clear; no fabricated catalog rows",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR08"],
+            "overall_status": "浏览器已观察部分步骤；DOM证据通过",
+            "remaining_verification": [
+                "Orbit请求入口→网站连接→仅此一次→交易审阅已观察；目录新鲜/缓存、手动/Recent/FEX与系统浏览器失败分支目前以DOM证据为主。"
+            ]
+        },
+        {
+            "id": "F19",
+            "title": "交易与消息签名",
+            "document_steps": [
+                "网站发出受支持请求",
+                "原生审阅完整交易或带引号消息；需要时处理 Memo 需求与确认",
+                "点击 Sign",
+                "独立应用密码输入",
+                "再次点击 Sign 执行本次签名",
+                "普通签名结果返回网站；信任线添加请求由 Fresnica 提交"
+            ],
+            "document_conditions": "始终以当前文档、账户、网络和请求有效期为准 返回审核清空口令；请求变化触发新审核 签名失败可重试或返回审核拒绝；过期须网站重发",
+            "audit_ids": ["DS08", "DS09", "DS10", "DS12"],
+            "entry_route": "mobile-dapp-browser.html?request=transaction",
+            "implemented_routes": [
+                "mobile-dapp-browser.html?request=connect",
+                "mobile-dapp-browser.html?request=transaction",
+                "mobile-dapp-browser.html?request=message"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "返回审阅清口令；更改 Memo 版本重新确认；失败可重试；过期须重新发起。",
+            "expected_completion": "普通受控签名结果回网站；信任线模拟结果保持原哈希，不宣称链上已提交。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C15",
+                    "test_name": "DS09/10/11 distinct reviews; DS12 passphrase follows review and is not stored",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C16",
+                    "test_name": "DS09 Memo gate and DS12 back clears input without signing",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C17",
+                    "test_name": "DS12 signing failure stays on passphrase; changing account expires request",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C28",
+                    "test_name": "DS09 all supported operation schemas have specific fields",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C29",
+                    "test_name": "DS09 uncertain trustline retains original hash across locale, dismissal and context",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C30",
+                    "test_name": "DS12 changed Memo revision discards passphrase and requires new acknowledgement",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR08"],
+            "overall_status": "交易审阅与拒绝已观察；签名完成仍待浏览器复核",
+            "remaining_verification": [
+                "交易审阅字段及Reject→请求已取消已观察；消息签名、合约授权、实际进入口令签名完成、Memo变化、过期和签名失败仍需浏览器逐态复查。"
+            ]
+        },
+        {
+            "id": "F20",
+            "title": "合约授权与代币跟踪",
+            "document_steps": [
+                "独立合约授权请求进入 Review contract authorization",
+                "核对方法、金额、地址、Nonce、到期账本及哈希",
+                "点击 Sign 并输入应用密码后返回授权签名",
+                "跟踪代币请求另走 Review contract token → Track this token → 返回跟踪结果"
+            ],
+            "document_conditions": "授权不签署也不提交交易 跟踪代币确认和信任线添加签名是不同流程",
+            "audit_ids": ["DS11", "DS12", "DS13", "W23"],
+            "entry_route": "mobile-dapp-browser.html?request=authorization",
+            "implemented_routes": [
+                "mobile-dapp-browser.html?request=authorization",
+                "mobile-dapp-browser.html?request=transaction",
+                "mobile-dapp-browser.html?request=track",
+                "mobile-demo-1-1.html?category=contracts"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "授权或跟踪可取消；失效请求不能沿旧口令继续。",
+            "expected_completion": "授权签名与跟踪结果不同；跟踪复用 W23 三键记录，重复跟踪不重复保存。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C15",
+                    "test_name": "DS09/10/11 distinct reviews; DS12 passphrase follows review and is not stored",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C18",
+                    "test_name": "DS13 tracks same three-key W23 record, no duplicate",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C17",
+                    "test_name": "DS12 signing failure stays on passphrase; changing account expires request",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["独立合约授权与跟踪请求的浏览器完成/取消未单列观察。"]
+        },
+        {
+            "id": "F21",
+            "title": "访问记录和连接权限管理",
+            "document_steps": [
+                "Recent 可单项 Delete 或 Clear history 后确认清空",
+                "Settings → Connected dApps 查看当前网络持久授权",
+                "Disconnect 撤销选定 Origin 与账户的访问许可"
+            ],
+            "document_conditions": "访问记录和授权是两个数据集合，清空一个不会自动清空另一个 Allow once 不等于持久授权",
+            "audit_ids": ["DS03", "DS15"],
+            "entry_route": "mobile-dapps.html?tab=recent",
+            "implemented_routes": ["mobile-dapps.html?tab=recent", "mobile-settings-detail.html?view=connected-dapps"],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "清访问历史需确认；只影响当前网络记录；撤权失败留列表。",
+            "expected_completion": "访问记录和权限各自修改；撤销选定 origin/account/network，不扩大到同来源其他账户。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C13",
+                    "test_name": "DS03 delete and clear current network only",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C14",
+                    "test_name": "DS08 allow once is ephemeral, always saves origin/account/network triple",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C25",
+                    "test_name": "DS06 disconnect affects only current origin/account/network grant",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C31",
+                    "test_name": "DS15 current-network list and revocation preserve same origin on another account",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C32",
+                    "test_name": "DS15 loading, load failure and empty remain distinct",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["访问清理与权限撤销的浏览器完整往返尚未记录。"]
+        },
+        {
+            "id": "F22",
+            "title": "偏好和 FEX 导航",
+            "document_steps": [
+                "Settings → General",
+                "选择主题、语言、法币或显示偏好",
+                "zh/zh-TW 的 FEX 开关默认启用时，底部 Activity 位置变为 FEX",
+                "FEX 打开 https://fex.fresnica.com；交易活动入口在 Actions 中保留"
+            ],
+            "document_conditions": "其他语言没有 FEX 替换行为 设置保存失败保留旧偏好",
+            "audit_ids": ["DS01", "DS04", "DS16", "DS17", "DS18", "DS19"],
+            "entry_route": "mobile-settings-detail.html?view=general",
+            "implemented_routes": [
+                "mobile-demo-1-1.html?panel=actions",
+                "mobile-dapps.html?scannedUrl=https%3A%2F%2Fpublic.example",
+                "mobile-settings.html",
+                "mobile-settings-detail.html?view=general",
+                "mobile-settings-detail.html?view=appearance",
+                "mobile-settings-detail.html?view=language"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "保存失败保留旧偏好；图片模式不可用时不生成不存在的预设。",
+            "expected_completion": "语言/主题/偏好本地保存；中文FEX替换底栏，Activity仍可从Actions进入。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C01",
+                    "test_name": "DS17 preferences persist and failure keeps previous value",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C02",
+                    "test_name": "DS18 image mode only exists for saved palette",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C03",
+                    "test_name": "DS19 59 language choices and English fallback retain selected locale",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C22",
+                    "test_name": "DS04 scanned URL always reviewed; fixed FEX shortcut never gets directory auto-read",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C37",
+                    "test_name": "C modal content switches to native Chinese without losing an entered URL",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R24",
+                    "test_name": "Actions conditional Activity, no extra Send/Receive, catalog empty hidden",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A24",
+                    "test_name": "DS16 native menu groups, account count, conditional lock and support-failure route",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["主题/语言与FEX/Activity跨页联动已有DOM证据，浏览器全组合未记录。"]
+        },
+        {
+            "id": "F23",
+            "title": "网络管理",
+            "document_steps": [
+                "Settings → Advanced → Developer Mode 可开启测试网",
+                "进入 Network 全屏页或 Home/dApp 的 Networks 弹层",
+                "添加/测试/选择/删除节点并阅读对应确认",
+                "切换成功后旧复核和报价关闭，按新网络重新读取",
+                "来自 dApp 的切换尝试恢复原目录 ID 或 Origin并重新建立连接"
+            ],
+            "document_conditions": "主网自定义节点可在不开开发者模式时管理 添加全屏流程保持原节点；弹层流程另询问现在使用 余额、历史和待处理交易按网络隔离",
+            "audit_ids": ["DS20", "DS21", "DS22", "DS23", "DS24"],
+            "entry_route": "mobile-settings-detail.html?view=advanced",
+            "implemented_routes": [
+                "mobile-settings-detail.html?view=advanced",
+                "mobile-settings-detail.html?view=network",
+                "mobile-demo-1-1.html",
+                "mobile-network-nodes.html"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "节点验证/切换的上下文失效不保存；同网恢复节点与跨网切换分别处理。",
+            "expected_completion": "全屏添加不自动换节点；弹层另问Use now；切网后旧复核/报价失效，按网络读取。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C04",
+                    "test_name": "DS20 logs hidden before developer; DS21 enable auth then disable verifies Mainnet",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C05",
+                    "test_name": "DS22/24 Mainnet custom node saves without developer and does not switch",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C06",
+                    "test_name": "DS23 sheet add offers Use now and changes only after confirmation",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C07",
+                    "test_name": "DS24 invalid, duplicate and built-in protection",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C33",
+                    "test_name": "DS22 retained Testnet exposes only built-in node without developer mode",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C34",
+                    "test_name": "DS24 pending submission permits same-network recovery node but blocks cross-network switch",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C35",
+                    "test_name": "DS24 context change during verification does not save a new node",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "R",
+                    "test_id": "R16",
+                    "test_name": "Classic projection preserves provenance and independent network balances",
+                    "source_file": "execution/verification-root.json",
+                    "passed": true
+                },
+                {
+                    "suite": "A",
+                    "test_id": "A18",
+                    "test_name": "RT02 empty-network sample preserves existing accounts and selects Settings first",
+                    "source_file": "execution/qa-A-results.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": ["BR01"],
+            "overall_status": "浏览器已观察部分步骤；DOM证据通过",
+            "remaining_verification": [
+                "首次网络确认已在创建链观察，但开发者开启/关闭、节点增删切换及dApp恢复还未完成浏览器矩阵。"
+            ]
+        },
+        {
+            "id": "F24",
+            "title": "隐私偏好",
+            "document_steps": [
+                "Settings → Privacy",
+                "代币图标或 dApp 图标开关即时保存",
+                "初次开启外部账户头像时阅读披露并确认",
+                "关闭账户头像则清缓存并使用本地头像"
+            ],
+            "document_conditions": "头像同意按披露版本保存；当前版本为 2 dApp 图标选项需媒体服务可用 三类外部资源偏好独立",
+            "audit_ids": ["DS25", "DS26"],
+            "entry_route": "mobile-settings-detail.html?view=privacy",
+            "implemented_routes": ["mobile-settings-detail.html?view=privacy"],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "外部头像未确认时保持关闭；重复当前版本同意不再次弹。",
+            "expected_completion": "三类偏好独立；头像同意为v2；关闭清对应缓存。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C08",
+                    "test_name": "DS25/26 avatar consent separate, version2 saved and not repeated",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["外部头像同意v2、关停清缓存、三类偏好独立的浏览器观察未单列。"]
+        },
+        {
+            "id": "F25",
+            "title": "条款与支持",
+            "document_steps": [
+                "Settings → Terms 当前显示参考版本及待发布正文状态",
+                "查看页面不记录协议接受",
+                "Settings → Questions & Support 在系统浏览器打开固定支持 URL",
+                "浏览器打开失败才进入支持不可用页"
+            ],
+            "document_conditions": "当前导航未注入 approvedDocument 外部支持站点正文不可从原生源码验证",
+            "audit_ids": ["DS28", "DS29"],
+            "entry_route": "mobile-settings-detail.html?view=terms",
+            "implemented_routes": [
+                "mobile-settings-detail.html?view=terms",
+                "mobile-settings-detail.html?view=support"
+            ],
+            "implementation_status": "所列核验项均有implemented_controlled_fixture覆盖记录；这只表示已实现UI样例",
+            "expected_back_cancel": "Terms无同意按钮；支持打开失败才走不可用页。",
+            "expected_completion": "只展示当前参考/待发布正文状态；支持只指向固定官方URL，不记录协议接受。",
+            "automatic_status": "相关自动检查全部通过；证据范围以具体用例为准",
+            "automatic_evidence": [
+                {
+                    "suite": "C",
+                    "test_id": "C10",
+                    "test_name": "DS28 pending terms do not accept; DS30 About exact project",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                },
+                {
+                    "suite": "C",
+                    "test_id": "C36",
+                    "test_name": "DS29 failure page links only to official support site",
+                    "source_file": "execution/verification-C.json",
+                    "passed": true
+                }
+            ],
+            "browser_evidence": [],
+            "overall_status": "DOM证据通过；浏览器待复核",
+            "remaining_verification": ["Terms与官方支持失败页有DOM证据；外部网站实际可打开性未在本草案新增核实。"]
+        }
+    ],
+    "effective_ids_not_in_25_main_flow_steps": [
+        {
+            "id": "AS05",
+            "title": "首次添加只读账户",
+            "route": "mobile-settings-detail.html?view=account-watch-only&context=first",
+            "status": "仍在107项单项覆盖中；25条主流程并非全部条件页的一一枚举。"
+        },
+        {
+            "id": "DS14",
+            "title": "dApp 单次系统通知确认",
+            "route": "mobile-dapp-browser.html?request=notification&platform=android",
+            "status": "仍在107项单项覆盖中；25条主流程并非全部条件页的一一枚举。"
+        },
+        {
+            "id": "DS27",
+            "title": "会话日志",
+            "route": "mobile-settings-detail.html?view=logs",
+            "status": "仍在107项单项覆盖中；25条主流程并非全部条件页的一一枚举。"
+        },
+        {
+            "id": "DS30",
+            "title": "关于 Fresnica",
+            "route": "mobile-settings-detail.html?view=about",
+            "status": "仍在107项单项覆盖中；25条主流程并非全部条件页的一一枚举。"
+        }
+    ],
+    "not_applicable": [
+        {
+            "id": "AS26",
+            "reason": "WalletReady未接入原生业务导航"
+        },
+        {
+            "id": "W51",
+            "reason": "旧版资产完整详情屏未接入原生业务导航"
+        }
+    ],
+    "cross_module_host_loading": {
+        "file": "execution/cross-module-validation.json",
+        "sha256": "c5cdfadac953f7cea7f643d3f7a305579bf3a7ae01243f8074eb065dbc87b65c",
+        "method": "Read-only source/coverage comparison and jsdom with every actual host script; fresh local state per route. No real network or browser opened. All phone text is inspected for unresolved single/double-brace interpolation; I18n.t calls are traced for required versus supplied variables.",
+        "counts": {
+            "coverage_ids": 107,
+            "unique_coverage_ids": 107,
+            "index_entries": 107,
+            "index_examples": 300,
+            "unique_urls_loaded": 342
+        },
+        "results": {
+            "runtimeErrors": 0,
+            "missingResources": 0,
+            "duplicateDomIds": 0,
+            "networkCalls": 0,
+            "redirected": 6,
+            "unresolvedInterpolation": 0,
+            "missingTranslationVariables": 0,
+            "nativeKeyLeaks": 0,
+            "missing_coverage_ids": [],
+            "unexpected_coverage_ids": [],
+            "duplicate_coverage_ids": []
+        },
+        "findings": [
+            {
+                "id": "XM01",
+                "status": "resolved"
+            },
+            {
+                "id": "XM02",
+                "status": "resolved"
+            },
+            {
+                "id": "XM03",
+                "status": "resolved-by-root-shared-fix"
+            }
+        ],
+        "note": "342个去重URL的自动宿主加载，单独计量；不是342项业务完成或300个状态的人工手测。"
+    },
+    "suite_statistics": {
+        "seven_suites": [
+            {
+                "name": "A",
+                "file": "execution/qa-A-results.json",
+                "passed": 26,
+                "total": 26
+            },
+            {
+                "name": "B",
+                "file": "execution/wallet-dom-test-results.json",
+                "passed": 23,
+                "total": 23
+            },
+            {
+                "name": "C",
+                "file": "execution/verification-C.json",
+                "passed": 37,
+                "total": 37
+            },
+            {
+                "name": "R",
+                "file": "execution/verification-root.json",
+                "passed": 28,
+                "total": 28
+            },
+            {
+                "name": "107项索引DOM",
+                "file": "execution/qa-flow-index-results.json",
+                "passed": 5,
+                "total": 5
+            },
+            {
+                "name": "响应式验收台DOM属性与路由",
+                "file": "execution/qa-responsive-review-results.json",
+                "passed": 4,
+                "total": 4
+            },
+            {
+                "name": "旧内容保护与打包边界",
+                "file": "execution/verification-deployment.json",
+                "passed": 20,
+                "total": 20
+            }
+        ],
+        "seven_suite_passed": 143,
+        "seven_suite_total": 143,
+        "additional_checks": [
+            {
+                "file": "execution/qa-A-busy.json",
+                "sha256": "aa2c16a5694fb38fca23b2a2e430fa0a41c271c1bf05e2de9fb4417ea90ca368",
+                "title": "A准备阶段失焦取消专项",
+                "passed": 1,
+                "total": 1,
+                "assertion_count": 3,
+                "note": "辅助证据单列，不计入25条业务流的浏览器通过数。本文件是一项准备阶段中断测试，含3个断言，不记成3项独立测试。"
+            },
+            {
+                "file": "execution/verification-qr.json",
+                "sha256": "2281cd1bafd34afe678b946d8be9df09965234c1eabc9846f7ebd142eb0071f0",
+                "title": "二维码独立解码",
+                "passed": 3,
+                "total": 3,
+                "assertion_count": 3,
+                "note": "辅助证据单列，不计入25条业务流的浏览器通过数。"
+            }
+        ],
+        "counting_rule": "七套报告按原报告独立检查数量相加；QR3与A中断1另列。342个去重URL属于宿主加载计量，不加入检查数量。"
+    },
+    "visual_qa": {
+        "file": "execution/visual-qa-record.json",
+        "sample_count": 9,
+        "geometry_sample_count": 8,
+        "measured_widths_px": [320, 360, 390, 393, 430, 768, 1280],
+        "claim": "抽样浏览器观察；非全项人工手测。"
+    }
+}

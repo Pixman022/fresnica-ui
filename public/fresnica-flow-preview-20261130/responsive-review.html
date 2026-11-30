@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN" data-review-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <title>Fresnica — 响应式验收台</title>
+        <link rel="icon" type="image/svg+xml" href="./Fresnica-logo.svg" />
+        <link rel="stylesheet" href="./m15-typography.css" />
+        <link rel="stylesheet" href="./mobile-responsive-review.css" />
+        <script src="./mobile-flow-i18n.js" defer></script>
+        <script src="./mobile-preview-state.js" defer></script>
+        <script src="./mobile-responsive-review.js" defer></script>
+    </head>
+    <body>
+        <header class="review-header">
+            <a href="./index.html" class="review-brand"
+                ><img src="./Fresnica-logo-inverted.svg" width="30" height="30" alt="" /><span>Fresnica</span></a
+            >
+            <h1 data-review-copy="title">响应式验收台</h1>
+            <a id="review-index-link" href="./index.html" data-review-copy="index">返回页面索引</a>
+        </header>
+        <main class="review-main">
+            <section class="review-controls" aria-label="Responsive review controls">
+                <div class="review-select-row">
+                    <label
+                        ><span data-review-copy="host">页面宿主</span
+                        ><select id="review-host"></select></label
+                    ><label class="review-state-field"
+                        ><span data-review-copy="state">页面 / 条件状态</span
+                        ><select id="review-state"></select></label
+                    ><a
+                        id="review-open-page"
+                        class="review-open-link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-review-copy="open"
+                        >打开完整页面 ↗</a
+                    >
+                </div>
+                <div class="review-options-row">
+                    <div class="review-width-group">
+                        <span data-review-copy="width">实际视口宽度</span>
+                        <div id="review-widths" class="review-segmented" role="group" aria-label="Iframe width">
+                            <button type="button" data-review-width="320">320</button
+                            ><button type="button" data-review-width="360">360</button
+                            ><button type="button" data-review-width="390">390</button
+                            ><button type="button" data-review-width="393">393</button
+                            ><button type="button" data-review-width="430">430</button
+                            ><button type="button" data-review-width="768">768</button
+                            ><button type="button" data-review-width="1280">1280</button>
+                        </div>
+                        <small>px × 900 px</small>
+                    </div>
+                    <div class="review-option-groups">
+                        <div class="review-segmented" role="group" aria-label="Language">
+                            <button type="button" data-review-language="en">EN</button
+                            ><button type="button" data-review-language="zh">中文</button>
+                        </div>
+                        <div class="review-segmented" role="group" aria-label="Theme">
+                            <button type="button" data-review-theme="light" data-review-copy="light">浅色</button
+                            ><button type="button" data-review-theme="dark" data-review-copy="dark">深色</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="review-entry-hint" id="review-entry-hint"></p>
+                <p class="review-explanation" data-review-copy="explanation">
+                    iframe 使用所选真实像素宽度和固定 900 px
+                    高度，不缩放、不改写手机页面。默认保留原有展示外壳；需要仅手机时，请在画面内手动点击现有“全屏预览”按钮。
+                </p>
+            </section>
+            <section class="review-measure-bar" aria-label="Viewport measurements">
+                <p id="review-metrics" role="status" aria-live="polite"></p>
+                <button type="button" id="review-measure" data-review-copy="measure">重新测量</button>
+            </section>
+            <div class="review-canvas" id="review-canvas">
+                <div class="review-frame-wrap" id="review-frame-wrap">
+                    <iframe
+                        id="review-frame"
+                        title="Fresnica responsive preview"
+                        width="390"
+                        height="900"
+                        allow="fullscreen 'none'"
+                    ></iframe>
+                </div>
+            </div>
+            <footer class="review-footer">
+                <p data-review-copy="notice">
+                    同源页面与受控公开样例；不生成真实密钥，不进行真实签名或交易。横向溢出读数来自 iframe
+                    内文档的实际尺寸。
+                </p>
+                <p id="review-current-route"></p>
+            </footer>
+        </main>
+    </body>
+</html>

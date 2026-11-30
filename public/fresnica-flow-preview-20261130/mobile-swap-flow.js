@@ -1,0 +1,541 @@
+/* Same-account Swap: separate amount modes, exact review, authorization and recovery. */
+(() => {
+    'use strict';
+    const W = window.FresnicaWallet;
+    if (!W || document.body.dataset.walletPage !== 'swap') return;
+    const { F, t, esc, button, pairs, note, field } = W;
+    const root = W.phone();
+    const sources = () => W.assets().filter((item) => item.authorized && Number(item.available) > 0);
+    const requested = W.asset(W.query.get('asset')) || sources()[0];
+    const draft = {
+        step: W.query.get('entry') === 'actions' && sources().length !== 1 ? 'source' : 'form',
+        source: requested?.id || 'xlm',
+        destination: requested?.id === 'usdc' ? 'xlm' : 'usdc',
+        pay: '',
+        receive: '',
+        mode: 'strict_send',
+        slippage: '50',
+        path: 'direct',
+        settings: false,
+        quote: null,
+        error: '',
+        busy: false,
+        outcome: '',
+        context: F.contextKey(),
+        recordId: '',
+    };
+    let auth = null;
+    let checking = false;
+    let quoteEpoch = 0;
+    const rate = () => {
+        const values = { xlm: 0.3, usdc: 1, aqua: 0.001, eurc: 1.08 };
+        return (values[draft.source] || 1) / (values[draft.destination] || 1);
+    };
+    const decimal = (value) => Number(value.toFixed(7)).toString();
+    const unresolved = () =>
+        W.get('swap-history', []).some((item) => ['uncertain', 'submitting'].includes(item.status));
+    const clearQuote = () => {
+        quoteEpoch += 1;
+        draft.quote = null;
+        draft.path = 'direct';
+        draft.error = '';
+        draft.busy = false;
+    };
+    const intermediate = () =>
+        ['aqua', 'xlm', 'usdc', 'eurc']
+            .map((id) => W.asset(id))
+            .find((item) => item && item.id !== draft.source && item.id !== draft.destination);
+    const pathText = () =>
+        [
+            W.asset(draft.source)?.code,
+            ...(draft.path === 'intermediate' && intermediate() ? [intermediate().code] : []),
+            W.asset(draft.destination)?.code,
+        ]
+            .filter(Boolean)
+            .join(' → ');
+    const values = () => {
+        const pay = root.querySelector('#wallet-swap-pay');
+        const receive = root.querySelector('#wallet-swap-receive');
+        if (pay) draft.pay = pay.value;
+        if (receive) draft.receive = receive.value;
+    };
+    const historyMarkup = () => {
+        const history = W.get('swap-history', []);
+        if (!history.length) return '';
+        return `<h2 class="wallet-section-title">${esc(t('swap.history.title'))}</h2>${history.map((item) => `<div class="wallet-card">${W.pair(t(`swap.history.state.${item.status}`), `${item.pay} ${item.source} → ${item.receive} ${item.destination}`)}${W.pair(t('swap.history.hash'), item.hash, { address: true })}${item.status === 'confirmed' ? W.pair(t('swap.history.ledger'), item.ledger || '58420319') : ''}${item.status === 'rejected' ? W.pair(t('swap.result.code'), item.code || 'tx_failed') : ''}</div>`).join('')}${unresolved() ? button(t(checking ? 'swap.history.checking' : 'swap.history.check'), 'check-history', 'secondary', checking) : ''}`;
+    };
+    function render() {
+        const caps = W.capabilities();
+        const source = W.asset(draft.source);
+        const destination = W.asset(draft.destination);
+        let content = '';
+        let footer = '';
+        let title = t('swap.preview.title');
+        let back = 'home';
+        if (draft.step === 'history') {
+            content = W.accountCard() + historyMarkup() + (draft.error ? note(draft.error, 'error') : '');
+        } else if (!caps.canSign || !caps.active || !caps.classic) {
+            content = W.accountCard() + note(t(caps.reasonKey || 'nav.accountUnavailable'));
+        } else if (draft.step === 'source') {
+            content =
+                button(t('swap.history.title'), 'history') +
+                `<h2 class="wallet-section-title">${esc(t('actions.swap.choose'))}</h2>`;
+            if (W.scenario() === 'loading')
+                content += `<div class="wallet-loading" role="status" aria-label="${esc(t('swap.preview.loading'))}"></div>`;
+            else if (!caps.fresh || W.scenario() === 'unavailable')
+                content +=
+                    note(t(W.scenario() === 'unavailable' ? 'nav.accountUnavailable' : 'swap.error.assets'), 'error') +
+                    button(t('swap.preview.retryAssets'), 'retry');
+            else
+                content += sources().length
+                    ? sources()
+                          .map(
+                              (item) =>
+                                  `<button class="wallet-list-option" data-wallet-action="source" data-asset="${esc(item.id)}"><span><strong>${esc(item.code)}</strong><small>${esc(item.issuer ? W.short(item.issuer) : t('claimable.nativeIssuer'))}</small></span><span>${W.amount(item.available)}${W.icon('chevron')}</span></button>`
+                          )
+                          .join('')
+                    : note(t('actions.swap.noSources')) + button(t('swap.preview.retryAssets'), 'retry');
+        } else if (W.assets().length < 2 || !source || !destination) {
+            content = note(t('swap.error.assets')) + button(t('swap.preview.retryAssets'), 'retry');
+        } else if (W.scenario() === 'loading') {
+            content = `<div class="wallet-loading" role="status" aria-label="${esc(t('swap.preview.loading'))}"></div>${note(t('swap.preview.loading'))}`;
+        } else if (['error', 'offline-empty', 'unavailable'].includes(W.scenario())) {
+            content = note(t('swap.error.general'), 'error') + button(t('swap.preview.retryAssets'), 'retry');
+        } else if (draft.step === 'form') {
+            content =
+                W.accountCard({ label: t('swap.preview.account') }) +
+                W.assetButton('choose-source', t('swap.preview.source'), source) +
+                field('wallet-swap-pay', t('swap.form.payAmount'), draft.pay, {
+                    inputmode: 'decimal',
+                    placeholder: '0.00',
+                }) +
+                `<div class="wallet-swap-available"><span>${esc(t('swap.form.spendable'))}: ${W.amount(source.available)} ${esc(source.code)}</span><button type="button" class="wallet-home-text-action" data-wallet-action="max">${esc(t('swap.form.max'))}</button></div><div class="wallet-swap-direction"><button type="button" class="wallet-icon-button" data-wallet-action="switch" aria-label="${esc(t('swap.form.switchAssets'))}">${W.icon('swap')}</button></div>` +
+                W.assetButton('choose-destination', t('swap.preview.destination'), destination) +
+                field('wallet-swap-receive', t('swap.form.receiveAmount'), draft.receive, {
+                    inputmode: 'decimal',
+                    placeholder: '0.00',
+                });
+            if (!caps.fresh) content += note(t('assets.availability.refreshRequired'), 'warning');
+            if (draft.quote) {
+                content +=
+                    '<div data-wallet-quote>' +
+                    pairs([
+                        [t('swap.preview.sourceAmount'), `${draft.quote.pay} ${source.code}`],
+                        [t('swap.preview.destinationAmount'), `${draft.quote.receive} ${destination.code}`],
+                        [t('swap.preview.quotedUntil'), new Date(draft.quote.expires).toLocaleTimeString()],
+                    ]) +
+                    '</div>' +
+                    button(t('swap.settings.open'), 'settings', 'quiet');
+                if (draft.settings)
+                    content += `<section class="wallet-swap-settings"><h2 class="wallet-section-title">${esc(t('swap.settings.title'))}</h2><div class="wallet-chips">${[
+                        ['10', '0.1%'],
+                        ['50', '0.5%'],
+                        ['100', '1%'],
+                    ]
+                        .map(
+                            ([value, label]) =>
+                                `<button type="button" class="wallet-chip" data-wallet-action="slippage" data-value="${value}" aria-pressed="${draft.slippage === value}">${label}</button>`
+                        )
+                        .join(
+                            ''
+                        )}</div>${field('wallet-swap-slippage', t('swap.settings.customSlippage'), draft.slippage, { inputmode: 'numeric', hint: t('swap.settings.slippageBpsHint') })}${W.select('wallet-swap-path', t('swap.preview.routes'), draft.path, [['direct', `${source.code} → ${destination.code}`], ...(intermediate() ? [['intermediate', `${source.code} → ${intermediate().code} → ${destination.code}`]] : [])])}${button(t('swap.settings.done'), 'settings-done')}</section>`;
+                footer =
+                    button(t('swap.preview.review'), 'review', 'primary', draft.busy || !caps.canSwap) +
+                    button(t('swap.preview.requote'), 'quote', 'quiet', draft.busy);
+            } else
+                footer = button(
+                    t(draft.busy ? 'swap.preview.loading' : 'swap.preview.getQuotes'),
+                    'quote',
+                    'primary',
+                    draft.busy || !caps.canSwap
+                );
+            if (draft.error) content += note(draft.error, 'error');
+            content += historyMarkup();
+        } else if (draft.step === 'review') {
+            title = t('swap.preview.exactReview');
+            back = 'home';
+            const q = draft.quote;
+            const bound =
+                draft.mode === 'strict_send'
+                    ? decimal(Number(q.receive) * (1 - Number(draft.slippage) / 10000))
+                    : decimal(Number(q.pay) * (1 + Number(draft.slippage) / 10000));
+            content =
+                note(t('swap.execution.safePreview')) +
+                pairs([
+                    [t('swap.preview.mode'), t(`swap.preview.${draft.mode}`)],
+                    [t('swap.preview.from'), W.account().address, { address: true }],
+                    [t('swap.preview.to'), W.account().address, { address: true }],
+                    [
+                        t('swap.preview.source'),
+                        `${source.code}${source.issuer ? `:${source.issuer}` : ''}`,
+                        { address: !!source.issuer },
+                    ],
+                    [
+                        t('swap.preview.destination'),
+                        `${destination.code}${destination.issuer ? `:${destination.issuer}` : ''}`,
+                        { address: !!destination.issuer },
+                    ],
+                    [t('swap.preview.sourceAmount'), `${q.pay} ${source.code}`],
+                    [t('swap.preview.destinationAmount'), `${q.receive} ${destination.code}`],
+                    [
+                        t(draft.mode === 'strict_send' ? 'swap.preview.minReceive' : 'swap.preview.maxSend'),
+                        `${bound} ${draft.mode === 'strict_send' ? destination.code : source.code}`,
+                    ],
+                    [t('swap.preview.path'), pathText()],
+                    [t('swap.preview.slippage'), `${draft.slippage} bps`],
+                    [t('swap.preview.fee'), '100'],
+                    [t('swap.preview.expires'), new Date(q.expires).toLocaleString()],
+                ]) +
+                note(t('swap.execution.authorizationNotice')) +
+                (unresolved() ? note(t('swap.error.pending'), 'error') : '') +
+                (draft.error ? note(draft.error, 'error') : '') +
+                button(t('swap.preview.requote'), 'requote', 'quiet') +
+                historyMarkup();
+            footer = W.slider(t('swap.execution.slide'), draft.busy || unresolved());
+        } else if (draft.step === 'result') {
+            content =
+                W.result('swap', draft.outcome) +
+                pairs([
+                    [t('swap.preview.account'), W.account().address, { address: true }],
+                    ...(draft.outcome === 'submitted' ? [[t('swap.execution.authorization'), 'app-passphrase']] : []),
+                    ...(draft.outcome === 'authorization-blocked'
+                        ? [[t('swap.result.reason'), 'insufficient-weight']]
+                        : []),
+                ]) +
+                (['submitted', 'uncertain', 'rejected'].includes(draft.outcome)
+                    ? `<div class="wallet-stack">${button(t('swap.result.copyHash'), 'copy-hash')}${button(t('activity.detail.explorer.open'), 'explorer')}</div>`
+                    : '') +
+                (draft.error ? note(draft.error, 'error') : '') +
+                historyMarkup();
+            footer = button(t('swap.preview.done'), 'home', 'primary');
+        }
+        W.renderPage(title, content, footer, { back });
+        root.dataset.walletState = draft.step;
+        root.querySelector('#wallet-swap-pay')?.addEventListener('input', (event) => {
+            draft.pay = event.target.value;
+            draft.mode = 'strict_send';
+            clearQuote();
+            const other = root.querySelector('#wallet-swap-receive');
+            if (other) {
+                other.value = '';
+                draft.receive = '';
+            }
+            syncQuoteButton();
+        });
+        root.querySelector('#wallet-swap-receive')?.addEventListener('input', (event) => {
+            draft.receive = event.target.value;
+            draft.mode = 'strict_receive';
+            clearQuote();
+            const other = root.querySelector('#wallet-swap-pay');
+            if (other) {
+                other.value = '';
+                draft.pay = '';
+            }
+            syncQuoteButton();
+        });
+        root.querySelector('#wallet-swap-slippage')?.addEventListener('input', (event) => {
+            draft.slippage = event.target.value;
+        });
+        root.querySelector('#wallet-swap-path')?.addEventListener('change', (event) => {
+            draft.path = event.target.value;
+        });
+        if (draft.step === 'review') W.bindSlide(root, authorize);
+    }
+    const syncQuoteButton = () => {
+        root.querySelector('[data-wallet-quote]')?.remove();
+        root.querySelector('[data-wallet-action="settings"]')?.remove();
+        root.querySelector('.wallet-swap-settings')?.remove();
+        const footer = root.querySelector('.wallet-page-footer');
+        if (footer)
+            footer.innerHTML = button(t('swap.preview.getQuotes'), 'quote', 'primary', !W.capabilities().canSwap);
+    };
+    const quote = () => {
+        values();
+        const value = draft.mode === 'strict_send' ? draft.pay : draft.receive;
+        if (!W.validAmount(value) || draft.source === draft.destination) {
+            draft.error = t('swap.error.invalid');
+            render();
+            return;
+        }
+        if (['no-route', 'no-routes'].includes(W.scenario())) {
+            draft.error = t('swap.error.routes');
+            render();
+            return;
+        }
+        if (
+            (draft.mode === 'strict_send' ? Number(value) : Number(value) / rate()) >
+            Number(W.asset(draft.source).available)
+        ) {
+            draft.error = t('swap.error.balance');
+            render();
+            return;
+        }
+        draft.busy = true;
+        draft.error = '';
+        render();
+        const captured = F.contextKey();
+        const epoch = ++quoteEpoch;
+        setTimeout(() => {
+            if (epoch !== quoteEpoch || captured !== F.contextKey()) return;
+            if (draft.mode === 'strict_send') draft.receive = decimal(Number(draft.pay) * rate());
+            else draft.pay = decimal(Number(draft.receive) / rate());
+            draft.quote = {
+                pay: draft.pay,
+                receive: draft.receive,
+                expires: new Date(Date.now() + (W.scenario() === 'quote-expired' ? -1000 : 120000)).toISOString(),
+            };
+            draft.busy = false;
+            draft.context = captured;
+            render();
+        }, 250);
+    };
+    const checkHistory = () => {
+        if (checking) return;
+        checking = true;
+        render();
+        const captured = F.contextKey();
+        setTimeout(() => {
+            if (captured !== F.contextKey()) {
+                checking = false;
+                return;
+            }
+            if (W.scenario() === 'history-error') draft.error = t('swap.error.historyUnavailable');
+            else {
+                const recovering = W.get('swap-history', [])
+                    .filter((item) => ['submitting', 'uncertain'].includes(item.status))
+                    .map((item) => item.id);
+                W.set(
+                    'swap-history',
+                    W.get('swap-history', []).map((item) =>
+                        recovering.includes(item.id) ? { ...item, status: 'confirmed', ledger: '58420319' } : item
+                    )
+                );
+                W.set(
+                    'activity',
+                    W.get('activity', []).map((item) =>
+                        recovering.includes(item.id) ? { ...item, status: 'submitted' } : item
+                    )
+                );
+            }
+            checking = false;
+            render();
+        }, 300);
+    };
+    function authorize() {
+        if (auth || unresolved()) return;
+        if (!draft.quote || Date.now() >= Date.parse(draft.quote.expires)) {
+            draft.step = 'form';
+            clearQuote();
+            draft.error = t('swap.error.expiredTransaction');
+            render();
+            return;
+        }
+        auth = F.requestPassphrase({
+            title: t('passphrase.prompt.title'),
+            description: t('swap.execution.passphraseHint'),
+            contextKey: draft.context,
+            onCancel: (reason) => {
+                auth = null;
+                if (reason === 'expired') {
+                    draft.step = 'form';
+                    clearQuote();
+                    draft.error = t('swap.error.expiredTransaction');
+                }
+                render();
+            },
+            onConfirm: () => {
+                auth = null;
+                if (draft.context !== F.contextKey()) return;
+                draft.outcome = W.outcome();
+                if (
+                    !['submitted', 'uncertain', 'rejected', 'authorization-blocked', 'unsupported-signer'].includes(
+                        draft.outcome
+                    )
+                )
+                    draft.outcome = 'authorization-blocked';
+                draft.step = 'result';
+                draft.recordId = `swap-${Date.now()}`;
+                if (['submitted', 'uncertain', 'rejected'].includes(draft.outcome)) {
+                    const item = {
+                        id: draft.recordId,
+                        hash: W.recordHash,
+                        pay: draft.quote.pay,
+                        receive: draft.quote.receive,
+                        source: W.asset(draft.source).code,
+                        destination: W.asset(draft.destination).code,
+                        status: draft.outcome === 'submitted' ? 'confirmed' : draft.outcome,
+                        time: new Date().toISOString(),
+                    };
+                    W.set('swap-history', [item, ...W.get('swap-history', [])].slice(0, 10));
+                    W.set(
+                        'activity',
+                        [
+                            {
+                                id: draft.recordId,
+                                family: 'swaps',
+                                status: draft.outcome,
+                                amount: draft.quote.receive,
+                                code: W.asset(draft.destination).code,
+                                sent: `${draft.quote.pay} ${W.asset(draft.source).code}`,
+                                sentAmount: draft.quote.pay,
+                                sentCode: W.asset(draft.source).code,
+                                received: `${draft.quote.receive} ${W.asset(draft.destination).code}`,
+                                direction: 'incoming',
+                                source: W.account().address,
+                                destination: W.account().address,
+                                time: item.time,
+                                hash: W.recordHash,
+                            },
+                            ...W.get('activity', []),
+                        ].slice(0, 50)
+                    );
+                }
+                render();
+            },
+        });
+    }
+    W.bindActions(root, {
+        source: (node) => {
+            draft.source = node.dataset.asset;
+            draft.destination = draft.source === 'usdc' ? 'xlm' : 'usdc';
+            draft.step = 'form';
+            render();
+        },
+        history: () => {
+            draft.step = 'history';
+            render();
+        },
+        'choose-source': () => {
+            values();
+            W.openAssetPicker({
+                selected: draft.source,
+                label: t('swap.preview.source'),
+                purpose: 'send',
+                onPick: (item) => {
+                    draft.source = item.id;
+                    if (draft.source === draft.destination)
+                        draft.destination = W.assets().find((candidate) => candidate.id !== item.id).id;
+                    draft.pay = '';
+                    draft.receive = '';
+                    clearQuote();
+                    render();
+                },
+            });
+        },
+        'choose-destination': () => {
+            values();
+            W.openAssetPicker({
+                selected: draft.destination,
+                label: t('swap.preview.destination'),
+                purpose: 'receive',
+                onPick: (item) => {
+                    draft.destination = item.id;
+                    if (draft.destination === draft.source)
+                        draft.source = W.assets().find((candidate) => candidate.id !== item.id).id;
+                    draft.pay = '';
+                    draft.receive = '';
+                    clearQuote();
+                    render();
+                },
+            });
+        },
+        switch: () => {
+            [draft.source, draft.destination] = [draft.destination, draft.source];
+            draft.pay = '';
+            draft.receive = '';
+            draft.mode = 'strict_send';
+            clearQuote();
+            render();
+        },
+        max: () => {
+            draft.pay = W.asset(draft.source).available;
+            draft.receive = '';
+            draft.mode = 'strict_send';
+            clearQuote();
+            render();
+        },
+        quote,
+        settings: () => {
+            draft.settings = !draft.settings;
+            render();
+        },
+        'settings-done': () => {
+            draft.settings = false;
+            render();
+        },
+        slippage: (node) => {
+            draft.slippage = node.dataset.value;
+            render();
+        },
+        review: () => {
+            if (!draft.quote || Date.now() >= Date.parse(draft.quote.expires)) {
+                draft.error = t('swap.error.expired');
+                render();
+                return;
+            }
+            if (!/^\d+$/.test(draft.slippage) || Number(draft.slippage) > 1000) {
+                draft.error = t('swap.error.slippage');
+                render();
+                return;
+            }
+            if (unresolved()) {
+                draft.error = t('swap.error.pending');
+                render();
+                return;
+            }
+            draft.step = 'review';
+            draft.settings = false;
+            draft.error = '';
+            render();
+        },
+        requote: () => {
+            draft.step = 'form';
+            clearQuote();
+            render();
+        },
+        'check-history': checkHistory,
+        'copy-hash': async () => {
+            const ok = await F.copy(W.recordHash);
+            if (ok) F.notify(t('swap.result.copiedHash'));
+            else {
+                draft.error = t('swap.result.outputError');
+                render();
+            }
+        },
+        explorer: async () => {
+            const ok =
+                W.scenario() !== 'explorer-error' &&
+                (await F.openExternal(
+                    `https://stellar.expert/explorer/${W.context().networkId === 'testnet' ? 'testnet' : 'public'}/tx/${W.recordHash}`
+                ));
+            if (!ok) {
+                draft.error = t('swap.result.outputError');
+                render();
+            }
+        },
+        retry: () => F.go('mobile-swap.html', { scenario: 'ready', entry: W.query.get('entry') || '' }),
+    });
+    if (W.query.get('view') === 'history') draft.step = 'history';
+    if (W.scenario() === 'pending' && !W.get('swap-history', []).length)
+        W.set('swap-history', [
+            {
+                id: 'pending-swap',
+                hash: W.recordHash,
+                pay: '100',
+                receive: '15',
+                source: 'XLM',
+                destination: 'USDC',
+                status: 'uncertain',
+                time: new Date().toISOString(),
+            },
+        ]);
+    W.watch(render, () => {
+        auth?.close();
+        auth = null;
+        draft.step = 'form';
+        clearQuote();
+        draft.context = F.contextKey();
+        draft.error = t('swap.error.session');
+    });
+    render();
+})();

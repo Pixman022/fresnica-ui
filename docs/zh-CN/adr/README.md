@@ -11,5 +11,6 @@
 | [0003](0003-vite-library-mode-build.md)   | Vite library 构建 | ES + CJS 双格式输出，配合 `preserveModules` 与拆分后的 CSS，消费者只带走自己 import 的组件。             |
 | [0004](0004-docs-sync-automation.md)      | 文档同步自动化   | 组件在设计体系文档与 skill references 中的收录情况由机器校验，并在 CI 中强制执行。                        |
 | [0005](0005-lucide-runtime-icon-system.md) | Lucide 运行时图标体系 | `lucide-react` 是唯一的直接运行时依赖，也是 Fresnica 界面图标的统一来源。                       |
+| [0006](0006-isolated-flow-preview.md) | 隔离的文档流程预览 | 独立示例与存储、许可内置二维码编码器，以及受保护的旧版部署组合。 |
 
 延伸阅读：[设计体系](../design-system/) 是视觉契约，[开发文档](../development/) 是日常流程。

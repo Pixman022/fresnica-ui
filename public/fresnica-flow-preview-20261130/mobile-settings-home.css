@@ -1,0 +1,69 @@
+/* Settings root keeps the V3 list/card language and native group order. */
+.home11-phone.settings-home-phone .home11-scroll {
+    padding-top: 5px;
+}
+.home11-phone.settings-home-phone .settings-home-group {
+    margin: 0 0 20px;
+}
+.home11-phone.settings-home-phone .gallery-settings-destination {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 66px;
+    padding: 12px 13px;
+    color: var(--native-content-primary);
+    font-family: inherit;
+    text-decoration: none;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--native-separator);
+    cursor: pointer;
+}
+.home11-phone.settings-home-phone .gallery-settings-destination:last-child {
+    border-bottom: 0;
+}
+.home11-phone.settings-home-phone .gallery-row-copy {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+.home11-phone.settings-home-phone .gallery-row-copy b {
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.home11-phone.settings-home-phone .gallery-row-copy small {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--native-content-secondary);
+    overflow-wrap: anywhere;
+}
+.home11-phone.settings-home-phone .gallery-row-icon {
+    color: var(--native-content-secondary);
+    background: var(--native-background);
+}
+.home11-phone.settings-home-phone .gallery-row-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.settings-home-phone .gallery-settings-footnote {
+    font-size: 12px;
+    margin: 22px 0 12px;
+    text-align: center;
+    color: var(--native-content-secondary);
+}
+.home11-phone.settings-home-phone .gallery-settings-destination:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}

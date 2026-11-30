@@ -1,0 +1,463 @@
+/* Security views reuse V3 tokens; preferences are isolated local fixtures. */
+.home11-phone.security-flow-phone .secondary-title {
+    font-size: 18px;
+    letter-spacing: -0.015em;
+}
+.home11-phone.security-flow-phone .security-switch {
+    position: relative;
+    display: block;
+    width: 38px;
+    height: 24px;
+    flex: none;
+    border: 0;
+    border-radius: 20px;
+    padding: 0;
+    background: var(--native-border);
+    cursor: pointer;
+}
+.home11-phone.security-flow-phone .security-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.15s;
+}
+.home11-phone.security-flow-phone .security-switch[aria-checked='true'] {
+    background: var(--native-primary);
+}
+.home11-phone.security-flow-phone .security-switch[aria-checked='true']::after {
+    transform: translateX(14px);
+}
+.home11-phone.security-flow-phone .security-value {
+    margin-left: auto;
+    max-width: 43%;
+    text-align: right;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--native-content-secondary);
+}
+.home11-phone.security-flow-phone .security-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 62px;
+    padding: 11px 13px;
+    border: 0;
+    border-bottom: 1px solid var(--native-separator);
+    background: transparent;
+    color: var(--native-content-primary);
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.home11-phone.security-flow-phone .security-row:last-child {
+    border-bottom: 0;
+}
+.home11-phone.security-flow-phone .security-row-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    color: var(--native-content-secondary);
+    background: var(--native-background);
+}
+.home11-phone.security-flow-phone .security-row-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.security-flow-phone .security-row-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.home11-phone.security-flow-phone .security-row-copy b {
+    font-weight: 620;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+.home11-phone.security-flow-phone .security-row-copy small {
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--native-content-secondary);
+}
+.home11-phone.security-flow-phone .security-chevron {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--native-content-secondary);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.security-flow-phone .security-message {
+    padding: 12px 13px;
+    border: 1px solid var(--native-separator);
+    border-radius: 13px;
+    background: var(--native-surface);
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.home11-phone.security-flow-phone .security-message strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--native-content-primary);
+}
+.home11-phone.security-flow-phone .security-message.is-warning {
+    border-color: var(--native-border);
+}
+.home11-phone.security-flow-phone .security-protected {
+    padding: 12px 13px;
+}
+.home11-phone.security-flow-phone .security-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0 0 13px;
+}
+.home11-phone.security-flow-phone .security-field:last-child {
+    margin-bottom: 0;
+}
+.home11-phone.security-flow-phone .security-field label {
+    font-size: 11px;
+    font-weight: 620;
+    color: var(--native-content-secondary);
+}
+.home11-phone.security-flow-phone .security-field input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 12px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone.security-flow-phone .security-field input:disabled {
+    opacity: 0.6;
+}
+.home11-phone.security-flow-phone .security-material-mask {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 46px;
+    padding: 11px 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 11px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    letter-spacing: 0.16em;
+    font-size: 15px;
+}
+.home11-phone.security-flow-phone .security-material-mask small {
+    font-size: 10px;
+    letter-spacing: 0;
+}
+.home11-phone.security-flow-phone .security-action-pair {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+.home11-phone.security-flow-phone .security-action-pair button {
+    flex: 1;
+    min-height: 43px;
+    border: 1px solid var(--native-separator);
+    border-radius: 11px;
+    background: var(--native-surface);
+    color: var(--native-content-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+}
+.home11-phone.security-flow-phone .security-footnote {
+    margin: 10px 2px 15px;
+    color: var(--native-content-secondary);
+    font-size: 10px;
+    line-height: 1.55;
+}
+.home11-phone.security-flow-phone .security-dialog-copy {
+    margin: 4px 0 13px;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    line-height: 1.55;
+}
+.home11-phone.security-flow-phone .security-dialog-actions {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0 0;
+}
+.home11-phone.security-flow-phone .security-dialog-actions button {
+    flex: 1;
+    min-height: 44px;
+    padding: 9px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--native-primary);
+    color: var(--native-on-primary);
+    font-family: inherit;
+    font-weight: 650;
+    font-size: 12px;
+    cursor: pointer;
+}
+.home11-phone.security-flow-phone .security-dialog-actions button.is-muted {
+    border: 1px solid var(--native-separator);
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone.security-flow-phone .security-row:focus-visible,
+.home11-phone.security-flow-phone .security-switch:focus-visible,
+.home11-phone.security-flow-phone .security-dialog-actions button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .home11-phone.security-flow-phone .security-switch::after {
+        transition: none;
+    }
+}
+
+/* Audited settings, recovery and session states. */
+.home11-phone.security-flow-phone .secondary-title {
+    grid-column: 2;
+    font-size: 20px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.home11-phone.security-flow-phone .secondary-header-end {
+    grid-column: 3;
+}
+.home11-phone.security-flow-phone .secondary-back[hidden] {
+    display: none;
+}
+.home11-phone.security-flow-phone .security-footnote {
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 12px 1px;
+    color: var(--native-content-secondary);
+    overflow-wrap: anywhere;
+}
+.home11-phone.security-flow-phone .security-field label {
+    font-size: 12px;
+    line-height: 1.4;
+}
+.home11-phone.security-flow-phone .security-field input,
+.home11-phone.security-flow-phone .security-field select {
+    min-height: 48px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+.home11-phone.security-flow-phone .security-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 11px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone.security-flow-phone .security-field .security-footnote {
+    margin: 0;
+    font-size: 12px;
+}
+.home11-phone.security-flow-phone .security-row-copy b {
+    font-size: 13px;
+    line-height: 1.45;
+}
+.home11-phone.security-flow-phone .security-row-copy small {
+    font-size: 12px;
+    line-height: 1.5;
+}
+.home11-phone.security-flow-phone .security-row select {
+    min-height: 44px;
+    width: 92px;
+    flex: none;
+    font: inherit;
+    font-size: 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 10px;
+    padding: 8px 5px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone.security-flow-phone .security-switch {
+    width: 44px;
+    height: 44px;
+    background: transparent !important;
+}
+.home11-phone.security-flow-phone .security-switch::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 10px;
+    width: 38px;
+    height: 24px;
+    border-radius: 20px;
+    background: var(--native-border);
+}
+.home11-phone.security-flow-phone .security-switch::after {
+    top: 13px;
+    left: 6px;
+}
+.home11-phone.security-flow-phone .security-switch[aria-checked='true']::before {
+    background: var(--native-primary);
+}
+.home11-phone.security-flow-phone button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.home11-phone.security-flow-phone .security-message {
+    font-size: 13px;
+    line-height: 1.55;
+}
+.home11-phone.security-flow-phone .settings-detail-cta {
+    min-height: 48px;
+    font-size: 14px;
+    white-space: normal;
+    line-height: 1.4;
+}
+.home11-phone.security-flow-phone .security-error {
+    padding: 11px 12px;
+    border: 1px solid var(--Fresnica-error-color, var(--native-border));
+    border-radius: 11px;
+    color: var(--Fresnica-error-color, #b64d48);
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+.home11-phone.security-flow-phone .security-recovery-links {
+    margin-top: 20px;
+}
+.home11-phone.security-flow-phone .security-chevron svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+.home11-phone.security-flow-phone .security-lock-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    text-align: center;
+    padding: 35px 10px 14px;
+}
+.home11-phone.security-flow-phone .security-lock-hero > span {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--native-separator);
+    border-radius: 20px;
+    background: var(--native-surface);
+    color: var(--native-content-secondary);
+}
+.home11-phone.security-flow-phone .security-lock-hero svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.security-flow-phone .security-lock-hero h2 {
+    font-size: 22px;
+    line-height: 1.3;
+    margin: 0;
+}
+.home11-phone.security-flow-phone .security-material-output {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 168px;
+    margin: 16px 0;
+    padding: 13px;
+    border: 1px solid var(--native-border);
+    border-radius: 13px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font:
+        400 13px/1.7 ui-monospace,
+        SFMono-Regular,
+        Consolas,
+        monospace;
+    resize: vertical;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.home11-phone.security-flow-phone .accounts-flow-guidance {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--native-content-secondary);
+    margin: 10px 0;
+}
+.home11-phone.security-flow-phone .accounts-flow-error {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--Fresnica-error-color, #b64d48);
+}
+.home11-phone.security-flow-phone .accounts-short-risk {
+    font-size: 13px;
+    line-height: 1.55;
+}
+.home11-phone.security-flow-phone .accounts-short-risk p {
+    color: var(--native-content-secondary);
+}
+.home11-phone.security-flow-phone .accounts-short-risk label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 44px;
+}
+.home11-phone.security-flow-phone .accounts-short-risk input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 3px 0 0;
+    accent-color: var(--native-primary);
+}
+.home11-phone.security-flow-phone input:focus-visible,
+.home11-phone.security-flow-phone select:focus-visible,
+.home11-phone.security-flow-phone textarea:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 1px;
+}
+.security-flow-phone .security-signer-options {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.security-flow-phone .security-signer-option {
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-align: left;
+    padding: 12px;
+    min-height: 48px;
+    white-space: normal;
+}
+.security-flow-phone .security-signer-option[aria-pressed='true'] {
+    border-color: var(--native-primary);
+    background: var(--native-background);
+}

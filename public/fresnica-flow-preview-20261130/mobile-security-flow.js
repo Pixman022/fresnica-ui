@@ -1,0 +1,628 @@
+/* Native-aligned security UI with controlled material and local preference fixtures. */
+(() => {
+    const F = window.FresnicaFlow,
+        S = window.FresnicaPreviewState,
+        A = window.FresnicaAccountUI;
+    if (!F || !S) return;
+    const { t, tx, esc } = F;
+    const query = new URLSearchParams(location.search);
+    const page = query.get('view');
+    const scenario = () => F.scenario();
+    const fail = (...values) => values.includes(scenario());
+    const lock = ({ returnTo = 'settings' } = {}) => {
+        S.saveSession({ locked: true, returnTo });
+        F.go('mobile-settings-detail.html', { view: 'lock' });
+    };
+    window.FresnicaSecurity = Object.freeze({ lock });
+    if (!['security', 'recovery', 'account-recovery', 'passphrase', 'lock'].includes(page)) return;
+    const phone = document.querySelector('.settings-detail-phone');
+    if (!phone) return;
+    window.FresnicaSecurityFlowActive = true;
+    phone.classList.add('security-flow-phone');
+    phone.dataset.flowCopy = '';
+    const content = phone.querySelector('#settings-detail-content'),
+        heading = phone.querySelector('#settings-detail-title');
+    const back = phone.querySelector('.secondary-back'),
+        overlay = phone.querySelector('.settings-detail-sheet-overlay');
+    const sheetTitle = phone.querySelector('#settings-detail-dialog-title'),
+        sheetBody = phone.querySelector('#settings-detail-dialog-body'),
+        closeButton = phone.querySelector('.settings-detail-sheet-close');
+    const accountId = query.get('account') || S.activeAccount()?.id;
+    const currentAccount = () => S.accounts().find((item) => item.id === accountId) || S.activeAccount();
+    const hasProtected = () =>
+        S.accounts().some((item) => item.canSign !== false && ['mnemonic', 'secret'].includes(item.recoveryKind));
+    const platform = query.get('platform') || (fail('platform-ios') ? 'ios' : 'android');
+    const developer = () => S.settings().developer === true || fail('developer', 'capture-warning');
+    const saved = () => ({
+        biometric: true,
+        autoLock: 30,
+        screenshotProtection: true,
+        biometricAvailable: true,
+        biometricEnrolled: true,
+        ...S.security(),
+    });
+    let patch = {},
+        busy = false,
+        error = '',
+        revealText = '',
+        copied = false,
+        accepted = false,
+        generation = 0,
+        selectedSignerId = '';
+    let revealTimer = null,
+        clipboardTimer = null,
+        lastCopied = '',
+        opener = null;
+    const delays = () => new Promise((resolve) => setTimeout(resolve, 240));
+    const timeoutKeys = {
+        0: 'security.settings.timeout0',
+        30: 'security.settings.timeout30000',
+        60: 'security.settings.timeout60000',
+        300: 'security.settings.timeout300000',
+    };
+    const paths = {
+        finger: '<path d="M8 13V9a4 4 0 0 1 8 0v5M5 11V9a7 7 0 0 1 14 0v3M12 9v8M9 16c0 2 1 4 3 5m3-5c0 2-1 4-3 5"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+        lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+        key: '<circle cx="8" cy="9" r="5"/><path d="m12 13 9 9M17 18l2-2"/>',
+        chevron: '<path d="m9 18 6-6-6-6"/>',
+    };
+    const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths[name] + '</svg>';
+    const note = (text) => '<p class="security-footnote">' + esc(text) + '</p>';
+    const alert = () => (error ? '<p class="security-error" role="alert">' + esc(error) + '</p>' : '');
+    const section = (body) => '<section class="settings-detail-card">' + body + '</section>';
+    const button = (label, action, muted = false, disabled = false) =>
+        '<button type="button" class="settings-detail-cta' +
+        (muted ? ' is-muted' : '') +
+        '" data-security-action="' +
+        action +
+        '"' +
+        (disabled ? ' disabled' : '') +
+        '>' +
+        esc(label) +
+        '</button>';
+    const field = (id, label, hint = '') =>
+        '<div class="security-field"><label for="' +
+        id +
+        '">' +
+        esc(label) +
+        '</label><input id="' +
+        id +
+        '" type="password" autocomplete="off" spellcheck="false"' +
+        (busy ? ' disabled' : '') +
+        '>' +
+        (hint ? note(hint) : '') +
+        '</div>';
+    const value = (id) => content.querySelector('#' + id)?.value || '';
+    const switchRow = (key, label, hint, icon, on, disabled = false) =>
+        '<div class="security-row"><span class="security-row-icon">' +
+        svg(icon) +
+        '</span><span class="security-row-copy"><b>' +
+        esc(label) +
+        '</b><small>' +
+        esc(hint) +
+        '</small></span><button type="button" class="security-switch" data-security-toggle="' +
+        key +
+        '" role="switch" aria-label="' +
+        esc(label) +
+        '" aria-checked="' +
+        on +
+        '"' +
+        (disabled ? ' disabled' : '') +
+        '></button></div>';
+    const linkRow = (label, view, account) =>
+        '<a class="security-row" href="./mobile-settings-detail.html?' +
+        esc(new URLSearchParams({ view, ...(account ? { account } : {}) }).toString()) +
+        '"><span class="security-row-icon">' +
+        svg(view === 'passphrase' ? 'lock' : 'key') +
+        '</span><span class="security-row-copy"><b>' +
+        esc(label) +
+        '</b></span><span class="security-chevron">' +
+        svg('chevron') +
+        '</span></a>';
+    const eligible = () => {
+        const a = currentAccount();
+        return (
+            !fail('recovery-unavailable', 'no-material') &&
+            a &&
+            a.canSign !== false &&
+            a.type !== 'hardware' &&
+            ['mnemonic', 'secret'].includes(a.recoveryKind) &&
+            a.backupStatus !== 'pending'
+        );
+    };
+    const recoverySigners = () => {
+        const a = currentAccount();
+        if (!eligible()) return [];
+        if (Array.isArray(a.signers) && a.signers.length) return a.signers;
+        const primary = {
+            id: a.id,
+            publicKey: a.address,
+            recoveryKind: a.recoveryKind,
+            derivationIndex: a.derivationIndex ?? 0,
+        };
+        return fail('multiple-signers')
+            ? [
+                  primary,
+                  { id: a.id + '-secondary', publicKey: A?.publicAddress(96) || a.address, recoveryKind: 'secret' },
+              ]
+            : [primary];
+    };
+    function clearPasswords() {
+        content.querySelectorAll('input[type="password"]').forEach((node) => {
+            node.value = '';
+        });
+    }
+    async function clearClipboard() {
+        const owned = lastCopied;
+        lastCopied = '';
+        clearTimeout(clipboardTimer);
+        if (!owned || !navigator.clipboard?.readText) return;
+        try {
+            if ((await navigator.clipboard.readText()) === owned) await navigator.clipboard.writeText('');
+        } catch {
+            /* Browser permission may restrict clipboard cleanup. */
+        }
+    }
+    function hideMaterial(renderPage = true) {
+        clearTimeout(revealTimer);
+        revealText = '';
+        copied = false;
+        clearPasswords();
+        clearClipboard();
+        if (renderPage) render();
+    }
+    function returnAfterUnlock() {
+        const target = S.session().returnTo;
+        if (target === 'settings') F.go('mobile-settings.html');
+        else if (target === 'accounts') F.go('mobile-settings-detail.html', { view: 'accounts' });
+        else if (typeof target === 'string' && /^mobile-[a-z0-9-]+\.html(?:\?[^#]*)?$/.test(target)) {
+            const parsed = new URL(target, location.href);
+            F.go(parsed.pathname.split('/').pop(), Object.fromEntries(parsed.searchParams));
+        } else F.home();
+    }
+    function render() {
+        const recovery = page === 'recovery' || page === 'account-recovery';
+        const title =
+            page === 'security'
+                ? t('security.policy.title')
+                : recovery
+                  ? t('recovery.title')
+                  : page === 'lock'
+                    ? t('session.locked')
+                    : t('recovery.change');
+        heading.textContent = title;
+        document.title = 'Fresnica — ' + title;
+        phone.querySelector('.secondary-header-end').replaceChildren();
+        back.hidden = page === 'lock';
+        back.setAttribute('aria-label', t('common.back'));
+        back.href =
+            page === 'security'
+                ? './mobile-settings.html'
+                : page === 'account-recovery' || query.get('from') === 'account-detail'
+                  ? './mobile-settings-detail.html?view=account-details&account=' + encodeURIComponent(accountId || '')
+                  : './mobile-settings-detail.html?view=security';
+        let html = '';
+        if (page === 'security') {
+            const setting = { ...saved(), ...patch };
+            const unavailable = fail('security-unavailable');
+            html =
+                note(t('security.policy.keys')) +
+                section(
+                    switchRow(
+                        'biometric',
+                        t('security.settings.biometric'),
+                        t('security.settings.biometricNote'),
+                        'finger',
+                        setting.biometric,
+                        busy || unavailable
+                    ) +
+                        '<div class="security-row"><span class="security-row-icon">' +
+                        svg('clock') +
+                        '</span><label class="security-row-copy" for="security-timeout"><b>' +
+                        esc(t('security.settings.timeout')) +
+                        '</b></label><select id="security-timeout" aria-label="' +
+                        esc(t('security.settings.timeout')) +
+                        '"' +
+                        (busy || unavailable ? ' disabled' : '') +
+                        '>' +
+                        [0, 30, 60, 300]
+                            .map(
+                                (timeout) =>
+                                    '<option value="' +
+                                    timeout +
+                                    '"' +
+                                    (Number(setting.autoLock) === timeout ? ' selected' : '') +
+                                    '>' +
+                                    esc(t(timeoutKeys[timeout])) +
+                                    '</option>'
+                            )
+                            .join('') +
+                        '</select></div>' +
+                        (platform === 'android'
+                            ? switchRow(
+                                  'screenshotProtection',
+                                  t('security.settings.capture'),
+                                  t('security.settings.captureNote'),
+                                  'shield',
+                                  !developer() || setting.screenshotProtection,
+                                  busy || unavailable || !developer()
+                              )
+                            : '')
+                ) +
+                (hasProtected()
+                    ? '<div class="security-protected">' +
+                      field('security-current', t('recovery.current'), t('recovery.fresh')) +
+                      '</div>'
+                    : '') +
+                button(t('security.settings.save'), 'save', false, true) +
+                alert() +
+                '<div class="security-recovery-links">' +
+                section(
+                    linkRow(t('recovery.change'), 'passphrase') +
+                        S.accounts()
+                            .map((a) => linkRow(t('recovery.title') + ': ' + (a.name || a.address), 'recovery', a.id))
+                            .join('')
+                ) +
+                '</div>';
+        } else if (recovery) {
+            const a = currentAccount();
+            html = '<div class="security-message is-warning">' + esc(t('recovery.warning')) + '</div>';
+            if (!eligible()) html += note(t('recovery.unavailable'));
+            else {
+                const signers = recoverySigners();
+                if (signers.length > 1)
+                    html +=
+                        '<div class="security-signer-options">' +
+                        signers
+                            .map(
+                                (signer) =>
+                                    '<button type="button" class="settings-detail-cta is-muted security-signer-option" data-security-signer="' +
+                                    esc(signer.id) +
+                                    '" aria-pressed="' +
+                                    (selectedSignerId === signer.id) +
+                                    '"' +
+                                    (busy ? ' disabled' : '') +
+                                    '>' +
+                                    (selectedSignerId === signer.id ? '✓ ' : '') +
+                                    esc(signer.publicKey || a.address) +
+                                    '</button>'
+                            )
+                            .join('') +
+                        '</div>';
+                html +=
+                    '<div class="security-protected">' +
+                    field('security-recovery-current', t('recovery.current'), t('recovery.fresh')) +
+                    '</div>' +
+                    button(t('recovery.reveal'), 'reveal', false, true);
+            }
+            html +=
+                '<textarea class="security-material-output" readonly aria-label="' +
+                esc(t('recovery.title')) +
+                '" rows="4">' +
+                esc(revealText) +
+                '</textarea>' +
+                (revealText
+                    ? button(t('recovery.copy'), 'copy', true, busy) + (copied ? note(t('recovery.copied')) : '')
+                    : '') +
+                alert() +
+                button(t('recovery.hide'), 'hide', true, busy);
+        } else if (page === 'passphrase') {
+            html =
+                note(t('recovery.changeNote')) +
+                section(
+                    '<div class="security-protected">' +
+                        field('security-change-current', t('recovery.current'), t('recovery.fresh')) +
+                        field('security-change-new', t('recovery.new')) +
+                        field('security-change-confirm', t('recovery.confirm')) +
+                        '<div data-security-guidance></div></div>'
+                ) +
+                alert() +
+                button(t('recovery.change'), 'change', false, true);
+        } else {
+            const setting = saved();
+            const biometric =
+                setting.biometric &&
+                setting.biometricAvailable !== false &&
+                setting.biometricEnrolled !== false &&
+                !fail('biometric-unavailable');
+            html =
+                '<div class="security-lock-hero"><span>' +
+                svg('lock') +
+                '</span><h2>' +
+                esc(t('session.locked')) +
+                '</h2></div>' +
+                note(t('session.explanation')) +
+                section(
+                    '<div class="security-protected">' + field('security-unlock', t('session.passphrase')) + '</div>'
+                ) +
+                button(t(busy ? 'session.unlocking' : 'session.unlock'), 'unlock', false, true) +
+                (biometric ? button(t('session.biometricUnlock'), 'biometric', true, busy) : '') +
+                alert();
+        }
+        content.innerHTML = html;
+        readiness();
+    }
+    function readiness() {
+        const disable = (action, condition) => {
+            const button = content.querySelector('[data-security-action="' + action + '"]');
+            if (button) button.disabled = busy || condition;
+        };
+        if (page === 'security')
+            disable(
+                'save',
+                fail('security-unavailable') ||
+                    !Object.keys(patch).length ||
+                    (hasProtected() && !value('security-current'))
+            );
+        if (page === 'recovery' || page === 'account-recovery') disable('reveal', !value('security-recovery-current'));
+        if (page === 'lock') disable('unlock', !value('security-unlock'));
+        if (page === 'passphrase') {
+            const text = value('security-change-new');
+            const result = A?.assess(text);
+            const guide = content.querySelector('[data-security-guidance]');
+            if (guide && A) {
+                const focused = guide.contains(document.activeElement);
+                guide.innerHTML = A.guidance(text, accepted);
+                if (focused) guide.querySelector('[data-short-risk]')?.focus();
+            }
+            disable(
+                'change',
+                !value('security-change-current') ||
+                    !result ||
+                    result.rejection ||
+                    (!result.meetsMinimum && !accepted) ||
+                    text !== value('security-change-confirm') ||
+                    text === value('security-change-current')
+            );
+        }
+    }
+    function closeSheet() {
+        if (busy) return;
+        overlay.hidden = true;
+        sheetBody.replaceChildren();
+        if (opener?.isConnected) opener.focus();
+    }
+    function captureWarning() {
+        opener = document.activeElement;
+        sheetTitle.textContent = t('security.settings.allowCapture');
+        sheetBody.innerHTML =
+            note(t('security.settings.captureWarning')) +
+            '<div class="security-dialog-actions"><button type="button" class="is-muted" data-security-action="cancel-capture">' +
+            esc(t('common.cancel')) +
+            '</button><button type="button" data-security-action="allow-capture">' +
+            esc(t('security.settings.allowCapture')) +
+            '</button></div>';
+        overlay.hidden = false;
+        sheetBody.querySelector('button')?.focus();
+    }
+    async function perform(action) {
+        if (busy) return;
+        if (action === 'hide') {
+            hideMaterial();
+            return;
+        }
+        if (action === 'cancel-capture') {
+            closeSheet();
+            return;
+        }
+        if (action === 'allow-capture') {
+            patch.screenshotProtection = false;
+            closeSheet();
+            render();
+            return;
+        }
+        if (action === 'copy') {
+            const text = revealText;
+            const ok = text && !fail('copy-error', 'recovery-error') && (await F.copy(text));
+            if (!ok) {
+                error = t('recovery.error');
+                render();
+                return;
+            }
+            lastCopied = text;
+            copied = true;
+            clearTimeout(clipboardTimer);
+            clipboardTimer = setTimeout(clearClipboard, 30000);
+            render();
+            return;
+        }
+        busy = true;
+        error = '';
+        readiness();
+        const owner = ++generation;
+        const used =
+            action === 'change'
+                ? {
+                      current: value('security-change-current'),
+                      next: value('security-change-new'),
+                      confirm: value('security-change-confirm'),
+                  }
+                : null;
+        if (action === 'reveal') {
+            revealText = '';
+            copied = false;
+            clearTimeout(revealTimer);
+            clearClipboard();
+            const output = content.querySelector('.security-material-output');
+            if (output) output.value = '';
+        }
+        clearPasswords();
+        content.querySelectorAll('button,input,select').forEach((node) => {
+            node.disabled = true;
+        });
+        const activeButton = content.querySelector('[data-security-action="' + action + '"]');
+        activeButton?.setAttribute('aria-busy', 'true');
+        if (action === 'unlock' || action === 'biometric') {
+            const b = content.querySelector('[data-security-action="unlock"]');
+            if (b) b.textContent = t('session.unlocking');
+        }
+        await delays();
+        if (owner !== generation) return;
+        busy = false;
+        if (action === 'save') {
+            if (fail('save-error', 'wrong-passphrase', 'security-error') || !S.saveSecurity(patch)) {
+                S.saveSecurity({ screenshotProtection: true });
+                patch.screenshotProtection = true;
+                error = t('security.settings.error');
+            } else patch = {};
+            render();
+            return;
+        }
+        if (action === 'reveal') {
+            if (fail('wrong-passphrase', 'recovery-error') || !eligible()) {
+                error = t('recovery.error');
+                render();
+                return;
+            }
+            const a = currentAccount(),
+                signers = recoverySigners(),
+                signer = signers.find((item) => item.id === selectedSignerId) || signers[0];
+            revealText =
+                (signer?.recoveryKind || a.recoveryKind) === 'secret'
+                    ? 'SAMPLE_SECRET_NOT_A_STELLAR_KEY'
+                    : (A?.words().join(' ') || '') +
+                      '\n' +
+                      tx('Derivation index: ', '派生索引：') +
+                      (signer?.derivationIndex ?? a.derivationIndex ?? 0) +
+                      '\n' +
+                      tx('Language: english', '语言：english');
+            clearTimeout(revealTimer);
+            revealTimer = setTimeout(() => hideMaterial(), 60000);
+            render();
+            return;
+        }
+        if (action === 'change') {
+            const assessment = A?.assess(used.next);
+            const pending =
+                S.session().pendingAccountId ||
+                S.accounts().some(
+                    (a) =>
+                        a.backupStatus === 'pending' ||
+                        (Array.isArray(a.pendingTransactions)
+                            ? a.pendingTransactions.length > 0
+                            : !!a.pendingTransactions)
+                );
+            if (
+                !used.current ||
+                used.current === used.next ||
+                used.next !== used.confirm ||
+                assessment?.rejection ||
+                (!assessment?.meetsMinimum && !accepted) ||
+                pending ||
+                fail(
+                    'wrong-passphrase',
+                    'change-error',
+                    'pending-transaction',
+                    'protected-missing',
+                    'concurrent-change',
+                    'pending-backup'
+                )
+            ) {
+                accepted = false;
+                error = t('recovery.changeError');
+                render();
+                return;
+            }
+            accepted = false;
+            S.saveSession({ locked: true, returnTo: 'settings' });
+            F.go('mobile-settings-detail.html', { view: 'lock', from: 'passphrase' });
+            return;
+        }
+        if (action === 'unlock' || action === 'biometric') {
+            if (fail('wrong-passphrase', 'unlock-error') || (action === 'biometric' && fail('biometric-error'))) {
+                error = t('session.failed');
+                render();
+                return;
+            }
+            S.saveSession({ locked: false, fixtureLockComplete: true });
+            returnAfterUnlock();
+        }
+    }
+    phone.addEventListener('click', (event) => {
+        const signer = event.target.closest('[data-security-signer]');
+        if (signer && !busy) {
+            selectedSignerId = signer.dataset.securitySigner;
+            generation += 1;
+            error = '';
+            hideMaterial();
+            return;
+        }
+        const toggle = event.target.closest('[data-security-toggle]');
+        if (toggle && !toggle.disabled && !busy) {
+            const key = toggle.dataset.securityToggle;
+            const current = { ...saved(), ...patch };
+            if (key === 'screenshotProtection' && current.screenshotProtection) captureWarning();
+            else {
+                patch[key] = !current[key];
+                render();
+            }
+            return;
+        }
+        const action = event.target.closest('[data-security-action]');
+        if (action && !action.disabled) perform(action.dataset.securityAction);
+    });
+    content.addEventListener('input', (event) => {
+        if (event.target.id === 'security-change-new') accepted = false;
+        readiness();
+    });
+    content.addEventListener('change', (event) => {
+        if (event.target.id === 'security-timeout') {
+            patch.autoLock = Number(event.target.value);
+            readiness();
+        }
+        if (event.target.matches('[data-short-risk]')) {
+            accepted = event.target.checked;
+            readiness();
+        }
+    });
+    closeButton?.addEventListener('click', closeSheet);
+    overlay?.addEventListener('click', (event) => {
+        if (event.target === overlay) closeSheet();
+    });
+    overlay?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeSheet();
+        }
+        if (event.key === 'Tab' && !overlay.hidden) {
+            const nodes = [...overlay.querySelectorAll('button:not([disabled])')];
+            if (event.shiftKey && document.activeElement === nodes[0]) {
+                event.preventDefault();
+                nodes[nodes.length - 1]?.focus();
+            } else if (!event.shiftKey && document.activeElement === nodes[nodes.length - 1]) {
+                event.preventDefault();
+                nodes[0]?.focus();
+            }
+        }
+    });
+    function retire() {
+        generation += 1;
+        busy = false;
+        patch = {};
+        accepted = false;
+        error = '';
+        hideMaterial(false);
+        overlay.hidden = true;
+        render();
+    }
+    window.addEventListener('blur', retire);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) retire();
+    });
+    window.addEventListener('pagehide', () => {
+        generation += 1;
+        hideMaterial(false);
+    });
+    window.addEventListener('fresnica-flow-20261130:language-change', () => {
+        clearPasswords();
+        render();
+    });
+    window.addEventListener('fresnica-flow-20261130:state', (event) => {
+        if (['network', 'active-account'].includes(event.detail?.type)) retire();
+    });
+    if (page === 'lock' && !S.session().locked)
+        S.saveSession({ locked: true, returnTo: S.session().returnTo || 'settings' });
+    render();
+})();

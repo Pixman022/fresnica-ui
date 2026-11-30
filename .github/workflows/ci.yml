@@ -50,10 +50,44 @@ jobs:
             - run: npm ci
             - run: npm run test:run
 
+    document_flows:
+        name: Document flow validation
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - name: Validate implemented page flows and protected deployment
+              run: |
+                  node execution/qa-root.mjs
+                  node execution/qa-A.mjs
+                  node execution/test-wallet-flows.mjs
+                  node execution/verify-c-flows.mjs
+                  node execution/qa-flow-index.mjs
+                  node execution/qa-responsive-review.mjs
+                  node scripts/test-flow-deployment.mjs
+            - uses: actions/upload-artifact@v7
+              if: always()
+              with:
+                  name: document-flow-validation
+                  path: |
+                      execution/verification-root.json
+                      execution/qa-A-results.json
+                      execution/wallet-dom-test-results.json
+                      execution/verification-C.json
+                      execution/qa-flow-index-results.json
+                      execution/qa-responsive-review-results.json
+                      execution/verification-deployment.json
+                  if-no-files-found: error
+                  retention-days: 14
+
     quality:
         name: Full quality gate
         runs-on: ubuntu-latest
-        needs: [lint, test]
+        needs: [lint, test, document_flows]
         steps:
             - uses: actions/checkout@v7
 

@@ -8,8 +8,6 @@ on:
 
 permissions:
     contents: read
-    pages: write
-    id-token: write
 
 concurrency:
     group: github-pages
@@ -17,240 +15,65 @@ concurrency:
 
 jobs:
     deploy:
-        name: GitHub Pages
+        name: GitHub Pages (frozen legacy plus document flows)
         if: >-
-            github.event_name == 'workflow_dispatch' ||
+            (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
             (github.event.workflow_run.conclusion == 'success' &&
-             github.event.workflow_run.head_branch == 'main')
+             github.event.workflow_run.head_branch == 'main' &&
+             github.event.workflow_run.head_repository.full_name == github.repository)
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            actions: read
+            pages: write
+            id-token: write
         environment:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
+        env:
+            SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         steps:
-            - uses: actions/checkout@v7
+            - name: Checkout exact reviewed main source
+              uses: actions/checkout@v7
               with:
-                  ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-
+                  ref: ${{ env.SOURCE_SHA }}
             - uses: actions/setup-node@v7
               with:
                   node-version: 22
                   cache: npm
-
             - run: npm ci
-
-            - name: Audit production dependencies (manual gate)
-              if: github.event_name == 'workflow_dispatch'
-              run: npm audit --omit=dev --audit-level=moderate
-
-            - run: npm run build:demo
-
-            # Package the active V3 marketing preview with the updated shared UI
-            # demo. The original V2 preview is an unchanged historical route.
-            - name: Checkout active V3 preview
-              uses: actions/checkout@v7
-              with:
-                  ref: design/website-vision-motion-concept-2026-10-27
-                  path: .v3-preview-source
-
-            - name: Overlay current V3 without modifying frozen V2
-              shell: bash
+            - run: npm audit --omit=dev --audit-level=moderate
+            - name: Full repository quality gate
+              run: npm run ci
+            - name: Document flow DOM and guard coverage
               run: |
-                  set -euo pipefail
-                  source=.v3-preview-source/public
-                  test -s "$source/fresnica-v3-motion-preview/index.html"
-                  test -s "$source/fresnica-v3-motion-preview/m58-brand-palette.css"
-                  test -s "$source/fresnica-v3-motion-preview/wallet-home.html"
-                  test -s "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  test -s "$source/fresnica-v3-motion-preview/Fresnica-logo-actions.svg"
-                  grep -Fq 'data-icon-source="Fresnica-logo(1).svg"' "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  grep -Fq 'data:image/svg+xml;charset=utf-8,' "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  grep -Fq '<span class="phone-network"><span class="phone-network-dot" aria-hidden="true"></span>Stellar Mainnet</span>' "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  # The gallery shares one preview menu and uses real links for
-                  # Home / Activity / dApps / Settings; Actions stays a bottom sheet.
-                  for page in mobile-demo.html mobile-demo-1-1.html wallet-home.html mobile-activity.html mobile-dapps.html mobile-settings.html; do
-                      test -s "$source/fresnica-v3-motion-preview/$page"
-                      grep -Fq 'mobile-gallery-system.css' "$source/fresnica-v3-motion-preview/$page"
-                      grep -Fq 'mobile-gallery-system.js' "$source/fresnica-v3-motion-preview/$page"
-                  done
-                  test -s "$source/fresnica-v3-motion-preview/mobile-gallery-system.css"
-                  test -s "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  node --check "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  node --check "$source/fresnica-v3-motion-preview/mobile-preview-fullscreen.js"
-                  node --check "$source/fresnica-v3-motion-preview/mobile-wallet-switch.js"
-                  node --check "$source/fresnica-v3-motion-preview/mobile-activity-filter.js"
-                  grep -Fq 'class="phone-asset-add" aria-label="Add asset"' "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  grep -Fq -- '--native-gain-text:#075c43' "$source/fresnica-v3-motion-preview/mobile-gallery-system.css"
-                  grep -Fq 'localizeAccessibleLabel' "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  grep -Fq 'class="gallery-screen-title">Activity</h1>' "$source/fresnica-v3-motion-preview/mobile-activity.html"
-                  grep -Fq 'class="gallery-screen-title">dApps</h1>' "$source/fresnica-v3-motion-preview/mobile-dapps.html"
-                  grep -Fq 'class="gallery-screen-title">Settings</h1>' "$source/fresnica-v3-motion-preview/mobile-settings.html"
-                  # Activity, dApps and Settings have one title in the top-left header.
-                  grep -Fq '<div class="phone-header"><h1 class="gallery-screen-title">Activity</h1><button' "$source/fresnica-v3-motion-preview/mobile-activity.html"
-                  grep -Fq '<div class="phone-header"><h1 class="gallery-screen-title">dApps</h1><button' "$source/fresnica-v3-motion-preview/mobile-dapps.html"
-                  grep -Fq '<div class="phone-header"><h1 class="gallery-screen-title">Settings</h1></div>' "$source/fresnica-v3-motion-preview/mobile-settings.html"
-                  for page in mobile-activity.html mobile-dapps.html mobile-settings.html; do
-                      ! grep -Fq '<span class="phone-brand">Fresnica</span>' "$source/fresnica-v3-motion-preview/$page"
-                      test "$(grep -o 'class="gallery-screen-title"' "$source/fresnica-v3-motion-preview/$page" | wc -l)" -eq 1
-                  done
-                  # Keep the gallery concise; protect essential content and the demo-only disclosure.
-                  grep -Fq '<span class="phone-label">Total balance</span>' "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  ! grep -Fq 'Stellar assets, all in view.' "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  ! grep -Fq 'Wallet transactions on Stellar.' "$source/fresnica-v3-motion-preview/mobile-activity.html"
-                  ! grep -Fq 'Open a compatible Stellar app and review its request before connecting.' "$source/fresnica-v3-motion-preview/mobile-dapps.html"
-                  ! grep -Fq 'View preferences from the gallery menu.' "$source/fresnica-v3-motion-preview/mobile-settings.html"
-                  grep -Fq 'Preview only — no live connection.' "$source/fresnica-v3-motion-preview/mobile-dapps.html"
-                  grep -Fq '.preview-nav-copy small' "$source/fresnica-v3-motion-preview/mobile-gallery-system.css"
-                  # A single responsive menu controls all six sample screens.
-                  grep -Fq 'className = "gallery-menu-toggle"' "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  grep -Fq 'className = "gallery-menu-backdrop"' "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  grep -Fq 'html.gallery-menu-open .preview-sidebar' "$source/fresnica-v3-motion-preview/mobile-gallery-system.css"
-                  grep -Fq 'visibility 0s linear 0s' "$source/fresnica-v3-motion-preview/mobile-gallery-system.css"
-                  grep -Fq 'html.preview-immersive .gallery-menu-toggle' "$source/fresnica-v3-motion-preview/mobile-gallery-system.css"
-                  # Main Home 1.1 uses wallet identity/avatar; references retain a separate menu group.
-                  grep -Fq 'data-gallery-en="Main pages" data-gallery-zh="主要页面"' "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  grep -Fq 'data-gallery-en="Reference pages" data-gallery-zh="参考页面"' "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  grep -Fq '.gallery-nav-group-label.is-reference' "$source/fresnica-v3-motion-preview/mobile-gallery-system.css"
-                  grep -Fq 'class="home11-wallet-avatar"' "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html"
-                  for page in mobile-activity.html mobile-dapps.html mobile-settings.html; do
-                      ! grep -Fq 'class="brand-icon"' "$source/fresnica-v3-motion-preview/$page"
-                  done
-                  grep -Fq 'Recently used dApps' "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  grep -Fq 'Official shortcuts' "$source/fresnica-v3-motion-preview/mobile-gallery-system.js"
-                  grep -Fq 'data-gallery-website-input' "$source/fresnica-v3-motion-preview/mobile-dapps.html"
-                  test -s "$source/fresnica-v3-orb-demo/index.html"
-                  mkdir -p demo-dist/fresnica-v3-motion-preview demo-dist/fresnica-v3-orb-demo
-                  cp -a "$source/fresnica-v3-motion-preview/." demo-dist/fresnica-v3-motion-preview/
-                  cp -a "$source/fresnica-v3-orb-demo/." demo-dist/fresnica-v3-orb-demo/
-                  cmp "$source/fresnica-v3-motion-preview/index.html" demo-dist/fresnica-v3-motion-preview/index.html
-                  cmp "$source/fresnica-v3-motion-preview/m58-brand-palette.css" demo-dist/fresnica-v3-motion-preview/m58-brand-palette.css
-                  cmp "$source/fresnica-v3-motion-preview/mobile-demo-1-1.html" demo-dist/fresnica-v3-motion-preview/mobile-demo-1-1.html
-                  for file in mobile-activity.html mobile-dapps.html mobile-settings.html mobile-gallery-system.css mobile-gallery-system.js; do
-                      cmp "$source/fresnica-v3-motion-preview/$file" "demo-dist/fresnica-v3-motion-preview/$file"
-                  done
-                  cmp "$source/fresnica-v3-motion-preview/Fresnica-logo-actions.svg" demo-dist/fresnica-v3-motion-preview/Fresnica-logo-actions.svg
-                  cmp public/fresnica-website-preview/index.html demo-dist/fresnica-website-preview/index.html
-
-            - name: Verify mobile gallery navigation in Chromium
-              shell: bash
-              run: |
-                  set -euo pipefail
-                  python3 -m http.server 4178 --bind 127.0.0.1 --directory demo-dist >/tmp/gallery-preview.log 2>&1 &
-                  server_pid=$!
-                  trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-                  chrome="$(command -v google-chrome-stable || command -v google-chrome || command -v chromium-browser || command -v chromium || true)"
-                  test -n "$chrome"
-                  for page in mobile-demo.html mobile-demo-1-1.html wallet-home.html mobile-activity.html mobile-dapps.html mobile-settings.html; do
-                      url="http://127.0.0.1:4178/fresnica-v3-motion-preview/$page"
-                      "$chrome" --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=1800 --dump-dom "$url" 2>/tmp/gallery-chrome.log >"/tmp/gallery-$page"
-                      grep -Fq 'class="gallery-preferences"' "/tmp/gallery-$page"
-                      grep -Fq 'href="./mobile-activity.html"' "/tmp/gallery-$page"
-                      grep -Fq 'href="./mobile-dapps.html"' "/tmp/gallery-$page"
-                      grep -Fq 'href="./mobile-settings.html"' "/tmp/gallery-$page"
-                      grep -Fq 'class="gallery-menu-toggle"' "/tmp/gallery-$page"
-                      grep -Fq 'aria-controls="gallery-screen-menu"' "/tmp/gallery-$page"
-                      grep -Fq 'class="gallery-menu-backdrop"' "/tmp/gallery-$page"
-                      grep -Fq 'class="gallery-nav-group-label"' "/tmp/gallery-$page"
-                      grep -Fq 'class="gallery-nav-group-label is-reference"' "/tmp/gallery-$page"
-                  done
-                  # Exercise the actual drawer in a 390px iframe and verify the desktop menu.
-                  cat > demo-dist/gallery-drawer-smoke.html <<'HTML'
-                  <!doctype html><html lang="en"><head><meta charset="utf-8"></head><body>
-                  <div id="result">PENDING</div>
-                  <iframe id="phone" title="phone preview" src="./fresnica-v3-motion-preview/mobile-demo-1-1.html" style="width:390px;height:740px"></iframe>
-                  <iframe id="desktop" title="desktop preview" src="./fresnica-v3-motion-preview/mobile-demo-1-1.html" style="width:1100px;height:740px"></iframe>
-                  <iframe id="activity" title="activity preview" src="./fresnica-v3-motion-preview/mobile-activity.html" style="width:390px;height:740px"></iframe>
-                  <iframe id="dapps" title="dapps preview" src="./fresnica-v3-motion-preview/mobile-dapps.html" style="width:390px;height:740px"></iframe>
-                  <iframe id="secondary" title="secondary preview" src="./fresnica-v3-motion-preview/mobile-send.html" style="width:390px;height:740px"></iframe>
-                  <script>
-                  window.addEventListener('load', () => {
-                    const output = document.getElementById('result');
-                    try {
-                      const mobile = document.getElementById('phone').contentDocument;
-                      const desktop = document.getElementById('desktop').contentDocument;
-                      const activity = document.getElementById('activity').contentDocument;
-                      const dapps = document.getElementById('dapps').contentDocument;
-                      const secondary = document.getElementById('secondary').contentDocument;
-                      const cssHeight = (doc, selector) => {
-                        const element = doc.querySelector(selector);
-                        if (!element) throw Error('missing control: ' + selector);
-                        return parseFloat(doc.defaultView.getComputedStyle(element).height);
-                      };
-                      const toggle = mobile.querySelector('.gallery-menu-toggle');
-                      const aside = mobile.querySelector('#gallery-screen-menu');
-                      const backdrop = mobile.querySelector('.gallery-menu-backdrop');
-                      const root = mobile.documentElement;
-                      const style = (element) => mobile.defaultView.getComputedStyle(element);
-                      if (!toggle || !aside || !backdrop) throw Error('missing drawer elements');
-                      if (!mobile.defaultView.matchMedia('(max-width: 760px)').matches) throw Error('mobile viewport mismatch');
-                      if (style(toggle).display === 'none' || style(aside).visibility !== 'hidden') throw Error('mobile menu not collapsed');
-                      if (aside.querySelectorAll('.gallery-switch').length !== 4) throw Error('gallery preferences missing');
-                      toggle.click();
-                      if (!root.classList.contains('gallery-menu-open') || toggle.getAttribute('aria-expanded') !== 'true') throw Error('cannot open drawer');
-                      if (style(aside).visibility !== 'visible' || backdrop.hidden) throw Error('drawer not visible');
-                      mobile.dispatchEvent(new mobile.defaultView.KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
-                      if (root.classList.contains('gallery-menu-open')) throw Error('Escape did not close drawer');
-                      toggle.click();
-                      backdrop.click();
-                      if (root.classList.contains('gallery-menu-open') || toggle.getAttribute('aria-expanded') !== 'false') throw Error('backdrop did not close drawer');
-                      root.classList.add('preview-immersive');
-                      if (style(toggle).display !== 'none') throw Error('fullscreen control overlap');
-                      root.classList.remove('preview-immersive');
-                      const desktopToggle = desktop.querySelector('.gallery-menu-toggle');
-                      if (!desktopToggle || desktop.defaultView.getComputedStyle(desktopToggle).display !== 'none') throw Error('desktop toggle visible');
-                      if (desktop.defaultView.getComputedStyle(desktop.querySelector('.preview-sidebar')).visibility !== 'visible') throw Error('desktop menu hidden');
-                      // Design-system regression checks for the current V3 mobile gallery.
-                      const addAsset = mobile.querySelector('.phone-asset-add');
-                      if (!addAsset || addAsset.tagName !== 'BUTTON') throw Error('Add asset is not a button');
-                      addAsset.click();
-                      if (!mobile.querySelector('.gallery-preview-notice[role="status"]')) throw Error('Add asset has no feedback');
-                      const walletSwitch = mobile.querySelector('.home11-wallet-switch');
-                      walletSwitch.click();
-                      if (mobile.querySelector('.home11-wallet-selector').hidden) throw Error('wallet sheet did not open');
-                      mobile.querySelector('.home11-wallet-sheet-close').click();
-                      if (mobile.activeElement !== walletSwitch) throw Error('wallet sheet focus not restored');
-                      const filter = activity.querySelector('.gallery-activity-filter-trigger');
-                      if (cssHeight(activity, '.gallery-activity-filter-trigger') < 44) throw Error('Activity filter touch target');
-                      filter.click();
-                      if (activity.querySelector('.gallery-activity-filter-overlay').hidden) throw Error('Activity filter did not open');
-                      activity.querySelector('[data-activity-filter="sent"]').click();
-                      if (activity.querySelector('[data-activity-kind="sent"]').hidden) throw Error('Activity filter hides matching rows');
-                      const connect = dapps.querySelector('.gallery-header-action');
-                      if (cssHeight(dapps, '.gallery-header-action') < 44) throw Error('dApps connect touch target');
-                      connect.click();
-                      if (dapps.querySelector('.gallery-dialog-overlay').hidden) throw Error('dApps review did not open');
-                      if (cssHeight(dapps, '.gallery-dialog-close') < 44) throw Error('dialog close touch target');
-                      if (cssHeight(dapps, '.gallery-website-input') < 48) throw Error('website input height');
-                      dapps.querySelector('.gallery-dialog-close').click();
-                      if (parseFloat(secondary.defaultView.getComputedStyle(secondary.querySelector('.secondary-title')).fontSize) < 20) throw Error('secondary title size');
-                      mobile.querySelector('[data-gallery-language="zh"]').click();
-                      if (addAsset.getAttribute('aria-label') !== '添加资产') throw Error('Add asset aria localization');
-                      if (mobile.querySelector('.preview-fullscreen-toggle').getAttribute('aria-label') !== '全屏展示界面') throw Error('fullscreen aria localization');
-                      mobile.querySelector('[data-gallery-language="en"]').click();
-                      if (addAsset.getAttribute('aria-label') !== 'Add asset') throw Error('English aria restoration');
-                      output.textContent = 'GALLERY_DRAWER_PASS';
-                    } catch (error) {
-                      output.textContent = 'GALLERY_DRAWER_FAIL: ' + error.message;
-                    }
-                  });
-                  </script></body></html>
-                  HTML
-                  "$chrome" --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --window-size=460,850 --virtual-time-budget=7000 --dump-dom "http://127.0.0.1:4178/gallery-drawer-smoke.html" 2>/tmp/gallery-drawer-chrome.log >/tmp/gallery-drawer-result.html
-                  if ! grep -Fq '<div id="result">GALLERY_DRAWER_PASS</div>' /tmp/gallery-drawer-result.html; then
-                      grep -oE '<div id="result">[^<]*</div>' /tmp/gallery-drawer-result.html | tail -n 1 || true
-                      tail -n 15 /tmp/gallery-drawer-chrome.log || true
-                      exit 1
-                  fi
-                  echo "Mobile gallery drawer interaction smoke: PASS"
-                  rm demo-dist/gallery-drawer-smoke.html
-
-            - name: Configure Pages
-              uses: actions/configure-pages@v6
-
-            - name: Upload Pages artifact
-              uses: actions/upload-pages-artifact@v5
+                  node execution/qa-root.mjs
+                  node execution/qa-A.mjs
+                  node execution/test-wallet-flows.mjs
+                  node execution/verify-c-flows.mjs
+                  node execution/qa-flow-index.mjs
+                  node execution/qa-responsive-review.mjs
+                  node scripts/test-flow-deployment.mjs
+            - name: Verify current demo still builds
+              run: npm run build:demo
+            - name: Compose frozen old site and isolated new preview
+              run: node scripts/compose-flow-preview.mjs --source-sha "$SOURCE_SHA" --require-clean
+            - name: Verify only main can publish and no old publisher is pending
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: node scripts/verify-flow-deployment.mjs --source-sha "$SOURCE_SHA" --require-clean --publisher
+            - uses: actions/configure-pages@v5
+            - uses: actions/upload-pages-artifact@v4
               with:
-                  path: demo-dist
-
-            - name: Deploy to GitHub Pages
+                  path: flow-pages-dist
+            - name: Recheck publication head immediately before deployment
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: node scripts/verify-flow-deployment.mjs --source-sha "$SOURCE_SHA" --require-clean --publisher
+            - name: Deploy complete protected site
               id: deployment
-              uses: actions/deploy-pages@v5
+              uses: actions/deploy-pages@v4
+            - name: Verify every served legacy and new artifact file
+              env:
+                  PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+              run: node scripts/verify-flow-deployment.mjs --source-sha "$SOURCE_SHA" --require-clean --url "$PAGE_URL"

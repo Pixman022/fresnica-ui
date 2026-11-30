@@ -1,0 +1,41 @@
+.home11-phone .fc-connected-list {
+    margin-top: 20px;
+}
+.home11-phone .fc-connected-record {
+    padding: 16px;
+    border: 1px solid var(--native-border);
+    border-radius: 16px;
+    background: var(--native-surface);
+    margin-bottom: 12px;
+}
+.home11-phone .fc-connected-origin {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+.home11-phone .fc-connected-origin svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    color: var(--native-primary);
+}
+.home11-phone .fc-connected-origin strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+.home11-phone .fc-connected-record p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--native-content-secondary);
+    margin: 10px 0 16px;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-connected-record .fc-button {
+    margin-top: 0;
+    width: auto;
+    min-width: 112px;
+    margin-left: auto;
+}

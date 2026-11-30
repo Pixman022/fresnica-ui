@@ -1,0 +1,9 @@
+{
+    "passed": true,
+    "method": "actual-host jsdom targeted interrupted provisioning",
+    "checks": [
+        "Busy input is disabled and CTA exposes loading",
+        "Blur clears inputs and retires pending provisioning before saving a fixture",
+        "Cancelled pending callback does not navigate or expose words"
+    ]
+}

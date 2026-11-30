@@ -1,0 +1,2948 @@
+[
+    {
+        "audit_id": "W01",
+        "id": "W01",
+        "title": "钱包首页",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "Home 主页面",
+        "route": "mobile-demo-1-1.html",
+        "entry": "底部 Home；创建或导入完成；交易流程完成后返回",
+        "entry_action": "账户摘要切换账户；Send/Swap/Receive；XLM身份开详情、金额切主网法币；分类、Orders、Add asset。",
+        "primary_action": "账户摘要切换账户；Send/Swap/Receive；XLM身份开详情、金额切主网法币；分类、Orders、Add asset。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": [
+            "ready",
+            "loading",
+            "error",
+            "readonly",
+            "inactive",
+            "stale",
+            "offline-empty",
+            "contract",
+            "quote-unavailable",
+            "reserve preference"
+        ],
+        "examples": [
+            {
+                "label": "只读",
+                "route": "mobile-demo-1-1.html?scenario=readonly"
+            },
+            {
+                "label": "陈旧",
+                "route": "mobile-demo-1-1.html?scenario=stale"
+            },
+            {
+                "label": "主网报价不可用",
+                "route": "mobile-demo-1-1.html?scenario=quote-unavailable"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "只读",
+                "route": "mobile-demo-1-1.html?scenario=readonly"
+            },
+            {
+                "label": "陈旧",
+                "route": "mobile-demo-1-1.html?scenario=stale"
+            },
+            {
+                "label": "主网报价不可用",
+                "route": "mobile-demo-1-1.html?scenario=quote-unavailable"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Home native reserve, contract validation, asset issuer warning",
+                "Home fiat toggle is mainnet-only, reserve preference independent",
+                "New inactive account has zero native-only fixture and transaction gates"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["receive.title", "home.asset.available", "home.asset.reserved"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/home/HomeScreen.tsx",
+            "src/features/home/homeViewModel.ts",
+            "src/features/home/useBalanceDisplay.ts",
+            "src/features/home/components/AccountSummary.tsx",
+            "src/features/home/components/AssetList.tsx",
+            "src/features/valuation/useXlmQuote.ts",
+            "src/app/navigation/HomeStackNavigator.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W02",
+        "id": "W02",
+        "title": "未激活账户提示",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "Home 条件状态",
+        "route": "mobile-demo-1-1.html?scenario=inactive",
+        "entry": "余额快照判定 inactive",
+        "entry_action": "Home显示未激活；切Testnet后可点Friendbot，本地过程有funding/error；刷新回正常状态。",
+        "primary_action": "Home显示未激活；切Testnet后可点Friendbot，本地过程有funding/error；刷新回正常状态。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": ["inactive", "inactive-cached", "friendbot funding", "friendbot error"],
+        "examples": [
+            {
+                "label": "缓存未激活",
+                "route": "mobile-demo-1-1.html?scenario=inactive-cached"
+            },
+            {
+                "label": "Friendbot失败（先选Testnet）",
+                "route": "mobile-demo-1-1.html?scenario=friendbot-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "缓存未激活",
+                "route": "mobile-demo-1-1.html?scenario=inactive-cached"
+            },
+            {
+                "label": "Friendbot失败（先选Testnet）",
+                "route": "mobile-demo-1-1.html?scenario=friendbot-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["home.inactive.title", "home.inactive.fundMessage", "home.friendbot.action"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/home/components/InactiveAccountPanel.tsx",
+            "src/features/home/HomeScreen.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W03",
+        "id": "W03",
+        "title": "资产分类选择",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "AppModal 弹窗",
+        "route": "mobile-demo-1-1.html",
+        "entry": "Home 资产区标题旁的下拉按钮",
+        "entry_action": "点击资产分类标题，选择Assets/Claimable/Liquidity pools/Contract assets；选择关闭。",
+        "primary_action": "点击资产分类标题，选择Assets/Claimable/Liquidity pools/Contract assets；选择关闭。",
+        "back_target": "Home",
+        "completion_target": "Home selected category",
+        "states": ["four categories", "service unavailable", "claimable undiscovered/developer gate"],
+        "examples": [
+            {
+                "label": "分类无服务",
+                "route": "mobile-demo-1-1.html?scenario=unavailable"
+            },
+            {
+                "label": "尚未发现待领取记录",
+                "route": "mobile-demo-1-1.html?scenario=claimable-undiscovered"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "分类无服务",
+                "route": "mobile-demo-1-1.html?scenario=unavailable"
+            },
+            {
+                "label": "尚未发现待领取记录",
+                "route": "mobile-demo-1-1.html?scenario=claimable-undiscovered"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Home native reserve, contract validation, asset issuer warning",
+                "Claimable grouping, detail technical fields, full review, Back returns list"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "claimable.category.choose",
+            "claimable.category.assets",
+            "assets.contract.category",
+            "market.pools"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/home/components/AssetCategoryDialog.tsx",
+            "src/app/navigation/HomeStackNavigator.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W04",
+        "id": "W04",
+        "title": "XLM 余额与储备详情",
+        "owner": "B",
+        "surface": "mobile-asset-details.html",
+        "kind": "asset-details 原生 formSheet 的 native 分支",
+        "route": "mobile-asset-details.html?asset=xlm",
+        "entry": "Home 点击 XLM 资产身份",
+        "entry_action": "页面载入即打开原生语义formSheet；身份与金额分开；储备明细直接展开；Refresh保留资产路由。",
+        "primary_action": "页面载入即打开原生语义formSheet；身份与金额分开；储备明细直接展开；Refresh保留资产路由。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": [
+            "ready",
+            "loading",
+            "error",
+            "inactive",
+            "asset-missing",
+            "reserve-unavailable",
+            "readonly",
+            "stale"
+        ],
+        "examples": [
+            {
+                "label": "储备明细尚不可用",
+                "route": "mobile-asset-details.html?asset=xlm&scenario=reserve-unavailable"
+            },
+            {
+                "label": "只读",
+                "route": "mobile-asset-details.html?asset=xlm&scenario=readonly"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "储备明细尚不可用",
+                "route": "mobile-asset-details.html?asset=xlm&scenario=reserve-unavailable"
+            },
+            {
+                "label": "只读",
+                "route": "mobile-asset-details.html?asset=xlm&scenario=readonly"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Asset missing reserve metadata and inactive states never fabricate zero"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "home.asset.balanceTitle",
+            "home.asset.accountBalance",
+            "home.asset.reserved",
+            "home.asset.trustlines"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/home/AssetDetailsSheet.tsx",
+            "src/features/home/useNativeBalanceBreakdown.ts",
+            "src/app/navigation/HomeStackNavigator.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W05",
+        "id": "W05",
+        "title": "发行资产详情",
+        "owner": "B",
+        "surface": "mobile-asset-details.html",
+        "kind": "asset-details 原生 formSheet 的 credit 分支",
+        "route": "mobile-asset-details.html?asset=usdc",
+        "entry": "Home 点击任一 Classic 发行资产",
+        "entry_action": "查看完整发行方/限额/容量/负债/授权；首次Copy issuer先警告；Send预选资产；零余额资产才能Remove。",
+        "primary_action": "查看完整发行方/限额/容量/负债/授权；首次Copy issuer先警告；Send预选资产；零余额资产才能Remove。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": ["ready", "issuer confirmation", "copy error", "zero/nonzero removal gate", "readonly", "stale"],
+        "examples": [
+            {
+                "label": "陈旧禁用交易",
+                "route": "mobile-asset-details.html?asset=usdc&scenario=stale"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "陈旧禁用交易",
+                "route": "mobile-asset-details.html?asset=usdc&scenario=stale"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Home native reserve, contract validation, asset issuer warning"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["home.asset.issuer", "home.asset.copyIssuerWarning", "home.asset.send", "home.asset.remove"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/home/AssetDetailsSheet.tsx",
+            "src/features/home/assetDetails.ts",
+            "src/app/navigation/HomeStackNavigator.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W06",
+        "id": "W06",
+        "title": "通用资产选择",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "底部弹层组件",
+        "route": "mobile-send.html",
+        "entry": "Send、Swap 或 Markets 的资产选择区域",
+        "entry_action": "在Send/Swap/Order点资产选择；搜索代码或发行方、清除、选择或Cancel。",
+        "primary_action": "在Send/Swap/Order点资产选择；搜索代码或发行方、清除、选择或Cancel。",
+        "back_target": "source form",
+        "completion_target": "source form",
+        "states": ["multiple candidates", "single disabled", "search/no match", "unauthorized/zero balance disabled"],
+        "examples": [],
+        "state_routes": [],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+                "SDEX create picker stack, exact review, inline auth and result"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["assets.picker.search", "assets.picker.clear", "assets.picker.empty"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/assets/AssetPicker.tsx", "src/features/assets/assetSelection.ts"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W07",
+        "id": "W07",
+        "title": "添加资产目录",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "底部弹层",
+        "route": "mobile-demo-1-1.html",
+        "entry": "Home Add asset；管理资产页 Add asset",
+        "entry_action": "点Add asset；勾选三个原生目录来源、搜索、选中EURC；明确点Add and sign才进入独立审阅。",
+        "primary_action": "点Add asset；勾选三个原生目录来源、搜索、选中EURC；明确点Add and sign才进入独立审阅。",
+        "back_target": "Home",
+        "completion_target": "W11",
+        "states": [
+            "ready",
+            "catalog-loading",
+            "catalog-error",
+            "partial-catalog",
+            "catalog-cache",
+            "catalog-cache-refreshing",
+            "catalog-cache-error",
+            "empty sources",
+            "no match",
+            "already added",
+            "no catalog"
+        ],
+        "examples": [
+            {
+                "label": "目录加载中",
+                "route": "mobile-demo-1-1.html?scenario=catalog-loading"
+            },
+            {
+                "label": "部分源失败",
+                "route": "mobile-demo-1-1.html?scenario=partial-catalog"
+            },
+            {
+                "label": "目录失败重试",
+                "route": "mobile-demo-1-1.html?scenario=catalog-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "目录加载中",
+                "route": "mobile-demo-1-1.html?scenario=catalog-loading"
+            },
+            {
+                "label": "部分源失败",
+                "route": "mobile-demo-1-1.html?scenario=partial-catalog"
+            },
+            {
+                "label": "目录失败重试",
+                "route": "mobile-demo-1-1.html?scenario=catalog-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Add asset explicit selection then action, native sources and manual URL state"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["trustlines.add.title", "trustlines.add.search", "trustlines.add.addAndSign"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/trustlines/AddAssetSheet.tsx", "src/app/navigation/HomeStackNavigator.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W08",
+        "id": "W08",
+        "title": "手动添加资产",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "添加资产弹层内子模式",
+        "route": "mobile-demo-1-1.html?scenario=no-catalog",
+        "entry": "添加资产顶部 Manual；不具备目录的网络默认进入",
+        "entry_action": "点Add asset默认Manual；输入域名/HTTPS、Load回填本地资产；或直接输入Code/Issuer，再Add and sign。",
+        "primary_action": "点Add asset默认Manual；输入域名/HTTPS、Load回填本地资产；或直接输入Code/Issuer，再Add and sign。",
+        "back_target": "Home",
+        "completion_target": "W11",
+        "states": [
+            "manual",
+            "URL loading",
+            "invalid URL",
+            "manual-url-error",
+            "duplicate",
+            "invalid code/CRC address",
+            "stale blocked"
+        ],
+        "examples": [
+            {
+                "label": "手动URL错误",
+                "route": "mobile-demo-1-1.html?scenario=manual-url-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "手动URL错误",
+                "route": "mobile-demo-1-1.html?scenario=manual-url-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Add asset explicit selection then action, native sources and manual URL state"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "trustlines.add.manual",
+            "trustlines.add.domain",
+            "trustlines.add.assetCode",
+            "trustlines.add.issuer"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/trustlines/AddAssetSheet.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W09",
+        "id": "W09",
+        "title": "管理资产",
+        "owner": "B",
+        "surface": "mobile-manage-assets.html",
+        "kind": "Home 栈 manage-assets 页面",
+        "route": "mobile-manage-assets.html",
+        "entry": "Settings 账户详情中的管理资产入口；不是 Home Add asset 按钮的第一落点",
+        "entry_action": "从账户详情或直接入口进入；展示当前账户授信线，Add/Set limit/Remove。",
+        "primary_action": "从账户详情或直接入口进入；展示当前账户授信线，Add/Set limit/Remove。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": ["ready", "loading", "error", "inactive", "contract", "readonly", "empty-assets"],
+        "examples": [
+            {
+                "label": "无发行资产",
+                "route": "mobile-manage-assets.html?scenario=empty-assets"
+            },
+            {
+                "label": "只读",
+                "route": "mobile-manage-assets.html?scenario=readonly"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "无发行资产",
+                "route": "mobile-manage-assets.html?scenario=empty-assets"
+            },
+            {
+                "label": "只读",
+                "route": "mobile-manage-assets.html?scenario=readonly"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Trustline add review requires inline phrase and persists only local asset",
+                "Trustline limit floor and nonzero removal gates"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "trustlines.title",
+            "trustlines.assets.section",
+            "trustlines.asset.setLimit",
+            "trustlines.asset.remove"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/trustlines/ManageAssetsScreen.tsx",
+            "src/app/navigation/HomeStackNavigator.tsx",
+            "src/app/navigation/MainTabsNavigator.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W10",
+        "id": "W10",
+        "title": "设置授信线限额",
+        "owner": "B",
+        "surface": "mobile-manage-assets.html",
+        "kind": "管理资产行内编辑状态",
+        "route": "mobile-manage-assets.html",
+        "entry": "管理资产项目的 Set limit",
+        "entry_action": "点USDC Set limit；新限额Review，Cancel收起；低于余额与买入承诺显示错误。",
+        "primary_action": "点USDC Set limit；新限额Review，Cancel收起；低于余额与买入承诺显示错误。",
+        "back_target": "W09",
+        "completion_target": "W11",
+        "states": ["editing", "invalid positive decimal", "below commitment", "preparing", "cancel"],
+        "examples": [],
+        "state_routes": [],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Trustline limit floor and nonzero removal gates"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["trustlines.limit.title", "trustlines.limit.current", "trustlines.limit.review"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/trustlines/ManageAssetsScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W11",
+        "id": "W11",
+        "title": "授信线变更审查",
+        "owner": "B",
+        "surface": "mobile-manage-assets.html",
+        "kind": "manage-assets 内流程状态",
+        "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS",
+        "entry": "添加、移除或设置限额准备成功",
+        "entry_action": "等待准备；核对变更事实；当前页输入口令后滑动；返回按管理列表或外部入口处理。",
+        "primary_action": "等待准备；核对变更事实；当前页输入口令后滑动；返回按管理列表或外部入口处理。",
+        "back_target": "W09 or external caller",
+        "completion_target": "W12",
+        "states": [
+            "preparing",
+            "review",
+            "inline passphrase required",
+            "wrong-passphrase",
+            "expired",
+            "context invalidation",
+            "preparation failure",
+            "submitting"
+        ],
+        "examples": [
+            {
+                "label": "口令错误",
+                "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS&scenario=wrong-passphrase"
+            },
+            {
+                "label": "准备失败",
+                "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS&scenario=trustline-prepare-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "口令错误",
+                "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS&scenario=wrong-passphrase"
+            },
+            {
+                "label": "准备失败",
+                "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS&scenario=trustline-prepare-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Trustline add review requires inline phrase and persists only local asset"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "trustlines.review.title",
+            "trustlines.authorization.appPassphrase",
+            "trustlines.authorization.slideToAuthorize"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/trustlines/ManageAssetsScreen.tsx",
+            "src/features/trustlines/trustlineProductFlow.ts"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W12",
+        "id": "W12",
+        "title": "授信线变更结果",
+        "owner": "B",
+        "surface": "mobile-manage-assets.html",
+        "kind": "manage-assets 内流程状态",
+        "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS",
+        "entry": "Trustline 签名或提交返回",
+        "entry_action": "完成W11；结果显示状态专属文案及哈希/ledger/result code；Done回Home。",
+        "primary_action": "完成W11；结果显示状态专属文案及哈希/ledger/result code；Done回Home。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": [
+            "submitted",
+            "rejected",
+            "uncertain",
+            "authorization-blocked",
+            "unsupported-signer",
+            "watch-only restriction",
+            "unsupported-account-signers"
+        ],
+        "examples": [
+            {
+                "label": "不确定（完成审阅）",
+                "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS&scenario=uncertain"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "不确定（完成审阅）",
+                "route": "mobile-manage-assets.html?action=add&asset=EURC&issuer=GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS&scenario=uncertain"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Trustline add review requires inline phrase and persists only local asset"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "trustlines.result.submitted.title",
+            "trustlines.result.uncertain.title",
+            "trustlines.result.done"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/trustlines/ManageAssetsScreen.tsx",
+            "src/features/trustlines/trustlineProductFlow.ts"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W13",
+        "id": "W13",
+        "title": "待领取资产列表",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "Home 内嵌分类页面",
+        "route": "mobile-demo-1-1.html?category=claimable",
+        "entry": "资产分类选择 Claimable balances 或可领取数量徽章",
+        "entry_action": "安全项直接显示；可疑默认展开；Spam默认折叠，超过20条View more；点行详情。",
+        "primary_action": "安全项直接显示；可疑默认展开；Spam默认折叠，超过20条View more；点行详情。",
+        "back_target": "Home",
+        "completion_target": "W14",
+        "states": [
+            "ready",
+            "claimable-loading",
+            "claimable-error",
+            "claimable-empty",
+            "claimable-stale",
+            "locked",
+            "unknown",
+            "unclaimable",
+            "spam-many"
+        ],
+        "examples": [
+            {
+                "label": "空列表",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=claimable-empty"
+            },
+            {
+                "label": "陈旧",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=claimable-stale"
+            },
+            {
+                "label": "超过20条垃圾",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=spam-many"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "空列表",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=claimable-empty"
+            },
+            {
+                "label": "陈旧",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=claimable-stale"
+            },
+            {
+                "label": "超过20条垃圾",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=spam-many"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Claimable grouping, detail technical fields, full review, Back returns list",
+                "Claimable inline authorization and uncertain reconciliation mutate once"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["claimable.empty", "claimable.ready", "claimable.locked", "claimable.suspect", "claimable.spam"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/claimable/ClaimableScreen.tsx", "src/app/navigation/HomeStackNavigator.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W14",
+        "id": "W14",
+        "title": "待领取余额详情",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "AppModal 弹窗",
+        "route": "mobile-demo-1-1.html?category=claimable",
+        "entry": "点击待领取资产行",
+        "entry_action": "点USDC/锁定XLM/可疑EURC；展开More details；可疑Mark spam或Spam Restore；符合条件点Claim。",
+        "primary_action": "点USDC/锁定XLM/可疑EURC；展开More details；可疑Mark spam或Spam Restore；符合条件点Claim。",
+        "back_target": "W13",
+        "completion_target": "W13 or W15",
+        "states": [
+            "ready",
+            "locked",
+            "unknown",
+            "unclaimable",
+            "spam disabled",
+            "stale disabled",
+            "readonly disabled",
+            "risk-save-error"
+        ],
+        "examples": [
+            {
+                "label": "标记保存失败",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=risk-save-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "标记保存失败",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=risk-save-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Claimable grouping, detail technical fields, full review, Back returns list",
+                "Claimable inline authorization and uncertain reconciliation mutate once"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["claimable.details", "claimable.claim", "claimable.technicalDetails"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/claimable/ClaimableScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W15",
+        "id": "W15",
+        "title": "领取资产审查",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "原生 Modal 全屏流程",
+        "route": "mobile-demo-1-1.html?category=claimable",
+        "entry": "详情 Claim 且准备成功",
+        "entry_action": "点可领取USDC→Claim→全屏准备/审阅→inline口令→Slide；Back直接回列表。",
+        "primary_action": "点可领取USDC→Claim→全屏准备/审阅→inline口令→Slide；Back直接回列表。",
+        "back_target": "W13",
+        "completion_target": "W16",
+        "states": [
+            "preparing",
+            "claim-review",
+            "passphrase required",
+            "wrong-passphrase",
+            "claimable-prepare-error",
+            "expired",
+            "context invalidation"
+        ],
+        "examples": [
+            {
+                "label": "准备失败",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=claimable-prepare-error"
+            },
+            {
+                "label": "错误口令",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=wrong-passphrase"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "准备失败",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=claimable-prepare-error"
+            },
+            {
+                "label": "错误口令",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=wrong-passphrase"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Claimable grouping, detail technical fields, full review, Back returns list",
+                "Claimable inline authorization and uncertain reconciliation mutate once",
+                "Orders and Claimable cancel pending preparation without late review"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["claimable.review", "claimable.reviewWarning", "claimable.passphrase", "claimable.slideToClaim"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/claimable/ClaimableScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W16",
+        "id": "W16",
+        "title": "领取资产结果",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "原生 Modal 全屏结果",
+        "route": "mobile-demo-1-1.html?category=claimable",
+        "entry": "领取提交返回",
+        "entry_action": "完成W15；Done/Back回列表；uncertain点Check original status恢复原哈希，不再次领取。",
+        "primary_action": "完成W15；Done/Back回列表；uncertain点Check original status恢复原哈希，不再次领取。",
+        "back_target": "W13",
+        "completion_target": "W13",
+        "states": [
+            "submitted",
+            "rejected",
+            "uncertain",
+            "authorization-blocked",
+            "unsupported-signer",
+            "unsupported-account-signers",
+            "reconcile-error",
+            "reconcile-rejected"
+        ],
+        "examples": [
+            {
+                "label": "不确定待核查",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=uncertain"
+            },
+            {
+                "label": "核查失败",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=reconcile-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "不确定待核查",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=uncertain"
+            },
+            {
+                "label": "核查失败",
+                "route": "mobile-demo-1-1.html?category=claimable&scenario=reconcile-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Claimable inline authorization and uncertain reconciliation mutate once"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["claimable.result", "claimable.checkStatus", "claimable.done"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/claimable/ClaimableScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W17",
+        "id": "W17",
+        "title": "SDEX 订单列表",
+        "owner": "B",
+        "surface": "mobile-markets.html",
+        "kind": "Home 栈 orders 页面",
+        "route": "mobile-markets.html",
+        "entry": "Home 资产区 Orders",
+        "entry_action": "Home Orders→独立订单列表；Refresh/Create；点行更新或取消。",
+        "primary_action": "Home Orders→独立订单列表；Refresh/Create；点行更新或取消。",
+        "back_target": "Home",
+        "completion_target": "W18",
+        "states": ["ready", "orders-empty", "orders-loading", "orders-error", "readonly", "contract", "stale"],
+        "examples": [
+            {
+                "label": "只读列表",
+                "route": "mobile-markets.html?scenario=readonly"
+            },
+            {
+                "label": "订单加载失败",
+                "route": "mobile-markets.html?scenario=orders-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "只读列表",
+                "route": "mobile-markets.html?scenario=readonly"
+            },
+            {
+                "label": "订单加载失败",
+                "route": "mobile-markets.html?scenario=orders-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "SDEX create picker stack, exact review, inline auth and result",
+                "SDEX cancellation goes through exact review before removal"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["market.orders", "market.create", "market.refresh", "market.readOnly"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/markets/MarketsScreen.tsx", "src/app/navigation/HomeStackNavigator.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W18",
+        "id": "W18",
+        "title": "创建修改取消 SDEX 订单",
+        "owner": "B",
+        "surface": "mobile-markets.html",
+        "kind": "Markets 原生 Modal 子状态",
+        "route": "mobile-markets.html",
+        "entry": "Create 或点击已有订单",
+        "entry_action": "Create选择Base/Counter与Buy/Sell、Amount/Price；已有行固定买卖身份；Cancel order也先进入review。",
+        "primary_action": "Create选择Base/Counter与Buy/Sell、Amount/Price；已有行固定买卖身份；Cancel order也先进入review。",
+        "back_target": "W17",
+        "completion_target": "W21",
+        "states": [
+            "create",
+            "update",
+            "cancel",
+            "asset picker",
+            "invalid request",
+            "insufficient source",
+            "preparing",
+            "readonly blocked"
+        ],
+        "examples": [],
+        "state_routes": [],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "SDEX create picker stack, exact review, inline auth and result",
+                "SDEX cancellation goes through exact review before removal",
+                "Orders and Claimable cancel pending preparation without late review"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["market.orderDetails", "market.amount", "market.price", "market.cancelOffer"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/markets/MarketsScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W19",
+        "id": "W19",
+        "title": "流动性池持仓",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "Home 内嵌分类页面",
+        "route": "mobile-demo-1-1.html?category=pools",
+        "entry": "资产分类选择 Liquidity pools",
+        "entry_action": "Home Pools查看份额及底层估算；Refresh；点持仓进入退出配置。",
+        "primary_action": "Home Pools查看份额及底层估算；Refresh；点持仓进入退出配置。",
+        "back_target": "Home",
+        "completion_target": "W20",
+        "states": ["ready", "pools-empty", "pools-loading", "pools-error", "pool-unavailable", "readonly"],
+        "examples": [
+            {
+                "label": "池数据不可用",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=pool-unavailable"
+            },
+            {
+                "label": "只读持仓",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=readonly"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "池数据不可用",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=pool-unavailable"
+            },
+            {
+                "label": "只读持仓",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=readonly"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Pool partial disables cleanup, invalid slippage blocked, exact minimum review"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["market.pools", "market.shares", "market.poolUnavailable"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/markets/MarketsScreen.tsx", "src/app/navigation/HomeStackNavigator.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W20",
+        "id": "W20",
+        "title": "流动性池详情与退出配置",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "Markets 原生 Modal 子状态",
+        "route": "mobile-demo-1-1.html?category=pools",
+        "entry": "点击池持仓",
+        "entry_action": "点持仓；All shares/Exact shares；输入滑点；部分退出自动关闭并禁用cleanup；Review withdrawal。",
+        "primary_action": "点持仓；All shares/Exact shares；输入滑点；部分退出自动关闭并禁用cleanup；Review withdrawal。",
+        "back_target": "W19",
+        "completion_target": "W21",
+        "states": [
+            "all",
+            "exact shares",
+            "cleanup",
+            "partial cleanup disabled",
+            "invalid slippage",
+            "insufficient shares",
+            "pool unavailable",
+            "pool-sponsored"
+        ],
+        "examples": [
+            {
+                "label": "赞助储备",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=pool-sponsored"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "赞助储备",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=pool-sponsored"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Pool partial disables cleanup, invalid slippage blocked, exact minimum review"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["market.poolDetails", "market.liveWarning", "market.exit", "market.closeWarning"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/markets/MarketsScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W21",
+        "id": "W21",
+        "title": "订单与池交易审查",
+        "owner": "B",
+        "surface": "mobile-markets.html",
+        "kind": "Markets 原生 Modal 子状态",
+        "route": "mobile-markets.html",
+        "entry": "挂单或池退出 prepare 成功",
+        "entry_action": "订单创建/更新/取消或池退出准备后进入；核对各自事实、inline App Passphrase、Slide to sign；Close丢弃。",
+        "primary_action": "订单创建/更新/取消或池退出准备后进入；核对各自事实、inline App Passphrase、Slide to sign；Close丢弃。",
+        "back_target": "W17 or W19",
+        "completion_target": "W22",
+        "states": [
+            "review offer",
+            "review cancel amount zero",
+            "review pool minimum receipts",
+            "empty phrase disabled",
+            "wrong-passphrase",
+            "expired",
+            "context invalidation"
+        ],
+        "examples": [
+            {
+                "label": "池退出审阅入口",
+                "route": "mobile-demo-1-1.html?category=pools"
+            },
+            {
+                "label": "审阅过期",
+                "route": "mobile-markets.html?scenario=expired"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "池退出审阅入口",
+                "route": "mobile-demo-1-1.html?category=pools"
+            },
+            {
+                "label": "审阅过期",
+                "route": "mobile-markets.html?scenario=expired"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "SDEX create picker stack, exact review, inline auth and result",
+                "SDEX cancellation goes through exact review before removal",
+                "Pool partial disables cleanup, invalid slippage blocked, exact minimum review",
+                "Orders and Claimable cancel pending preparation without late review"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["market.review", "market.reviewWarning", "market.passphrase", "market.confirm"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/markets/MarketsScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W22",
+        "id": "W22",
+        "title": "订单与池交易结果",
+        "owner": "B",
+        "surface": "mobile-markets.html",
+        "kind": "Markets 原生 Modal 子状态",
+        "route": "mobile-markets.html",
+        "entry": "Markets submit 返回",
+        "entry_action": "完成W21；按状态显示结果；uncertain核查期间防重复；Close回来源列表。",
+        "primary_action": "完成W21；按状态显示结果；uncertain核查期间防重复；Close回来源列表。",
+        "back_target": "W17 or W19",
+        "completion_target": "W17 or W19",
+        "states": [
+            "submitted",
+            "rejected",
+            "uncertain",
+            "authorization-blocked",
+            "unsupported-signer",
+            "reconcile-error",
+            "reconcile-rejected"
+        ],
+        "examples": [
+            {
+                "label": "不确定（创建后审阅）",
+                "route": "mobile-markets.html?scenario=uncertain"
+            },
+            {
+                "label": "核查返回拒绝",
+                "route": "mobile-markets.html?scenario=reconcile-rejected"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "不确定（创建后审阅）",
+                "route": "mobile-markets.html?scenario=uncertain"
+            },
+            {
+                "label": "核查返回拒绝",
+                "route": "mobile-markets.html?scenario=reconcile-rejected"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "SDEX create picker stack, exact review, inline auth and result",
+                "SDEX cancellation goes through exact review before removal",
+                "Pool partial disables cleanup, invalid slippage blocked, exact minimum review"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["market.result", "market.uncertainAdvice", "market.check"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-markets-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/markets/MarketsScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W23",
+        "id": "W23",
+        "title": "合约资产跟踪",
+        "owner": "B",
+        "surface": "mobile-demo-1-1.html",
+        "kind": "Home 内嵌分类面板",
+        "route": "mobile-demo-1-1.html?category=contracts",
+        "entry": "资产分类选择 Contract assets",
+        "entry_action": "输入C地址→Track；三元去重后Unknown；Refresh余额/时间；Remove只移除本地。与DS13共享同store。",
+        "primary_action": "输入C地址→Track；三元去重后Unknown；Refresh余额/时间；Remove只移除本地。与DS13共享同store。",
+        "back_target": "Home",
+        "completion_target": "Home contracts",
+        "states": [
+            "empty",
+            "invalid disabled",
+            "unknown",
+            "ready",
+            "contract-error",
+            "three-key dedup",
+            "context invalidation"
+        ],
+        "examples": [
+            {
+                "label": "读取失败",
+                "route": "mobile-demo-1-1.html?category=contracts&scenario=contract-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "读取失败",
+                "route": "mobile-demo-1-1.html?category=contracts&scenario=contract-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Home native reserve, contract validation, asset issuer warning"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "assets.contract.category",
+            "assets.contract.explanation",
+            "assets.contract.privacy",
+            "assets.contract.track",
+            "assets.contract.remove"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-home-features.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/assets/ContractAssetsPanel.tsx", "src/app/navigation/HomeStackNavigator.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W24",
+        "id": "W24",
+        "title": "发送金额与资产",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "send-form 内 details 步骤",
+        "route": "mobile-send.html",
+        "entry": "Home Send；资产详情 Send；账户详情 Send；有效付款请求继续",
+        "entry_action": "From账户→选Asset→输入Amount→Recipient；from request预填仍保留完整步骤。",
+        "primary_action": "From账户→选Asset→输入Amount→Recipient；from request预填仍保留完整步骤。",
+        "back_target": "Home",
+        "completion_target": "W25",
+        "states": [
+            "loading",
+            "ready",
+            "inactive",
+            "contract",
+            "empty-assets",
+            "error",
+            "request asset unavailable",
+            "invalid amount",
+            "MAX_STROOPS"
+        ],
+        "examples": [
+            {
+                "label": "只读",
+                "route": "mobile-send.html?scenario=readonly"
+            },
+            {
+                "label": "请求资产不可用",
+                "route": "mobile-send.html?asset=request-unavailable"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "只读",
+                "route": "mobile-send.html?scenario=readonly"
+            },
+            {
+                "label": "请求资产不可用",
+                "route": "mobile-send.html?asset=request-unavailable"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Amount maximum and StrKey CRC validation",
+                "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+                "Send read-only gate and account context invalidation"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["nav.send", "send.form.asset", "send.form.amount", "send.step.toRecipient"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/send/SendFlowScreen.tsx",
+            "src/features/send/SendFormScreen.tsx",
+            "src/features/send/SendEntryStatus.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W25",
+        "id": "W25",
+        "title": "发送收款人和 Memo",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "send-form 内 recipient 步骤",
+        "route": "mobile-send.html?amount=10",
+        "entry": "发送金额校验成功",
+        "entry_action": "点Recipient；输入地址或联系人/扫描；设置None/Text/ID/Hash/Return；Review payment。",
+        "primary_action": "点Recipient；输入地址或联系人/扫描；设置None/Text/ID/Hash/Return；Review payment。",
+        "back_target": "W24",
+        "completion_target": "W28",
+        "states": [
+            "manual address",
+            "Memo type validation",
+            "contact Memo cleared on manual address edit",
+            "preparing",
+            "prepare-error",
+            "insufficient-fee",
+            "untrusted request message"
+        ],
+        "examples": [
+            {
+                "label": "附言上下文",
+                "route": "mobile-send.html?amount=10&message=Lunch"
+            },
+            {
+                "label": "准备失败",
+                "route": "mobile-send.html?amount=10&scenario=prepare-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "附言上下文",
+                "route": "mobile-send.html?amount=10&message=Lunch"
+            },
+            {
+                "label": "准备失败",
+                "route": "mobile-send.html?amount=10&scenario=prepare-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Send amount validation, contact Memo reset, independent auth cancel and submitted result"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "send.step.recipient",
+            "send.form.destinationPlaceholder",
+            "send.form.memo",
+            "send.step.toSummary"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/send/SendFormScreen.tsx",
+            "src/features/send/SendFlowScreen.tsx",
+            "src/features/send/sendProductFlow.ts"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W26",
+        "id": "W26",
+        "title": "收款人选择",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "底部弹层",
+        "route": "mobile-send.html?amount=10",
+        "entry": "Send 收款人输入旁选择图标",
+        "entry_action": "Recipient→Choose recipient；调用A组件；全局联系人含Memo、当前Classic账户；选择回填。",
+        "primary_action": "Recipient→Choose recipient；调用A组件；全局联系人含Memo、当前Classic账户；选择回填。",
+        "back_target": "W25",
+        "completion_target": "W25",
+        "states": [
+            "contacts and own accounts",
+            "search",
+            "empty",
+            "storage-error",
+            "contact-missing",
+            "context invalidation"
+        ],
+        "examples": [
+            {
+                "label": "联系人读取失败",
+                "route": "mobile-send.html?amount=10&scenario=contact-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "联系人读取失败",
+                "route": "mobile-send.html?amount=10&scenario=contact-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Send amount validation, contact Memo reset, independent auth cancel and submitted result"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["contacts.choose", "contacts.search", "contacts.noMatches"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/contacts/DestinationPicker.tsx",
+            "src/features/contacts/contactBook.ts",
+            "src/features/send/SendFlowScreen.tsx",
+            "src/platform/persistence/realm/RealmContactStore.ts"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ],
+        "shared_owner": "A owns mobile-contacts-flow.js; B owns Send draft/Memo callback integration"
+    },
+    {
+        "audit_id": "W27",
+        "id": "W27",
+        "title": "发送收款人扫描",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "底部弹层",
+        "route": "mobile-send.html?amount=10",
+        "entry": "Send 收款人步骤 Scan QR",
+        "entry_action": "Recipient→Scan contact address；调用A扫描；成功只回填地址/Memo，金额保持。",
+        "primary_action": "Recipient→Scan contact address；调用A扫描；成功只回填地址/Memo，金额保持。",
+        "back_target": "W25",
+        "completion_target": "W25",
+        "states": [
+            "checking",
+            "granted",
+            "denied",
+            "blocked",
+            "error",
+            "scan-invalid",
+            "torch",
+            "closed/context invalidation"
+        ],
+        "examples": [
+            {
+                "label": "相机权限拒绝",
+                "route": "mobile-send.html?amount=10&scenario=camera-denied"
+            },
+            {
+                "label": "固定镜头",
+                "route": "mobile-send.html?amount=10&scenario=camera-granted"
+            },
+            {
+                "label": "无效码",
+                "route": "mobile-send.html?amount=10&scenario=scan-invalid"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "相机权限拒绝",
+                "route": "mobile-send.html?amount=10&scenario=camera-denied"
+            },
+            {
+                "label": "固定镜头",
+                "route": "mobile-send.html?amount=10&scenario=camera-granted"
+            },
+            {
+                "label": "无效码",
+                "route": "mobile-send.html?amount=10&scenario=scan-invalid"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Send amount validation, contact Memo reset, independent auth cancel and submitted result"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["contacts.scan.title", "send.scan.purpose", "contacts.scan.settings"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/contacts/RecipientScanSheet.tsx", "src/features/send/SendFlowScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ],
+        "shared_owner": "A owns scanner state machine; B passes purpose=send and onScan"
+    },
+    {
+        "audit_id": "W28",
+        "id": "W28",
+        "title": "付款摘要",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "send-form 内 review 步骤",
+        "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C",
+        "entry": "构建付款审查成功",
+        "entry_action": "Recipient→Review payment；核对Operation/From/To/Memo/Fee/Expires；参与方仅复制/分享；Slide打开授权。",
+        "primary_action": "Recipient→Review payment；核对Operation/From/To/Memo/Fee/Expires；参与方仅复制/分享；Slide打开授权。",
+        "back_target": "W25",
+        "completion_target": "W29",
+        "states": [
+            "payment",
+            "create-account",
+            "summary",
+            "editable=false participant",
+            "busy back disabled",
+            "expired"
+        ],
+        "examples": [
+            {
+                "label": "CreateAccount摘要",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=create-account"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "CreateAccount摘要",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=create-account"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+                "Participant address-only label keeps transaction Memo and read-only menu"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["send.step.summary", "send.authorization.slideToAuthorize"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/send/SendReviewScreen.tsx", "src/features/send/SendFlowScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W29",
+        "id": "W29",
+        "title": "发送交易授权",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "PassphrasePrompt 独立弹窗",
+        "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C",
+        "entry": "付款摘要滑动授权",
+        "entry_action": "完成W28滑动；独立root PassphrasePrompt；Cancel留摘要；expired回Recipient。",
+        "primary_action": "完成W28滑动；独立root PassphrasePrompt；Cancel留摘要；expired回Recipient。",
+        "back_target": "W28",
+        "completion_target": "W30",
+        "states": ["empty", "wrong-passphrase", "busy", "cancel", "expired", "context invalidation"],
+        "examples": [
+            {
+                "label": "错误口令",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=wrong-passphrase"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "错误口令",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=wrong-passphrase"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+                "Send read-only gate and account context invalidation"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "passphrase.prompt.title",
+            "send.authorization.appPassphrase",
+            "send.authorization.passphraseHint",
+            "passphrase.prompt.sign"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/send/SendReviewScreen.tsx",
+            "src/features/send/SendFlowScreen.tsx",
+            "src/ui/components/PassphrasePrompt/PassphrasePrompt.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W30",
+        "id": "W30",
+        "title": "发送结果",
+        "owner": "B",
+        "surface": "mobile-send.html",
+        "kind": "send-form 内 result 步骤",
+        "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C",
+        "entry": "发送授权或提交返回终态",
+        "entry_action": "完成Send授权；结果按状态展示；只有submitted显示可编辑收款方卡片；Done回Home。",
+        "primary_action": "完成Send授权；结果按状态展示；只有submitted显示可编辑收款方卡片；Done回Home。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": [
+            "submitted",
+            "uncertain",
+            "rejected",
+            "authorization-blocked",
+            "unsupported-signer",
+            "unsupported-account-signers",
+            "watch-only gate"
+        ],
+        "examples": [
+            {
+                "label": "不确定",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=uncertain"
+            },
+            {
+                "label": "拒绝",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=rejected"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "不确定",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=uncertain"
+            },
+            {
+                "label": "拒绝",
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=rejected"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Send amount validation, contact Memo reset, independent auth cancel and submitted result"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["send.result.hash", "send.result.ledger", "send.result.code", "send.navigation.done"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-send-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/send/SendResultScreen.tsx", "src/features/send/SendFlowScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W36",
+        "id": "W36",
+        "title": "Actions 兑换来源选择",
+        "owner": "B",
+        "surface": "mobile-swap.html",
+        "kind": "swap route 的 selectSource 前置状态",
+        "route": "mobile-swap.html?entry=actions",
+        "entry": "Actions Swap",
+        "entry_action": "Actions Swap→可支出来源选择；一个来源自动form；多个列Spendable；History可进入独立核查。",
+        "primary_action": "Actions Swap→可支出来源选择；一个来源自动form；多个列Spendable；History可进入独立核查。",
+        "back_target": "Home",
+        "completion_target": "W37 or W42",
+        "states": ["multiple source", "single auto", "no source", "readonly", "loading", "context invalidation"],
+        "examples": [
+            {
+                "label": "无可用来源",
+                "route": "mobile-swap.html?entry=actions&scenario=empty-assets"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "无可用来源",
+                "route": "mobile-swap.html?entry=actions&scenario=empty-assets"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "Root reported integrated browser pass: dark Chinese Actions→source→quote→review→independent passphrase cancel/reopen→submitted. Long issuer display added afterward; final layout spot check remains with root.",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Swap quote invalidation, explicit review, independent auth, result and Explorer",
+                "Actions source loading and route intermediate never repeat endpoints"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["actions.swap.choose", "actions.swap.noSources", "swap.history.title"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/swap/ActionsSwapEntry.tsx", "src/app/navigation/HomeStackNavigator.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W37",
+        "id": "W37",
+        "title": "兑换金额与报价",
+        "owner": "B",
+        "surface": "mobile-swap.html",
+        "kind": "swap route form 和 quotes 状态",
+        "route": "mobile-swap.html",
+        "entry": "Home Swap；Actions 来源选择完成",
+        "entry_action": "输入Pay为Exact send或Receive为Exact receive；Max/交换方向；Get quotes；改输入作废旧quote。",
+        "primary_action": "输入Pay为Exact send或Receive为Exact receive；Max/交换方向；Get quotes；改输入作废旧quote。",
+        "back_target": "Home",
+        "completion_target": "W38 or W39",
+        "states": [
+            "form",
+            "strict_send",
+            "strict_receive",
+            "quotes",
+            "loading",
+            "stale",
+            "empty-assets",
+            "no-route",
+            "quote-expired",
+            "invalid input",
+            "balance insufficient"
+        ],
+        "examples": [
+            {
+                "label": "没有路径",
+                "route": "mobile-swap.html?scenario=no-route"
+            },
+            {
+                "label": "报价过期",
+                "route": "mobile-swap.html?scenario=quote-expired"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "没有路径",
+                "route": "mobile-swap.html?scenario=no-route"
+            },
+            {
+                "label": "报价过期",
+                "route": "mobile-swap.html?scenario=quote-expired"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "Root reported integrated browser pass: dark Chinese Actions→source→quote→review→independent passphrase cancel/reopen→submitted. Long issuer display added afterward; final layout spot check remains with root.",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Swap quote invalidation, explicit review, independent auth, result and Explorer"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "swap.preview.title",
+            "swap.form.payAmount",
+            "swap.form.receiveAmount",
+            "swap.form.max",
+            "swap.preview.getQuotes"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/swap/SwapPreviewScreen.tsx",
+            "src/features/swap/SwapAmountInput.tsx",
+            "src/features/swap/swapPreviewProductFlow.ts"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W38",
+        "id": "W38",
+        "title": "兑换滑点与路径设置",
+        "owner": "B",
+        "surface": "mobile-swap.html",
+        "kind": "quotes 页内展开区域",
+        "route": "mobile-swap.html",
+        "entry": "兑换报价旁 Settings",
+        "entry_action": "获取报价后Settings；0.1/0.5/1%或自定义0–1000 bps；选择路径；Done关闭。",
+        "primary_action": "获取报价后Settings；0.1/0.5/1%或自定义0–1000 bps；选择路径；Done关闭。",
+        "back_target": "W37",
+        "completion_target": "W39",
+        "states": [
+            "expanded settings",
+            "quick presets",
+            "custom slippage",
+            "route selection",
+            "invalid slippage",
+            "quote expiry"
+        ],
+        "examples": [],
+        "state_routes": [],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Swap quote invalidation, explicit review, independent auth, result and Explorer"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["swap.settings.title", "swap.settings.customSlippage", "swap.settings.slippageBpsHint"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/swap/SwapPreviewScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W39",
+        "id": "W39",
+        "title": "兑换交易审查",
+        "owner": "B",
+        "surface": "mobile-swap.html",
+        "kind": "swap route review 状态",
+        "route": "mobile-swap.html",
+        "entry": "有效报价 Review",
+        "entry_action": "获取报价→Review swap；核对模式、两个资产/账户、quoted/min/max、path、fee、expires；Requote作废；Back Home。",
+        "primary_action": "获取报价→Review swap；核对模式、两个资产/账户、quoted/min/max、path、fee、expires；Requote作废；Back Home。",
+        "back_target": "Home",
+        "completion_target": "W40",
+        "states": ["review", "pending blocked", "expired", "context invalidation"],
+        "examples": [
+            {
+                "label": "未决交易阻止新提交",
+                "route": "mobile-swap.html?scenario=pending"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "未决交易阻止新提交",
+                "route": "mobile-swap.html?scenario=pending"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "Root reported integrated browser pass: dark Chinese Actions→source→quote→review→independent passphrase cancel/reopen→submitted. Long issuer display added afterward; final layout spot check remains with root.",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Swap quote invalidation, explicit review, independent auth, result and Explorer"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "swap.preview.exactReview",
+            "swap.preview.minReceive",
+            "swap.preview.maxSend",
+            "swap.execution.slide"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/swap/SwapPreviewScreen.tsx",
+            "src/features/swap/swapSubmissionProductFlow.ts"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W40",
+        "id": "W40",
+        "title": "兑换交易授权",
+        "owner": "B",
+        "surface": "mobile-swap.html",
+        "kind": "PassphrasePrompt 独立弹窗",
+        "route": "mobile-swap.html",
+        "entry": "兑换审查滑动确认",
+        "entry_action": "完成W39滑动；独立root口令sheet；取消回Review；过期丢弃quote回form。",
+        "primary_action": "完成W39滑动；独立root口令sheet；取消回Review；过期丢弃quote回form。",
+        "back_target": "W39",
+        "completion_target": "W41",
+        "states": ["empty phrase", "wrong-passphrase", "cancel", "busy", "expired", "context invalidation"],
+        "examples": [
+            {
+                "label": "错误口令",
+                "route": "mobile-swap.html?scenario=wrong-passphrase"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "错误口令",
+                "route": "mobile-swap.html?scenario=wrong-passphrase"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "Root reported integrated browser pass: dark Chinese Actions→source→quote→review→independent passphrase cancel/reopen→submitted. Long issuer display added afterward; final layout spot check remains with root.",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Swap quote invalidation, explicit review, independent auth, result and Explorer"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["passphrase.prompt.title", "swap.execution.appPassphrase", "swap.execution.passphraseHint"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/swap/SwapPreviewScreen.tsx",
+            "src/ui/components/PassphrasePrompt/PassphrasePrompt.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W41",
+        "id": "W41",
+        "title": "兑换结果",
+        "owner": "B",
+        "surface": "mobile-swap.html",
+        "kind": "swap route result 状态",
+        "route": "mobile-swap.html",
+        "entry": "Swap 提交返回",
+        "entry_action": "完成Swap授权；显示账户/状态/哈希/ledger/授权方式或原因；Copy/Explorer有失败反馈；Done Home。",
+        "primary_action": "完成Swap授权；显示账户/状态/哈希/ledger/授权方式或原因；Copy/Explorer有失败反馈；Done Home。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": [
+            "submitted",
+            "uncertain",
+            "rejected",
+            "authorization-blocked",
+            "unsupported-signer",
+            "copy-error",
+            "external-open-failed"
+        ],
+        "examples": [
+            {
+                "label": "不确定",
+                "route": "mobile-swap.html?scenario=uncertain"
+            },
+            {
+                "label": "Explorer打开失败",
+                "route": "mobile-swap.html?scenario=external-open-failed"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "不确定",
+                "route": "mobile-swap.html?scenario=uncertain"
+            },
+            {
+                "label": "Explorer打开失败",
+                "route": "mobile-swap.html?scenario=external-open-failed"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "Root reported integrated browser pass: dark Chinese Actions→source→quote→review→independent passphrase cancel/reopen→submitted. Long issuer display added afterward; final layout spot check remains with root.",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Swap quote invalidation, explicit review, independent auth, result and Explorer"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["swap.result.copyHash", "swap.result.copiedHash", "swap.preview.done"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/swap/SwapResultScreen.tsx", "src/features/swap/SwapPreviewScreen.tsx"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ],
+        "external_semantics": "Explorer uses root openExternal with network-specific public URL. True only means browser accepted opening; fixture hash is not asserted to exist and no chain query is performed."
+    },
+    {
+        "audit_id": "W42",
+        "id": "W42",
+        "title": "兑换历史与提交核查",
+        "owner": "B",
+        "surface": "mobile-swap.html",
+        "kind": "swap route historyOnly 状态及复用内嵌区",
+        "route": "mobile-swap.html?view=history",
+        "entry": "Actions 来源选择页的历史按钮；兑换过程/结果下方历史区",
+        "entry_action": "独立历史视图或Swap内嵌区；无记录不补假记录；uncertain/submitting点Check pending，更新同一记录。",
+        "primary_action": "独立历史视图或Swap内嵌区；无记录不补假记录；uncertain/submitting点Check pending，更新同一记录。",
+        "back_target": "Home",
+        "completion_target": "Home",
+        "states": ["empty history", "confirmed", "rejected", "uncertain", "submitting", "checking", "history-error"],
+        "examples": [
+            {
+                "label": "明确预置未决样例",
+                "route": "mobile-swap.html?view=history&scenario=pending"
+            },
+            {
+                "label": "核查失败入口（先完成一次Swap）",
+                "route": "mobile-swap.html?scenario=history-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "明确预置未决样例",
+                "route": "mobile-swap.html?view=history&scenario=pending"
+            },
+            {
+                "label": "核查失败入口（先完成一次Swap）",
+                "route": "mobile-swap.html?scenario=history-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Swap quote invalidation, explicit review, independent auth, result and Explorer"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["swap.history.title", "swap.history.check", "swap.history.checking"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/swap/ActionsSwapEntry.tsx",
+            "src/features/swap/SwapPreviewScreen.tsx",
+            "src/features/swap/swapSubmissionProductFlow.ts"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W43",
+        "id": "W43",
+        "title": "交易活动列表",
+        "owner": "B",
+        "surface": "mobile-activity.html",
+        "kind": "Activity 主 Tab 路由",
+        "route": "mobile-activity.html",
+        "entry": "底部 Activity；中文启用 FEX 快捷方式时改为 Actions 内 Activity",
+        "entry_action": "独立Activity页头；账户切换；搜索随列表滚动；点击记录/Load older；搜索重置其他筛选保留hideDust。",
+        "primary_action": "独立Activity页头；账户切换；搜索随列表滚动；点击记录/Load older；搜索重置其他筛选保留hideDust。",
+        "back_target": "Home",
+        "completion_target": "W44 or W45",
+        "states": [
+            "ready",
+            "loading",
+            "inactive",
+            "contract",
+            "offline-empty",
+            "stale",
+            "offline",
+            "empty",
+            "no match",
+            "load-more-error",
+            "account reset"
+        ],
+        "examples": [
+            {
+                "label": "空列表",
+                "route": "mobile-activity.html?scenario=empty"
+            },
+            {
+                "label": "离线缓存",
+                "route": "mobile-activity.html?scenario=offline"
+            },
+            {
+                "label": "加载更多失败",
+                "route": "mobile-activity.html?scenario=load-more-error"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "空列表",
+                "route": "mobile-activity.html?scenario=empty"
+            },
+            {
+                "label": "离线缓存",
+                "route": "mobile-activity.html?scenario=offline"
+            },
+            {
+                "label": "加载更多失败",
+                "route": "mobile-activity.html?scenario=load-more-error"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Activity nine types, failed-type visibility override, search resets filters, Cancel discards"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["activity.title", "activity.searchLabel", "activity.searchHint", "activity.loadOlder"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-activity-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/activity/ActivityScreen.tsx",
+            "src/features/activity/activityList.ts",
+            "src/features/activity/activityDate.ts",
+            "src/app/navigation/ActivityStackNavigator.tsx",
+            "src/app/navigation/MainTabBar.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W44",
+        "id": "W44",
+        "title": "活动筛选",
+        "owner": "B",
+        "surface": "mobile-activity.html",
+        "kind": "底部弹层",
+        "route": "mobile-activity.html",
+        "entry": "Activity 顶部筛选图标",
+        "entry_action": "点页头Filter；Type/Asset/Quantity选择子界面；方向/比较可取消；隐藏资产排除XLM；Apply清空搜索，Cancel丢草稿，Refresh关闭。",
+        "primary_action": "点页头Filter；Type/Asset/Quantity选择子界面；方向/比较可取消；隐藏资产排除XLM；Apply清空搜索，Cancel丢草稿，Refresh关闭。",
+        "back_target": "W43",
+        "completion_target": "W43",
+        "states": [
+            "nine types",
+            "incoming/outgoing toggle",
+            "≤/≥ with amount preset",
+            "hideDust",
+            "showHidden",
+            "showFailed",
+            "manual hidden assets",
+            "cancel/apply/refresh"
+        ],
+        "examples": [],
+        "state_routes": [],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": ["Activity nine types, failed-type visibility override, search resets filters, Cancel discards"],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "activity.filters.title",
+            "activity.filters.type",
+            "activity.filters.amountValue",
+            "activity.filters.apply"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-activity-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/activity/ActivityFiltersSheet.tsx",
+            "src/features/activity/activityQuantityFilter.ts",
+            "src/features/activity/ActivityScreen.tsx"
+        ],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    },
+    {
+        "audit_id": "W45",
+        "id": "W45",
+        "title": "操作详情",
+        "owner": "B",
+        "surface": "mobile-transaction-details.html",
+        "kind": "Activity 栈 operation-details 页面",
+        "route": "mobile-transaction-details.html?tx=received-usdc",
+        "entry": "点击交易活动行",
+        "entry_action": "Activity行→专属操作字段；可直接使用已声明fixture ID；参与方菜单、Copy hash、Explorer、Refresh；未知ID不回退默认交易。",
+        "primary_action": "Activity行→专属操作字段；可直接使用已声明fixture ID；参与方菜单、Copy hash、Explorer、Refresh；未知ID不回退默认交易。",
+        "back_target": "W43",
+        "completion_target": "W43",
+        "states": [
+            "ready operation families",
+            "loading",
+            "error",
+            "not-found",
+            "not-associated",
+            "contract",
+            "stale",
+            "offline",
+            "missing historical quantity",
+            "unsupported shape",
+            "contract no/empty/unavailable events",
+            "external-open-failed"
+        ],
+        "examples": [
+            {
+                "label": "received-usdc",
+                "route": "mobile-transaction-details.html?tx=received-usdc"
+            },
+            {
+                "label": "sent-xlm",
+                "route": "mobile-transaction-details.html?tx=sent-xlm"
+            },
+            {
+                "label": "swapped-xlm",
+                "route": "mobile-transaction-details.html?tx=swapped-xlm"
+            },
+            {
+                "label": "trust-usdc",
+                "route": "mobile-transaction-details.html?tx=trust-usdc"
+            },
+            {
+                "label": "offer-usdc",
+                "route": "mobile-transaction-details.html?tx=offer-usdc"
+            },
+            {
+                "label": "pool-exit",
+                "route": "mobile-transaction-details.html?tx=pool-exit"
+            },
+            {
+                "label": "account-create",
+                "route": "mobile-transaction-details.html?tx=account-create"
+            },
+            {
+                "label": "contract-call",
+                "route": "mobile-transaction-details.html?tx=contract-call"
+            },
+            {
+                "label": "failed-payment",
+                "route": "mobile-transaction-details.html?tx=failed-payment"
+            },
+            {
+                "label": "claim-created",
+                "route": "mobile-transaction-details.html?tx=claim-created"
+            },
+            {
+                "label": "claim-received",
+                "route": "mobile-transaction-details.html?tx=claim-received"
+            },
+            {
+                "label": "claim-unknown",
+                "route": "mobile-transaction-details.html?tx=claim-unknown"
+            },
+            {
+                "label": "claim-clawback",
+                "route": "mobile-transaction-details.html?tx=claim-clawback"
+            },
+            {
+                "label": "clawback",
+                "route": "mobile-transaction-details.html?tx=clawback"
+            },
+            {
+                "label": "trust-authorized",
+                "route": "mobile-transaction-details.html?tx=trust-authorized"
+            },
+            {
+                "label": "trust-flags",
+                "route": "mobile-transaction-details.html?tx=trust-flags"
+            },
+            {
+                "label": "sponsorship-begin",
+                "route": "mobile-transaction-details.html?tx=sponsorship-begin"
+            },
+            {
+                "label": "sponsorship-end",
+                "route": "mobile-transaction-details.html?tx=sponsorship-end"
+            },
+            {
+                "label": "account-options",
+                "route": "mobile-transaction-details.html?tx=account-options"
+            },
+            {
+                "label": "account-merge",
+                "route": "mobile-transaction-details.html?tx=account-merge"
+            },
+            {
+                "label": "sponsorship-revoked",
+                "route": "mobile-transaction-details.html?tx=sponsorship-revoked"
+            },
+            {
+                "label": "historical-inflation",
+                "route": "mobile-transaction-details.html?tx=historical-inflation"
+            },
+            {
+                "label": "data-change",
+                "route": "mobile-transaction-details.html?tx=data-change"
+            },
+            {
+                "label": "extend-ttl",
+                "route": "mobile-transaction-details.html?tx=extend-ttl"
+            },
+            {
+                "label": "restore-entries",
+                "route": "mobile-transaction-details.html?tx=restore-entries"
+            },
+            {
+                "label": "sequence-bump",
+                "route": "mobile-transaction-details.html?tx=sequence-bump"
+            },
+            {
+                "label": "contract-create",
+                "route": "mobile-transaction-details.html?tx=contract-create"
+            },
+            {
+                "label": "contract-constructor",
+                "route": "mobile-transaction-details.html?tx=contract-constructor"
+            },
+            {
+                "label": "contract-upload",
+                "route": "mobile-transaction-details.html?tx=contract-upload"
+            },
+            {
+                "label": "contract-events-unavailable",
+                "route": "mobile-transaction-details.html?tx=contract-events-unavailable"
+            },
+            {
+                "label": "unsupported-shape",
+                "route": "mobile-transaction-details.html?tx=unsupported-shape"
+            },
+            {
+                "label": "未找到",
+                "route": "mobile-transaction-details.html?tx=missing"
+            },
+            {
+                "label": "账户不相关",
+                "route": "mobile-transaction-details.html?tx=received-usdc&scenario=not-associated"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "received-usdc",
+                "route": "mobile-transaction-details.html?tx=received-usdc"
+            },
+            {
+                "label": "sent-xlm",
+                "route": "mobile-transaction-details.html?tx=sent-xlm"
+            },
+            {
+                "label": "swapped-xlm",
+                "route": "mobile-transaction-details.html?tx=swapped-xlm"
+            },
+            {
+                "label": "trust-usdc",
+                "route": "mobile-transaction-details.html?tx=trust-usdc"
+            },
+            {
+                "label": "offer-usdc",
+                "route": "mobile-transaction-details.html?tx=offer-usdc"
+            },
+            {
+                "label": "pool-exit",
+                "route": "mobile-transaction-details.html?tx=pool-exit"
+            },
+            {
+                "label": "account-create",
+                "route": "mobile-transaction-details.html?tx=account-create"
+            },
+            {
+                "label": "contract-call",
+                "route": "mobile-transaction-details.html?tx=contract-call"
+            },
+            {
+                "label": "failed-payment",
+                "route": "mobile-transaction-details.html?tx=failed-payment"
+            },
+            {
+                "label": "claim-created",
+                "route": "mobile-transaction-details.html?tx=claim-created"
+            },
+            {
+                "label": "claim-received",
+                "route": "mobile-transaction-details.html?tx=claim-received"
+            },
+            {
+                "label": "claim-unknown",
+                "route": "mobile-transaction-details.html?tx=claim-unknown"
+            },
+            {
+                "label": "claim-clawback",
+                "route": "mobile-transaction-details.html?tx=claim-clawback"
+            },
+            {
+                "label": "clawback",
+                "route": "mobile-transaction-details.html?tx=clawback"
+            },
+            {
+                "label": "trust-authorized",
+                "route": "mobile-transaction-details.html?tx=trust-authorized"
+            },
+            {
+                "label": "trust-flags",
+                "route": "mobile-transaction-details.html?tx=trust-flags"
+            },
+            {
+                "label": "sponsorship-begin",
+                "route": "mobile-transaction-details.html?tx=sponsorship-begin"
+            },
+            {
+                "label": "sponsorship-end",
+                "route": "mobile-transaction-details.html?tx=sponsorship-end"
+            },
+            {
+                "label": "account-options",
+                "route": "mobile-transaction-details.html?tx=account-options"
+            },
+            {
+                "label": "account-merge",
+                "route": "mobile-transaction-details.html?tx=account-merge"
+            },
+            {
+                "label": "sponsorship-revoked",
+                "route": "mobile-transaction-details.html?tx=sponsorship-revoked"
+            },
+            {
+                "label": "historical-inflation",
+                "route": "mobile-transaction-details.html?tx=historical-inflation"
+            },
+            {
+                "label": "data-change",
+                "route": "mobile-transaction-details.html?tx=data-change"
+            },
+            {
+                "label": "extend-ttl",
+                "route": "mobile-transaction-details.html?tx=extend-ttl"
+            },
+            {
+                "label": "restore-entries",
+                "route": "mobile-transaction-details.html?tx=restore-entries"
+            },
+            {
+                "label": "sequence-bump",
+                "route": "mobile-transaction-details.html?tx=sequence-bump"
+            },
+            {
+                "label": "contract-create",
+                "route": "mobile-transaction-details.html?tx=contract-create"
+            },
+            {
+                "label": "contract-constructor",
+                "route": "mobile-transaction-details.html?tx=contract-constructor"
+            },
+            {
+                "label": "contract-upload",
+                "route": "mobile-transaction-details.html?tx=contract-upload"
+            },
+            {
+                "label": "contract-events-unavailable",
+                "route": "mobile-transaction-details.html?tx=contract-events-unavailable"
+            },
+            {
+                "label": "unsupported-shape",
+                "route": "mobile-transaction-details.html?tx=unsupported-shape"
+            },
+            {
+                "label": "未找到",
+                "route": "mobile-transaction-details.html?tx=missing"
+            },
+            {
+                "label": "账户不相关",
+                "route": "mobile-transaction-details.html?tx=received-usdc&scenario=not-associated"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Initial wallet hosts: en, zh, zh-TW, no runtime/key leakage",
+                "Activity operation families, unknown identifier and Explorer failure",
+                "Extended operation families resolve native fields in three locales"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "activity.detail.title",
+            "activity.detail.transactionHash",
+            "activity.detail.explorer.open",
+            "activity.detail.notFoundTitle"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-activity-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": [
+            "src/features/activity/OperationDetailsScreen.tsx",
+            "src/features/activity/activityList.ts",
+            "src/features/activity/claimPredicateSummary.ts",
+            "src/app/navigation/ActivityStackNavigator.tsx"
+        ],
+        "document_difference": [
+            "受控本地样例，未连接Horizon/RPC或解析真实账本。",
+            "覆盖支付/账户/授信/兑换/订单/池及领取、追回、信任控制、赞助、账户控制、维护、合约创建/调用/上传代表字段；复杂谓词组合、任意多事件/多路由muxed参与方及全部网络错误排列未宣称逐组合精修。",
+            "Explorer仅打开对应网络公开URL；不宣称样例哈希存在或已获得真实链上验证。"
+        ],
+        "operation_fixture_ids": [
+            "received-usdc",
+            "sent-xlm",
+            "swapped-xlm",
+            "trust-usdc",
+            "offer-usdc",
+            "pool-exit",
+            "account-create",
+            "contract-call",
+            "failed-payment",
+            "claim-created",
+            "claim-received",
+            "claim-unknown",
+            "claim-clawback",
+            "clawback",
+            "trust-authorized",
+            "trust-flags",
+            "sponsorship-begin",
+            "sponsorship-end",
+            "account-options",
+            "account-merge",
+            "sponsorship-revoked",
+            "historical-inflation",
+            "data-change",
+            "extend-ttl",
+            "restore-entries",
+            "sequence-bump",
+            "contract-create",
+            "contract-constructor",
+            "contract-upload",
+            "contract-events-unavailable",
+            "unsupported-shape"
+        ]
+    },
+    {
+        "audit_id": "W50",
+        "id": "W50",
+        "title": "参与方账户菜单",
+        "owner": "B",
+        "surface": "mobile-transaction-details.html",
+        "kind": "底部弹层",
+        "route": "mobile-transaction-details.html?tx=received-usdc",
+        "entry": "Send 审阅/成功结果或 Activity 详情中的参与方卡片",
+        "entry_action": "点参与方卡片→本地身份/Memo/公开地址；Copy/Share；editable时Add/Edit调用A；Send review只复制分享。",
+        "primary_action": "点参与方卡片→本地身份/Memo/公开地址；Copy/Share；editable时Add/Edit调用A；Send review只复制分享。",
+        "back_target": "source screen",
+        "completion_target": "A ContactEditor or source screen",
+        "states": [
+            "exact identity",
+            "address-only label fallback without Memo borrow",
+            "editable=false",
+            "storage-error",
+            "share success/failure",
+            "context invalidation"
+        ],
+        "examples": [
+            {
+                "label": "联系人存储失败",
+                "route": "mobile-transaction-details.html?tx=received-usdc&scenario=contact-error"
+            },
+            {
+                "label": "受控分享成功",
+                "route": "mobile-transaction-details.html?tx=received-usdc&scenario=share-success"
+            }
+        ],
+        "state_routes": [
+            {
+                "label": "联系人存储失败",
+                "route": "mobile-transaction-details.html?tx=received-usdc&scenario=contact-error"
+            },
+            {
+                "label": "受控分享成功",
+                "route": "mobile-transaction-details.html?tx=received-usdc&scenario=share-success"
+            }
+        ],
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root integrated browser verification",
+        "verification": {
+            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
+            "passed": true,
+            "tests": [
+                "Send amount validation, contact Memo reset, independent auth cancel and submitted result",
+                "Participant address-only label keeps transaction Memo and read-only menu"
+            ],
+            "suite_passed": 23,
+            "suite_total": 23,
+            "runtime_errors": []
+        },
+        "copy_keys": ["contacts.copy", "contacts.share", "contacts.actionsHint"],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
+            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
+            "execution/test-wallet-flows.mjs",
+            "execution/wallet-dom-test-results.json"
+        ],
+        "native_evidence": ["src/features/contacts/ParticipantCard.tsx", "src/features/contacts/contactBook.ts"],
+        "document_difference": [
+            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
+        ]
+    }
+]

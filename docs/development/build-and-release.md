@@ -49,12 +49,35 @@ with an error if the coverage summary is missing.
 
 `npm run build:demo` builds the demo into `demo-dist/` using `vite.config.demo.ts`. The demo is never part of the npm artifact.
 
-The public preview is deployed by `.github/workflows/pages.yml` after the `CI` workflow succeeds on `main`. The workflow rebuilds `demo-dist/`, uploads it with the official GitHub Pages artifact action, and deploys it to:
+The public preview is deployed by `.github/workflows/pages.yml` after the `CI` workflow succeeds on `main`. The
+`Document flow validation` job runs the four flow DOM suites, page-index and responsive-review checks, and deployment
+protection tests. The existing `Full quality gate` depends on this job as well as lint and tests; its required-check
+name and branch-protection rules remain unchanged.
+
+Pages repeats the repository quality and flow checks and verifies that the current demo still builds into `demo-dist/`.
+The uploaded directory is `flow-pages-dist/`, composed by `scripts/compose-flow-preview.mjs` from the complete captured
+site under `deployment/frozen-baseline/site/` and `public/fresnica-flow-preview-20261130/`. The 109 legacy published paths
+remain present: 108 files stay byte-identical, and only the old V3 `mobile-gallery-system.js` receives the exact
+append-only outer-shell version link. New builds do not replace the protected legacy root, V2, V3, orb, or font assets.
+The official Pages actions upload and deploy the complete composition to:
 
 - `https://pixman022.github.io/fresnica-ui/`
 - `https://pixman022.github.io/fresnica-ui/examples.html`
+- `https://pixman022.github.io/fresnica-ui/fresnica-v3-motion-preview/mobile-demo-1-1.html`
+- `https://pixman022.github.io/fresnica-ui/fresnica-flow-preview-20261130/`
 
-`npm run preview:demo` remains the local production-preview path. Remote deployment is owned by `.github/workflows/pages.yml`; use its `workflow_dispatch` entry for a manual redeploy rather than a repository-local deployment CLI.
+`scripts/verify-flow-deployment.mjs` verifies the pinned baseline, exact new source, local asset references, isolated
+storage namespace, release SHA, and clean deployment source. Before uploading and deploying, its publisher guard
+requires the triggering SHA to remain the latest `main`, the V3 branch to have the reviewed validation-only workflow,
+and old V3 Pages runs to be drained. The V3 workflow keeps dependency auditing, build checks, and frozen-source hash
+checks but has no Pages/OIDC write permissions or deployment step. Future V3 updates require a reviewed baseline and
+guard update through `main`; do not rerun pre-retirement Pages jobs or restore a second publisher. After deployment,
+every served artifact file is checked against its expected SHA-256.
+
+`npm run preview:demo` remains the local production-preview path. For the exact composed site, run the composer and
+serve `flow-pages-dist/`. Remote deployment is owned by the main `.github/workflows/pages.yml`; use its `workflow_dispatch`
+entry for a manual redeploy. See [ADR 0006](../adr/0006-isolated-flow-preview.md) and
+[`execution/deployment-plan.md`](../../execution/deployment-plan.md) for the transition sequence and pinned evidence.
 
 ### Asset warning verification
 

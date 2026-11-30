@@ -1,0 +1,27 @@
+{
+    "checks": [
+        {
+            "name": "15 real host files and 107 entry presets are loaded without rewriting the child document",
+            "passed": true
+        },
+        {
+            "name": "Each width sets the actual iframe CSS/HTML width, fixed height, and does not reload the route",
+            "passed": true
+        },
+        {
+            "name": "Language and theme are carried into the same-origin frame URL",
+            "passed": true
+        },
+        {
+            "name": "Host and state selection use reachable routes; the full-page link tracks the selection",
+            "passed": true
+        }
+    ],
+    "runtimeErrors": [],
+    "widthPresets": [320, 360, 390, 393, 430, 768, 1280],
+    "iframeHeight": 900,
+    "hostCount": 15,
+    "pagePresetCount": 107,
+    "method": "jsdom routing and sizing attributes; actual viewport geometry is reserved for root browser measurements",
+    "visualQa": "pending root CUA measurement"
+}

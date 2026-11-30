@@ -1,0 +1,64 @@
+[
+    {
+        "audit_id": "DS16",
+        "title": "设置首页",
+        "owner": "A-extra",
+        "surface": "mobile-settings.html",
+        "route": "mobile-settings.html",
+        "entry": "底部 Settings",
+        "entry_action": "原生 Settings Home 分组与条件 Lock；锁定直接进入 SessionGate。",
+        "states": [
+            "four-native-groups",
+            "account-count",
+            "can-lock",
+            "no-lock-without-protected-software",
+            "support-error"
+        ],
+        "state_routes": [
+            {
+                "label": "support-error",
+                "route": "mobile-settings.html?scenario=support-error"
+            }
+        ],
+        "primary_action": "原生 Settings Home 分组与条件 Lock；锁定直接进入 SessionGate。",
+        "back_target": "main tabs",
+        "completion_target": "selected settings destination",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "verification": {
+            "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
+            "passed": true,
+            "tests": ["DS16 native menu groups, account count, conditional lock and support-failure route"],
+            "suite_passed": 26,
+            "suite_total": 26,
+            "runtime_errors": []
+        },
+        "copy_keys": [
+            "settings.title",
+            "settings.accounts",
+            "settings.accountCount.one",
+            "settings.accountCount.other",
+            "settings.addressBook",
+            "settings.general",
+            "settings.advanced",
+            "session.lockNow",
+            "settings.security",
+            "settings.privacy",
+            "settings.connectedDapps",
+            "settings.support",
+            "settings.terms",
+            "settings.about",
+            "settings.footer"
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-settings-home.js",
+            "execution/qa-A-results.json",
+            "execution/qa-A.mjs"
+        ],
+        "native_evidence": [
+            "src/features/settings/SettingsHomeScreen.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "document_difference": []
+    }
+]

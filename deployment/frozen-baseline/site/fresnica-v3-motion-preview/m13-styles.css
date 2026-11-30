@@ -1,0 +1,170 @@
+/* M13: layout and pacing refinements only; WebGL Hero shader unchanged. */
+html.m10-framed .header-tools .header-action,
+html.m10-framed .site-header.on-dark .header-action,
+html.m10-framed .site-header.on-footer-dark .header-action {
+  color:#f4f9f6;background:#111514;border-color:#111514;
+  box-shadow:0 6px 15px rgba(0,0,0,.13);opacity:1;
+}
+html.m10-framed .header-action .is-current {color:#9fe5c5;}
+html.m10-framed .header-action .locale-separator {color:#7d9387;}
+html.m10-framed .header-action[disabled],html.m10-framed .site-header.on-dark .header-action[disabled]{
+  background:#111514;color:#d0d9d4;border-color:#111514;opacity:1;cursor:default;
+}
+@media(min-width:1101px){
+  html.m10-framed .stage .hero{grid-template-columns:minmax(0,46%) minmax(0,54%);max-width:1270px;gap:0;padding:0 clamp(16px,2.2vw,34px);}
+  html.m10-framed .hero-copy{padding:0 0 0 clamp(4px,1vw,18px);}
+  html.m10-framed .hero h1{font-size:clamp(57px,4.45vw,79px);line-height:1.05;}
+  html.m10-framed .hero .intro{font-size:clamp(16px,1.06vw,18px);max-width:540px;}
+  html.m10-framed .hero-art{height:min(70dvh,640px);}
+  html.m10-framed .orb-field{width:min(100%,68dvh,630px);max-width:630px;}
+  html.m10-framed .stage .hero{height:calc(100% - 45px);}
+}
+/* M18: let the feature heading, examples and captions breathe within the parked scene. */
+@media(min-width:681px){
+  html.m10-framed #v3-features .feature-chapter .chapter-title{
+    margin-top:clamp(18px,2.5vh,28px);
+    margin-bottom:clamp(19px,2.8vh,30px);
+  }
+  html.m10-framed #v3-features .feature-window{top:clamp(23px,3.3vh,40px);}
+  html.m10-framed #v3-features .feature-card .label-row{margin:clamp(17px,2.4vh,24px) 3px 10px;align-items:flex-start;}
+  html.m10-framed #v3-features .feature-card .body{line-height:1.6;}
+}
+/* Scene 04: center the heading and five-card reel as one visual group.
+   Safe centering keeps compact desktop heights from clipping the heading. */
+@media(min-width:991px){
+  html.m10-framed #v3-features .feature-chapter{
+    display:flex;
+    flex-direction:column;
+    justify-content:safe center;
+    padding-bottom:clamp(155px,20.5vh,240px);
+  }
+}
+/* Scene 06: its heading/reel was top-heavy at desktop heights. Move both
+   together without altering carousel sizing, transforms or autoplay. */
+@media(min-width:991px) and (min-height:760px){
+  html.m10-framed #v3-for-you.audience-scene{
+    padding-top:max(115px,calc(50dvh - 320px));
+  }
+}
+/* Five centred cards still fit at 1280px+, with larger art and legible previews. */
+@media(min-width:1280px){
+  html.m10-framed #v3-features .feature-window{
+    width:min(1400px,calc(100vw - 48px));
+    left:50%;transform:translateX(-50%);margin:0;overflow:hidden;
+  }
+  html.m10-framed #v3-features .feature-track{gap:20px;}
+  html.m10-framed #v3-features .feature-card{width:min(256px,calc((100vw - 144px) / 5));}
+  html.m10-framed #v3-features .feature-art{height:clamp(244px,37vh,338px);padding:clamp(14px,1.6vw,21px);}
+  html.m10-framed #v3-features .feature-ui{width:100%;min-height:clamp(202px,27vh,242px);padding:clamp(13px,1.25vw,18px);}
+  html.m10-framed #v3-features .feature-ui strong{font-size:clamp(23px,1.65vw,28px);margin:10px 0;}
+  html.m10-framed #v3-features .mini-row{font-size:var(--Fresnica-font-size-supporting);padding:9px 8px;gap:5px;}
+  html.m10-framed #v3-features .mini-row em{font-size:var(--Fresnica-font-size-sm);}
+  html.m10-framed #v3-features .feature-card h3{font-size:var(--Fresnica-font-size-screen-title);line-height:1.3;}
+  html.m10-framed #v3-features .feature-card .body{font-size:var(--Fresnica-font-size-base);max-width:none;}
+}
+@media(max-width:680px){
+  html.m10-framed #v3-features .feature-window{top:clamp(22px,3vh,32px);}
+  html.m10-framed #v3-features .feature-card{width:min(338px,calc(100vw - 56px));}
+  html.m10-framed #v3-features .feature-art{height:clamp(235px,35vh,305px);}
+  html.m10-framed #v3-features .feature-card .label-row{margin-top:18px;margin-bottom:9px;}
+}
+/* Mobile download is a full, balanced scene; no duplicated FAQs. */
+html.m10-framed .download-scene{display:flex;flex-direction:column;justify-content:center;align-items:center;}
+html.m10-framed .download-scene .planned-platforms{width:min(100%,780px);margin-top:clamp(28px,5vh,52px);}
+html.m10-framed .download-scene .chapter-title{font-size:clamp(44px,4.4vw,68px);max-width:780px;}
+/* Desktop scene is an illustrated concept, not an announced release. */
+html.m10-framed .workspace-scene .workspace-copy .chapter-title{font-size:clamp(40px,3.8vw,59px);}
+html.m10-framed .workspace-scene .workspace-copy .chapter-sub{max-width:360px;font-size:14px;line-height:1.6;}
+/* Q&A replaces the former light safety panel. */
+html.m10-framed .qa-scene{display:flex;align-items:center;justify-content:center;background:#111413;color:#f5f7f5;}
+html.m10-framed .qa-layout{width:min(100%,1160px);display:grid;grid-template-columns:minmax(280px,.85fr) minmax(400px,1.15fr);align-items:center;gap:clamp(38px,5vw,86px);}
+html.m10-framed .qa-heading .chapter-title{font-size:clamp(42px,4.4vw,66px);}
+html.m10-framed .qa-heading .chapter-sub{max-width:340px;color:#aab4af;}
+html.m10-framed .qa-list{width:100%;max-width:none;border-top:1px solid #3d4943;margin:0;}
+html.m10-framed .qa-list button{color:#f1f5f2;border-bottom:1px solid #3d4943;font-size:16px;line-height:1.45;padding:20px 0;}
+html.m10-framed .qa-list button span{color:#7cd7ac;}
+html.m10-framed .qa-list p{color:#aab8ae;font-size:14px;line-height:1.65;padding:12px 0 18px;}
+/* Bring footer navigation and dot wordmark visibly closer. */
+@media(min-width:681px){
+  html.m10-framed .footer-scene{padding-top:clamp(82px,10vh,110px);}
+  html.m10-framed .footer-top{gap:clamp(24px,3vw,46px);}
+  html.m10-framed .word-wrap{top:clamp(310px,42vh,410px);bottom:auto;}
+}
+html.m10-framed .audience-track.m13-auto{scroll-snap-type:none;scroll-behavior:auto;}
+/* Scene 06: reveal each card before stepped autoplay. The separate translate
+   property keeps M14's subtle transform-based card float undisturbed. */
+@media(min-width:681px) and (prefers-reduced-motion:no-preference){
+  html.m10-framed #v3-for-you.m13-entry-pending .audience-card{
+    opacity:0;
+    translate:0 18px;
+  }
+  html.m10-framed #v3-for-you.m13-entry-pending.m13-entry-reveal .audience-card{
+    opacity:1;
+    translate:0 0;
+    transition:opacity 620ms cubic-bezier(.22,.72,.25,1) var(--m13-entry-delay,0ms),
+      translate 620ms cubic-bezier(.22,.72,.25,1) var(--m13-entry-delay,0ms);
+  }
+}
+@media(min-width:681px) and (prefers-reduced-motion:no-preference){
+ html.m10-framed .reveal{transition-duration:.34s!important;}
+ html.m10-framed .reveal.delay-1{transition-delay:.05s!important;}
+ html.m10-framed .reveal.delay-2{transition-delay:.1s!important;}
+}
+@media(max-width:1100px){
+  html.m10-framed .qa-layout{grid-template-columns:1fr;gap:20px;max-width:750px;}
+  html.m10-framed .qa-heading .chapter-title{font-size:42px;}
+  html.m10-framed .qa-list button{padding:14px 0;}
+}
+@media(max-width:680px){
+  html.m10-framed .download-scene{min-height:740px!important;justify-content:flex-start;}
+  html.m10-framed .planned-platforms{grid-template-columns:1fr;gap:12px;margin-top:20px;}
+  html.m10-framed .platform-box{min-height:110px;}
+  html.m10-framed .qa-scene{min-height:770px!important;padding-top:95px;}
+  html.m10-framed .qa-layout{display:block;}
+  html.m10-framed .qa-heading .chapter-title{font-size:36px;}
+  html.m10-framed .qa-list{margin-top:26px;}
+  html.m10-framed .qa-list button{font-size:14px;padding:14px 0;}
+  html.m10-framed .word-wrap{bottom:100px;}
+  html.m10-framed .reveal{opacity:1!important;transform:none!important;transition:none!important;}
+}
+
+/* M22: cinematic, staggered scene entrances. Animate filter and the separate
+   translate property so M5's scroll-owned opacity/transform and M14's resident
+   effects are not interrupted. Scenes retain their final state on departure. */
+@keyframes m22-scene-arrive {
+  0%{filter:opacity(0) blur(7px);translate:0 24px;clip-path:inset(0 0 10% 0)}
+  /* Finish deblurring early; let the gentle lift and reveal settle afterward. */
+  70%{filter:opacity(1) blur(0)}
+  100%{filter:opacity(1) blur(0);translate:0 0;clip-path:inset(0)}
+}
+@media(prefers-reduced-motion:no-preference){
+  html.m10-framed.m14-motion .v3-page-scroll .m22-entrance{
+    filter:opacity(0) blur(7px);translate:0 24px;
+  }
+  html.m10-framed.m14-motion .v3-page-scroll .m22-seen .m22-entrance{
+    filter:none;translate:0 0;
+  }
+  /* The old IntersectionObserver fires only once; do not leave returning
+     sections invisible when its .reveal transition is already exhausted. */
+  html.m10-framed.m14-motion .v3-page-scroll .m22-seen .reveal{
+    opacity:1;
+  }
+  html.m10-framed.m14-motion .v3-page-scroll .m14-current .m22-entrance{
+    animation:m22-scene-arrive .78s cubic-bezier(.22,.74,.28,1) both;
+    animation-delay:var(--m22-delay,0ms);
+  }
+}
+
+/* M24: full-frame vector circle, anti-aliased at its real radius every frame. */
+html.m10-framed svg.m24-portal{
+  position:absolute;inset:0;display:none;width:100%;height:100%;
+  overflow:visible;pointer-events:none;z-index:130;will-change:opacity;
+}
+html.m10-framed svg.m24-portal circle{shape-rendering:geometricPrecision;}
+/* Do not start screen 03's staggered arrival underneath the black cover. */
+@media(prefers-reduced-motion:no-preference){
+  html.m24-transitioning #v3-availability .m22-entrance{
+    animation:none!important;filter:opacity(0) blur(7px)!important;
+    translate:0 24px!important;
+  }
+}

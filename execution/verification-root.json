@@ -1,0 +1,120 @@
+{
+    "generatedAt": "2026-11-30T13:16:23.094Z",
+    "suites": 28,
+    "passed": 28,
+    "failed": 0,
+    "results": [
+        {
+            "name": "Host dependency order and initial rendering: mobile-activity.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-asset-details.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-dapp-browser.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-dapps.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-demo-1-1.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-manage-assets.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-markets.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-network-nodes.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-receive.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-request.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-send.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-settings-detail.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-settings.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-swap.html",
+            "passed": true
+        },
+        {
+            "name": "Host dependency order and initial rendering: mobile-transaction-details.html",
+            "passed": true
+        },
+        {
+            "name": "Classic projection preserves provenance and independent network balances",
+            "passed": true
+        },
+        {
+            "name": "First-use and empty-network fixture partitions do not erase ordinary accounts",
+            "passed": true
+        },
+        {
+            "name": "Request public address and memo round trips, exact amount bounds",
+            "passed": true
+        },
+        {
+            "name": "Request rejects malformed, sensitive, unsupported and wrong-network inputs",
+            "passed": true
+        },
+        {
+            "name": "Request QR encodes public value and over-capacity output retains usable URI",
+            "passed": true
+        },
+        {
+            "name": "Request draft survives scan close; same-context copy and share work",
+            "passed": true
+        },
+        {
+            "name": "Paste outcomes and current-account eligibility are explicit",
+            "passed": true
+        },
+        {
+            "name": "All external-link blocked states do not offer Continue",
+            "passed": true
+        },
+        {
+            "name": "Actions conditional Activity, no extra Send/Receive, catalog empty hidden",
+            "passed": true
+        },
+        {
+            "name": "Actions closes on context change and Receive preserves watch-only eligibility",
+            "passed": true
+        },
+        {
+            "name": "Native single-brace and double-brace interpolation render values in all three locales",
+            "passed": true
+        },
+        {
+            "name": "Traditional Chinese stays consistent across gallery, navigation and storage failure",
+            "passed": true
+        },
+        {
+            "name": "New preview does not modify legacy keys",
+            "passed": true
+        }
+    ]
+}

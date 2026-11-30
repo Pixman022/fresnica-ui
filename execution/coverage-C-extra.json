@@ -1,0 +1,72 @@
+[
+    {
+        "audit_id": "DS15",
+        "title": "已连接的 dApp",
+        "owner": "C-extra",
+        "surface": "mobile-settings-detail.html",
+        "route": "mobile-settings-detail.html?view=connected-dapps",
+        "aliases": ["mobile-settings-detail.html?view=connected"],
+        "entry": "Settings > Connected dApps",
+        "states": [
+            "permissions-loading",
+            "connected-load-failed",
+            "empty",
+            "current-network-grants",
+            "connected-revoke-failed",
+            "revoked",
+            "context-reread"
+        ],
+        "copy_keys": [
+            "dapps.connected.title",
+            "dapps.connected.hint",
+            "dapps.connected.empty",
+            "dapps.connected.disconnect",
+            "dapps.connected.loadFailed",
+            "dapps.connected.revokeFailed"
+        ],
+        "document_difference": [
+            "Loading UI is an explicit controlled fixture; the native store reads its permission list synchronously."
+        ],
+        "primary_action": "Revoke the selected origin/account/network grant",
+        "back_target": "mobile-settings.html",
+        "completion_target": "same list; open browser permission invalidated through shared state event",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-connected-dapps.js",
+            "public/fresnica-flow-preview-20261130/mobile-connected-dapps.css",
+            "execution/verification-C.json"
+        ],
+        "native_evidence": [
+            "src/features/dapps/screens/ConnectedDappsScreen.tsx",
+            "src/app/navigation/SettingsStackNavigator.tsx"
+        ],
+        "hardcoded_copy": [
+            {
+                "text": "Loading permissions…",
+                "zh": "正在加载授权…",
+                "zh-TW": "正在載入授權…",
+                "context": "controlled permission-list loading fixture"
+            }
+        ],
+        "examples": [
+            {
+                "label": "默认/空列表",
+                "route": "mobile-settings-detail.html?view=connected-dapps"
+            },
+            {
+                "label": "permissions-loading",
+                "route": "mobile-settings-detail.html?view=connected-dapps&scenario=permissions-loading"
+            },
+            {
+                "label": "connected-load-failed",
+                "route": "mobile-settings-detail.html?view=connected-dapps&scenario=connected-load-failed"
+            },
+            {
+                "label": "connected-revoke-failed",
+                "route": "mobile-settings-detail.html?view=connected-dapps&scenario=connected-revoke-failed",
+                "prerequisites": "先在 dApp 网站连接请求选择 Always allow。"
+            }
+        ]
+    }
+]

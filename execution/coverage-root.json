@@ -1,0 +1,345 @@
+[
+    {
+        "audit_id": "W31",
+        "title": "收款地址与二维码",
+        "owner": "root",
+        "route": "mobile-receive.html",
+        "surface": "mobile-receive.html",
+        "entry": "Home Receive",
+        "states": ["ready", "watch-only", "copy-failed", "account-context-invalidated"],
+        "examples": [
+            {
+                "label": "Copy failure",
+                "route": "mobile-receive.html?scenario=copy-failed"
+            }
+        ],
+        "copy_keys": ["receive.title", "request.address", "receive.createRequestLink"],
+        "back_target": ["关闭返回首页", "创建收款链接进入 request route"],
+        "primary_action": "按原生顺序显示标题/网络、完整地址与点击复制、地址二维码，底部Create request link；只继承当前视觉style，不保留独立全屏流程。",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "receive→request→scan→accepted→draft-restored verified in browser",
+        "document_difference": [],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-request-flow.js",
+            "execution/verification-root.json"
+        ],
+        "native_evidence": ["src/features/request/ReceiveSheet.tsx", "src/app/navigation/HomeStackNavigator.tsx"]
+    },
+    {
+        "audit_id": "W32",
+        "title": "创建收款链接",
+        "owner": "root",
+        "route": "mobile-request.html",
+        "surface": "mobile-request.html",
+        "entry": "Receive 的 Create request link",
+        "states": [
+            "open-amount",
+            "fixed-amount",
+            "text-id-hash-return-memo",
+            "asset-read-failed",
+            "copy-failed",
+            "share-failed",
+            "qr-too-long",
+            "invalid-amount",
+            "sensitive-input"
+        ],
+        "examples": [
+            {
+                "label": "Asset read fallback",
+                "route": "mobile-request.html?scenario=asset-read-failed"
+            },
+            {
+                "label": "Copy failure",
+                "route": "mobile-request.html?scenario=copy-failed"
+            },
+            {
+                "label": "Share failure",
+                "route": "mobile-request.html?scenario=share-failed"
+            }
+        ],
+        "copy_keys": ["request.title", "request.amount.open", "request.amount.fixed", "request.copy", "request.share"],
+        "back_target": ["Back 回首页", "粘贴或扫描进入 ingress 状态"],
+        "primary_action": "收款账户/资产/不限或固定金额/Memo 类型和内容/附言，生成本地 URI 与请求二维码展示。",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "receive→request→scan→accepted→draft-restored verified in browser",
+        "document_difference": [],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-request-flow.js",
+            "execution/verification-root.json"
+        ],
+        "native_evidence": [
+            "src/features/request/RequestFlowScreen.tsx",
+            "src/features/request/RequestFormScreen.tsx",
+            "src/features/request/requestProductFlow.ts"
+        ]
+    },
+    {
+        "audit_id": "W33",
+        "title": "粘贴付款请求与解析结果",
+        "owner": "root",
+        "route": "mobile-request.html?view=paste&scenario=paste-ready",
+        "surface": "mobile-request.html",
+        "entry": "Request 表单 Paste request",
+        "states": [
+            "reading",
+            "clipboard-failed",
+            "accepted",
+            "unsupported",
+            "rejected",
+            "context-invalidated",
+            "continue-blocked"
+        ],
+        "examples": [
+            {
+                "label": "paste-ready",
+                "route": "mobile-request.html?view=paste&scenario=paste-ready"
+            },
+            {
+                "label": "paste-unsupported",
+                "route": "mobile-request.html?view=paste&scenario=paste-unsupported"
+            },
+            {
+                "label": "paste-invalid",
+                "route": "mobile-request.html?view=paste&scenario=paste-invalid"
+            },
+            {
+                "label": "clipboard-failed",
+                "route": "mobile-request.html?view=paste&scenario=clipboard-failed"
+            }
+        ],
+        "copy_keys": ["request.ingress.title.paste", "request.ingress.paste.loading", "request.continueToSend"],
+        "back_target": ["Close 回 Request 表单", "Retry 重读", "Continue to Send 进入 Send"],
+        "primary_action": "用有效/无效/不支持/网络不符 fixture 展示解析摘要；Continue to Send 预填普通 Send，不越过 review。",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "document_difference": [],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-request-flow.js",
+            "execution/verification-root.json"
+        ],
+        "native_evidence": [
+            "src/features/request/RequestFlowScreen.tsx",
+            "src/features/request/RequestIngressScreen.tsx",
+            "src/features/request/requestIngressFlow.ts"
+        ]
+    },
+    {
+        "audit_id": "W34",
+        "title": "扫描二维码与相册导入",
+        "owner": "root",
+        "route": "mobile-request.html?view=scan&from=actions",
+        "surface": "mobile-request.html",
+        "entry": "Request 表单 Scan；Actions 通用 Scan 直接进入",
+        "states": [
+            "checking",
+            "granted",
+            "camera-denied",
+            "camera-blocked",
+            "camera-unavailable",
+            "camera-error",
+            "camera-failed",
+            "photo-cancelled",
+            "photo-empty",
+            "photo-failed",
+            "repeat-frame",
+            "background"
+        ],
+        "examples": [
+            {
+                "label": "camera-denied",
+                "route": "mobile-request.html?view=scan&scenario=camera-denied"
+            },
+            {
+                "label": "camera-blocked",
+                "route": "mobile-request.html?view=scan&scenario=camera-blocked"
+            },
+            {
+                "label": "camera-unavailable",
+                "route": "mobile-request.html?view=scan&scenario=camera-unavailable"
+            },
+            {
+                "label": "camera-error",
+                "route": "mobile-request.html?view=scan&scenario=camera-error"
+            },
+            {
+                "label": "camera-failed",
+                "route": "mobile-request.html?view=scan&scenario=camera-failed"
+            },
+            {
+                "label": "photo-cancelled",
+                "route": "mobile-request.html?view=scan&scenario=photo-cancelled"
+            },
+            {
+                "label": "photo-empty",
+                "route": "mobile-request.html?view=scan&scenario=photo-empty"
+            },
+            {
+                "label": "photo-failed",
+                "route": "mobile-request.html?view=scan&scenario=photo-failed"
+            }
+        ],
+        "copy_keys": [
+            "actions.scan",
+            "actions.scanPurpose",
+            "request.ingress.scan.photo",
+            "request.ingress.permission.settings"
+        ],
+        "back_target": [
+            "Request 发起时 Close 回表单；Actions 发起时 Close 结束 request route 回首页",
+            "网站移交 dApps",
+            "付款继续 Send"
+        ],
+        "primary_action": "共享 scanner 的通用模式有相册入口与权限状态；本地图片/二维码 fixture 区分付款和网站。",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "receive→request→scan→accepted→draft-restored verified in browser",
+        "document_difference": [
+            "Camera/device permission, OS settings, repeated-frame and scan events are controlled preview adapters; public photo QR decoding uses BarcodeDetector when supported."
+        ],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-request-flow.js",
+            "execution/verification-root.json"
+        ],
+        "native_evidence": [
+            "src/features/request/RequestFlowScreen.tsx",
+            "src/features/request/RequestIngressScreen.tsx",
+            "src/features/request/requestIngressFlow.ts",
+            "src/app/navigation/HomeStackNavigator.tsx"
+        ]
+    },
+    {
+        "audit_id": "W35",
+        "title": "外部付款链接审阅",
+        "owner": "root",
+        "route": "mobile-request.html?view=external",
+        "surface": "mobile-request.html",
+        "entry": "操作系统传入受支持的付款 Deep Link",
+        "states": ["ready", "invalid", "unsupported", "network-mismatch", "no-account", "account-ineligible"],
+        "examples": [
+            {
+                "label": "invalid",
+                "route": "mobile-request.html?view=external&scenario=invalid"
+            },
+            {
+                "label": "unsupported",
+                "route": "mobile-request.html?view=external&scenario=unsupported"
+            },
+            {
+                "label": "network-mismatch",
+                "route": "mobile-request.html?view=external&scenario=network-mismatch"
+            },
+            {
+                "label": "no-account",
+                "route": "mobile-request.html?view=external&scenario=no-account"
+            },
+            {
+                "label": "account-ineligible",
+                "route": "mobile-request.html?view=external&scenario=account-ineligible"
+            }
+        ],
+        "copy_keys": ["request.deepLink.title", "request.deepLink.ready.title", "request.deepLink.blocked.title"],
+        "back_target": ["Close 退出链接处理", "Continue 转入 Send"],
+        "primary_action": "用同一 Request 模板呈现目标/资产/金额和阻断原因；Continue to Send 进入普通发送。",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "document_difference": ["External payment URI is a local route fixture, not an OS deep-link registration."],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-request-flow.js",
+            "execution/verification-root.json"
+        ],
+        "native_evidence": ["src/features/request/RequestDeepLinkScreen.tsx", "src/app/requestDeepLinkRouting.ts"]
+    },
+    {
+        "audit_id": "DS01",
+        "title": "Actions 操作面板",
+        "owner": "root",
+        "route": "mobile-demo-1-1.html?panel=actions",
+        "surface": "mobile-demo-1-1.html",
+        "entry": "任一主标签根页面的中央 Actions 按钮；需要已选账户",
+        "states": [
+            "ready",
+            "conditional-fex",
+            "read-only",
+            "inactive",
+            "loading",
+            "unavailable",
+            "catalog-empty",
+            "catalog-loading",
+            "catalog-offline",
+            "catalog-error",
+            "catalog-cached",
+            "recent-load-failed",
+            "context-invalidated"
+        ],
+        "examples": [
+            {
+                "label": "read-only",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=read-only"
+            },
+            {
+                "label": "inactive",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=inactive"
+            },
+            {
+                "label": "loading",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=loading"
+            },
+            {
+                "label": "unavailable",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=unavailable"
+            },
+            {
+                "label": "catalog-empty",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=catalog-empty"
+            },
+            {
+                "label": "catalog-loading",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=catalog-loading"
+            },
+            {
+                "label": "catalog-offline",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=catalog-offline"
+            },
+            {
+                "label": "catalog-error",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=catalog-error"
+            },
+            {
+                "label": "catalog-cached",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=catalog-cached"
+            },
+            {
+                "label": "recent-load-failed",
+                "route": "mobile-demo-1-1.html?panel=actions&scenario=recent-load-failed"
+            }
+        ],
+        "copy_keys": [
+            "nav.actions",
+            "nav.actionsClose",
+            "nav.actionsDragClose",
+            "nav.quickActions",
+            "nav.swap",
+            "nav.activity",
+            "actions.scan",
+            "actions.suggestions",
+            "dapps.catalog.recent",
+            "dapps.website.recentUnavailable"
+        ],
+        "back_target": [
+            "关闭按钮或下拉关闭回到当前主标签；打开面板本身不切换当前主标签。",
+            "进入二级栈页面时底部标签栏隐藏。"
+        ],
+        "primary_action": "复用Actions弹层视觉；按流程文档只保留Swap快捷操作，showFex条件成立时另显示Activity；移除该面板额外Send/Receive入口（Home三个主动作仍归业务组）。最近访问最多4条，推荐为空隐藏；扫码接Request initialScan，Swap先选支付资产并按只读/未激活/检查中/不可用门控。",
+        "status": "implemented_controlled_fixture",
+        "visual_qa": "pending root browser verification",
+        "document_difference": [],
+        "evidence": [
+            "public/fresnica-flow-preview-20261130/mobile-actions-flow.js",
+            "execution/verification-root.json"
+        ],
+        "native_evidence": [
+            "src/app/navigation/MainTabBar.tsx",
+            "src/app/navigation/productRoutes.ts",
+            "src/features/dapps/ActionsFeatured/ActionsFeatured.tsx"
+        ]
+    }
+]

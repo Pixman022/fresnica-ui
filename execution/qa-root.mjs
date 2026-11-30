@@ -1,0 +1,351 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { JSDOM, VirtualConsole } from 'jsdom';
+const root = path.resolve('public/fresnica-flow-preview-20261130');
+const results = [];
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function app(route, options = {}) {
+    const filename = route.split('?')[0];
+    const diagnostics = [];
+    const vc = new VirtualConsole();
+    vc.on('jsdomError', (error) => {
+        if (!error.message.includes('navigation to another Document')) diagnostics.push(error.message);
+    });
+    const dom = new JSDOM(fs.readFileSync(path.join(root, filename), 'utf8'), {
+        url: 'https://preview.invalid/fresnica-flow-preview-20261130/' + route,
+        runScripts: 'outside-only',
+        pretendToBeVisual: true,
+        virtualConsole: vc,
+    });
+    const w = dom.window;
+    w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    w.TextEncoder = TextEncoder;
+    w.TextDecoder = TextDecoder;
+    w.ResizeObserver = class {
+        observe() {}
+        disconnect() {}
+    };
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+    w.navigator.clipboard = {
+        writeText: async (value) => {
+            w.__copied = value;
+        },
+        readText: async () => options.clipboard || 'invalid request',
+    };
+    w.navigator.share = async (value) => {
+        w.__shared = value;
+    };
+    w.open = () => ({ opener: null, location: { replace() {} } });
+    for (const [key, value] of Object.entries(options.storage || {}))
+        w.localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+    for (const script of [...w.document.scripts]) {
+        const source = script.getAttribute('src');
+        if (!source) continue;
+        const filename = source.replace(/^\.\//, '').split('?')[0];
+        assert(fs.existsSync(path.join(root, filename)), 'Missing script ' + filename);
+        try {
+            w.eval(fs.readFileSync(path.join(root, filename), 'utf8'));
+        } catch (error) {
+            diagnostics.push(filename + ': ' + error.stack);
+        }
+    }
+    await delay(15);
+    return { dom, w, diagnostics, close: () => w.close() };
+}
+async function test(name, fn) {
+    try {
+        await fn();
+        results.push({ name, passed: true });
+    } catch (error) {
+        results.push({ name, passed: false, message: error.stack });
+    }
+}
+for (const name of fs.readdirSync(root).filter((name) => /^mobile-.*\.html$/.test(name))) {
+    const route = name === 'mobile-settings-detail.html' ? name + '?view=general' : name;
+    await test('Host dependency order and initial rendering: ' + name, async () => {
+        const a = await app(route);
+        try {
+            assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+            assert(a.w.document.querySelector('.home11-phone').textContent.trim().length > 25);
+            assert.deepEqual([...a.w.FresnicaI18n.missingKeys()], []);
+        } finally {
+            a.close();
+        }
+    });
+}
+await test('Classic projection preserves provenance and independent network balances', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const S = a.w.FresnicaPreviewState;
+        const id = S.activeAccount().id;
+        S.setNetwork('testnet');
+        assert.equal(S.activeAccount().id, id);
+        assert.equal(S.activeAccount().networkId, 'testnet');
+        S.saveAccounts(S.accounts());
+        assert.equal(S.get('accounts')[0].networkId, 'mainnet');
+        assert(S.setActiveAccount(id));
+        assert.equal(S.network(), 'testnet');
+    } finally {
+        a.close();
+    }
+});
+await test('First-use and empty-network fixture partitions do not erase ordinary accounts', async () => {
+    for (const scenario of ['first-use', 'empty-network']) {
+        const a = await app('mobile-request.html?scenario=' + scenario);
+        try {
+            const S = a.w.FresnicaPreviewState;
+            if (scenario === 'first-use') assert.equal(S.accounts().length, 0);
+            else {
+                S.setNetwork('testnet');
+                assert.equal(S.activeAccount(), null);
+            }
+            assert.equal(a.w.localStorage.getItem(S.prefix + 'accounts'), null);
+        } finally {
+            a.close();
+        }
+    }
+});
+await test('Request public address and memo round trips, exact amount bounds', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const R = a.w.FresnicaRequest,
+            address = a.w.FresnicaPreviewState.activeAccount().address;
+        const cases = [
+            undefined,
+            { type: 'text', value: '午餐' },
+            { type: 'id', value: '18446744073709551615' },
+            { type: 'hash', value: 'ab'.repeat(32) },
+            { type: 'return', value: '00'.repeat(32) },
+        ];
+        for (const memo of cases)
+            for (const networkId of ['mainnet', 'testnet']) {
+                const uri = R.build({
+                    destination: address,
+                    networkId,
+                    amount: '922337203685.4775807',
+                    memo,
+                    message: 'public & safe + example',
+                });
+                const parsed = R.parse(uri, networkId);
+                assert.equal(parsed.status, 'accepted');
+                assert.equal(parsed.intent.amount, '922337203685.4775807');
+                assert.equal(parsed.intent.memo?.value, memo?.value);
+                assert.equal(parsed.intent.message, 'public & safe + example');
+            }
+        for (const amount of ['0', '-1', '1e4', '1.00000001', '922337203685.4775808'])
+            assert.throws(() => R.amountValue(amount));
+        assert.equal(R.parse(address).status, 'accepted');
+        assert.equal(R.parse(address.slice(0, -1) + 'A').status, 'rejected');
+    } finally {
+        a.close();
+    }
+});
+await test('Request rejects malformed, sensitive, unsupported and wrong-network inputs', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const R = a.w.FresnicaRequest,
+            address = a.w.FresnicaPreviewState.activeAccount().address;
+        const base = 'web+stellar:pay?destination=' + address;
+        const inputs = [
+            [base + '&destination=' + address, 'rejected', 'duplicate-parameter'],
+            [base + '&msg=%ZZ', 'rejected', 'malformed-uri'],
+            [base + '#x', 'rejected', 'malformed-uri'],
+            [base + '&callback=https%3A%2F%2Fexample.com', 'unsupported', 'callback'],
+            [base + '&signature=sample', 'unsupported', 'signed-origin'],
+            [base + '&unknown=x', 'unsupported', 'unsupported-parameter'],
+            ['web+stellar:tx?xdr=controlled', 'unsupported', 'sep7-tx'],
+            [base + '&memo_type=MEMO_ID', 'rejected', 'invalid-memo'],
+            [base + '&memo=99999999999999999999&memo_type=MEMO_ID', 'rejected', 'invalid-memo'],
+            [base + '&memo=' + encodeURIComponent('x'.repeat(29)) + '&memo_type=MEMO_TEXT', 'rejected', 'invalid-memo'],
+            [
+                base +
+                    '&msg=' +
+                    encodeURIComponent('alpha beta gamma delta epsilon zeta eta theta iota kappa lambda omega'),
+                'rejected',
+                'sensitive-input',
+            ],
+        ];
+        for (const [input, status, reason] of inputs) {
+            const parsed = R.parse(input);
+            assert.equal(parsed.status, status, input);
+            assert.equal(parsed.reason || parsed.feature, reason, input);
+        }
+        assert.equal(R.parse(base, 'testnet').reason, 'network-mismatch');
+        assert.throws(() => R.build({ destination: address, networkId: 'mainnet', message: '😀'.repeat(301) }));
+    } finally {
+        a.close();
+    }
+});
+await test('Request QR encodes public value and over-capacity output retains usable URI', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const R = a.w.FresnicaRequest,
+            address = a.w.FresnicaPreviewState.activeAccount().address;
+        assert(R.qr(address, 'address').includes('<svg'));
+        assert(R.qr(address, 'address').includes('role="img"'));
+        const input = a.w.document.querySelector('#request-message');
+        input.value = '😀'.repeat(300);
+        input.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        assert(a.w.document.querySelector('.request-uri'));
+        assert(a.w.document.querySelector('[data-request-action="copy"]'));
+        assert(
+            a.w.document
+                .querySelector('#request-preview')
+                .textContent.includes(a.w.FresnicaFlow.t('request.qr.tooLong'))
+        );
+        assert.equal(a.w.document.querySelector('#request-preview svg'), null);
+    } finally {
+        a.close();
+    }
+});
+await test('Request draft survives scan close; same-context copy and share work', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const d = a.w.document;
+        d.querySelector('[data-request-action="fixed-amount"]').click();
+        let input = d.querySelector('#request-amount');
+        input.value = '25.1234567';
+        input.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        d.querySelector('[data-request-action="scan"]').click();
+        d.querySelector('[data-wallet-action="request-back"]').click();
+        assert.equal(d.querySelector('#request-amount').value, '25.1234567');
+        d.querySelector('[data-request-action="copy"]').click();
+        await delay(2);
+        assert(a.w.__copied.includes('amount=25.1234567'));
+        d.querySelector('[data-request-action="share"]').click();
+        await delay(2);
+        assert(a.w.__shared.text.includes('amount=25.1234567'));
+    } finally {
+        a.close();
+    }
+});
+await test('Paste outcomes and current-account eligibility are explicit', async () => {
+    for (const [scenario, text] of [
+        ['paste-ready', 'Payment request recognized'],
+        ['paste-unsupported', 'Unsupported payment request'],
+        ['paste-invalid', 'Unable to use this request'],
+        ['clipboard-failed', 'Request import unavailable'],
+    ]) {
+        const a = await app('mobile-request.html?view=paste&scenario=' + scenario);
+        try {
+            await delay(2);
+            assert(a.w.document.querySelector('.home11-phone').textContent.includes(text), scenario);
+        } finally {
+            a.close();
+        }
+    }
+});
+await test('All external-link blocked states do not offer Continue', async () => {
+    for (const scenario of ['invalid', 'unsupported', 'network-mismatch', 'no-account', 'account-ineligible']) {
+        const a = await app('mobile-request.html?view=external&scenario=' + scenario);
+        try {
+            assert(
+                a.w.document
+                    .querySelector('.home11-phone')
+                    .textContent.includes(a.w.FresnicaFlow.t('request.deepLink.blocked.' + scenario))
+            );
+            assert.equal(a.w.document.querySelector('[data-request-action="continue"]'), null);
+        } finally {
+            a.close();
+        }
+    }
+});
+await test('Actions conditional Activity, no extra Send/Receive, catalog empty hidden', async () => {
+    for (const locale of ['en', 'zh']) {
+        const a = await app('mobile-demo-1-1.html?lang=' + locale + '&scenario=catalog-empty');
+        try {
+            a.w.FresnicaActions.open();
+            const sheet = a.w.document.querySelector('.actions-flow-sheet');
+            assert(sheet);
+            assert.equal(!!sheet.querySelector('[data-actions-action="activity"]'), locale === 'zh');
+            assert.equal(sheet.querySelector('[data-actions-action="send"]'), null);
+            assert.equal(sheet.querySelector('[data-actions-action="receive"]'), null);
+            assert(!sheet.textContent.includes(a.w.FresnicaFlow.t('actions.suggestions')));
+        } finally {
+            a.close();
+        }
+    }
+});
+await test('Actions closes on context change and Receive preserves watch-only eligibility', async () => {
+    const a = await app('mobile-demo-1-1.html');
+    try {
+        const S = a.w.FresnicaPreviewState;
+        a.w.FresnicaActions.open();
+        S.setNetwork('testnet');
+        assert.equal(a.w.document.querySelector('.actions-flow-sheet'), null);
+        const items = S.accounts();
+        items[0].canSign = false;
+        items[0].type = 'watch-only';
+        S.saveAccounts(items);
+        a.w.FresnicaRequest.openReceive();
+        assert(a.w.document.querySelector('.request-qr'));
+        S.setNetwork('mainnet');
+        assert.equal(a.w.document.querySelector('.wallet-sheet'), null);
+    } finally {
+        a.close();
+    }
+});
+await test('Native single-brace and double-brace interpolation render values in all three locales', async () => {
+    for (const locale of ['en', 'zh', 'zh-TW']) {
+        const a = await app('mobile-demo-1-1.html?category=claimable&lang=' + locale);
+        try {
+            const I = a.w.FresnicaI18n;
+            assert(I.t('claimable.unlockInDays', { days: 2 }).includes('2'));
+            assert(!I.t('claimable.unlockInDays', { days: 2 }).includes('{days}'));
+            assert(I.t('home.assets.poolPositionsNotListed', { count: 5 }).includes('5'));
+            assert(!a.w.document.querySelector('.home11-phone').textContent.includes('{days}'));
+            assert.deepEqual(a.diagnostics, []);
+        } finally {
+            a.close();
+        }
+    }
+});
+await test('Traditional Chinese stays consistent across gallery, navigation and storage failure', async () => {
+    const a = await app('mobile-settings-detail.html?view=general&lang=en');
+    try {
+        const w = a.w;
+        assert(w.FresnicaI18n.setLocale('zh-TW'));
+        assert.equal(w.document.documentElement.lang, 'zh-TW');
+        assert.equal(w.FresnicaPreviewState.settings().language, 'zh-TW');
+        const original = w.Storage.prototype.setItem;
+        w.Storage.prototype.setItem = function (key, value) {
+            if (key === 'fresnica-flow-20261130:settings') throw new Error('Controlled quota failure');
+            return original.call(this, key, value);
+        };
+        assert.equal(w.FresnicaI18n.setLocale('en'), false);
+        assert.equal(w.FresnicaI18n.chosenLocale(), 'zh-TW');
+        assert.equal(w.document.documentElement.lang, 'zh-TW');
+        w.Storage.prototype.setItem = original;
+        w.localStorage.setItem('fresnica-flow-20261130:language', 'en');
+        w.dispatchEvent(new w.StorageEvent('storage', { key: 'fresnica-flow-20261130:language', newValue: 'en' }));
+        assert.equal(w.document.documentElement.lang, 'en');
+        assert(w.document.querySelector('#settings-detail-title').textContent.includes('General'));
+        assert.deepEqual(a.diagnostics, []);
+    } finally {
+        a.close();
+    }
+});
+await test('New preview does not modify legacy keys', async () => {
+    const legacy = {
+        'fresnica-preview-accounts-v1': '[{"legacy":true}]',
+        'fresnica-gallery-language': 'zh',
+        'fresnica-settings-demo-v2': '{"themeMode":"dark"}',
+    };
+    const a = await app('mobile-request.html', { storage: legacy });
+    try {
+        for (const [key, value] of Object.entries(legacy)) assert.equal(a.w.localStorage.getItem(key), value);
+    } finally {
+        a.close();
+    }
+});
+const report = {
+    generatedAt: new Date().toISOString(),
+    suites: results.length,
+    passed: results.filter((item) => item.passed).length,
+    failed: results.filter((item) => !item.passed).length,
+    results,
+};
+fs.writeFileSync('execution/verification-root.json', JSON.stringify(report, null, 2) + '\n');
+console.log(JSON.stringify({ ...report, results: results.filter((item) => !item.passed) }, null, 2));
+if (report.failed) process.exitCode = 1;

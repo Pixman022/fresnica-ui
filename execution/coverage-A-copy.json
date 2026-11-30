@@ -1,0 +1,213 @@
+{
+    "native_hardcoded_translations": [
+        {
+            "text": "Hidden",
+            "zh": "已隐藏",
+            "zh-TW": "已隐藏",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 157
+        },
+        {
+            "text": "No account is available on this device.",
+            "zh": "此设备上没有账户。",
+            "zh-TW": "此设备上没有账户。",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 161
+        },
+        {
+            "text": "Identity",
+            "zh": "账户类型",
+            "zh-TW": "账户类型",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Network",
+            "zh": "网络",
+            "zh-TW": "网络",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Visibility",
+            "zh": "可见性",
+            "zh-TW": "可见性",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Hidden",
+            "zh": "已隐藏",
+            "zh-TW": "已隐藏",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Visible",
+            "zh": "可见",
+            "zh-TW": "可见",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Wallet actions",
+            "zh": "钱包操作",
+            "zh-TW": "钱包操作",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Send",
+            "zh": "发送",
+            "zh-TW": "发送",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Manage assets",
+            "zh": "管理资产",
+            "zh-TW": "管理资产",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 163
+        },
+        {
+            "text": "Primary account",
+            "zh": "主要账户",
+            "zh-TW": "主要账户",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 169
+        },
+        {
+            "text": "App passphrase",
+            "zh": "App 口令",
+            "zh-TW": "App 口令",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 179
+        },
+        {
+            "text": "Confirm app passphrase",
+            "zh": "确认 App 口令",
+            "zh-TW": "确认 App 口令",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 180
+        },
+        {
+            "text": "Add account",
+            "zh": "添加账户",
+            "zh-TW": "添加账户",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 182
+        },
+        {
+            "text": "Continue",
+            "zh": "继续",
+            "zh-TW": "继续",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 182
+        },
+        {
+            "text": "Finish recovery phrase backup",
+            "zh": "完成恢复短语备份",
+            "zh-TW": "完成恢复短语备份",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 185
+        },
+        {
+            "text": "Back up your recovery phrase",
+            "zh": "备份你的恢复短语",
+            "zh-TW": "备份你的恢复短语",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 185
+        },
+        {
+            "text": "App passphrase",
+            "zh": "App 口令",
+            "zh-TW": "App 口令",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 189
+        },
+        {
+            "text": "Enter your app passphrase",
+            "zh": "输入你的 App 口令",
+            "zh-TW": "输入你的 App 口令",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 189
+        },
+        {
+            "text": "Reveal recovery phrase",
+            "zh": "显示恢复短语",
+            "zh-TW": "显示恢复短语",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 189
+        },
+        {
+            "text": "Account",
+            "zh": "账户",
+            "zh-TW": "账户",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 195
+        },
+        {
+            "text": "Recovery phrase",
+            "zh": "恢复短语",
+            "zh-TW": "恢复短语",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 195
+        },
+        {
+            "text": "STELLAR WALLET",
+            "zh": "STELLAR 钱包",
+            "zh-TW": "STELLAR 錢包",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 204
+        },
+        {
+            "text": "Set up Fresnica",
+            "zh": "设置 Fresnica",
+            "zh-TW": "設定 Fresnica",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 204
+        },
+        {
+            "text": "Saving…",
+            "zh": "正在保存…",
+            "zh-TW": "正在保存…",
+            "file": "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
+            "line": 278
+        },
+        {
+            "text": "Derivation index: ",
+            "zh": "派生索引：",
+            "zh-TW": "派生索引：",
+            "file": "public/fresnica-flow-preview-20261130/mobile-security-flow.js",
+            "line": 143
+        },
+        {
+            "text": "Language: english",
+            "zh": "语言：english",
+            "zh-TW": "语言：english",
+            "file": "public/fresnica-flow-preview-20261130/mobile-security-flow.js",
+            "line": 143
+        },
+        {
+            "text": "Copy link",
+            "zh": "复制链接",
+            "zh-TW": "复制链接",
+            "file": "public/fresnica-flow-preview-20261130/mobile-contacts-flow.js",
+            "line": 123
+        },
+        {
+            "text": "Link copied.",
+            "zh": "链接已复制。",
+            "zh-TW": "链接已复制。",
+            "file": "public/fresnica-flow-preview-20261130/mobile-contacts-flow.js",
+            "line": 158
+        }
+    ],
+    "fixtures": {
+        "mnemonic_words": "12 invalid non-BIP39 display labels, fixed across backup/resume",
+        "secret": "SAMPLE_SECRET_NOT_A_STELLAR_KEY",
+        "public_addresses": "deterministic public-only checksummed StrKey bytes; no private key derived"
+    },
+    "copy_validation": "en/zh/zh-TW actual DOM resolution included in qa-A-results.json"
+}

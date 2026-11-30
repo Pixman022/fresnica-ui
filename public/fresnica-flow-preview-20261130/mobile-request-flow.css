@@ -1,0 +1,180 @@
+/* Request and receive use the same surfaces, spacing and controls as the existing examples. */
+.home11-phone .request-qr {
+    display: block;
+    width: min(236px, 100%);
+    height: auto;
+    margin: 20px auto;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    shape-rendering: crispEdges;
+}
+.home11-phone .request-network {
+    text-align: center;
+    color: var(--native-content-secondary);
+    font-size: 14px;
+    margin: 0;
+}
+.home11-phone .request-address {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--native-border);
+    border-radius: 14px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font: 500 13px/1.65 var(--Fresnica-font-family);
+    overflow-wrap: anywhere;
+    text-align: center;
+    cursor: pointer;
+}
+.home11-phone .request-address svg {
+    display: inline;
+    width: 15px;
+    height: 15px;
+    vertical-align: middle;
+    margin-left: 5px;
+}
+.home11-phone .request-fieldset {
+    border: 0;
+    padding: 0;
+    margin: 20px 0;
+}
+.home11-phone .request-fieldset legend {
+    font-size: 12px;
+    color: var(--native-content-secondary);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.home11-phone .request-segments {
+    display: flex;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--native-surface);
+    border: 1px solid var(--native-border);
+    gap: 4px;
+}
+.home11-phone .request-segments button {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--native-content-secondary);
+    font: 500 13px/1.4 var(--Fresnica-font-family);
+    cursor: pointer;
+}
+.home11-phone .request-segments button[aria-pressed='true'] {
+    background: var(--native-primary-container, var(--Fresnica-primary-color-bg));
+    color: var(--native-primary);
+}
+.home11-phone .wallet-field textarea {
+    resize: vertical;
+    width: 100%;
+    min-height: 84px;
+    padding: 13px;
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+    background: var(--native-surface);
+    color: var(--native-content-primary);
+    font: 400 14px/1.5 var(--Fresnica-font-family);
+}
+.home11-phone .request-link-card {
+    padding: 16px;
+    border: 1px solid var(--native-border);
+    border-radius: 18px;
+    background: var(--native-surface);
+    margin-top: 20px;
+}
+.home11-phone .request-link-card h2,
+.home11-phone .request-import h2 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+.home11-phone .request-uri {
+    display: block;
+    font: 400 11px/1.6 var(--Fresnica-font-family);
+    overflow-wrap: anywhere;
+    max-height: 112px;
+    overflow: auto;
+    color: var(--native-content-secondary);
+    padding: 0 0 12px;
+}
+.home11-phone .request-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+.home11-phone .request-buttons > * {
+    flex: 1;
+    min-width: 0;
+}
+.home11-phone .request-import {
+    margin: 28px 0 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--native-border);
+}
+.home11-phone .request-result {
+    padding: 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.home11-phone .request-result h2 {
+    font-size: 20px;
+    line-height: 1.35;
+    font-weight: 600;
+    margin: 0 0 2px;
+}
+.home11-phone .request-scanner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: #171e1b;
+    border-radius: 20px;
+    aspect-ratio: 1;
+    margin: 20px 0;
+    overflow: hidden;
+}
+.home11-phone .request-scanner span {
+    width: 68%;
+    height: 68%;
+    border: 2px solid #c8efdb;
+    border-radius: 18px;
+}
+.home11-phone .request-scanner i {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    top: 50%;
+    height: 2px;
+    background: #87d5af;
+    box-shadow: 0 0 10px #87d5af88;
+}
+.home11-phone .request-scanner.is-lit {
+    background: #344e40;
+}
+.request-fixture-controls {
+    max-width: 420px;
+    padding: 12px;
+    border: 1px solid #3a4c42;
+    border-radius: 12px;
+    font: 400 12px/1.5 var(--Fresnica-font-family);
+    color: #c5d3ca;
+    text-align: center;
+}
+.request-fixture-controls p {
+    margin: 0 0 8px;
+}
+.request-fixture-controls button {
+    padding: 8px 10px;
+    margin: 3px;
+    border: 1px solid #4a6657;
+    border-radius: 8px;
+    background: #223a2b;
+    color: #e5f2e9;
+    font: inherit;
+    cursor: pointer;
+}

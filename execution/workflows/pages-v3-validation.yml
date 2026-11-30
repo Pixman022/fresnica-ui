@@ -1,0 +1,138 @@
+# FRESNICA_MAIN_ONLY_PUBLISHER_20261130
+# Future V3 releases require a reviewed main frozen-baseline promotion.
+# No Pages permissions, deployment environment, artifact upload, or deploy action.
+name: Validate Frozen V3 Preview (main publishes)
+
+on:
+    workflow_dispatch:
+    push:
+        branches: [design/website-vision-motion-concept-2026-10-27]
+        paths:
+            - .github/workflows/pages.yml
+            - public/fresnica-v3-motion-preview/**
+            - public/fresnica-v3-orb-demo/**
+    pull_request:
+        branches: [design/website-vision-motion-concept-2026-10-27]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: validate-frozen-v3-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    validate:
+        name: Frozen V3 source, dependency audit, and Web build
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout immutable Web 1.1 build source
+              uses: actions/checkout@v7
+              with:
+                  ref: 4b8456d8523e3ee2cb4647686c69c33eab7d7c69
+            - name: Checkout exact V3 proposal
+              uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
+                  path: .v3-preview-source
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Verify frozen old-page source bytes and JavaScript
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  node <<'NODE'
+                  const fs = require('node:fs');
+                  const path = require('node:path');
+                  const { createHash } = require('node:crypto');
+                  const { execFileSync } = require('node:child_process');
+                  const expected = {
+                    "public/fresnica-v3-motion-preview/Fresnica-logo-actions.svg": "543f99f7abfd56d33f41d7998eda4232424a7ec54beef4a0aebab5acc260851e",
+                    "public/fresnica-v3-motion-preview/Fresnica-logo-inverted.svg": "ead40e60b5b42c523d304c230bcdafb41048e1419c69636cbaa303bc6104057f",
+                    "public/fresnica-v3-motion-preview/Fresnica-logo-light.svg": "79262e2f6c56e3ab88732411db61cb1ac8dee3cdbeb0814132e57ef9efe4a9b8",
+                    "public/fresnica-v3-motion-preview/Fresnica-logo.svg": "072aa7e571b1331aeb8bbabbf1919de2831e878b29cc45580ab893832bcf7661",
+                    "public/fresnica-v3-motion-preview/index.html": "eb0edcaa7f6127bc09c7a22be9975d88279290d6810413055d7020f91309e956",
+                    "public/fresnica-v3-motion-preview/m10-frame.js": "9d12531b2b6c5edc99b9969530f1a6645c361ecc39cdc8b693af0b45b786b96e",
+                    "public/fresnica-v3-motion-preview/m12-experience.js": "3bb7a6c1b9b92208f7d9054e35585ac0114f8170694e7948900d84799d283ae2",
+                    "public/fresnica-v3-motion-preview/m13-revisions.js": "88521fad4f7e75e87ad8e519a13f6373ee032dfca74e654f1e0d9773205cb809",
+                    "public/fresnica-v3-motion-preview/m13-styles.css": "7178139f88dee470f69904fb936e91784a5f0a1a6d010788e917ccf22754add4",
+                    "public/fresnica-v3-motion-preview/m14-idle.css": "9301298e8ce3f23895954ce7f11260382150529eef8d27bdcd95ba495393a9f0",
+                    "public/fresnica-v3-motion-preview/m14-idle.js": "b1b9e2661c398357efe309e98435790a804f0b513edc22f44442d8e71b5aefed",
+                    "public/fresnica-v3-motion-preview/m15-typography.css": "2f7d857ca1a053480be47a288babe6f11e34fd78294347c28a5fa6db6254cca2",
+                    "public/fresnica-v3-motion-preview/m25-desktop-tabs.js": "1791f8fb4a372e47e40c7090414c48241d499b341aea9786166e5361614f4e0c",
+                    "public/fresnica-v3-motion-preview/m29-polish.css": "067924dda31c35d422ca5ecb6dc1bb62573b03a5bfd8b3edb56fec9f6afaf38d",
+                    "public/fresnica-v3-motion-preview/m29-security-particles.js": "a505746a76989935c223ddcb711ac7c9183f06b86b5551e7e9069ec990cfac61",
+                    "public/fresnica-v3-motion-preview/m5-story.js": "2dd699e588d5cdea9d7992dc7279e60993990da9a5076a312f103e788e2a84da",
+                    "public/fresnica-v3-motion-preview/m50-desktop-preview.css": "4713842189ae5f1e60fc895344f50e448a0e821eb0c5f0f6ce1129cd81fdb9cb",
+                    "public/fresnica-v3-motion-preview/m58-brand-palette.css": "00eacee802308cd3f6c1e052456e834a518660ab35ef203ec20db56fdb242acc",
+                    "public/fresnica-v3-motion-preview/m6-states.js": "d96e16cb99ff26ab0c8444beb1a14cbd94e68db5482f53d6839f60cb3bbb0716",
+                    "public/fresnica-v3-motion-preview/m7-polish.js": "fa0bd243208f604e987b1621d58b17dbccf40421116c499ccedb7675db31b36d",
+                    "public/fresnica-v3-motion-preview/mobile-accounts-flow.css": "dec8b6d6fce463e9603a1641b453cdd1312ab2dade3ddaa3efeb6ca61d77a651",
+                    "public/fresnica-v3-motion-preview/mobile-accounts-flow.js": "e22e2da4c3db105c75f8c5f345b91166fb6ef192ae63374732b27384ecb37cfe",
+                    "public/fresnica-v3-motion-preview/mobile-activity-enhancements.css": "045e4b859801ee40458d7edc1e2f3aaea6ef274fab2ec48c33298c0a19d2e3bb",
+                    "public/fresnica-v3-motion-preview/mobile-activity-filter.js": "ed657ff0985fa69d43c59981cd9276a205fe4592dabb70890d4369ede0b72bf3",
+                    "public/fresnica-v3-motion-preview/mobile-activity.html": "f8576f424f4d8c3a7e922a1dbeabb88c132ad8240825a88339bec41ff3308817",
+                    "public/fresnica-v3-motion-preview/mobile-asset-details.html": "b7e13e85559452896c13d2d48b03f3ae95eb1258d92122690927f4166b437c5f",
+                    "public/fresnica-v3-motion-preview/mobile-contacts-flow.css": "3a7d4a349787c59776d748ed77fd544e322935426529cd8023c343c84e45268c",
+                    "public/fresnica-v3-motion-preview/mobile-contacts-flow.js": "3b6a6c2eaf76e6f2c22120e68646df9a7b83860af6847228058600be5127c8d4",
+                    "public/fresnica-v3-motion-preview/mobile-dapps-features.css": "c34839c7e3a5c4ab8d990afa1fe0f70d9d8318983a5d771992125e87980f4497",
+                    "public/fresnica-v3-motion-preview/mobile-dapps-features.js": "fec5d268952eea5dbe6b4d89e056ad5d9c63f4f16103de13fd3116ddc02fe256",
+                    "public/fresnica-v3-motion-preview/mobile-dapps.html": "9fc478e567baca7e705dca8e01acf7d71db4ffb5deb4b588b06471ee1e498987",
+                    "public/fresnica-v3-motion-preview/mobile-demo-1-1-reference.html": "369f3b0ea3522f85749b333b1123e5d637cb93cc030fd4de99a614ca5224c2c5",
+                    "public/fresnica-v3-motion-preview/mobile-demo-1-1.html": "3671d1666ae7765c9182e017890f8e6b984271686e7e684c6a80e5ad7dfde691",
+                    "public/fresnica-v3-motion-preview/mobile-demo.html": "fae33263971fff1b6ace9b27525cea8c52a016852aaaad6851ac5a9ca941814e",
+                    "public/fresnica-v3-motion-preview/mobile-gallery-system.css": "fbe6f537d4feef60dc098d029e1eee64c23e80efadf5bbffcc364eaf9d0e4652",
+                    "public/fresnica-v3-motion-preview/mobile-gallery-system.js": "49b6928dd7745cc7e8aa486a206ae3b637efa8126f74e5826afed5e34a85296c",
+                    "public/fresnica-v3-motion-preview/mobile-home-features.css": "555ab2f31ae320d3edcefd1f21131b530f521d0a0d78865dcced1dfd9b2f705b",
+                    "public/fresnica-v3-motion-preview/mobile-home-features.js": "0878c7b4afa876eb9f68ead7e83e10c52594ff4b1e893d190b8b94763ecad29e",
+                    "public/fresnica-v3-motion-preview/mobile-network-nodes.html": "0d326719e99f02d3916d6253950c34d5d283d29560ceb8efbc41626928f462f6",
+                    "public/fresnica-v3-motion-preview/mobile-preview-fullscreen.js": "fc13e60d7a49ebd016e356ab70744a9a7c3bdfd875e64c099df87c3308a7d407",
+                    "public/fresnica-v3-motion-preview/mobile-preview-state.js": "8ecebbe236f2f797952db19fcbf4b990ec3c6d5bab702d59c1bedbbfecdc7184",
+                    "public/fresnica-v3-motion-preview/mobile-receive.html": "b0266facb70a160dc17edb530cdc8b36ea9a54eb7c948d109548da6d7032e1b2",
+                    "public/fresnica-v3-motion-preview/mobile-secondary.css": "12c34f2287640b62273e0611f1c06a6f77eb1515ad930fe6097aa99c525c9da8",
+                    "public/fresnica-v3-motion-preview/mobile-secondary.js": "04aea22769e3c423f3c33a3064ac7dce8d75cb8384e26fba75ff812f6be0e5d7",
+                    "public/fresnica-v3-motion-preview/mobile-security-flow.css": "6302ee42b7cd64ff5ebe10e71d1975b471c79568abe59b24d31961398fdb0a80",
+                    "public/fresnica-v3-motion-preview/mobile-security-flow.js": "5cc485b57c19334715f0b615e5f581d8e23707dcebbae440006837ad41ae4a6d",
+                    "public/fresnica-v3-motion-preview/mobile-send.html": "cb5a2b2c83555552cfedd1068e10809dcf943fce4b98ed1502a17e2b06b43407",
+                    "public/fresnica-v3-motion-preview/mobile-settings-detail.css": "cde509218348a3770175e234f3dfd6b79b432545310f69115656e78177f69eab",
+                    "public/fresnica-v3-motion-preview/mobile-settings-detail.html": "1b7e646d7e923ecd7271c8ebc517be206559fcdfa2b069608b7ec5a8e9a25051",
+                    "public/fresnica-v3-motion-preview/mobile-settings-detail.js": "fbafbcb5adaeac9c96dcfb0d73e618d729c2ff10719d3fdf5f1b32b3a5ffa696",
+                    "public/fresnica-v3-motion-preview/mobile-settings-network.js": "3d04cce85fbbd852b8c6134a442804606885df0c648180fe19617221d3dd6cfd",
+                    "public/fresnica-v3-motion-preview/mobile-settings.html": "ef908bfbd45d23f52c21e97794552cef4fe761945881337916c94ee4f3b966ed",
+                    "public/fresnica-v3-motion-preview/mobile-swap.html": "520ae09f09c274f8825c778f0bd413477391a2396b9d08328a715f0f27c817f7",
+                    "public/fresnica-v3-motion-preview/mobile-transaction-details.html": "84c39c3518cdfd44651bcb420d358bd269ecc4909c05a51874f552f27e5ff0f1",
+                    "public/fresnica-v3-motion-preview/mobile-wallet-switch.js": "a944aa37cf814569f258ca1d34ebea06e9ecb525b3b30e7ca7df61ab672fdf67",
+                    "public/fresnica-v3-motion-preview/security-shape.svg": "00eb415920747197dae4f9d7e5a8b95976f79cf7de7e5e9a659243077696253c",
+                    "public/fresnica-v3-motion-preview/third-party-notices.html": "30772377381b21ea069fe2c658634ce37511bd80e19fa0e0e408867e7029a595",
+                    "public/fresnica-v3-motion-preview/v3-perf-probe.js": "0bd15c8bd68380cce2c9fc06e5b0eea4ac9e0b464ae1ed38eb324e49d5619745",
+                    "public/fresnica-v3-motion-preview/wallet-home.html": "302085eb146a6825a8a5b800500a10729f0a68969b5c0180b12513d7d87329c7",
+                    "public/fresnica-v3-orb-demo/index.html": "21dfb5929ca616c0c24e219584a47d1919f32abba5212fe21f2d615635609f88"
+                  };
+                  const overlay = '.v3-preview-source';
+                  let checked = 0;
+                  for (const [name, digest] of Object.entries(expected)) {
+                    const file = path.join(overlay, name);
+                    const stat = fs.lstatSync(file);
+                    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('Non-regular preview source: ' + name);
+                    const actual = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+                    if (actual !== digest) throw new Error('Frozen V3 changed: ' + name + '. Release updates need a reviewed main baseline promotion.');
+                    if (name.endsWith('.js')) execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+                    checked++;
+                  }
+                  for (const dir of ['public/fresnica-v3-motion-preview', 'public/fresnica-v3-orb-demo']) {
+                    for (const name of fs.readdirSync(path.join(overlay, dir))) {
+                      if (name === 'fonts') continue; // Old publisher generated fonts from locked dependencies.
+                      if (!Object.hasOwn(expected, dir + '/' + name)) throw new Error('Unreviewed V3 source: ' + dir + '/' + name);
+                    }
+                  }
+                  const frozenV2 = createHash('sha256').update(fs.readFileSync('public/fresnica-website-preview/index.html')).digest('hex');
+                  if (frozenV2 !== 'c522893e32d794ade98e7338624e9756d634a744bc93f199f7ea3289824679fe') throw new Error('Frozen Web 1.1 V2 source differs');
+                  console.log('Verified ' + checked + ' V3 source files and the frozen V2 source. This workflow never publishes.');
+                  NODE
+            - run: npm ci
+            - run: npm audit --omit=dev --audit-level=moderate
+            - run: npm run build:demo
+            - name: Verify the demo build exists
+              run: test -s demo-dist/index.html && test -s demo-dist/examples.html

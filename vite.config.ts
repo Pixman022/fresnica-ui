@@ -321,6 +321,8 @@ export default defineConfig({
         },
     },
     build: {
+        // Static preview applications are deployed separately and are not npm library assets.
+        copyPublicDir: false,
         // 现代浏览器目标 —— Vite lib 默认 'modules'，显式声明可保留更多 ES2020+ 语法
         target: 'es2020',
         lib: {

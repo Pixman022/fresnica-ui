@@ -1,0 +1,624 @@
+import { JSDOM, VirtualConsole } from 'jsdom';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const root = path.resolve('public/fresnica-flow-preview-20261130');
+const reports = [],
+    openWindows = new Set();
+const sleep = (ms = 450) => new Promise((resolve) => setTimeout(resolve, ms));
+function boot(file, params = '', initial = {}) {
+    const virtualConsole = new VirtualConsole();
+    const errors = [];
+    virtualConsole.on('jsdomError', (error) => errors.push(error.message));
+    const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'), {
+        url: 'https://preview.example/fresnica-flow-preview-20261130/' + file + params,
+        runScripts: 'outside-only',
+        pretendToBeVisual: true,
+        virtualConsole,
+    });
+    const w = dom.window;
+    openWindows.add(w);
+    w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    w.navigator.clipboard = { writeText: async () => {} };
+    w.URL.createObjectURL = () => 'blob:fixture';
+    w.URL.revokeObjectURL = () => {};
+    for (const [key, value] of Object.entries(initial))
+        w.localStorage.setItem('fresnica-flow-20261130:' + key, JSON.stringify(value));
+    for (const name of [
+        'mobile-flow-i18n.js',
+        'mobile-preview-state.js',
+        'mobile-flow-core.js',
+        'mobile-c-ui.js',
+        'mobile-settings-network.js',
+    ]) {
+        let source = fs.readFileSync(path.join(root, name), 'utf8');
+        if (name === 'mobile-flow-core.js')
+            source = source.replace('location.assign(target.href)', 'window.__lastNavigation=target.href');
+        w.eval(source);
+    }
+    const module =
+        file === 'mobile-settings-detail.html'
+            ? 'mobile-settings-detail.js'
+            : file === 'mobile-dapps.html'
+              ? 'mobile-dapps-features.js'
+              : file === 'mobile-dapp-browser.html'
+                ? 'mobile-dapp-browser.js'
+                : null;
+    if (module) w.eval(fs.readFileSync(path.join(root, module), 'utf8'));
+    if (file === 'mobile-settings-detail.html')
+        w.eval(fs.readFileSync(path.join(root, 'mobile-connected-dapps.js'), 'utf8'));
+    const click = (selector) => {
+        const el = w.document.querySelector(selector);
+        assert.ok(el, 'missing ' + selector);
+        el.click();
+        return el;
+    };
+    const text = () => w.document.querySelector('.home11-phone').textContent;
+    return {
+        w,
+        dom,
+        click,
+        text,
+        errors,
+        close() {
+            assert.equal(w.FresnicaI18n.missingKeys().length, 0, w.FresnicaI18n.missingKeys().join(','));
+            assert.deepEqual(errors, []);
+            dom.window.close();
+            openWindows.delete(w);
+        },
+    };
+}
+async function test(name, fn) {
+    try {
+        await fn();
+        reports.push({ name, status: 'passed' });
+    } catch (error) {
+        reports.push({ name, status: 'failed', error: error.stack });
+    } finally {
+        for (const w of openWindows) w.close();
+        openWindows.clear();
+    }
+}
+await test('DS17 preferences persist and failure keeps previous value', () => {
+    const x = boot('mobile-settings-detail.html', '?view=general');
+    x.click('[data-c-action="toggle:haptics"]');
+    assert.equal(x.w.FresnicaPreviewState.settings().haptics, false);
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=general&scenario=preferences-save-failed');
+    y.click('[data-c-action="toggle:haptics"]');
+    assert.equal(y.w.FresnicaPreviewState.settings().haptics, true);
+    assert.ok(y.text().includes('previous preference'));
+    y.close();
+});
+await test('DS18 image mode only exists for saved palette', () => {
+    const x = boot('mobile-settings-detail.html', '?view=appearance');
+    assert.equal(x.w.document.querySelector('[data-c-action="theme:image"]'), null);
+    x.click('[data-c-action="theme:dark"]');
+    assert.equal(x.w.FresnicaPreviewState.settings().themeMode, 'dark');
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=appearance', {
+        settings: { imagePalette: { primary: '#345678' } },
+    });
+    assert.ok(y.w.document.querySelector('[data-c-action="theme:image"]'));
+    y.close();
+});
+await test('DS19 59 language choices and English fallback retain selected locale', () => {
+    const x = boot('mobile-settings-detail.html', '?view=language');
+    assert.equal(x.w.document.querySelectorAll('[data-c-action^="language:"]').length, 59);
+    x.click('[data-c-action="language:af"]');
+    assert.equal(x.w.FresnicaI18n.chosenLocale(), 'af');
+    assert.equal(x.w.FresnicaI18n.locale(), 'en');
+    assert.ok(x.text().includes('English fallback'));
+    x.click('[data-c-action="language:zh"]');
+    assert.equal(x.w.FresnicaI18n.locale(), 'zh');
+    x.close();
+});
+await test('DS20 logs hidden before developer; DS21 enable auth then disable verifies Mainnet', async () => {
+    const x = boot('mobile-settings-detail.html', '?view=advanced');
+    assert.equal(x.w.document.querySelector('[data-c-action="open:logs"]'), null);
+    x.click('[data-c-action="toggle:developerMode"]');
+    x.click('.fc-overlay [data-c-action="confirm"]');
+    assert.ok(x.w.document.querySelector('#flow-auth-passphrase'));
+    x.w.document.querySelector('#flow-auth-passphrase').value = 'fixture passphrase';
+    x.w.document
+        .querySelector('[data-auth-form]')
+        .dispatchEvent(new x.w.Event('submit', { bubbles: true, cancelable: true }));
+    await sleep(450);
+    assert.equal(x.w.FresnicaPreviewState.settings().developerMode, true);
+    assert.ok(x.w.document.querySelector('[data-c-action="open:logs"]'));
+    x.click('[data-c-action="toggle:developerMode"]');
+    x.click('.fc-overlay [data-c-action="confirm"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.settings().developerMode, false);
+    assert.equal(x.w.FresnicaPreviewState.network(), 'mainnet');
+    x.close();
+});
+await test('DS22/24 Mainnet custom node saves without developer and does not switch', async () => {
+    const x = boot('mobile-network-nodes.html');
+    assert.equal(x.w.document.querySelectorAll('.fc-network-group').length, 1);
+    x.click('[data-network-action="add"]');
+    x.w.document.querySelector('#fc-node-url').value = 'https://custom.example/horizon';
+    x.click('.fc-overlay [data-c-action="add"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.get('networkNodes').mainnet.length, 1);
+    assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
+    x.close();
+});
+await test('DS23 sheet add offers Use now and changes only after confirmation', async () => {
+    const x = boot('mobile-settings-detail.html', '?view=general');
+    x.w.FresnicaNetworkSheet.open({ source: 'home' });
+    x.click('[data-network-action="add"]');
+    x.w.document.querySelector('#fc-node-url').value = 'https://new.example';
+    x.click('.fc-overlay:last-child [data-c-action="add"]');
+    await sleep();
+    assert.ok(x.text().includes('Node added. Use it now?'));
+    assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
+    x.click('.fc-overlay:last-child [data-c-action="use"]');
+    await sleep();
+    assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://new.example');
+    x.close();
+});
+await test('DS24 invalid, duplicate and built-in protection', async () => {
+    const x = boot('mobile-network-nodes.html');
+    assert.equal(x.w.document.querySelector('[data-network-action="remove"]'), null);
+    x.click('[data-network-action="add"]');
+    x.w.document.querySelector('#fc-node-url').value = 'http://example.org';
+    x.click('.fc-overlay [data-c-action="add"]');
+    assert.ok(x.text().includes('HTTPS URL'));
+    x.w.document.querySelector('#fc-node-url').value = 'https://horizon.stellar.org';
+    x.click('.fc-overlay [data-c-action="add"]');
+    assert.ok(x.text().includes('already saved'));
+    x.close();
+});
+await test('DS25/26 avatar consent separate, version2 saved and not repeated', () => {
+    const x = boot('mobile-settings-detail.html', '?view=privacy');
+    x.click('[data-c-action="toggle:accountAvatars"]');
+    assert.ok(x.text().includes('horizon.stellarcn.org'));
+    x.click('.fc-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaPreviewState.settings().accountAvatars, false);
+    x.click('[data-c-action="toggle:accountAvatars"]');
+    x.click('.fc-overlay [data-c-action="accept"]');
+    assert.equal(x.w.FresnicaPreviewState.settings().avatarConsentVersion, 2);
+    x.click('[data-c-action="toggle:accountAvatars"]');
+    x.click('[data-c-action="toggle:accountAvatars"]');
+    assert.equal(x.w.document.querySelector('.fc-overlay'), null);
+    assert.equal(x.w.FresnicaPreviewState.settings().accountAvatars, true);
+    x.close();
+});
+await test('DS27 logs clear immediate; redacted log fields', () => {
+    const x = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: true } });
+    assert.ok(x.text().includes('session.started'));
+    assert.ok(!x.text().includes('GA52'));
+    x.click('[data-c-action="logs-clear"]');
+    assert.ok(!x.text().includes('session.started'));
+    x.close();
+});
+await test('DS28 pending terms do not accept; DS30 About exact project', () => {
+    const x = boot('mobile-settings-detail.html', '?view=terms');
+    assert.ok(x.text().includes('20260713'));
+    assert.ok(x.text().includes('does not record acceptance'));
+    assert.equal(x.w.document.querySelector('#settings-detail-content button'), null);
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=about');
+    assert.ok(y.text().includes('fresnica-mobile'));
+    assert.ok(y.text().includes('Stellar wallet'));
+    y.close();
+});
+await test('DS02 directory tab, category and search; DS03 empty recent is empty', () => {
+    const x = boot('mobile-dapps.html');
+    assert.ok(x.text().includes('Recommended'));
+    x.click('[data-c-action="category:payments"]');
+    assert.equal(x.w.document.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
+    x.click('[data-c-action="tab:recent"]');
+    assert.ok(x.text().includes('No websites opened'));
+    assert.equal(x.w.document.querySelectorAll('[data-c-action^="recent:"]').length, 0);
+    x.close();
+});
+await test('DS04 URL rejection and review is not a persistent grant', () => {
+    const x = boot('mobile-dapps.html');
+    x.click('[data-c-open-url]');
+    x.w.document.querySelector('#fc-website').value = 'http://127.0.0.1';
+    x.click('.fc-overlay [data-c-action="review"]');
+    assert.ok(x.text().includes('public HTTPS hostname'));
+    x.w.document.querySelector('#fc-website').value = 'https://public.example/path';
+    x.click('.fc-overlay [data-c-action="review"]');
+    assert.ok(x.text().includes('Unverified website'));
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    x.click('.fc-overlay [data-c-action="inside"]');
+    assert.ok(x.w.__lastNavigation.includes('mobile-dapp-browser.html'));
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    assert.equal(x.w.FresnicaPreviewState.recent()[0].origin, 'https://public.example');
+    x.close();
+});
+await test('DS03 delete and clear current network only', () => {
+    const x = boot('mobile-dapps.html', '?tab=recent', {
+        recent: [
+            { origin: 'https://a.example', url: 'https://a.example/', networkId: 'mainnet', openedAt: 2 },
+            { origin: 'https://b.example', url: 'https://b.example/', networkId: 'testnet', openedAt: 3 },
+        ],
+    });
+    x.click('[data-c-action="clear-recent"]');
+    x.click('.fc-overlay [data-c-action="clear"]');
+    assert.equal(x.w.FresnicaPreviewState.recent().length, 1);
+    assert.equal(x.w.FresnicaPreviewState.recent()[0].networkId, 'testnet');
+    x.close();
+});
+await test('DS08 allow once is ephemeral, always saves origin/account/network triple', () => {
+    const x = boot('mobile-dapp-browser.html');
+    x.click('[data-browser-action="connect"]');
+    x.click('.fc-overlay [data-c-action="once"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    assert.ok(x.text().includes('Connected for public'));
+    x.click('[data-browser-action="reload"]');
+    assert.ok(x.text().includes('Wallet not connected'));
+    x.click('[data-browser-action="connect"]');
+    x.click('.fc-overlay [data-c-action="always"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions()[0].origin, 'https://orbit.example');
+    assert.equal(x.w.FresnicaPreviewState.permissions()[0].accountId, 'demo-1');
+    assert.equal(x.w.FresnicaPreviewState.permissions()[0].networkId, 'mainnet');
+    x.close();
+});
+function connectedBrowser(params = '') {
+    return boot('mobile-dapp-browser.html', params, {
+        permissions: [{ origin: 'https://orbit.example', accountId: 'demo-1', networkId: 'mainnet' }],
+    });
+}
+await test('DS09/10/11 distinct reviews; DS12 passphrase follows review and is not stored', async () => {
+    for (const kind of ['transaction', 'message', 'authorization']) {
+        const x = connectedBrowser();
+        x.click(`[data-browser-action="${kind}"]`);
+        assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
+        if (kind === 'transaction') {
+            assert.ok(x.text().includes('100 stroops'));
+            assert.ok(x.text().includes('Sequence'));
+        }
+        if (kind === 'message') {
+            assert.ok(x.text().includes('Message (quoted text)'));
+            assert.equal(x.w.document.querySelector('.fc-overlay').textContent.includes('100 stroops'), false);
+        }
+        if (kind === 'authorization') {
+            assert.ok(x.text().includes('Authorization nonce'));
+            assert.ok(x.text().includes('supply_collateral'));
+        }
+        x.click('.fc-overlay [data-c-action="sign"]');
+        assert.ok(x.w.document.querySelector('#flow-auth-passphrase'));
+        x.w.document.querySelector('#flow-auth-passphrase').value = 'fixture passphrase';
+        x.w.document
+            .querySelector('[data-auth-form]')
+            .dispatchEvent(new x.w.Event('submit', { bubbles: true, cancelable: true }));
+        await sleep(500);
+        assert.ok(x.text().includes('Signature returned to the website.'));
+        assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
+        for (let i = 0; i < x.w.localStorage.length; i++)
+            assert.ok(!x.w.localStorage.getItem(x.w.localStorage.key(i)).includes('fixture passphrase'));
+        x.close();
+    }
+});
+await test('DS09 Memo gate and DS12 back clears input without signing', () => {
+    const x = connectedBrowser('?scenario=memo-unchecked');
+    x.click('[data-browser-action="transaction"]');
+    assert.equal(x.w.document.querySelector('.fc-overlay [data-c-action="sign"]').disabled, true);
+    const ack = x.w.document.querySelector('[data-memo-ack]');
+    ack.checked = true;
+    ack.dispatchEvent(new x.w.Event('change', { bubbles: true }));
+    x.click('.fc-overlay [data-c-action="sign"]');
+    x.w.document.querySelector('#flow-auth-passphrase').value = 'must disappear';
+    x.click('.flow-overlay [data-auth-close]');
+    assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
+    assert.ok(x.w.document.querySelector('.fc-overlay'));
+    x.close();
+});
+await test('DS12 signing failure stays on passphrase; changing account expires request', async () => {
+    const x = connectedBrowser('?scenario=signing-failed');
+    x.click('[data-browser-action="message"]');
+    x.click('.fc-overlay [data-c-action="sign"]');
+    x.w.document.querySelector('#flow-auth-passphrase').value = 'fixture';
+    x.w.document
+        .querySelector('[data-auth-form]')
+        .dispatchEvent(new x.w.Event('submit', { bubbles: true, cancelable: true }));
+    await sleep(500);
+    assert.ok(x.w.document.querySelector('#flow-auth-passphrase'));
+    assert.equal(x.w.document.querySelector('#flow-auth-passphrase').value, '');
+    assert.ok(x.text().includes('Signing failed'));
+    x.w.FresnicaPreviewState.setActiveAccount('demo-2');
+    assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
+    assert.ok(x.text().includes('expired'));
+    x.close();
+});
+await test('DS13 tracks same three-key W23 record, no duplicate', async () => {
+    const x = connectedBrowser();
+    x.click('[data-browser-action="track"]');
+    x.click('.fc-overlay [data-c-action="track"]');
+    await sleep(500);
+    assert.equal(x.w.FresnicaPreviewState.trackedAssets().length, 1);
+    assert.equal(x.w.FresnicaPreviewState.trackedAssets()[0].status, 'unknown');
+    x.click('[data-browser-action="track"]');
+    x.click('.fc-overlay [data-c-action="track"]');
+    await sleep(500);
+    assert.equal(x.w.FresnicaPreviewState.trackedAssets().length, 1);
+    x.close();
+});
+await test('DS14 notification is Android-only and one request', () => {
+    const x = connectedBrowser();
+    assert.equal(x.w.document.querySelector('[data-browser-action="notification"]'), null);
+    x.close();
+    const y = connectedBrowser('?platform=android');
+    y.click('[data-browser-action="notification"]');
+    y.click('.fc-overlay [data-c-action="allow"]');
+    assert.equal(y.w.FresnicaPreviewState.get('lastDappResult').status, 'displayed');
+    assert.equal(y.w.document.querySelector('.fc-overlay'), null);
+    y.close();
+});
+
+await test('DS02 unavailable sample is read-only and can clear; no fabricated catalog rows', () => {
+    const x = boot('mobile-dapps.html', '?scenario=catalog-unavailable-dev');
+    assert.ok(x.text().includes('Layout sample for review'));
+    assert.equal(x.w.document.querySelector('[data-c-action^="app:"]'), null);
+    x.click('[data-c-action="clear-sample"]');
+    assert.ok(!x.text().includes('Sample directory row'));
+    x.close();
+});
+await test('DS04 native URL policy: bare public host, fragments, reserved hosts, credentials and controls', () => {
+    const x = boot('mobile-dapps.html');
+    const valid = x.w.FresnicaC.publicWebsite;
+    assert.equal(valid('example.org', { promoteBareDomain: true, allowHash: false }).href, 'https://example.org/');
+    for (const value of [
+        'https://example.org/#secret',
+        'https://user:pass@example.org',
+        'https://localhost.example.org',
+        'https://public.example.',
+        'https://foo.onion',
+        'https://127.0.0.1',
+        'https://2130706433',
+        'https://[::1]',
+        'https://x.test',
+        'https://a_b.example',
+        'https://foo.example/ bad',
+    ])
+        assert.equal(valid(value, { promoteBareDomain: true, allowHash: false }), null, value);
+    assert.ok(valid('https://example.org/#public', { allowHash: true }));
+    x.close();
+});
+await test('DS04 scanned URL always reviewed; fixed FEX shortcut never gets directory auto-read', () => {
+    const x = boot('mobile-dapps.html', '?scannedUrl=https%3A%2F%2Forbit.example');
+    assert.ok(x.w.document.querySelector('.fc-overlay'));
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    x.close();
+    const y = boot('mobile-dapps.html', '?openFex=1');
+    assert.ok(y.w.__lastNavigation.includes('mobile-dapp-browser.html'));
+    assert.equal(y.w.FresnicaPreviewState.get('dappLaunch').origin, 'https://fex.fresnica.com');
+    assert.equal(y.w.FresnicaPreviewState.get('dappLaunch').autoRead, false);
+    y.close();
+    const z = boot('mobile-dapps.html', '?openFex=1&scenario=fex-browser-unavailable');
+    assert.ok(z.w.document.querySelector('.fc-overlay'));
+    assert.equal(z.w.document.querySelector('[data-c-action="inside"]'), null);
+    z.close();
+});
+await test('DS04 external browser failure retains review and does not record a visit', () => {
+    const x = boot('mobile-dapps.html', '?scannedUrl=https%3A%2F%2Fpublic.example&scenario=external-open-failed');
+    x.click('.fc-overlay [data-c-action="outside"]');
+    assert.ok(x.text().includes('Could not open the browser'));
+    assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
+    assert.ok(x.w.document.querySelector('.fc-overlay'));
+    x.close();
+});
+await test('DS05 browser history is functional and origin change clears one-document read access', () => {
+    const x = connectedBrowser('?scenario=browser-origin-change');
+    x.click('[data-browser-action="site-next"]');
+    assert.ok(x.text().includes('https://atlas.example'));
+    assert.ok(x.text().includes('Wallet not connected'));
+    x.click('[data-browser-action="back"]');
+    assert.ok(x.text().includes('https://orbit.example'));
+    x.click('[data-browser-action="forward"]');
+    assert.ok(x.text().includes('https://atlas.example'));
+    x.close();
+});
+await test('DS06 disconnect affects only current origin/account/network grant', () => {
+    const perms = [
+        { origin: 'https://orbit.example', accountId: 'demo-1', networkId: 'mainnet' },
+        { origin: 'https://orbit.example', accountId: 'demo-2', networkId: 'mainnet' },
+        { origin: 'https://orbit.example', accountId: 'demo-1', networkId: 'testnet' },
+    ];
+    const x = boot('mobile-dapp-browser.html', '', { permissions: perms });
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="disconnect"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
+    assert.ok(x.w.__lastNavigation.includes('mobile-dapps.html'));
+    x.close();
+});
+await test('DS07 details appear only for matching catalog origin and have no launch action', async () => {
+    const x = connectedBrowser('?catalog=orbit&scenario=details-cached');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="about"]');
+    assert.ok(x.text().includes('Saved details'));
+    assert.ok(x.text().includes('not an endorsement'));
+    assert.equal(x.w.document.querySelector('.fc-overlay [data-c-action="inside"]'), null);
+    x.click('.fc-overlay [data-c-action="refresh"]');
+    await sleep();
+    assert.ok(!x.w.document.querySelector('.fc-overlay').textContent.includes('Saved details'));
+    x.close();
+    const y = connectedBrowser();
+    y.click('[data-browser-action="menu"]');
+    assert.equal(y.w.document.querySelector('.fc-overlay [data-c-action="about"]'), null);
+    y.close();
+});
+await test('DS08 context change closes obsolete connection request', () => {
+    const x = boot('mobile-dapp-browser.html');
+    x.click('[data-browser-action="connect"]');
+    assert.ok(x.w.document.querySelector('.fc-overlay'));
+    x.w.FresnicaPreviewState.setActiveAccount('demo-2');
+    assert.equal(x.w.document.querySelector('.fc-overlay'), null);
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    x.close();
+});
+await test('DS09 all supported operation schemas have specific fields', () => {
+    for (const [op, label] of [
+        ['create-account', 'Create account'],
+        ['path-payment', 'Maximum send amount'],
+        ['path-payment-send', 'Minimum received'],
+        ['trustline', 'Trustline limit'],
+        ['contract-transfer', 'Contract transfer'],
+        ['collateral', 'Supply collateral'],
+    ]) {
+        const x = connectedBrowser('?operation=' + op);
+        x.click('[data-browser-action="transaction"]');
+        assert.ok(x.w.document.querySelector('.fc-overlay').textContent.includes(label), op);
+        x.close();
+    }
+});
+await test('DS09 uncertain trustline retains original hash across locale, dismissal and context', async () => {
+    const x = connectedBrowser('?operation=trustline&scenario=trustline-uncertain');
+    x.click('[data-browser-action="transaction"]');
+    x.click('.fc-overlay [data-c-action="sign"]');
+    x.w.document.querySelector('#flow-auth-passphrase').value = 'fixture';
+    x.w.document
+        .querySelector('[data-auth-form]')
+        .dispatchEvent(new x.w.Event('submit', { bubbles: true, cancelable: true }));
+    await sleep(500);
+    assert.ok(x.text().includes('submission is unconfirmed'));
+    const records = x.w.FresnicaPreviewState.get('dappUncertainTransactions');
+    assert.equal(records.length, 1);
+    const hash = records[0].hash;
+    x.w.FresnicaI18n.setLocale('zh');
+    assert.ok(x.text().includes(hash));
+    assert.equal(x.w.document.querySelector('.fc-overlay [data-c-action="sign"]'), null);
+    x.click('.fc-overlay [data-c-action="close-result"]');
+    assert.equal(x.w.FresnicaPreviewState.get('lastDappResult').status, 'uncertain');
+    assert.ok(x.text().includes(hash));
+    x.w.FresnicaPreviewState.setActiveAccount('demo-2');
+    assert.equal(x.w.FresnicaPreviewState.get('dappUncertainTransactions')[0].accountId, 'demo-1');
+    x.close();
+});
+await test('DS12 changed Memo revision discards passphrase and requires new acknowledgement', () => {
+    const x = connectedBrowser();
+    x.click('[data-browser-action="transaction"]');
+    x.click('.fc-overlay [data-c-action="sign"]');
+    x.w.document.querySelector('#flow-auth-passphrase').value = 'old input';
+    x.w.FresnicaDappFixture.reviseMemo('New invoice');
+    assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
+    assert.ok(x.text().includes('New invoice'));
+    assert.equal(x.w.document.querySelector('.fc-overlay [data-c-action="sign"]').disabled, true);
+    x.close();
+});
+await test('DS15 current-network list and revocation preserve same origin on another account', () => {
+    const permissions = [
+        { origin: 'https://a.example', accountId: 'demo-1', networkId: 'mainnet' },
+        { origin: 'https://a.example', accountId: 'demo-2', networkId: 'mainnet' },
+        { origin: 'https://b.example', accountId: 'demo-1', networkId: 'testnet' },
+    ];
+    const x = boot('mobile-settings-detail.html', '?view=connected-dapps', { permissions });
+    assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 2);
+    x.click('[data-disconnect="0"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
+    assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
+    x.w.FresnicaPreviewState.setNetwork('testnet');
+    assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
+    assert.ok(x.text().includes('https://b.example'));
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=connected&scenario=connected-revoke-failed', { permissions });
+    y.click('[data-disconnect="0"]');
+    assert.equal(y.w.FresnicaPreviewState.permissions().length, 3);
+    assert.ok(y.text().includes('Could not disconnect'));
+    y.close();
+});
+await test('DS15 loading, load failure and empty remain distinct', () => {
+    for (const [scenario, copy] of [
+        ['permissions-loading', 'Loading permissions'],
+        ['connected-load-failed', 'Unable to load website permissions'],
+        ['', 'No websites have persistent access'],
+    ]) {
+        const x = boot('mobile-settings-detail.html', '?view=connected-dapps&scenario=' + scenario);
+        assert.ok(x.text().includes(copy));
+        x.close();
+    }
+});
+await test('DS22 retained Testnet exposes only built-in node without developer mode', () => {
+    const x = boot('mobile-network-nodes.html', '', {
+        retainedTestnet: true,
+        networkNodes: { testnet: ['https://custom.example'] },
+        selectedNodes: { testnet: 'https://custom.example' },
+    });
+    assert.equal(x.w.document.querySelectorAll('.fc-network-group').length, 2);
+    assert.equal(x.w.document.querySelector('[data-endpoint="https://custom.example"]'), null);
+    assert.equal(x.w.FresnicaNetworkSheet.selected('testnet'), 'https://horizon-testnet.stellar.org');
+    x.close();
+});
+await test('DS24 pending submission permits same-network recovery node but blocks cross-network switch', async () => {
+    const x = boot('mobile-network-nodes.html', '?scenario=pending-submission', {
+        settings: { developerMode: true },
+        networkNodes: { mainnet: ['https://recovery.example'] },
+    });
+    x.click('[data-network-action="select"][data-endpoint="https://recovery.example"]');
+    x.click('.fc-overlay [data-c-action="confirm"]');
+    await sleep();
+    assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://recovery.example');
+    x.click('[data-network-action="select"][data-network="testnet"]');
+    x.click('.fc-overlay [data-c-action="confirm"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.network(), 'mainnet');
+    assert.ok(x.text().includes('Resolve pending transactions'));
+    x.close();
+});
+await test('DS24 context change during verification does not save a new node', async () => {
+    const x = boot('mobile-network-nodes.html');
+    x.click('[data-network-action="add"]');
+    x.w.document.querySelector('#fc-node-url').value = 'https://stale.example';
+    x.click('.fc-overlay [data-c-action="add"]');
+    x.w.FresnicaPreviewState.setActiveAccount('demo-2');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.get('networkNodes', {}).mainnet, undefined);
+    assert.ok(x.text().includes('Wallet security changed'));
+    x.close();
+});
+await test('DS29 failure page links only to official support site', () => {
+    const x = boot('mobile-settings-detail.html', '?view=support');
+    assert.ok(x.text().includes('Unable to open the official support'));
+    assert.equal(x.w.document.querySelector('#settings-detail-content a').href, 'https://fchain.io/');
+    x.close();
+});
+await test('C modal content switches to native Chinese without losing an entered URL', () => {
+    const x = boot('mobile-dapps.html');
+    x.click('[data-c-open-url]');
+    x.w.document.querySelector('#fc-website').value = 'https://public.example/keep';
+    x.w.FresnicaI18n.setLocale('zh');
+    assert.equal(x.w.document.querySelector('#fc-website').value, 'https://public.example/keep');
+    assert.equal(
+        x.w.document.querySelector('.fc-sheet-head h2').textContent,
+        x.w.FresnicaI18n.t('dapps.website.customTitle')
+    );
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=privacy');
+    y.click('[data-c-action="toggle:accountAvatars"]');
+    y.w.FresnicaI18n.setLocale('zh-TW');
+    assert.equal(
+        y.w.document.querySelector('.fc-sheet-head h2').textContent,
+        y.w.FresnicaI18n.t('settings.privacy.avatarConsentTitle')
+    );
+    y.close();
+});
+
+fs.writeFileSync(
+    'execution/verification-C.json',
+    JSON.stringify(
+        {
+            generatedAt: new Date().toISOString(),
+            checks: reports,
+            passed: reports.filter((x) => x.status === 'passed').length,
+            total: reports.length,
+        },
+        null,
+        2
+    )
+);
+console.log(
+    JSON.stringify(
+        reports.map(({ name, status, error }) => ({
+            name,
+            status,
+            ...(error ? { error: error.split('\n').slice(0, 3).join('\n') } : {}),
+        })),
+        null,
+        2
+    )
+);
+process.exitCode = reports.some((x) => x.status === 'failed') ? 1 : 0;

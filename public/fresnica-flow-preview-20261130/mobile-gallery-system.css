@@ -1,0 +1,1493 @@
+/* Gallery controls and additional wallet tabs use the Home 1.1 Native token scale. */
+.preview-sidebar {
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.preview-sidebar-title {
+    padding-bottom: 16px;
+}
+.preview-sidebar-title p,
+.preview-menu-label,
+.preview-nav-copy small,
+.preview-sidebar-foot {
+    display: none;
+}
+.preview-nav a {
+    min-height: 48px;
+    padding: 8px 10px;
+    gap: 9px;
+}
+.gallery-nav-group-label {
+    display: block;
+    padding: 5px 10px 2px;
+    color: #8fa499;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+}
+.gallery-nav-group-label.is-reference {
+    margin-top: 9px;
+    padding-top: 15px;
+    border-top: 1px solid #2a352e;
+}
+.home11-phone .gallery-panel[aria-label='Today'] .gallery-row,
+.home11-phone .gallery-panel[aria-label='Yesterday'] .gallery-row {
+    min-height: 60px;
+}
+.preview-sidebar::-webkit-scrollbar {
+    display: none;
+}
+.gallery-preferences {
+    margin-top: auto;
+    padding: 18px 8px 0;
+    border-top: 1px solid #2a352e;
+}
+.gallery-preference {
+    margin: 0 0 13px;
+}
+.gallery-pref-title {
+    display: block;
+    color: #9aaea1;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    margin-bottom: 7px;
+}
+.gallery-switches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    border-radius: 12px;
+    padding: 4px;
+    background: #202b25;
+}
+.gallery-switch {
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #aebeb3;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.gallery-switch[aria-pressed='true'] {
+    background: #315b42;
+    border-color: #508768;
+    color: #f3fff6;
+}
+.gallery-switch:focus-visible,
+.phone-tabs a:focus-visible {
+    outline: 2px solid #62c593;
+    outline-offset: 2px;
+}
+.preview-sidebar-foot {
+    margin: 0 10px;
+}
+.home11-phone .phone-tabs > .home11-nav-item {
+    text-decoration: none;
+}
+.home11-phone .phone-tabs > .home11-nav-item:visited {
+    color: var(--native-content-secondary);
+}
+.home11-phone .phone-tabs > .home11-nav-item.is-current:visited {
+    color: var(--native-primary);
+}
+.home11-phone .phone-tabs > .home11-nav-item svg {
+    flex: none;
+}
+.home11-phone .gallery-screen-eyebrow {
+    margin: 8px 0 6px;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.035em;
+}
+.home11-phone .gallery-screen-title {
+    font-size: var(--native-type-screen-title);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    margin: 0;
+    color: var(--native-content-primary);
+}
+.home11-phone .gallery-screen-description {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--native-content-secondary);
+    margin: 8px 0 21px;
+}
+.home11-phone .gallery-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--native-content-primary);
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    margin: 20px 0 9px;
+}
+.home11-phone .gallery-section-title small {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--native-content-secondary);
+}
+.home11-phone .gallery-panel {
+    background: var(--native-surface);
+    border: 1px solid var(--native-separator);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.home11-phone .gallery-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    min-height: 69px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .gallery-row:last-child {
+    border-bottom: 0;
+}
+.home11-phone .gallery-row-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+}
+.home11-phone .gallery-row-icon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone .gallery-row-copy {
+    min-width: 0;
+    flex: 1;
+}
+.home11-phone .gallery-row-copy b {
+    display: block;
+    color: var(--native-content-body);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.3;
+}
+.home11-phone .gallery-row-copy small {
+    display: block;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    line-height: 1.35;
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home11-phone .gallery-row-right {
+    flex: none;
+    text-align: right;
+    max-width: 45%;
+}
+.home11-phone .gallery-row-right strong {
+    display: block;
+    color: var(--native-content-primary);
+    font-size: 14px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.home11-phone .gallery-row-right small {
+    display: block;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    margin-top: 5px;
+}
+.home11-phone .gallery-row-right .gallery-positive {
+    color: var(--native-gain-text);
+}
+.home11-phone .gallery-muted {
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    line-height: 1.55;
+}
+.home11-phone .gallery-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    font-weight: 600;
+    font-size: 10px;
+}
+.home11-phone .gallery-pill-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--native-success);
+}
+.home11-phone .gallery-empty {
+    padding: 23px 17px;
+    text-align: center;
+}
+.home11-phone .gallery-empty-icon {
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+    width: 43px;
+    height: 43px;
+    border-radius: 15px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+}
+.home11-phone .gallery-empty-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone .gallery-empty b {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--native-content-primary);
+}
+.home11-phone .gallery-empty p {
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 7px 0 0;
+}
+.home11-phone .gallery-primary-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 45px;
+    margin: 15px 0 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 13px;
+    background: var(--native-primary);
+    color: var(--native-on-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+}
+.home11-phone .gallery-primary-action:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 3px;
+}
+.home11-phone .gallery-permission-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 10px;
+}
+.home11-phone .gallery-permission-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 80px;
+    border-radius: 13px;
+    background: var(--native-surface);
+    color: var(--native-content-secondary);
+    font-size: 10px;
+    text-align: center;
+    padding: 9px 4px;
+}
+.home11-phone .gallery-permission-item svg {
+    width: 19px;
+    height: 19px;
+    stroke: var(--native-content-secondary);
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone .gallery-settings-list .gallery-row {
+    min-height: 63px;
+}
+.home11-phone .gallery-settings-list .gallery-row-right strong {
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--native-content-secondary);
+}
+.home11-phone .gallery-dialog-overlay {
+    position: absolute;
+    z-index: 15;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(9, 15, 12, 0.43);
+}
+.home11-phone .gallery-dialog-overlay[hidden] {
+    display: none;
+}
+.home11-phone .gallery-dialog-panel {
+    background: var(--native-surface);
+    color: var(--native-content-primary);
+    width: 100%;
+    padding: 20px 17px 24px;
+    border-radius: 22px 22px 0 0;
+    box-shadow: none;
+}
+.home11-phone .gallery-dialog-panel h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+.home11-phone .gallery-dialog-panel p {
+    margin: 0 0 12px;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    line-height: 1.55;
+}
+.home11-phone .gallery-dialog-panel button {
+    min-height: 44px;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: var(--native-primary);
+    color: var(--native-on-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+html[data-demo-theme='dark'] .home11-phone {
+    --native-background: #101312;
+    --native-surface: #171b19;
+    --native-surface-raised: #202623;
+    --native-primary: #00ca8a;
+    --native-primary-pressed: #00a875;
+    --native-on-primary: #101312;
+    --native-content-primary: #f4f7f5;
+    --native-content-secondary: #c5cec8;
+    --native-content-muted: #8e9a93;
+    --native-border: #303934;
+    --native-separator: #252c28;
+    --Fresnica-bg-color: #101312;
+    --Fresnica-surface: #171b19;
+    --Fresnica-primary-color: #00ca8a;
+    --Fresnica-primary-color-bg: #20372d;
+    --Fresnica-on-primary-color: #101312;
+    --Fresnica-text-color: #f4f7f5;
+    --Fresnica-text-color-secondary: #c5cec8;
+    --Fresnica-border-color: #303934;
+    --Fresnica-border-color-light: #252c28;
+    color: var(--native-content-primary);
+    background: var(--native-background);
+}
+html[data-demo-theme='dark'] .home11-phone .phone-header,
+html[data-demo-theme='dark'] .home11-phone .phone-tabs {
+    background: var(--native-surface);
+}
+html[data-demo-theme='dark'] .home11-phone .phone-network-dot,
+html[data-demo-theme='dark'] .wallet-network-dot {
+    background: #00ca8a;
+}
+html[data-demo-theme='dark'] .home11-phone .phone-network {
+    color: #c5cec8;
+}
+html[data-demo-theme='dark'] .home11-phone .phone-asset-icon {
+    background: #e9f3ee;
+}
+html[data-demo-theme='dark'] .home11-phone .phone-asset-icon .stellar-xlm-logo {
+    color: #0f1512;
+}
+html[data-demo-theme='dark'] .home11-phone .home11-action-sheet {
+    background: var(--native-surface);
+}
+html[data-demo-theme='dark'] .home11-phone .home11-sheet-close {
+    background: var(--native-background);
+}
+html[data-demo-theme='dark'] .home11-phone .home11-action-backdrop {
+    background: rgba(0, 0, 0, 0.62);
+}
+html[data-demo-theme='dark'] .wallet-phone {
+    --wallet-bg: #101312;
+    --wallet-surface: #171b19;
+    --wallet-soft: #20372d;
+    --wallet-primary: #00ca8a;
+    --wallet-pressed: #00a875;
+    --wallet-text: #f4f7f5;
+    --wallet-border: #303934;
+    background: var(--wallet-bg);
+    color: var(--wallet-text);
+}
+html[data-demo-theme='dark'] .wallet-network {
+    color: #c5cec8;
+}
+html[data-demo-theme='dark'] .wallet-asset {
+    border-color: #252c28;
+}
+html[data-demo-theme='dark'] .wallet-asset-amount {
+    color: #f4f7f5;
+}
+html[data-demo-theme='dark'] .wallet-asset-label small {
+    color: #c5cec8;
+}
+html[data-demo-theme='dark'] .wallet-bottom-item {
+    color: #c5cec8;
+}
+html[data-demo-theme='dark'] #v3-availability .download-phone {
+    --preview-canvas: #101312;
+    --preview-surface: #171b19;
+    --preview-primary: #00ca8a;
+    --preview-on-primary: #101312;
+    --preview-primary-soft: #20372d;
+    --preview-text: #f4f7f5;
+    --preview-text-secondary: #c5cec8;
+    --preview-border: #303934;
+    background: var(--preview-canvas);
+    color: var(--preview-text);
+}
+html[data-demo-theme='dark'] #v3-availability .phone-header,
+html[data-demo-theme='dark'] #v3-availability .phone-tabs {
+    background: #171b19;
+    color: #f4f7f5;
+}
+html[data-demo-theme='dark'] #v3-availability .phone-scroll {
+    background: #101312;
+}
+html[data-demo-theme='dark'] #v3-availability .phone-network {
+    color: #c5cec8;
+}
+@media (max-width: 760px) {
+    .gallery-preferences {
+        margin-top: 12px;
+        padding: 12px 0 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .gallery-preference {
+        margin: 0;
+    }
+    .gallery-pref-title {
+        font-size: 9px;
+    }
+    .gallery-switch {
+        min-height: 44px;
+    }
+    .preview-sidebar {
+        overflow: visible;
+    }
+}
+@media (max-width: 380px) {
+    .gallery-preferences {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gallery-switch {
+        transition: none !important;
+    }
+}
+
+/* On phones, the screen gallery stays out of the preview until requested. */
+.gallery-menu-toggle,
+.gallery-menu-backdrop {
+    display: none;
+}
+.gallery-menu-backdrop[hidden] {
+    display: none !important;
+}
+@media (max-width: 760px) {
+    .gallery-menu-toggle {
+        display: grid;
+        place-items: center;
+        position: fixed;
+        z-index: 1105;
+        top: max(12px, env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 13px;
+        border: 1px solid #42604a;
+        background: #1b2921;
+        color: #ecf8ef;
+        box-shadow: 0 3px 15px #0004;
+        cursor: pointer;
+    }
+    .gallery-menu-toggle svg {
+        width: 21px;
+        height: 21px;
+        display: block;
+    }
+    .gallery-menu-toggle:focus-visible {
+        outline: 2px solid #77e6ad;
+        outline-offset: 3px;
+    }
+    .gallery-menu-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1101;
+        background: rgba(8, 13, 10, 0.56);
+    }
+    .preview-sidebar {
+        position: fixed !important;
+        z-index: 1103;
+        inset: 0 auto 0 0;
+        display: flex;
+        width: min(86vw, 300px);
+        max-width: 100%;
+        height: 100dvh !important;
+        max-height: 100dvh;
+        padding: calc(72px + env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        border-right: 1px solid #34473b;
+        border-bottom: 0;
+        background: #161c19;
+        box-shadow: 12px 0 32px #0004;
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            transform 0.22s ease,
+            visibility 0s linear 0.22s;
+    }
+    .preview-sidebar .preview-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    html.gallery-menu-open .preview-sidebar {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition:
+            transform 0.22s ease,
+            visibility 0s linear 0s;
+    }
+    html.gallery-menu-open,
+    html.gallery-menu-open body {
+        overflow: hidden;
+    }
+    .preview-stage {
+        min-height: 100dvh;
+    }
+    html.preview-immersive .gallery-menu-toggle {
+        display: none !important;
+    }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+    .preview-sidebar {
+        transition: none;
+    }
+}
+
+/* Native-scale dApp tiles, Actions shortcuts and connection review. */
+.home11-phone .home11-action-sheet {
+    max-height: 83%;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.home11-phone .home11-action-sheet::-webkit-scrollbar {
+    display: none;
+}
+.home11-phone .home11-action-heading {
+    margin-bottom: 5px;
+}
+.home11-phone .home11-action-heading h2 {
+    font-size: 16px;
+}
+.home11-phone .gallery-action-group {
+    margin: 15px 0 19px;
+}
+.home11-phone .gallery-action-group h3 {
+    margin: 0 0 11px;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--native-content-secondary);
+}
+.home11-phone .gallery-app-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+.home11-phone .gallery-app-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 81px;
+    padding: 8px 3px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--native-content-primary);
+    cursor: pointer;
+}
+.home11-phone .gallery-app-card:focus-visible,
+.home11-phone .gallery-shortcut-grid > *:focus-visible,
+.home11-phone .gallery-scan-button:focus-visible,
+.home11-phone .gallery-header-action:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone .gallery-app-mark {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    flex: none;
+    border: 1px solid var(--native-separator);
+    border-radius: 15px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone .gallery-app-mark svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+}
+.home11-phone .gallery-app-orbit {
+    border-radius: 50%;
+}
+.home11-phone .gallery-app-atlas {
+    border-radius: 13px;
+    color: var(--native-content-primary);
+}
+.home11-phone .gallery-shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+.home11-phone .gallery-shortcut-grid > * {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 70px;
+    padding: 8px 2px;
+    border: 1px solid var(--native-separator);
+    border-radius: 13px;
+    background: var(--native-surface);
+    color: var(--native-content-primary);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.home11-phone .gallery-shortcut-grid svg {
+    width: 19px;
+    height: 19px;
+    color: var(--native-content-secondary);
+    flex: none;
+}
+.home11-phone .gallery-scan-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 13px;
+    background: var(--native-primary);
+    color: var(--native-on-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+.home11-phone .gallery-scan-button svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+.home11-phone .gallery-header-action {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--native-separator);
+    border-radius: 11px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    cursor: pointer;
+}
+.home11-phone .gallery-header-action svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+/* One shared catalogue surface; color lives only in each example app identity. */
+.home11-phone .gallery-sample-grid {
+    gap: 4px;
+    padding: 8px 7px;
+    border: 1px solid var(--native-separator);
+    border-radius: 16px;
+    background: var(--native-surface);
+}
+.home11-phone .gallery-sample-grid .gallery-app-card {
+    border: 0;
+    background: transparent;
+    min-height: 82px;
+}
+.home11-phone .gallery-sample-grid .gallery-app-card:hover {
+    background: var(--native-background);
+}
+.home11-phone {
+    --gallery-accent-blue-bg: #e9efff;
+    --gallery-accent-blue-ink: #356ae6;
+    /* Wallet identity stays light with a dark glyph in both color schemes. */
+    --gallery-wallet-badge-bg: #e9efff;
+    --gallery-wallet-badge-ink: #1e2d52;
+    --gallery-app-nova-bg: #eeeaff;
+    --gallery-app-nova-ink: #6956c8;
+    --gallery-app-orbit-bg: var(--gallery-accent-blue-bg);
+    --gallery-app-orbit-ink: var(--gallery-accent-blue-ink);
+    --gallery-app-atlas-bg: #fff0df;
+    --gallery-app-atlas-ink: #c96a16;
+}
+html[data-demo-theme='dark'] .home11-phone {
+    --gallery-accent-blue-bg: #1e2d52;
+    --gallery-accent-blue-ink: #8eaeff;
+    --gallery-app-nova-bg: #302b4d;
+    --gallery-app-nova-ink: #b8a9ff;
+    --gallery-app-orbit-bg: var(--gallery-accent-blue-bg);
+    --gallery-app-orbit-ink: var(--gallery-accent-blue-ink);
+    --gallery-app-atlas-bg: #4a2f1a;
+    --gallery-app-atlas-ink: #ffb86b;
+}
+.home11-phone .gallery-app-nova {
+    border-color: transparent;
+    background: var(--gallery-app-nova-bg);
+    color: var(--gallery-app-nova-ink);
+}
+.home11-phone .gallery-app-orbit {
+    border-color: transparent;
+    background: var(--gallery-app-orbit-bg);
+    color: var(--gallery-app-orbit-ink);
+}
+.home11-phone .gallery-app-atlas {
+    border-color: transparent;
+    background: var(--gallery-app-atlas-bg);
+    color: var(--gallery-app-atlas-ink);
+}
+.home11-phone .gallery-dialog-panel {
+    max-height: 82%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 17px 17px max(22px, env(safe-area-inset-bottom));
+}
+.home11-phone .gallery-dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 14px;
+}
+.home11-phone .gallery-dialog-heading h2 {
+    margin: 0;
+    font-size: 16px;
+}
+.home11-phone .gallery-dialog-panel .gallery-dialog-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone .gallery-dialog-close svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone .gallery-connection-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    font-weight: 600;
+}
+.home11-phone .gallery-website-input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--native-separator);
+    border-radius: 11px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    outline-offset: 2px;
+}
+.home11-phone .gallery-website-input:focus-visible {
+    outline: 2px solid var(--native-primary);
+}
+.home11-phone .gallery-website-input::placeholder {
+    color: var(--native-content-muted);
+}
+.home11-phone .gallery-dialog-subtitle {
+    margin: 18px 0 9px;
+    font-size: 12px;
+    font-weight: 650;
+}
+.home11-phone .gallery-connection-review {
+    border: 1px solid var(--native-separator);
+    border-radius: 13px;
+    overflow: hidden;
+}
+.home11-phone .gallery-connection-review > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 37px;
+    padding: 8px 11px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .gallery-connection-review > div:last-child {
+    border-bottom: 0;
+}
+.home11-phone .gallery-connection-review span {
+    font-size: 11px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .gallery-connection-review strong {
+    max-width: 64%;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--native-content-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone .gallery-dialog-panel .gallery-preview-copy {
+    margin: 11px 0 0;
+    font-size: 10px;
+    line-height: 1.4;
+}
+.home11-phone .gallery-dialog-panel .gallery-primary-action {
+    margin-top: 14px;
+}
+.home11-phone .gallery-preview-notice {
+    position: absolute;
+    z-index: 25;
+    bottom: 90px;
+    left: 50%;
+    max-width: calc(100% - 30px);
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: var(--native-content-primary);
+    color: var(--native-background);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 8px);
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
+}
+.home11-phone .gallery-preview-notice.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+    .home11-phone .gallery-preview-notice {
+        transition: none;
+    }
+}
+
+/* Keep the wallet switch at or before the 61.8% horizontal boundary. */
+.home11-phone .home11-wallet-header {
+    position: relative;
+    gap: 7px;
+}
+.home11-phone .home11-wallet-summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+    width: max-content;
+    max-width: 61.8%;
+}
+/* Wallet identity shares the subdued blue accent with the dApps examples. */
+.home11-phone .home11-wallet-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--gallery-wallet-badge-bg);
+    color: var(--gallery-wallet-badge-ink);
+}
+.home11-phone .home11-wallet-avatar svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+}
+.home11-phone .home11-wallet-identity {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+/* Wallet name follows the 16/22 section-title role; address follows the 12/16 label role. */
+.home11-phone .home11-wallet-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+}
+.home11-phone .home11-wallet-address {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--native-content-secondary);
+}
+/* Actual 44px button hit target: no pseudo-element encroaches on the wallet label. */
+.home11-phone .home11-wallet-switch {
+    display: grid;
+    place-items: center;
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--native-content-secondary);
+    cursor: pointer;
+}
+.home11-phone .home11-wallet-switch svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    transition: transform 0.18s ease;
+}
+.home11-phone .home11-wallet-switch[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+    .home11-phone .home11-wallet-switch svg {
+        transition: none;
+    }
+}
+.home11-phone .home11-wallet-switch:hover,
+.home11-phone .home11-wallet-switch[aria-expanded='true'] {
+    background: var(--native-background);
+    color: var(--native-primary);
+}
+.home11-phone .home11-wallet-switch:focus-visible,
+.home11-phone .home11-wallet-option:focus-visible,
+.home11-phone .home11-wallet-create-entry:focus-visible,
+.home11-phone .home11-wallet-back:focus-visible,
+.home11-phone .home11-wallet-sheet-close:focus-visible,
+.home11-phone .home11-wallet-create-submit:focus-visible,
+.home11-phone .home11-wallet-create-view input:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+/* Wallets and Actions now use the same overlay/backdrop/sheet/handle rules. */
+.home11-phone .home11-wallet-selector {
+    z-index: 14;
+}
+.home11-phone .home11-wallet-create-view[hidden],
+.home11-phone .home11-wallet-list-view[hidden] {
+    display: none !important;
+}
+.home11-phone .home11-wallet-sheet-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+    min-height: 44px;
+}
+.home11-phone .home11-wallet-sheet-heading h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 650;
+}
+.home11-phone .home11-wallet-sheet-close,
+.home11-phone .home11-wallet-back {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    cursor: pointer;
+}
+.home11-phone .home11-wallet-sheet-close svg,
+.home11-phone .home11-wallet-back svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+.home11-phone .home11-wallet-options {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.home11-phone .home11-wallet-option {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 58px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--native-content-primary);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+.home11-phone .home11-wallet-option.is-selected {
+    background: var(--native-background);
+}
+.home11-phone .home11-wallet-option-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--native-background);
+    color: var(--native-primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+.home11-phone .home11-wallet-option.is-selected .home11-wallet-option-avatar {
+    background: var(--native-primary);
+    color: var(--native-on-primary);
+}
+.home11-phone .home11-wallet-option-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+.home11-phone .home11-wallet-option-details strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 650;
+}
+.home11-phone .home11-wallet-option-details small {
+    font-size: 10px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .home11-wallet-check {
+    display: none;
+    flex: none;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: var(--native-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone .home11-wallet-option.is-selected .home11-wallet-check {
+    display: block;
+}
+.home11-phone .home11-wallet-create-entry {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 60px;
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid var(--native-separator);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--native-content-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+.home11-phone .home11-wallet-create-entry > span:nth-child(2) {
+    flex: 1;
+}
+.home11-phone .home11-wallet-create-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--native-primary-color-bg, var(--Fresnica-primary-color-bg));
+    color: var(--native-content-secondary);
+}
+.home11-phone .home11-wallet-create-icon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+.home11-phone .home11-wallet-create-chevron {
+    width: 17px;
+    height: 17px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .home11-wallet-create-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.home11-phone .home11-wallet-create-view .home11-wallet-sheet-heading {
+    margin-bottom: 6px;
+}
+.home11-phone .home11-wallet-create-label {
+    font-size: 12px;
+    font-weight: 650;
+}
+.home11-phone .home11-wallet-create-view input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font: inherit;
+    font-size: 13px;
+}
+.home11-phone .home11-wallet-create-note {
+    margin: 1px 0 9px;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+.home11-phone .home11-wallet-create-submit {
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--native-primary);
+    color: var(--native-on-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+@container home11-device (max-width:340px) {
+    .home11-phone .home11-wallet-header {
+        gap: 4px;
+    }
+    .home11-phone .home11-wallet-summary {
+        gap: 4px;
+    }
+    .home11-phone .home11-wallet-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+    }
+    .home11-phone .home11-wallet-avatar svg {
+        width: 18px;
+        height: 18px;
+    }
+    .home11-phone .phone-network {
+        font-size: 10px;
+        gap: 4px;
+    }
+}
+
+/* Gallery-only controls float outside the phone layout, never reserve header space. */
+.preview-fullscreen-toggle {
+    top: 70dvh;
+    right: max(10px, env(safe-area-inset-right));
+    transform: translateY(-50%);
+}
+html.preview-immersive .home11-phone .phone-header,
+html.preview-immersive #v3-availability .phone-header {
+    padding-right: var(--native-space-lg, 16px) !important;
+}
+html.preview-immersive .wallet-header {
+    padding-right: 16px !important;
+}
+@media (max-width: 760px) {
+    .preview-fullscreen-toggle {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        gap: 0;
+        background: rgba(247, 252, 249, 0.94);
+        backdrop-filter: blur(6px);
+    }
+    .preview-fullscreen-toggle .preview-enter-label {
+        display: none;
+    }
+    html.preview-immersive .preview-fullscreen-toggle {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Activity filter uses the same bottom-sheet geometry as Actions. */
+.home11-phone .gallery-activity-filter-overlay {
+    z-index: 15;
+}
+.home11-phone .gallery-activity-filter-sheet {
+    padding-bottom: 26px;
+}
+.home11-phone .gallery-activity-options {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.home11-phone .gallery-activity-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 13px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--native-surface);
+    color: var(--native-content-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 550;
+    text-align: left;
+    cursor: pointer;
+}
+.home11-phone .gallery-activity-option[aria-pressed='true'] {
+    border-color: var(--native-separator);
+    background: var(--native-background);
+    color: var(--native-primary);
+    font-weight: 650;
+}
+.home11-phone .gallery-activity-option svg {
+    display: none;
+    flex: none;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone .gallery-activity-option[aria-pressed='true'] svg {
+    display: block;
+}
+.home11-phone .gallery-activity-option:focus-visible,
+.home11-phone .gallery-activity-filter-trigger:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone .gallery-activity-filter-trigger.is-filtered {
+    background: var(--native-primary-color-bg, var(--Fresnica-primary-color-bg));
+    border-color: var(--native-primary);
+    color: var(--native-primary);
+}
+.home11-phone .gallery-row[hidden],
+.home11-phone .gallery-panel[hidden],
+.home11-phone .gallery-section-title[hidden] {
+    display: none !important;
+}
+
+/* Keep the floating preview control out of active wallet dialogs. */
+html:has(.home11-phone .home11-action-overlay:not([hidden]), .home11-phone .gallery-dialog-overlay:not([hidden]))
+    .preview-fullscreen-toggle {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Make former informational items into route links without changing the Native surface layout. */
+.gallery-nav-group-label.is-secondary {
+    margin-top: 9px;
+    padding-top: 15px;
+    border-top: 1px solid #2a352e;
+}
+.home11-phone .gallery-quick-link {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.home11-phone .gallery-quick-link:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone a.phone-asset {
+    color: var(--native-content-primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+.home11-phone a.phone-asset:visited {
+    color: var(--native-content-primary);
+}
+.home11-phone a.phone-asset:focus-visible,
+.home11-phone a.gallery-row:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+    border-radius: 12px;
+}
+.home11-phone a.gallery-row {
+    color: var(--native-content-primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+.home11-phone .gallery-settings-list a.gallery-row {
+    color: var(--native-content-primary);
+}
+.home11-phone .gallery-activity-filter-overlay .gallery-activity-option {
+    cursor: pointer;
+}
+
+/* Mobile wallet conformance: semantic financial roles, accessible targets and
+ * border-based overlay hierarchy. Tokens mirror the published Web 1.1.0 palette;
+ * gain text uses the contrasting on-gain role on plain surfaces.
+ */
+.home11-phone {
+    --native-gain-text: #075c43;
+    --native-success: #00a875;
+    --native-content-body: var(--native-content-primary);
+}
+html[data-demo-theme='dark'] .home11-phone {
+    --native-gain-text: #b2f5dc;
+    --native-success: #00ca8a;
+    --native-content-body: #e8efeb;
+}
+.home11-phone .phone-network {
+    font-size: 12px;
+}
+@container home11-device (max-width:340px) {
+    .home11-phone .phone-network {
+        font-size: 11px;
+    }
+}
+.home11-phone .phone-network-dot {
+    background: var(--native-success);
+}
+.home11-phone .phone-asset-add {
+    color: var(--native-content-secondary);
+    font-family: inherit;
+    cursor: pointer;
+}
+.home11-phone .phone-asset-add:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone .phone-asset-icon {
+    color: var(--native-content-secondary);
+}
+.home11-phone .home11-action-sheet,
+.home11-phone .gallery-dialog-panel {
+    box-shadow: none;
+    border-top: 1px solid var(--native-separator);
+}
+
+/* Dark-mode body vs headline hierarchy and non-text white/near-white audit. */
+.home11-phone .phone-asset-label strong {
+    color: var(--native-content-body);
+}
+.home11-phone .gallery-activity-option:not([aria-pressed='true']) {
+    color: var(--native-content-body);
+}
+html[data-demo-theme='dark'] .home11-phone .phone-asset-icon {
+    background: var(--native-surface-raised);
+    color: var(--native-content-secondary);
+}
+html[data-demo-theme='dark'] .home11-phone .phone-asset-icon .stellar-xlm-logo {
+    color: var(--native-content-primary);
+}
+html[data-demo-theme='dark'] .wallet-asset-icon {
+    background: var(--wallet-surface);
+}
+html[data-demo-theme='dark'] .wallet-asset-icon.xlm {
+    background: var(--native-surface-raised);
+    color: var(--native-content-primary);
+}
+html[data-demo-theme='dark'] .home11-phone .gallery-preview-notice {
+    background: var(--native-surface-raised);
+    color: var(--native-content-body);
+    border: 1px solid var(--native-border);
+}
+html[data-demo-theme='dark'] .preview-fullscreen-toggle {
+    background: var(--native-surface-raised, #202623);
+    color: #e8efeb;
+    border-color: var(--native-border, #303934);
+}

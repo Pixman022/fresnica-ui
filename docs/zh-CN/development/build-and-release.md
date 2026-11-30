@@ -33,13 +33,31 @@
 
 `npm run build:demo` 用 `vite.config.demo.ts` 把 demo 构建到 `demo-dist/`。demo 永远不进 npm 产物。
 
-公开预览由 `.github/workflows/pages.yml` 负责：`main` 上的 `CI` 成功后，工作流重新构建 `demo-dist/`，使用 GitHub 官方 Pages artifact action 上传，并部署到：
+公开预览由 `.github/workflows/pages.yml` 负责，在 `main` 上的 `CI` 成功后发布。
+`Document flow validation` 任务执行四组流程 DOM 验证、页面索引与响应式审阅检查，以及发布保护测试。
+既有 `Full quality gate` 除 lint 和 test 外，还依赖此任务；required check 名称和分支保护规则保持不变。
+
+Pages 再次执行仓库质量与流程检查，并验证当前 demo 仍能构建到 `demo-dist/`。实际上传的是
+`flow-pages-dist/`：`scripts/compose-flow-preview.mjs` 将 `deployment/frozen-baseline/site/` 下捕获的完整旧站
+与 `public/fresnica-flow-preview-20261130/` 组成一个发布目录。旧站的 109 个发布路径全部保留：
+108 个文件字节完全相同，仅旧 V3 的 `mobile-gallery-system.js` 精确追加外壳版本链接。
+新的构建不会覆盖受保护的旧 root、V2、V3、orb 和字体资源。GitHub 官方 Pages actions 上传完整组合，部署到：
 
 - `https://pixman022.github.io/fresnica-ui/`
 - `https://pixman022.github.io/fresnica-ui/examples.html`
+- `https://pixman022.github.io/fresnica-ui/fresnica-v3-motion-preview/mobile-demo-1-1.html`
+- `https://pixman022.github.io/fresnica-ui/fresnica-flow-preview-20261130/`
 
-`npm run preview:demo` 继续用于本地生产构建预览。现有 `npm run deploy` 脚本不是 GitHub Actions Pages 流程的必需步骤。
+`scripts/verify-flow-deployment.mjs` 验证固定基线、新源码原字节、本地资源引用、隔离 storage 命名空间、
+发布 SHA，以及部署源码没有未提交修改。上传和部署前，publisher 守护要求触发 SHA 仍为最新 `main`、
+V3 分支已安装经审核的仅验证工作流，并且旧 V3 Pages 任务全部排空。V3 工作流保留依赖审计、构建检查与
+冻结源码哈希检查，但不再拥有 Pages/OIDC 写权限或部署步骤。后续 V3 更新须通过 `main` 评审基线和守护变更；
+不要重跑退休前 Pages 任务或恢复第二个 publisher。部署后，对线上每个产物文件核对预期 SHA-256。
 
+`npm run preview:demo` 继续用于本地生产构建预览。若要预览准确发布组成，先运行组合器，再提供
+`flow-pages-dist/` 静态目录。远程部署由 main 的 `.github/workflows/pages.yml` 负责；手动重发使用其
+`workflow_dispatch` 入口。切换顺序与固定证据见 [ADR 0006](../adr/0006-isolated-flow-preview.md) 和
+[`execution/deployment-plan.md`](../../../execution/deployment-plan.md)。
 
 ### 资产告警验证
 

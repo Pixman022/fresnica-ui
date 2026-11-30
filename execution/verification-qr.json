@@ -1,0 +1,26 @@
+{
+    "generatedAt": "2026-11-30T12:55:50.722Z",
+    "results": [
+        {
+            "name": "public-address",
+            "encodedBytes": 56,
+            "modules": 33,
+            "independentDecoder": "jsqr 1.4.0",
+            "passed": true
+        },
+        {
+            "name": "payment-URI-MEMO-ID",
+            "encodedBytes": 248,
+            "modules": 57,
+            "independentDecoder": "jsqr 1.4.0",
+            "passed": true
+        },
+        {
+            "name": "long-Chinese-public-message",
+            "encodedBytes": 2789,
+            "modules": 173,
+            "independentDecoder": "jsqr 1.4.0",
+            "passed": true
+        }
+    ]
+}
