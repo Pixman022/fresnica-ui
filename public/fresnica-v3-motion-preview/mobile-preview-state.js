@@ -5,9 +5,10 @@
   const accountKey = "fresnica-preview-accounts-v1";
   const activeKey = "fresnica-preview-active-account-v1";
   const connectionKey = "fresnica-preview-dapp-connections-v1";
+  // Demo public-address examples with valid Stellar checksums; no private keys exist.
   const fallback = [
-    {id:"demo-1",name:"SuperWallet",address:"GB3U…EH3W",type:"sample",hidden:false},
-    {id:"demo-2",name:"Wallet 2",address:"GDEM…TEST",type:"sample",hidden:false},
+    {id:"demo-1",name:"SuperWallet",address:"GA52TUG4YSKW5BIEGSTHK7O2IHE25HUVZQDAUPRWBI55KMTWUT7BC6ZD",type:"sample",hidden:false},
+    {id:"demo-2",name:"Wallet 2",address:"GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C",type:"sample",hidden:false},
   ];
   const safeRead = (storage,key) => {
     try { return JSON.parse(storage.getItem(key) || "null"); }
@@ -20,10 +21,15 @@
   const emit = type => window.dispatchEvent(new CustomEvent("fresnica-preview-state", {detail:{type}}));
   const normalizeAccount = (item,index) => {
     if (!item || typeof item.name!=="string" || !item.name.trim()) return null;
+    const id = String(item.id ?? ("legacy-"+index));
+    const address = typeof item.address==="string" ? item.address.slice(0,100) : "—";
+    // Expand only exact legacy sample placeholders; leave user-entered addresses untouched.
+    const demoAddress = id==="demo-1" && address==="GB3U…EH3W" ? fallback[0].address :
+      id==="demo-2" && address==="GDEM…TEST" ? fallback[1].address : address;
     return {
-      id: String(item.id ?? ("legacy-"+index)),
+      id,
       name: item.name.trim().slice(0,36),
-      address: typeof item.address==="string" ? item.address.slice(0,100) : "—",
+      address: demoAddress,
       type: item.type==="watch-only" ? "watch-only" : "sample",
       hidden: !!item.hidden
     };
