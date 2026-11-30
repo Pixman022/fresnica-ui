@@ -249,8 +249,8 @@
       case "account-backup": {
         html='<p class="accounts-backup-guidance">'+
           esc(tr("Write these words down in order and store them offline. Fresnica does not persist this plaintext phrase.",
-            "按顺序抄写这些单词并离线保存。Fresnica 不会持久化这份明文恢复短语。"))+'</p>'+
-          section("RECOVERY PHRASE","恢复短语",
+            "按顺序抄写这些单词并离线保存。Fresnica 不会持久化这份明文助记词。"))+'</p>'+
+          section("RECOVERY PHRASE","助记词",
           '<div class="accounts-phrase-length"><span>'+esc(tr("Phrase length","助记词长度"))+'</span>'+
             '<nav class="accounts-phrase-switch" aria-label="'+esc(tr("Choose phrase length","选择助记词长度"))+'">'+
               [12,24].map(count=>
@@ -258,13 +258,13 @@
                   esc(linkFor("account-backup",{words:count}))+'"'+
                   (wordCount===count?' aria-current="page"':'')+'>'+
                   esc(tr(count+" words",count+" 词"))+'</a>').join("")+'</nav></div>'+
-          '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase","恢复短语"))+'">'+
+          '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase","助记词"))+'">'+
             demoWords.slice(0,wordCount).map((word,i)=>
               '<span class="accounts-backup-word"><small>'+String(i+1).padStart(2,"0")+'</small><b>'+
                 esc(word)+'</b></span>').join("")+
           '</div>')+
           note("After saving the phrase offline, verify all words in order before Fresnica marks the backup complete.",
-            "离线保存恢复短语后，请按原顺序验证全部单词，验证通过后 Fresnica 才会将备份标记为完成。")+
+            "离线保存助记词后，请按原顺序验证全部单词，验证通过后 Fresnica 才会将备份标记为完成。")+
           '<label class="accounts-backup-confirm"><input type="checkbox" data-backup-confirm autocomplete="off">'+
             '<span>'+esc(tr("I have safely backed up my recovery phrase","我已安全备份助记词"))+'</span></label>'+
           '<button type="button" class="settings-detail-cta" data-backup-next disabled>'+
@@ -275,7 +275,7 @@
         const sampleWords=demoWords.slice(0,wordCount);
         const shuffledIndexes=Array.from({length:wordCount},(_,i)=>(i*7+3)%wordCount);
         html=note("Select all words in the original order using your offline backup. The complete phrase is not shown in order during verification. Tap a filled position to correct it.",
-          "请根据离线备份，按原顺序选择全部单词。验证时不会按原顺序显示完整恢复短语；点击已填位置可修改。")+
+          "请根据离线备份，按原顺序选择全部单词。验证时不会按原顺序显示完整助记词；点击已填位置可修改。")+
           section("RECOVERY PHRASE ORDER","助记词顺序",
             '<div class="accounts-verify-heading"><span data-verify-progress aria-live="polite">0 / '+wordCount+'</span>'+
               '<span class="accounts-verify-tools">'+
@@ -299,8 +299,7 @@
             esc(tr("One or more words are out of order. Check your selection and try again.",
               "一个或多个单词的顺序不正确。请检查后重试。"))+'</p>'+
           '<button type="button" class="settings-detail-cta" data-verify-confirm disabled>'+
-            esc(tr("Verify recovery phrase","验证恢复短语"))+'</button>'+
-          backLink("Show recovery phrase again","再次显示恢复短语","account-backup");
+            esc(tr("Verify recovery phrase","验证助记词"))+'</button>';
         break;
       }
       case "account-name": {
@@ -321,7 +320,7 @@
         html=section("ACCOUNT INFORMATION","账户信息",
           fields([
             {en:"Account name (optional)",zh:"账户名称（选填）",example:"Imported account",exampleZh:"导入账户"},
-            {en:"Recovery phrase",zh:"恢复短语",example:"Native app only",exampleZh:"仅原生 App",multiline:true}
+            {en:"Recovery phrase",zh:"助记词",example:"Native app only",exampleZh:"仅原生 App",multiline:true}
           ]))+
           section("ADVANCED OPTIONS","高级选项",
             fields([
