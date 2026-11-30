@@ -239,71 +239,74 @@
         break;
       }
       case "account-create": {
-        html=section("CREATE ACCOUNT","创建账户",
+        html=section("ACCOUNT INFORMATION","账户信息",
           fields([{en:"Account name (optional)",zh:"账户名称（选填）",
             example:"My wallet",exampleZh:"我的钱包"}]))+
           errorPreview("account-create")+
-          note("The native app generates a new 12-word English recovery phrase at account index 0.",
-            "原生 App 将在账户索引 0 生成新的 12 词英文助记词。")+
-          actionLink("Preview create account","预览创建账户","account-backup")+
+          note("A new 12-word recovery phrase will be generated. Back it up on the next screen.",
+            "创建后会生成 12 词助记词，请在下一页完成备份。")+
+          actionLink("Create account","创建账户","account-backup")+
           errorLink("account-create");
         break;
       }
       case "account-backup": {
-        html=section("RECOVERY PHRASE","助记词备份",
+        html=section("RECOVERY PHRASE","恢复短语",
           '<div class="accounts-backup-words" aria-label="'+esc(tr("Recovery phrase preview","助记词示例"))+'">'+
             Array.from({length:12},(_,i)=>
               '<span class="accounts-backup-word"><small>'+String(i+1)+'</small><b aria-label="'+
                 esc(tr("Hidden demo word","隐藏的示例单词"))+'">••••••</b></span>').join("")+
           '</div>')+
-          note("The native app reveals the generated words for offline backup. This web preview never generates or displays a usable recovery phrase.",
-            "原生 App 会展示生成的助记词供离线备份。本网页不会生成或显示可用的助记词。")+
-          actionLink("Preview backup verification","预览备份验证","account-backup-verify");
+          note("Write down all 12 words in order and keep them offline. The preview hides every word.",
+            "请按顺序离线备份全部 12 个单词。预览中不显示真实助记词。")+
+          actionLink("Verify backup","验证备份","account-backup-verify");
         break;
       }
       case "account-backup-verify": {
-        html=section("VERIFY BACKUP","验证备份",
+        html=section("WORD VERIFICATION","单词核验",
           '<div class="accounts-field-demo">'+[2,6,10].map(position=>
             '<div class="settings-detail-field"><label>'+
               esc(tr("Word #"+position,"第 "+position+" 个单词"))+'</label>'+
               '<input type="text" disabled aria-disabled="true" autocomplete="off" placeholder="'+
               esc(tr("Enter word in native app","在原生 App 中填写"))+'"></div>').join("")+
           '</div>')+
-          note("The native app randomly selects 3 word positions and verifies the typed answers. The positions shown here are illustrative.",
-            "原生 App 会随机抽取 3 个位置，核对用户填写的单词；此处位置仅为展示。")+
-          backLink("View recovery phrase again","重新查看助记词","account-backup")+
-          actionLink("Preview verified backup","预览备份完成","accounts",{preview:"created"});
+          note("The native app checks 3 randomly selected words. These positions are illustrative.",
+            "原生 App 会随机核验 3 个单词，此处位置仅作示意。")+
+          backLink("Show recovery phrase again","重新查看助记词","account-backup")+
+          actionLink("Verify recovery phrase","验证助记词","accounts",{preview:"created"});
         break;
       }
       case "account-import-phrase": {
-        html=section("IMPORT RECOVERY PHRASE","导入助记词",
+        html=section("ACCOUNT INFORMATION","账户信息",
           fields([
             {en:"Account name (optional)",zh:"账户名称（选填）",example:"Imported account",exampleZh:"导入账户"},
-            {en:"Recovery phrase",zh:"助记词",example:"Native app only",exampleZh:"仅原生 App",multiline:true},
-            {en:"Mnemonic passphrase (optional)",zh:"助记词附加口令（选填）",
-              example:"Native app only",exampleZh:"仅原生 App",sensitive:true},
-            {en:"Account index",zh:"账户索引",value:"0"},
-            {en:"Mnemonic language (optional)",zh:"助记词语言（选填）",
-              example:"For example: english",exampleZh:"例如：english"}
+            {en:"Recovery phrase",zh:"恢复短语",example:"Native app only",exampleZh:"仅原生 App",multiline:true}
           ]))+
+          section("ADVANCED OPTIONS","高级选项",
+            fields([
+              {en:"Derivation index",zh:"派生索引",value:"0"},
+              {en:"Mnemonic passphrase (optional)",zh:"助记词附加口令（选填）",
+                example:"Native app only",exampleZh:"仅原生 App",sensitive:true},
+              {en:"Mnemonic language (optional)",zh:"助记词语言（选填）",
+                example:"For example: english",exampleZh:"例如：english"}
+            ]))+
           errorPreview("account-import-phrase")+
-          note("The native app validates the phrase, index and passphrase, imports directly and selects the account. Never enter real recovery material here.",
-            "原生 App 会校验助记词、派生索引及可选附加口令，直接导入并选中新账户。不要在此输入真实恢复材料。")+
-          actionLink("Preview import account","预览导入账户","accounts",{preview:"phrase"})+
+          note("Never enter a real recovery phrase in this web preview.",
+            "请勿在网页预览中输入真实恢复短语。")+
+          actionLink("Import account","导入账户","accounts",{preview:"phrase"})+
           errorLink("account-import-phrase");
         break;
       }
       case "account-import-secret": {
-        html=section("IMPORT SECRET KEY","导入私钥",
+        html=section("ACCOUNT INFORMATION","账户信息",
           fields([
             {en:"Account name (optional)",zh:"账户名称（选填）",example:"Imported account",exampleZh:"导入账户"},
             {en:"Stellar secret key (S...)",zh:"Stellar 私钥（S...）",sensitive:true,
               example:"Native app only",exampleZh:"仅原生 App"}
           ]))+
           errorPreview("account-import-secret")+
-          note("The native app validates the S secret key, then imports and selects the account. Never enter a real secret key here.",
-            "原生 App 会验证 S 私钥，成功后导入并选中新账户。不要在此输入真实私钥。")+
-          actionLink("Preview import account","预览导入账户","accounts",{preview:"secret"})+
+          note("Never enter a real Stellar secret key in this web preview.",
+            "请勿在网页预览中输入真实 Stellar 私钥。")+
+          actionLink("Import account","导入账户","accounts",{preview:"secret"})+
           errorLink("account-import-secret");
         break;
       }
@@ -322,15 +325,15 @@
         break;
       }
       case "account-watch-only": {
-        html=section("PUBLIC ACCOUNT","公开账户",
+        html=section("ACCOUNT INFORMATION","账户信息",
           fields([
             {en:"Account name (optional)",zh:"账户名称（选填）",example:"Watch account",exampleZh:"只读账户"},
             {en:"G / C public address",zh:"G / C 公开地址",example:"G… / C…"}
           ]))+
           errorPreview("account-watch-only")+
-          note("Watch-only accounts can be viewed but cannot sign. No app passphrase or secret key is needed.",
-            "只读账户可以查看但不能签名，无需应用口令或私钥。")+
-          actionLink("Preview add watch-only account","预览添加只读账户","accounts",{preview:"watch"})+
+          note("Watch-only accounts can view activity but cannot sign transactions.",
+            "只读账户可以查看资产与记录，但无法签名交易。")+
+          actionLink("Add watch-only account","添加只读账户","accounts",{preview:"watch"})+
           errorLink("account-watch-only");
         break;
       }
