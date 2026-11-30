@@ -68,3 +68,5 @@
 .home11-phone[data-secondary-screen="send"] .contacts-picker-overlay[hidden]{display:none!important}
 .home11-phone[data-secondary-screen="send"] .contacts-picker-item:focus-visible,.home11-phone[data-secondary-screen="send"] .contacts-send-picker-trigger:focus-visible{outline:2px solid var(--native-primary);outline-offset:-2px}
 @media(max-width:390px){.home11-phone[data-secondary-screen="send"] .contacts-send-picker-trigger{min-width:80px;padding:8px 6px}}
+
+.home11-phone[data-secondary-screen="send"] .contacts-picker-cancel{display:block;width:100%;min-height:44px;margin:13px 0 0;border:1px solid var(--native-separator);border-radius:12px;background:var(--native-background);color:var(--native-content-primary);font-weight:600;font-size:12px;font-family:inherit;cursor:pointer}
