@@ -67,6 +67,7 @@
   };
   const accounts = state.accounts();
   const account = accounts.find(a=>a.id===selectedId) || accounts.find(a=>!a.hidden) || accounts[0];
+  let previewHidden = Boolean(account?.hidden); // page-only switch; never persisted
   let displayAccounts = accounts.map(a=>({...a})); // visual sort only
   let openedBy = null;
   let initialDialogMarkup = "";
@@ -170,10 +171,8 @@
           '<div class="accounts-hero-heading"><div class="accounts-hero-name-row"><h2>'+esc(account.name)+'</h2>'+
           '<button type="button" class="accounts-rename-button" data-account-action="rename" '+
           'aria-label="'+esc(tr("Rename account","修改账户名称"))+'" title="'+esc(tr("Rename account","修改账户名称"))+'">'+
-          icon(marks.pencil)+'</button></div>'+accessTag(account)+'</div>'+
-          (account.hidden?'<div class="accounts-row-tags">'+tag("Hidden","已隐藏")+'</div>':"")+
-          '</div>'+
-          section("ACCOUNT INFORMATION","账户信息",
+          icon(marks.pencil)+'</button></div>'+accessTag(account)+'</div></div>'+
+          section("MANAGE","管理",
             '<div class="accounts-address-row">'+
               '<span class="accounts-pair-label">'+esc(tr("Address","地址"))+'</span>'+
               '<span class="accounts-address-value">'+esc(displayAddress(account))+'</span>'+
@@ -181,13 +180,18 @@
                 'aria-label="'+esc(tr("Copy address","复制地址"))+'" title="'+esc(tr("Copy address","复制地址"))+'" '+
                 (account.address==="—"?'disabled aria-disabled="true"':"")+'>'+
                 icon(marks.copy)+'</button></div>'+
-            pair("Network","网络","Stellar Mainnet"))+
-          section("MANAGE","管理",
             (account.type==="watch-only"?"":row("View keys","查看密钥","shield",
               linkFor("account-recovery",{account:account.id})))+
-            buttonRow(account.hidden?"Show account":"Hide account",
-              account.hidden?"显示账户":"隐藏账户","hide","toggle-visibility",
-              ["Keep at least one visible account","至少保留一个可见账户"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1)+
+            '<div class="settings-detail-row accounts-visibility-row">'+
+              '<span class="settings-detail-row-icon">'+icon(marks.hide)+'</span>'+
+              '<span class="settings-detail-row-copy"><b>'+esc(tr("Hide account","隐藏账户"))+'</b>'+
+              (!previewHidden&&accounts.filter(a=>!a.hidden).length<=1?
+                '<small>'+esc(tr("Keep at least one visible account","至少保留一个可见账户"))+'</small>':"")+
+              '</span><button type="button" role="switch" class="accounts-visibility-switch" '+
+              'data-account-action="toggle-visibility" aria-label="'+esc(tr("Hide account","隐藏账户"))+'" '+
+              'aria-checked="'+String(previewHidden)+'" '+
+              (!previewHidden&&accounts.filter(a=>!a.hidden).length<=1?'disabled aria-disabled="true"':"")+
+              '></button></div>'+
             buttonRow("Remove from Fresnica","从 Fresnica 中移除","trash","remove",
               ["Removes local data only","仅移除本地记录"],!account.hidden&&accounts.filter(a=>!a.hidden).length<=1));
         break;
@@ -329,11 +333,11 @@
         sheetButtons(),control);return;
     }
     if(key==="toggle-visibility"){
-      openSheet(account.hidden?"Show account":"Hide account",account.hidden?"显示账户":"隐藏账户",
-        '<p class="accounts-sheet-section">'+esc(tr(
-          account.hidden?"The account will appear in the account list again.":"The account will be removed from the visible list without deleting it.",
-          account.hidden?"此账户将重新出现在可见列表。":"此账户将从可见列表隐藏，但不会删除。"))+
-        '</p>'+sheetButtons(),control);return;
+      if(!previewHidden&&accounts.filter(a=>!a.hidden).length<=1)return;
+      previewHidden=!previewHidden;
+      render();
+      content.querySelector(".accounts-visibility-switch")?.focus();
+      return;
     }
     if(key==="remove"){
       openSheet("Remove from Fresnica","从 Fresnica 中移除",
