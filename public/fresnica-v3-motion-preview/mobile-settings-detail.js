@@ -314,7 +314,7 @@
           escape(tr("Copy","复制"))+'</button><button type="button" class="settings-detail-mini" disabled>'+
           escape(tr("Hide and clear","隐藏并清除"))+'</button></div></div>')+
           note("Keep your recovery phrase and secret key private.",
-            "请妥善保管恢复短语和私钥。");
+            "请妥善保管助记词和私钥。");
         break;
       case "passphrase":
         html=section("CHANGE PASSPHRASE","修改应用口令",
