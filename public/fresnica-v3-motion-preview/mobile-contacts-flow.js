@@ -53,6 +53,7 @@
     const visualState=new URLSearchParams(location.search).get("state");
     let activeSearch="";
     let savedMarkup="";
+    let savedTitle=["Contact editor","编辑联系人"];
     let dialogOpener=null;
     const contactRow = person =>
       '<a class="contacts-list-row" href="'+esc(link("contact-details",{contact:person.id}))+'">'+
@@ -119,6 +120,7 @@
     };
     const openSheet = (en,zh,markup,source) => {
       dialogOpener=source||document.activeElement;
+      savedTitle=[en,zh];
       title.textContent=tr(en,zh);
       savedMarkup=markup;
       body.innerHTML=markup;
@@ -150,7 +152,7 @@
         field("memo","Memo (optional)","Memo（可选）",person?.memo||"",tr("Memo value","Memo 内容"))+
         '</div><p class="contacts-preview-hint">'+esc(tr("G addresses only · Values are not saved in the UI preview.",
           "仅支持 G 地址 · 网页预览不保存输入内容。"))+'</p>'+
-        sheetActions(editing?"Preview save":"Preview add",editing?"预览保存":"预览添加","save");
+        sheetActions(editing?"Save":"Add contact",editing?"保存":"添加联系人","save");
     };
     content.addEventListener("input",event=>{
       if(!event.target.matches("[data-contacts-search]"))return;
@@ -171,13 +173,13 @@
           esc(chosen.address+(chosen.memo?" · Memo "+chosen.memo:""))+'</div>'+
           '<p class="contacts-preview-hint">'+esc(tr("Only public fields appear in this preview. No system share dialog will open.",
             "仅展示可公开信息，不调用系统分享功能。"))+'</p>'+
-          sheetActions("Preview share","预览分享","share"),control);
+          sheetActions("Share","分享","share"),control);
       }else if(mode==="delete"&&chosen){
         openSheet("Delete contact?","删除联系人？",
           '<div class="contacts-sheet-alert"><strong>'+esc(chosen.name)+'</strong>'+
           esc(tr("This would remove the local contact, not the on-chain account.",
             "此操作只会删除本地联系人，不会删除链上账户。"))+'</div>'+
-          sheetActions("Preview delete","预览删除","delete"),control);
+          sheetActions("Delete","删除","delete"),control);
       }
     });
     body.addEventListener("click",event=>{
@@ -209,7 +211,7 @@
       }
       if(action==="back-editor"){
         body.innerHTML=savedMarkup;
-        title.textContent=tr("Contact editor","编辑联系人");
+        title.textContent=tr(savedTitle[0],savedTitle[1]);
         (body.querySelector("input")||body.querySelector("button"))?.focus();
         return;
       }
@@ -259,7 +261,7 @@
     '<div class="contacts-picker-heading"><h2 id="contacts-picker-title"></h2>'+
     '<button type="button" data-contacts-picker-dismiss aria-label="Close">×</button></div>'+
     '<input type="search" class="contacts-picker-search" autocomplete="off" data-contacts-picker-search>'+
-    '<div data-contacts-picker-lists></div></section>';
+    '<div data-contacts-picker-lists></div><button type="button" class="contacts-picker-cancel" data-contacts-picker-dismiss>Cancel</button></section>';
   sendPhone.appendChild(wrapper);
   const title=wrapper.querySelector("#contacts-picker-title");
   const search=wrapper.querySelector("[data-contacts-picker-search]");
@@ -272,6 +274,7 @@
   let currentQuery="";
   const renderPicker=()=>{
     title.textContent=tr("Choose recipient","选择收款人");
+    wrapper.querySelector(".contacts-picker-cancel").textContent=tr("Cancel","取消");
     search.placeholder=tr("Search name, address or Memo","按名称、地址或 Memo 搜索");
     search.setAttribute("aria-label",tr("Search recipients","搜索收款人"));
     const filtered=all.filter(item=>[item.name,item.address,item.memo].some(x=>
