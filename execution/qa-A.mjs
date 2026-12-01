@@ -737,9 +737,14 @@ async function test(name, fn) {
         assert.equal(e.S.session().locked, false);
         e.close();
         e = env('lock', { query: 'quick=1&scenario=wrong-passphrase', session: { locked: true } });
+        assert.equal(e.doc.querySelector('#security-unlock'), null);
+        assert.equal(e.doc.querySelector('[data-security-action="biometric"]'), null);
+        assert.equal(e.doc.querySelector('.security-flow-phone .security-footnote'), null);
+        assert.equal(e.doc.querySelector('[data-security-action="unlock"]').disabled, false);
         e.click('[data-security-action="unlock"]');
         await wait();
         assert.equal(e.S.session().locked, false);
+        assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
         e.close();
     });
     const output = {
