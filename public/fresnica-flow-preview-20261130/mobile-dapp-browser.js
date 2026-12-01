@@ -13,9 +13,8 @@
     const ISSUER = window.FresnicaWallet?.issuerA || 'GBHWA4MCSOSLLRWX5D4QUGZMHVHF64EBSKR3JROW474ASGRLHRGV4VA6';
     const HASH = 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0';
     const host = phone.querySelector('.home11-scroll'),
-        header = phone.querySelector('.phone-header'),
-        toolbar = phone.querySelector('.fc-browser-toolbar');
-    [host, header, toolbar].forEach((x) => (x.dataset.flowCopy = ''));
+        header = phone.querySelector('.phone-header');
+    [host, header].forEach((x) => (x.dataset.flowCopy = ''));
     host.classList.add('flow-c');
     const scenario = () => F.scenario();
     const urlValid = (value) => C.publicWebsite(value, { promoteBareDomain: false, allowHash: true });
@@ -157,17 +156,17 @@
         F.go('mobile-dapps.html', { tab: 'home' });
     }
     function render() {
-        if (!url) {
-            header.innerHTML = `<h1 class="secondary-title">${e(t('nav.dapps'))}</h1>`;
-            host.innerHTML = C.note(error, 'error') + C.button('close', t('common.close'), 'quiet');
+        if (!url || error || invalidated) {
+            header.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="close" aria-label="${e(t('common.back'))}">${C.icon('back')}</button><h1 class="secondary-title">${e(t('nav.dapps'))}</h1>`;
+            host.innerHTML = `<div class="fc-empty">${C.icon('globe')}<div>${e(error || t('dapps.browser.unavailable'))}</div></div>${C.button('close', t('common.back'), 'quiet')}`;
             return;
         }
-        header.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="close" aria-label="${e(t('dapps.browser.close'))}">${C.icon('close')}</button><div class="fc-browser-heading"><strong>${e(catalog && new URL(catalog.url).origin === url.origin ? catalog.name : url.hostname)}</strong><small>${e(url.origin)}</small></div><button type="button" class="fc-icon-button" data-browser-action="menu" aria-label="${e(t('dapps.browser.connection'))}">${C.icon('more')}</button>`;
-        toolbar.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="back" aria-label="${e(t('dapps.browser.back'))}"${position === 0 ? ' disabled' : ''}>${C.icon('back')}</button><button type="button" class="fc-icon-button" data-browser-action="forward" aria-label="${e(t('dapps.browser.forward'))}"${position >= history.length - 1 ? ' disabled' : ''}>${C.icon('next')}</button><span class="fc-browser-security">${C.icon('shield')} HTTPS</span><button type="button" class="fc-icon-button" data-browser-action="reload" aria-label="${e(t('dapps.browser.reload'))}">${C.icon('reload')}</button>`;
-        if (error || invalidated) {
-            host.innerHTML = `<div class="fc-empty">${C.icon('globe')}<div>${e(error || t('dapps.browser.unavailable'))}</div></div>${C.button('close', t('dapps.browser.close'), 'quiet')}`;
-            return;
-        }
+        const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
+        const siteTitle = listed?.name || url.origin;
+        const tool = (action, glyph, disabled = false) =>
+            `<button type="button" class="fc-icon-button" data-browser-action="${action}" aria-label="${e(t('dapps.browser.' + action))}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}</button>`;
+        const identity = `<div class="fc-browser-identity">${listed ? `<span class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</span>` : ''}<div class="fc-browser-heading"><strong title="${e(siteTitle)}">${e(siteTitle)}</strong>${siteTitle !== url.origin ? `<small title="${e(url.origin)}">${e(url.origin)}</small>` : ''}</div></div>`;
+        header.innerHTML = `${identity}<div class="fc-browser-tools">${tool('back', 'back', position === 0)}${tool('forward', 'next', position >= history.length - 1)}${tool('reload', 'reload')}</div><button type="button" class="fc-icon-button fc-browser-network-tool" data-browser-action="menu" aria-label="${e(t('dapps.browser.connection') + ' · ' + network())}"><span class="fc-browser-network-dot${S.network() === 'testnet' ? ' is-testnet' : ''}" aria-hidden="true"></span>${C.icon('more')}</button>${tool('close', 'close')}`;
         const connected = readAccess && !!account();
         const websiteTitle = catalog && new URL(catalog.url).origin === url.origin ? catalog.name : url.hostname;
         host.innerHTML = `<section class="fc-website"><div class="fc-website-masthead"><span class="fc-website-logo">${e(websiteTitle[0].toUpperCase())}</span><strong>${e(websiteTitle)}</strong><span class="fc-tag">${e(network())}</span></div><div class="fc-website-hero"><span class="fc-website-eyebrow">STELLAR</span><h2>${e(tx('Your assets. More possibilities.', '你的资产，更多可能。', '你的資產，更多可能。'))}</h2><p>${e(tx('Explore swaps, payments and contract assets.', '探索兑换、支付与合约资产。', '探索兌換、付款與合約資產。'))}</p></div><div class="fc-site-connection"><span class="fc-health-dot ${connected ? 'healthy' : ''}"></span><span>${e(t(connected ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'))}</span></div>${connected ? `<p class="fc-site-address fc-mono">${e(address())}</p>` : C.button('connect', tx('Connect wallet', '连接钱包', '連接錢包')).replace('data-c-action', 'data-browser-action')}<div class="fc-site-actions">${siteAction('transaction', 'arrow', tx('Transfer assets', '转移资产', '轉移資產'), tx('Review a Stellar payment', '审阅 Stellar 付款', '審閱 Stellar 付款'))}${siteAction('message', 'shield', tx('Verify ownership', '验证账户所有权', '驗證帳戶所有權'), tx('Sign a message to sign in', '签署登录消息', '簽署登入訊息'))}${siteAction('authorization', 'document', tx('Authorize collateral', '授权抵押', '授權抵押'), tx('Review a contract action', '审阅合约操作', '審閱合約操作'))}${siteAction('track', 'plus', tx('Track a contract token', '跟踪合约代币', '追蹤合約代幣'), tx('Add to your wallet’s read-only list', '加入钱包只读列表', '加入錢包唯讀清單'))}${isAndroid ? siteAction('notification', 'info', tx('Payment notification', '付款通知', '付款通知'), tx('Show one system notification', '显示一条系统通知', '顯示一則系統通知')) : ''}</div>${result ? `<p class="fc-site-result" role="status">${e(result)}</p>` : ''}${uncertainRecovery()}<a href="#" data-browser-action="site-next" class="fc-site-link">${e(tx('Explore project information', '了解项目详情', '了解專案詳情'))} ${C.icon('arrow')}</a></section>`;

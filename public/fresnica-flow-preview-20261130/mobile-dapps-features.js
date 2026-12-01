@@ -106,9 +106,9 @@
     function reviewWebsite(url, item) {
         let prompt;
         const body = () =>
-            `<span class="fc-tag">${e(t('dapps.website.unreviewed'))}</span><h3 class="fc-origin-title">${e(url.origin)}</h3><div class="fc-code">${e(url.href)}</div>${C.note(t('dapps.website.trustBoundary'))}${['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario()) ? C.note(t('dapps.browser.androidUnavailable'), 'warning') : C.button('inside', t('dapps.website.openInApp'))}${C.button('outside', opening ? t('dapps.website.opening') : t('dapps.website.confirm'), 'quiet', opening)}${C.button('cancel', t('dapps.website.cancel'), 'quiet')}`;
+            `<h3 class="fc-origin-title">${e(url.origin)}</h3><div class="fc-code">${e(url.href)}</div>${C.note(t('dapps.website.reviewNotice'))}${['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario()) ? C.note(t('dapps.browser.androidUnavailable'), 'warning') : C.button('inside', t('dapps.website.openInAppShort'))}${C.button('outside', opening ? t('dapps.website.opening') : t('dapps.website.confirm'), 'quiet', opening)}${C.button('cancel', t('dapps.website.cancel'), 'quiet')}`;
         prompt = C.sheet({
-            title: () => t('dapps.website.preview'),
+            title: () => t('dapps.website.unreviewed'),
             body: body,
             onAction(action) {
                 if (action === 'cancel') prompt.close();
@@ -142,9 +142,8 @@
         prompt = C.sheet({
             title: () => t('dapps.website.customTitle'),
             body: () =>
-                C.note(t('dapps.website.customNotice')) +
                 C.field('fc-website', t('dapps.website.input'), '', 'url', t('dapps.website.placeholder')) +
-                C.button('review', t('dapps.website.preview')) +
+                C.button('review', t('dapps.website.openInAppShort')) +
                 C.button('cancel', t('dapps.website.cancel'), 'quiet'),
             onAction(action) {
                 if (action === 'cancel') prompt.close();

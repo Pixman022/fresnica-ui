@@ -807,6 +807,9 @@
                 "Fresnica has not verified this website. Check the full HTTPS URL and origin before opening your device's browser. No wallet identity, permissions, signing or transaction requests are shared.",
             'dapps.website.confirm': 'Open in device browser',
             'dapps.website.openInApp': 'Open inside Fresnica (wallet connection requires approval)',
+            'dapps.website.openInAppShort': 'Open inside Fresnica',
+            'dapps.website.reviewNotice':
+                'Check the website address. Connecting your wallet requires separate approval.',
             'dapps.website.cancel': 'Cancel',
             'dapps.website.opening': 'Opening browser…',
             'dapps.website.invalid':
@@ -2463,6 +2466,8 @@
                 'Fresnica 未审核该网站。请核对完整 HTTPS 网址与 Origin，然后在设备浏览器中打开。Fresnica 不提供钱包身份、权限、签名或交易请求。',
             'dapps.website.confirm': '在系统浏览器中打开',
             'dapps.website.openInApp': '在 Fresnica 内打开（连接钱包需要授权）',
+            'dapps.website.openInAppShort': '在 Fresnica 内打开',
+            'dapps.website.reviewNotice': '请核对网站地址，连接钱包需要另行授权。',
             'dapps.website.cancel': '取消',
             'dapps.website.opening': '正在打开浏览器…',
             'dapps.website.invalid': '请输入公开 HTTPS 域名。HTTP、IP 地址、本地域名、含凭据或格式错误的网址将被拦截。',
@@ -4041,6 +4046,8 @@
                 'Fresnica 尚未審核此網站。請核對完整 HTTPS 網址與 Origin，再於裝置瀏覽器開啟。Fresnica 不提供錢包身分、權限、簽名或交易請求。',
             'dapps.website.confirm': '在系統瀏覽器開啟',
             'dapps.website.openInApp': '在 Fresnica 內開啟（連接錢包需要授權）',
+            'dapps.website.openInAppShort': '在 Fresnica 內開啟',
+            'dapps.website.reviewNotice': '請核對網站位址，連接錢包需要另行授權。',
             'dapps.website.cancel': '取消',
             'dapps.website.opening': '正在開啟瀏覽器…',
             'dapps.website.invalid': '請輸入公開 HTTPS 網域。HTTP、IP 位址、本機網域、含憑證或格式錯誤的網址會被封鎖。',

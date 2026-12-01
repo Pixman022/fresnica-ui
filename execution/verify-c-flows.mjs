@@ -246,6 +246,31 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip button').length, 0);
     empty.close();
 });
+await test('DS04 website entry and review copy in all three locales', () => {
+    for (const [lang, label, title, notice] of [
+        [
+            'en',
+            'Open inside Fresnica',
+            'Unverified website',
+            'Check the website address. Connecting your wallet requires separate approval.',
+        ],
+        ['zh', '在 Fresnica 内打开', '未经审核的网站', '请核对网站地址，连接钱包需要另行授权。'],
+        ['zh-TW', '在 Fresnica 內開啟', '未經審核的網站', '請核對網站位址，連接錢包需要另行授權。'],
+    ]) {
+        const x = boot('mobile-dapps.html', `?lang=${lang}`);
+        x.click('[data-c-open-url]');
+        const doc = x.w.document;
+        assert.equal(doc.querySelector('.fc-overlay [data-c-action="review"]').textContent.trim(), label);
+        doc.querySelector('#fc-website').value = 'https://public.example/path';
+        x.click('.fc-overlay [data-c-action="review"]');
+        assert.equal(doc.querySelector('.fc-overlay .fc-sheet-head h2').textContent, title);
+        assert.equal(doc.querySelector('.fc-overlay [data-c-action="inside"]').textContent.trim(), label);
+        assert.ok(x.text().includes(notice));
+        assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+        assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
+        x.close();
+    }
+});
 await test('DS04 URL rejection and review is not a persistent grant', () => {
     const x = boot('mobile-dapps.html');
     x.click('[data-c-open-url]');
@@ -438,6 +463,39 @@ await test('DS04 external browser failure retains review and does not record a v
     assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
     assert.ok(x.w.document.querySelector('.fc-overlay'));
     x.close();
+});
+await test('DS05 native browser header owns every tool and shows current catalog identity and network', () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit');
+    const doc = x.w.document;
+    const header = doc.querySelector('.phone-header');
+    assert.deepEqual(
+        [...header.querySelectorAll('[data-browser-action]')].map((node) => node.dataset.browserAction),
+        ['back', 'forward', 'reload', 'menu', 'close']
+    );
+    assert.equal(header.querySelector('.fc-browser-heading strong').textContent, 'Orbit Swap');
+    assert.equal(header.querySelector('.fc-browser-heading small').textContent, 'https://orbit.example');
+    assert(header.querySelector('.fc-browser-app-icon'));
+    assert(header.querySelector('.fc-browser-network-dot:not(.is-testnet)'));
+    assert(header.querySelector('[data-browser-action="back"]').disabled);
+    assert(header.querySelector('[data-browser-action="forward"]').disabled);
+    assert(!doc.querySelector('.fc-browser-toolbar'));
+    x.click('[data-browser-action="site-next"]');
+    assert(!header.querySelector('[data-browser-action="back"]').disabled);
+    x.click('[data-browser-action="close"]');
+    assert.ok(x.w.__lastNavigation.includes('mobile-dapps.html'));
+    x.close();
+    const manual = boot('mobile-dapp-browser.html', '?url=https://public.example/path', { network: 'testnet' });
+    const manualHeader = manual.w.document.querySelector('.phone-header');
+    assert.equal(manualHeader.querySelector('.fc-browser-heading strong').textContent, 'https://public.example');
+    assert(!manualHeader.querySelector('.fc-browser-app-icon'));
+    assert(manualHeader.querySelector('.fc-browser-network-dot.is-testnet'));
+    manual.close();
+    const unavailable = boot('mobile-dapp-browser.html', '?scenario=browser-unavailable');
+    const unavailableHeader = unavailable.w.document.querySelector('.phone-header');
+    assert.equal(unavailableHeader.querySelectorAll('[data-browser-action]').length, 1);
+    assert(unavailableHeader.querySelector('[data-browser-action="close"]'));
+    assert(!unavailable.w.document.querySelector('.fc-website'));
+    unavailable.close();
 });
 await test('DS05 browser history is functional and origin change clears one-document read access', () => {
     const x = connectedBrowser('?scenario=browser-origin-change');
