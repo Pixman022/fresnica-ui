@@ -334,6 +334,9 @@ async function test(name, run) {
         const input = f.q('#wallet-activity-search');
         const clear = f.q('[data-wallet-action="clear-search"]');
         assert.equal(input.parentElement, search);
+        const hint = f.w.FresnicaWallet.t('activity.searchHint');
+        assert.equal(input.getAttribute('aria-description'), hint);
+        assert(!f.q('.wallet-page-scroll').textContent.includes(hint));
         assert.equal(clear.parentElement, search);
         assert(search.querySelector(':scope > svg.wallet-icon'));
         assert(clear.hidden);

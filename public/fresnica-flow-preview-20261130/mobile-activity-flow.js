@@ -757,7 +757,7 @@
                         t(state === 'stale' ? 'activity.cache.staleMessage' : 'activity.cache.refreshFailed'),
                         'warning'
                     ) + button(t('activity.refresh'), 'refresh', 'quiet');
-            content += `<div class="wallet-search wallet-activity-search">${W.icon('search')}<input id="wallet-activity-search" value="${esc(search)}" placeholder="${esc(t('activity.searchPlaceholder'))}" aria-label="${esc(t('activity.searchLabel'))}"/><button type="button" class="wallet-icon-button" data-wallet-action="clear-search" aria-label="${esc(t('assets.picker.clear'))}">${W.icon('close')}</button></div>${note(t('activity.searchHint'))}<div class="wallet-chips" data-wallet-active-filters></div><div data-wallet-activity-records></div>`;
+            content += `<div class="wallet-search wallet-activity-search">${W.icon('search')}<input id="wallet-activity-search" value="${esc(search)}" placeholder="${esc(t('activity.searchPlaceholder'))}" aria-label="${esc(t('activity.searchLabel'))}" aria-description="${esc(t('activity.searchHint'))}"/><button type="button" class="wallet-icon-button" data-wallet-action="clear-search" aria-label="${esc(t('assets.picker.clear'))}">${W.icon('close')}</button></div><div class="wallet-chips" data-wallet-active-filters></div><div data-wallet-activity-records></div>`;
         }
         const scrollTop = root.querySelector('.wallet-page-scroll')?.scrollTop || 0;
         W.renderPage(t('activity.title'), content, '', {
