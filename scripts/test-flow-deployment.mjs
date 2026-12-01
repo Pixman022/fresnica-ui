@@ -194,8 +194,9 @@ try {
             dom.window.eval(VERSION_LINK_APPEND.toString('utf8'));
             const links = dom.window.document.querySelectorAll(`#${VERSION_LINK_MARKER}`);
             nodeAssert.equal(links.length, 1);
-            nodeAssert.equal(links[0].textContent, '打开流程文档版');
+            nodeAssert.equal(links[0].textContent, '界面流程1.1');
             nodeAssert.equal(new URL(links[0].href).pathname, `/${FLOW_DIRECTORY}/index.html`);
+            nodeAssert.equal(new URL(links[0].href).searchParams.get('quick'), '1');
             nodeAssert.equal(dom.window.document.querySelector('main').outerHTML, before);
             nodeAssert.equal(dom.window.localStorage.length, 1);
             nodeAssert.equal(dom.window.localStorage.getItem('fresnica-gallery-language'), 'zh');

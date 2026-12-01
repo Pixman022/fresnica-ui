@@ -354,10 +354,10 @@
                 'save',
                 fail('security-unavailable') ||
                     !Object.keys(patch).length ||
-                    (hasProtected() && !value('security-current'))
+                    (hasProtected() && !F.quick() && !value('security-current'))
             );
-        if (page === 'recovery' || page === 'account-recovery') disable('reveal', !value('security-recovery-current'));
-        if (page === 'lock') disable('unlock', !value('security-unlock'));
+        if (page === 'recovery' || page === 'account-recovery') disable('reveal', !F.quick() && !value('security-recovery-current'));
+        if (page === 'lock') disable('unlock', !F.quick() && !value('security-unlock'));
         if (page === 'passphrase') {
             const text = value('security-change-new');
             const result = A?.assess(text);
@@ -369,12 +369,13 @@
             }
             disable(
                 'change',
-                !value('security-change-current') ||
-                    !result ||
-                    result.rejection ||
-                    (!result.meetsMinimum && !accepted) ||
-                    text !== value('security-change-confirm') ||
-                    text === value('security-change-current')
+                !F.quick() &&
+                    (!value('security-change-current') ||
+                        !result ||
+                        result.rejection ||
+                        (!result.meetsMinimum && !accepted) ||
+                        text !== value('security-change-confirm') ||
+                        text === value('security-change-current'))
             );
         }
     }
@@ -505,11 +506,12 @@
                             : !!a.pendingTransactions)
                 );
             if (
-                !used.current ||
-                used.current === used.next ||
-                used.next !== used.confirm ||
-                assessment?.rejection ||
-                (!assessment?.meetsMinimum && !accepted) ||
+                (!F.quick() &&
+                    (!used.current ||
+                        used.current === used.next ||
+                        used.next !== used.confirm ||
+                        assessment?.rejection ||
+                        (!assessment?.meetsMinimum && !accepted))) ||
                 pending ||
                 fail(
                     'wrong-passphrase',

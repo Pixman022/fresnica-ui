@@ -958,6 +958,7 @@
         const url = new URL(route, location.href);
         url.searchParams.set('lang', I.chosenLocale());
         url.searchParams.set('theme', theme);
+        url.searchParams.set('quick', new URLSearchParams(location.search).get('quick') === '0' ? '0' : '1');
         return url;
     }
     function saveUrl() {
@@ -972,6 +973,7 @@
         const index = new URL('./index.html', location.href);
         index.searchParams.set('lang', I.chosenLocale());
         index.searchParams.set('theme', theme);
+        index.searchParams.set('quick', url.searchParams.get('quick') === '0' ? '0' : '1');
         document.querySelector('#review-index-link').href = index.href;
     }
     function renderControls() {

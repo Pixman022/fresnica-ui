@@ -496,7 +496,7 @@
             canSign: kind !== 'watch-only',
             recoveryKind: kind === 'watch-only' ? null : kind === 'secret' ? 'secret' : 'mnemonic',
             backupStatus: kind === 'create' ? 'pending' : kind === 'watch-only' ? null : 'imported',
-            ...(kind === 'create' ? { active: false, balance: '0' } : {}),
+            ...(kind === 'create' && !F.quick() ? { active: false, balance: '0' } : {}),
         };
     }
     function renderAccounts() {
@@ -765,7 +765,7 @@
                         '</div>'
                 ) +
                 errorBox(error) +
-                button(tx('Reveal recovery phrase', '显示恢复短语'), 'resume', false, true)
+                button(tx('Reveal recovery phrase', '显示恢复短语'), 'resume', false, busy || !F.quick())
             );
         if (page === 'account-backup')
             return (
@@ -826,7 +826,12 @@
             errorBox(error) +
             '</div>' +
             button(t('backup.verify.showPhrase'), 'show-phrase', true, busy) +
-            button(t('backup.verify.submit'), 'verify-submit', false, busy || answers.some((a) => !a.trim()))
+            button(
+                t('backup.verify.submit'),
+                'verify-submit',
+                false,
+                busy || (!F.quick() && answers.some((a) => !a.trim()))
+            )
         );
     }
     function render() {
@@ -935,7 +940,7 @@
             const input = content.querySelector('#account-resume-passphrase');
             if (input) input.disabled = busy;
             if (node) {
-                node.disabled = busy || !input?.value;
+                node.disabled = busy || (!F.quick() && !input?.value);
                 node.setAttribute('aria-busy', String(busy));
             }
             return;
@@ -946,7 +951,7 @@
                 input.disabled = busy;
             });
             if (node) {
-                node.disabled = busy || answers.some((value) => !value.trim());
+                node.disabled = busy || (!F.quick() && answers.some((value) => !value.trim()));
                 node.setAttribute('aria-busy', String(busy));
             }
             return;
@@ -992,7 +997,7 @@
                 : t('accounts.add.deriveHd.invalidPath');
             ready = ready && valid && !!value('account-source');
         }
-        submit.disabled = busy || !ready;
+        submit.disabled = busy || (!ready && !F.quick());
         submit.setAttribute('aria-busy', String(busy));
         content.querySelectorAll('#account-form input,#account-form textarea,#account-form select').forEach((input) => {
             input.disabled = busy;
@@ -1041,8 +1046,14 @@
             phrase = page === 'account-import-phrase',
             derive = page === 'account-hd';
         const material = val('account-material').trim();
-        const name = val('account-label').trim(),
-            address = val('account-address').trim().toUpperCase();
+        const name = val('account-label').trim() || (F.quick() ? 'Wallet ' + (S.accounts().length + 1) : '');
+        let address = val('account-address').trim().toUpperCase();
+        if (F.quick() && watch && (!validAddress(address) || S.accounts().some((a) => a.address === address))) {
+            let index = S.accounts().length + 9;
+            do {
+                address = publicAddress(index++);
+            } while (S.accounts().some((a) => a.address === address));
+        }
         let invalid = '';
         if (watch && !validAddress(address)) invalid = t('contacts.error.address');
         if (phrase && (!material || ![12, 15, 18, 21, 24].includes(material.split(/\s+/).length)))
@@ -1057,7 +1068,7 @@
                 Number(val('account-index')) < 0)
         )
             invalid = t('accounts.add.import.invalidIndex');
-        if (invalid) {
+        if (invalid && !F.quick()) {
             showError(invalid);
             return;
         }
@@ -1096,11 +1107,14 @@
             watch ? address : undefined
         );
         if (derive) {
-            record.sourceId = val('account-source');
-            record.derivationIndex = Number(val('account-index'));
+            record.sourceId = val('account-source') || hdSources()[0]?.id;
+            const index = Number(val('account-index'));
+            record.derivationIndex = F.quick() && (!Number.isSafeInteger(index) || index < 0) ? 1 : index;
             record.backupStatus = 'confirmed';
-            record.active = false;
-            record.balance = '0';
+            if (!F.quick()) {
+                record.active = false;
+                record.balance = '0';
+            }
         }
         if (!S.saveAccounts([...S.accounts(), record])) {
             showError(t('accounts.add.error'));
@@ -1124,8 +1138,11 @@
         }
     }
     async function confirmBackup() {
-        if (busy || answers.some((value) => !value.trim())) return;
-        if (!challenge.every((position, i) => answers[i].trim().toLowerCase() === WORDS[position].toLowerCase())) {
+        if (busy || (!F.quick() && answers.some((value) => !value.trim()))) return;
+        if (
+            !F.quick() &&
+            !challenge.every((position, i) => answers[i].trim().toLowerCase() === WORDS[position].toLowerCase())
+        ) {
             showError(t('backup.verify.mismatch'));
             return;
         }

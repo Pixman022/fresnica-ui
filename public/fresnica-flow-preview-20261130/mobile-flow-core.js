@@ -12,6 +12,16 @@
         const params = new URLSearchParams(location.search);
         return params.get('scenario') || params.get('preview') || state.get('scenario', '');
     };
+    // Opt-in UI-only walkthrough mode; the original validation remains available.
+    const mode = new URLSearchParams(location.search).get('quick');
+    let quickReview = mode === '1';
+    try {
+        if (mode === '1' || mode === '0') sessionStorage.setItem(prefix + 'quick-review', mode);
+        else quickReview = sessionStorage.getItem(prefix + 'quick-review') === '1';
+    } catch {
+        /* The explicit URL mode also works without browser storage. */
+    }
+    const quick = () => quickReview;
     const context = () => ({
         account: state.activeAccount(),
         accountId: state.activeAccount()?.id || null,
@@ -32,7 +42,7 @@
             else target.searchParams.set(key, String(value));
         }
         const current = new URLSearchParams(location.search);
-        for (const key of ['lang', 'theme', 'scenario'])
+        for (const key of ['lang', 'theme', 'scenario', 'quick'])
             if (current.has(key) && !target.searchParams.has(key))
                 target.searchParams.set(
                     key,
@@ -107,9 +117,10 @@
         let closed = false,
             busy = false;
         const submit = form.querySelector('button[type="submit"]');
-        submit.disabled = true;
+        input.required = !quick();
+        submit.disabled = !quick();
         input.addEventListener('input', () => {
-            if (!busy) submit.disabled = !input.value.trim();
+            if (!busy) submit.disabled = !quick() && !input.value.trim();
         });
         const close = (reason = 'cancelled', confirmed = false) => {
             if (closed || (busy && reason === 'cancelled')) return;
@@ -139,7 +150,7 @@
                 close('expired');
                 return;
             }
-            if (!input.value.trim()) {
+            if (!quick() && !input.value.trim()) {
                 error.textContent = i18n.t('dapps.sign.passphraseRequired');
                 input.setAttribute('aria-invalid', 'true');
                 input.focus();
@@ -148,7 +159,7 @@
             if (['wrong-passphrase', 'auth-error'].includes(scenario())) {
                 error.textContent = options.failureMessage || i18n.t('accounts.add.import.invalidPassphrase');
                 input.value = '';
-                submit.disabled = true;
+                submit.disabled = !quick();
                 input.setAttribute('aria-invalid', 'true');
                 input.focus();
                 return;
@@ -177,7 +188,7 @@
                     element.disabled = false;
                 });
                 confirm.textContent = label;
-                confirm.disabled = !input.value.trim();
+                confirm.disabled = !quick() && !input.value.trim();
                 error.textContent =
                     options.failureMessage || failure.message || i18n.t('accounts.add.import.invalidPassphrase');
                 input.setAttribute('aria-invalid', 'true');
@@ -234,7 +245,7 @@
             }
             if (url.origin !== location.origin || !url.pathname.includes('/fresnica-flow-preview-20261130/')) return;
             const params = new URLSearchParams(location.search);
-            for (const key of ['scenario', 'lang', 'theme'])
+            for (const key of ['scenario', 'lang', 'theme', 'quick'])
                 if (params.has(key) && !url.searchParams.has(key))
                     url.searchParams.set(
                         key,
@@ -263,6 +274,7 @@
         go,
         home: () => go('./mobile-demo-1-1.html'),
         scenario,
+        quick,
         context,
         contextKey,
         requestPassphrase,

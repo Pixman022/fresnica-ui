@@ -462,6 +462,19 @@
         async function save(remove = false) {
             if (!active || busy || scan) return;
             const record = normalize();
+            if (F.quick() && !remove) {
+                record.name = Array.from(record.name || 'Contact ' + (list().length + 1)).slice(0, 30).join('');
+                if (!addressValid(record.address)) {
+                    let index = list().length + 40;
+                    do {
+                        record.address = window.FresnicaAccountUI.publicAddress(index++);
+                    } while (list().some((row) => row.address === record.address));
+                }
+                if (!memoValid(record.memoType, record.memo)) {
+                    record.memoType = 'none';
+                    record.memo = '';
+                }
+            }
             error = '';
             if (!remove) {
                 if (!record.name || Array.from(record.name).length > 30) error = t('contacts.error.name');

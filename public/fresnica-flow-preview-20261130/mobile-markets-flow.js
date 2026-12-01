@@ -501,7 +501,7 @@
                     hint: t('market.passphraseHint'),
                 });
             footer =
-                W.slider(t('market.confirm'), true) +
+                W.slider(t('market.confirm'), !F.quick() || flow.busy || !canSign()) +
                 `<div class="wallet-stack">${button(t('common.close'), 'market-close')}</div>`;
         } else if (flow.kind === 'market-result') {
             title = t('market.result');
@@ -528,7 +528,7 @@
         target.body.querySelector('#wallet-market-passphrase')?.addEventListener('input', (event) => {
             if (flow?.kind !== 'market-review') return;
             const slide = target.overlay.querySelector('[data-wallet-slide]');
-            slide.disabled = !event.target.value || flow.busy || !canSign();
+            slide.disabled = (!F.quick() && !event.target.value) || flow.busy || !canSign();
             slide.parentElement.classList.toggle('is-disabled', slide.disabled);
         });
         if (flow.kind === 'claim-review' || flow.kind === 'market-review') W.bindSlide(target.overlay, submit);
@@ -563,6 +563,16 @@
     const prepareMarket = (operation, cancel = false) => {
         if (!flow || !canSign() || flow.busy) return;
         readFields();
+        if (F.quick() && !cancel) {
+            if (operation === 'exit') {
+                if (!/^\d{1,4}$/.test(flow.slippage) || Number(flow.slippage) > 1000) flow.slippage = '50';
+                if (!flow.all && (!W.validAmount(flow.amount) || Number(flow.amount) > Number(flow.position.shares)))
+                    flow.amount = String(Math.min(1, Number(flow.position.shares)));
+            } else {
+                if (!W.validAmount(flow.amount)) flow.amount = '1';
+                if (!W.validAmount(flow.price)) flow.price = '1';
+            }
+        }
         let error = '';
         if (operation === 'exit') {
             if (!/^\d{1,4}$/.test(flow.slippage) || Number(flow.slippage) > 1000)
@@ -718,7 +728,7 @@
         if (!flow || flow.busy || !canSign()) return;
         const phrase = modal.body.querySelector('#wallet-market-passphrase')?.value || '';
         const claim = flow.kind === 'claim-review';
-        if (!phrase) {
+        if (!F.quick() && !phrase) {
             flow.error = claim ? 'claimable.result.passphrase-required' : 'market.error.general';
             renderFlow();
             return;

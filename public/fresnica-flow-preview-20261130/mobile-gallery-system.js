@@ -397,8 +397,8 @@
         const heading = aside.querySelector('.preview-sidebar-title strong');
         const description = aside.querySelector('.preview-sidebar-title p');
         if (heading) {
-            heading.dataset.galleryEn = 'Document flows';
-            heading.dataset.galleryZh = '流程文档版';
+            heading.dataset.galleryEn = 'Interface Flow 1.1';
+            heading.dataset.galleryZh = '界面流程1.1';
         }
         if (description) {
             description.dataset.galleryEn = 'Fresnica · mobile interface';
@@ -683,6 +683,7 @@
             '/fresnica-flow-preview-20261130/',
             '/fresnica-v3-motion-preview/'
         );
+        samePage.searchParams.delete('quick');
         const oldNames = new Set([
             'mobile-demo-1-1.html',
             'mobile-activity.html',
@@ -703,14 +704,22 @@
         const oldLink = document.createElement('a');
         oldLink.className = 'flow-version-link';
         oldLink.href = samePage.href;
-        oldLink.dataset.galleryEn = 'Switch to existing version';
-        oldLink.dataset.galleryZh = '切换到现有示例版';
+        oldLink.dataset.galleryEn = 'Interface Flow 1.0';
+        oldLink.dataset.galleryZh = '界面流程1.0';
         const indexLink = document.createElement('a');
         indexLink.className = 'flow-version-link';
-        indexLink.href = './index.html';
+        indexLink.href = './index.html?quick=' + (window.FresnicaFlow.quick() ? '1' : '0');
         indexLink.dataset.galleryEn = 'Page and state index';
         indexLink.dataset.galleryZh = '页面与状态索引';
-        links.append(oldLink, indexLink);
+        const quickLink = document.createElement('a');
+        quickLink.className = 'flow-version-link';
+        const quick = window.FresnicaFlow.quick();
+        const modeUrl = new URL(location.href);
+        modeUrl.searchParams.set('quick', quick ? '0' : '1');
+        quickLink.href = modeUrl.href;
+        quickLink.dataset.galleryEn = quick ? 'Quick review · switch to strict' : 'Strict review · switch to quick';
+        quickLink.dataset.galleryZh = quick ? '快速走查 · 切换严格校验' : '严格校验 · 切换快速走查';
+        links.append(oldLink, indexLink, quickLink);
         aside.append(links);
         const disclosure = document.createElement('p');
         disclosure.className = 'flow-preview-disclosure';

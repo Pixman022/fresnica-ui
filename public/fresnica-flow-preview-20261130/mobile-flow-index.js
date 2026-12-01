@@ -2757,9 +2757,9 @@
         theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     const copy = {
         skip: ['Skip to page list', '跳到页面列表', '跳到頁面清單'],
-        edition: ['DOCUMENT FLOW', '流程核验版', '流程核驗版'],
+        edition: ['Interface Flow 1.1', '界面流程1.1', '界面流程1.1'],
         browse: ['BROWSE FLOWS', '浏览流程', '瀏覽流程'],
-        old: ['Open original V3', '打开旧版 V3', '開啟舊版 V3'],
+        old: ['Interface Flow 1.0', '界面流程1.0', '界面流程1.0'],
         preserved: ['Original preview preserved', '旧版内容完整保留', '舊版內容完整保留'],
         pageIndex: ['Pages & flows', '页面与流程', '頁面與流程'],
         light: ['Light', '浅色', '淺色'],
@@ -2906,6 +2906,7 @@
         const target = new URL(route, location.href);
         target.searchParams.set('lang', I.chosenLocale());
         target.searchParams.set('theme', theme);
+        target.searchParams.set('quick', params.get('quick') === '0' ? '0' : '1');
         return target.href;
     };
     const labels = {
@@ -3127,7 +3128,7 @@
     function render() {
         document.documentElement.dataset.indexTheme = theme;
         document.documentElement.lang = I.locale() === 'zh' ? 'zh-CN' : I.locale();
-        document.title = 'Fresnica — ' + text('pageIndex');
+        document.title = 'Fresnica — ' + text('edition') + ' · ' + text('pageIndex');
         document.querySelectorAll('[data-copy]').forEach((node) => {
             node.textContent = text(node.dataset.copy);
         });
