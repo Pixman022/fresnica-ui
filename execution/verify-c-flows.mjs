@@ -246,6 +246,31 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip button').length, 0);
     empty.close();
 });
+await test('DS04 website entry and review copy in all three locales', () => {
+    for (const [lang, label, title, notice] of [
+        [
+            'en',
+            'Open inside Fresnica',
+            'Unverified website',
+            'Check the website address. Connecting your wallet requires separate approval.',
+        ],
+        ['zh', '在 Fresnica 内打开', '未经审核的网站', '请核对网站地址，连接钱包需要另行授权。'],
+        ['zh-TW', '在 Fresnica 內開啟', '未經審核的網站', '請核對網站位址，連接錢包需要另行授權。'],
+    ]) {
+        const x = boot('mobile-dapps.html', `?lang=${lang}`);
+        x.click('[data-c-open-url]');
+        const doc = x.w.document;
+        assert.equal(doc.querySelector('.fc-overlay [data-c-action="review"]').textContent.trim(), label);
+        doc.querySelector('#fc-website').value = 'https://public.example/path';
+        x.click('.fc-overlay [data-c-action="review"]');
+        assert.equal(doc.querySelector('.fc-overlay .fc-sheet-head h2').textContent, title);
+        assert.equal(doc.querySelector('.fc-overlay [data-c-action="inside"]').textContent.trim(), label);
+        assert.ok(x.text().includes(notice));
+        assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+        assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
+        x.close();
+    }
+});
 await test('DS04 URL rejection and review is not a persistent grant', () => {
     const x = boot('mobile-dapps.html');
     x.click('[data-c-open-url]');
