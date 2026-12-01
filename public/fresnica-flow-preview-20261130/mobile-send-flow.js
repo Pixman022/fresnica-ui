@@ -280,11 +280,10 @@
         },
         'to-recipient': () => {
             currentValues();
-            if (
-                F.quick() &&
-                (!W.validAmount(draft.amount) || Number(draft.amount) > Number(selected().available))
-            )
+            const invalidAmount = !W.validAmount(draft.amount) || Number(draft.amount) > Number(selected().available);
+            if (F.quick() && invalidAmount) {
                 draft.amount = String(Math.min(10, Number(selected().available)));
+            }
             if (!W.validAmount(draft.amount)) return showError(t('send.step.amountInvalid'));
             if (Number(draft.amount) > Number(selected().available)) return showError(genericError());
             draft.error = '';
@@ -328,8 +327,9 @@
                 if (!W.validAddress(draft.destination)) draft.destination = W.issuerA;
                 if (draft.memoType === 'text' && new TextEncoder().encode(draft.memo).length > 28)
                     draft.memo = 'Sample payment';
-                if (draft.memoType === 'id' && (!/^\d+$/.test(draft.memo) || BigInt(draft.memo) > 18446744073709551615n))
-                    draft.memo = '1';
+                if (draft.memoType === 'id') {
+                    if (!/^\d+$/.test(draft.memo) || BigInt(draft.memo) > 18446744073709551615n) draft.memo = '1';
+                }
                 if (['hash', 'return'].includes(draft.memoType) && !/^[a-fA-F0-9]{64}$/.test(draft.memo))
                     draft.memo = W.recordHash;
             }

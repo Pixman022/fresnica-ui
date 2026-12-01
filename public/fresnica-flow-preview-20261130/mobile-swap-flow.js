@@ -482,8 +482,9 @@
                 render();
                 return;
             }
-            if (F.quick() && (!/^\d+$/.test(draft.slippage) || Number(draft.slippage) > 1000))
+            if (F.quick() && (!/^\d+$/.test(draft.slippage) || Number(draft.slippage) > 1000)) {
                 draft.slippage = '50';
+            }
             if (!/^\d+$/.test(draft.slippage) || Number(draft.slippage) > 1000) {
                 draft.error = t('swap.error.slippage');
                 render();

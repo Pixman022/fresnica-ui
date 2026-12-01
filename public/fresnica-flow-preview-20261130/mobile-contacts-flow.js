@@ -463,7 +463,8 @@
             if (!active || busy || scan) return;
             const record = normalize();
             if (F.quick() && !remove) {
-                record.name = Array.from(record.name || 'Contact ' + (list().length + 1)).slice(0, 30).join('');
+                const name = record.name || 'Contact ' + (list().length + 1);
+                record.name = Array.from(name).slice(0, 30).join('');
                 if (!addressValid(record.address)) {
                     let index = list().length + 40;
                     do {

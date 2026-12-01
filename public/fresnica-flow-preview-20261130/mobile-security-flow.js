@@ -356,7 +356,8 @@
                     !Object.keys(patch).length ||
                     (hasProtected() && !F.quick() && !value('security-current'))
             );
-        if (page === 'recovery' || page === 'account-recovery') disable('reveal', !F.quick() && !value('security-recovery-current'));
+        if (page === 'recovery' || page === 'account-recovery')
+            disable('reveal', !F.quick() && !value('security-recovery-current'));
         if (page === 'lock') disable('unlock', !F.quick() && !value('security-unlock'));
         if (page === 'passphrase') {
             const text = value('security-change-new');
