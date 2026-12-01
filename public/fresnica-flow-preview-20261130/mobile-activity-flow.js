@@ -10,15 +10,20 @@
         type: 'all',
         direction: '',
         asset: '',
-        comparison: '',
-        quantity: '',
+        minQuantity: '',
+        maxQuantity: '',
         hideDust: true,
         showHidden: false,
         showFailed: false,
         hiddenAssets: [],
     });
     const saved = W.get('activity-view', {});
-    let filters = { ...defaultFilters(), ...(saved.filters || {}) };
+    const { comparison: savedComparison, quantity: savedQuantity, ...savedFilters } = saved.filters || {};
+    let filters = { ...defaultFilters(), ...savedFilters };
+    if (W.validAmount(savedQuantity)) {
+        if (savedComparison === 'at-least' && !filters.minQuantity) filters.minQuantity = savedQuantity;
+        if (savedComparison === 'at-most' && !filters.maxQuantity) filters.maxQuantity = savedQuantity;
+    }
     let search = saved.search || '';
     let loaded = saved.loaded || 8;
     let filterSheet = null;
@@ -626,6 +631,8 @@
     const displayed = () => {
         let list = records().slice(0, loaded);
         if (W.scenario() === 'empty') list = [];
+        const min = W.validAmount(filters.minQuantity) ? amountUnits(filters.minQuantity) : null;
+        const max = W.validAmount(filters.maxQuantity) ? amountUnits(filters.maxQuantity) : null;
         return list.filter((record) => {
             if (filters.hideDust && record.dust) return false;
             if (record.status === 'rejected' && !filters.showFailed && filters.type !== 'failed') return false;
@@ -640,18 +647,15 @@
                           : [filters.type];
                 if (!families.includes(record.family)) return false;
             }
-            const compareAmount = !!filters.comparison && W.validAmount(filters.quantity);
-            if (filters.direction || compareAmount) {
+            if (filters.direction || min !== null || max !== null) {
                 if (
                     !quantityLegs(record).some(
                         (leg) =>
                             (!filters.direction || leg.direction === filters.direction) &&
                             (!filters.asset || leg.code === filters.asset) &&
                             W.validAmount(leg.amount) &&
-                            (!compareAmount ||
-                                (filters.comparison === 'at-most'
-                                    ? amountUnits(leg.amount) <= amountUnits(filters.quantity)
-                                    : amountUnits(leg.amount) >= amountUnits(filters.quantity)))
+                            (min === null || amountUnits(leg.amount) >= min) &&
+                            (max === null || amountUnits(leg.amount) <= max)
                     )
                 )
                     return false;
@@ -698,8 +702,8 @@
         if (filters.showFailed) list.push(['showFailed', t('activity.filters.showFailed')]);
         if (filters.direction) list.push(['direction', t(`activity.filters.${filters.direction}`)]);
         if (filters.asset) list.push(['asset', filters.asset]);
-        if (filters.comparison) list.push(['comparison', t(`activity.filters.${filters.comparison}`)]);
-        if (filters.quantity) list.push(['quantity', filters.quantity]);
+        if (filters.minQuantity) list.push(['minQuantity', `≥ ${filters.minQuantity}`]);
+        if (filters.maxQuantity) list.push(['maxQuantity', `≤ ${filters.maxQuantity}`]);
         if (filters.hiddenAssets.length)
             list.push(['hiddenAssets', t('activity.filters.hiddenCount', { count: filters.hiddenAssets.length })]);
         return list
@@ -784,12 +788,10 @@
     const filterTypes = ['all', 'payments', 'trustlines', 'swaps', 'offers', 'pools', 'accounts', 'other', 'failed'];
     const filterSelect = (name, label, value) =>
         `<div class="wallet-field"><label>${esc(label)}</label><button type="button" class="wallet-asset-selector" data-filter-select="${name}" aria-haspopup="dialog"><span>${esc(value)}</span>${W.icon('down')}</button></div>`;
-    const amountPlaceholder = (comparison, focused = false) =>
-        t(focused ? 'activity.filters.enterQuantity' : `activity.filters.${comparison || 'at-most'}Label`);
-    const renderAmountFilter = () => {
-        const comparison = draft.comparison || 'at-most';
-        return `<div class="wallet-field"><label for="wallet-activity-filter-quantity">${esc(t('activity.filters.amount'))}</label><div class="wallet-activity-amount-control"><select data-filter-comparison aria-label="${esc(t('activity.filters.comparison'))}"><option value="at-most"${comparison === 'at-most' ? ' selected' : ''} aria-label="${esc(t('activity.filters.at-most'))}">≤</option><option value="at-least"${comparison === 'at-least' ? ' selected' : ''} aria-label="${esc(t('activity.filters.at-least'))}">≥</option></select><input id="wallet-activity-filter-quantity" data-filter-quantity type="text" inputmode="decimal" autocomplete="off" value="${esc(draft.quantity)}" aria-label="${esc(t('activity.filters.amountValue'))}" placeholder="${esc(amountPlaceholder(comparison))}"/></div></div>`;
-    };
+    const amountPlaceholder = (key, focused = false) =>
+        t(focused ? 'activity.filters.enterQuantity' : key === 'minQuantity' ? 'activity.filters.at-leastLabel' : 'activity.filters.at-mostLabel');
+    const renderAmountFilter = () =>
+        `<div class="wallet-field"><label for="wallet-activity-filter-minQuantity">${esc(t('activity.filters.amount'))}</label><div class="wallet-activity-amount-range">${['minQuantity', 'maxQuantity'].map((key) => `<div class="wallet-activity-amount-control"><span class="wallet-activity-amount-symbol" aria-hidden="true">${key === 'minQuantity' ? '≥' : '≤'}</span><input id="wallet-activity-filter-${key}" data-filter-quantity="${key}" type="text" inputmode="decimal" autocomplete="off" value="${esc(draft[key])}" aria-label="${esc(t(key === 'minQuantity' ? 'activity.filters.at-least' : 'activity.filters.at-most'))}" placeholder="${esc(amountPlaceholder(key))}"/></div>`).join('')}</div></div>`;
     const renderFilters = () => {
         filterSheet.overlay.querySelector('h2').textContent = t('activity.filters.title');
         const assets = [
@@ -904,25 +906,22 @@
         });
         modal.body.addEventListener('focusin', (event) => {
             if (event.target.matches('[data-filter-quantity]'))
-                event.target.placeholder = amountPlaceholder(draft.comparison, true);
+                event.target.placeholder = amountPlaceholder(event.target.dataset.filterQuantity, true);
         });
         modal.body.addEventListener('focusout', (event) => {
             if (event.target.matches('[data-filter-quantity]'))
-                event.target.placeholder = amountPlaceholder(draft.comparison);
+                event.target.placeholder = amountPlaceholder(event.target.dataset.filterQuantity);
         });
         modal.body.addEventListener('input', (event) => {
             if (!event.target.matches('[data-filter-quantity]')) return;
-            draft.quantity = event.target.value.trim();
-            draft.comparison ||= 'at-most';
-            event.target.setCustomValidity('');
-            event.target.removeAttribute('aria-invalid');
+            draft[event.target.dataset.filterQuantity] = event.target.value.trim();
+            modal.body.querySelectorAll('[data-filter-quantity]').forEach((input) => {
+                input.setCustomValidity('');
+                input.removeAttribute('aria-invalid');
+            });
         });
         modal.body.addEventListener('change', (event) => {
             const target = event.target;
-            if (target.matches('[data-filter-comparison]')) {
-                draft.comparison = target.value;
-                modal.body.querySelector('[data-filter-quantity]').placeholder = amountPlaceholder(draft.comparison);
-            }
             if (target.dataset.filterToggle) draft[target.dataset.filterToggle] = target.checked;
             if (target.dataset.filterHidden)
                 draft.hiddenAssets = target.checked
@@ -941,18 +940,17 @@
                 F.go('mobile-activity.html', { scenario: 'ready' });
             },
             'apply-filters': () => {
-                const quantity = modal.body.querySelector('[data-filter-quantity]');
-                if (draft.quantity && !W.validAmount(draft.quantity)) {
-                    quantity.setCustomValidity(t('send.step.amountInvalid'));
+                const invalid = ['minQuantity', 'maxQuantity'].find((key) => draft[key] && !W.validAmount(draft[key]));
+                const reversed =
+                    !invalid && draft.minQuantity && draft.maxQuantity && amountUnits(draft.minQuantity) > amountUnits(draft.maxQuantity);
+                if (invalid || reversed) {
+                    const quantity = modal.body.querySelector(`[data-filter-quantity="${invalid || 'maxQuantity'}"]`);
+                    quantity.setCustomValidity(t(invalid ? 'send.step.amountInvalid' : 'activity.filters.amountRangeInvalid'));
                     quantity.setAttribute('aria-invalid', 'true');
                     quantity.reportValidity();
                     return;
                 }
-                filters = {
-                    ...draft,
-                    comparison: draft.quantity ? draft.comparison || 'at-most' : '',
-                    hiddenAssets: [...draft.hiddenAssets],
-                };
+                filters = { ...draft, hiddenAssets: [...draft.hiddenAssets] };
                 search = '';
                 modal.close('applied');
                 saveView();
