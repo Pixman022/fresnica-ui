@@ -332,14 +332,16 @@
                 svg('lock') +
                 '</span><h2>' +
                 esc(t('session.locked')) +
-                '</h2></div>' +
-                note(t('session.explanation')) +
-                section(
+                '</h2></div>';
+            if (!F.quick()) {
+                html += note(t('session.explanation'));
+                html += section(
                     '<div class="security-protected">' + field('security-unlock', t('session.passphrase')) + '</div>'
-                ) +
-                button(t(busy ? 'session.unlocking' : 'session.unlock'), 'unlock', false, true) +
-                (biometric ? button(t('session.biometricUnlock'), 'biometric', true, busy) : '') +
-                alert();
+                );
+            }
+            html += button(t(busy ? 'session.unlocking' : 'session.unlock'), 'unlock', false, true);
+            if (!F.quick() && biometric) html += button(t('session.biometricUnlock'), 'biometric', true, busy);
+            html += alert();
         }
         content.innerHTML = html;
         readiness();
