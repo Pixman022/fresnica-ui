@@ -380,6 +380,31 @@ async function test(name, run) {
         assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '');
         f.clean();
     });
+    await test('Activity independent filters and hidden assets use switches with unchanged draft semantics', async () => {
+        const f = await fixture('mobile-activity.html');
+        f.action('filters');
+        const controls = [...f.w.document.querySelectorAll('[data-filter-toggle]')];
+        assert.equal(controls.length, 3);
+        assert(
+            controls.every(
+                (node) => node.getAttribute('role') === 'switch' && node.classList.contains('wallet-activity-switch')
+            )
+        );
+        f.click('[data-filter-toggle="hideDust"]');
+        f.click('[data-filter-toggle="showFailed"]');
+        f.action('manage-hidden');
+        const hidden = [...f.w.document.querySelectorAll('[data-filter-hidden]')];
+        assert(hidden.length > 0);
+        assert(hidden.every((node) => node.getAttribute('role') === 'switch'));
+        f.click('[data-filter-hidden="USDC"]');
+        f.action('apply-filters');
+        f.action('filters');
+        assert(!f.q('[data-filter-toggle="hideDust"]').checked);
+        assert(f.q('[data-filter-toggle="showFailed"]').checked);
+        f.action('manage-hidden');
+        assert(f.q('[data-filter-hidden="USDC"]').checked);
+        f.clean();
+    });
     await test('Activity amount range keeps independent inclusive bounds in one row', async () => {
         const f = await fixture('mobile-activity.html', '?lang=zh');
         const min = '[data-filter-quantity="minQuantity"]';
@@ -507,6 +532,44 @@ async function test(name, run) {
         const error = await fixture('mobile-transaction-details.html', '?tx=sent-xlm&scenario=error');
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
+    });
+    await test('Payment and swap details show compact From and To after issuer with full-address actions', async () => {
+        for (const tx of ['received-usdc', 'sent-xlm', 'swapped-xlm', 'failed-payment']) {
+            const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
+            const from = f.q('[data-wallet-action="participant-source"]');
+            const to = f.q('[data-wallet-action="participant-destination"]');
+            assert(from && to);
+            assert(from.classList.contains('wallet-detail-party') && to.classList.contains('wallet-detail-party'));
+            const fromRow = from.closest('.wallet-pair');
+            const toRow = to.closest('.wallet-pair');
+            assert.equal(fromRow.firstElementChild.textContent, 'From');
+            assert.equal(toRow.firstElementChild.textContent, 'To');
+            assert.equal(fromRow.nextElementSibling, toRow);
+            if (tx !== 'failed-payment') {
+                const issuer = fromRow.previousElementSibling;
+                assert.equal(issuer.firstElementChild.textContent, f.w.FresnicaWallet.t('activity.detail.issuer'));
+                assert.equal(
+                    issuer.previousElementSibling.firstElementChild.textContent,
+                    f.w.FresnicaWallet.t('activity.detail.asset')
+                );
+            }
+            for (const control of [from, to]) {
+                const full = control.title;
+                assert.equal(control.querySelector('span').textContent, `${full.slice(0, 6)}…${full.slice(-6)}`);
+            }
+            const fullAddress = from.title;
+            f.action('participant-source');
+            assert.equal(f.q('.wallet-overlay .wallet-address-block').textContent, fullAddress);
+            f.clean();
+        }
+        const trust = await fixture('mobile-transaction-details.html', '?tx=trust-usdc');
+        assert(trust.q('.wallet-participant[data-wallet-action="participant-source"]'));
+        trust.clean();
+        const css = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        assert.match(
+            css,
+            /\.wallet-detail-status\[data-status='submitted'\]\s*\{[^}]*color: var\(--native-content-secondary\)/
+        );
     });
     await test('Operation details show compact issuer addresses and all three localized statuses', async () => {
         const pending = {

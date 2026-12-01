@@ -817,7 +817,7 @@
             ]
                 .map(
                     ([key, label]) =>
-                        `<label class="wallet-toggle"><span>${esc(t(label))}</span><input type="checkbox" data-filter-toggle="${key}"${draft[key] ? ' checked' : ''}/></label>`
+                        `<label class="wallet-toggle"><span>${esc(t(label))}</span><input type="checkbox" role="switch" class="wallet-activity-switch" data-filter-toggle="${key}"${draft[key] ? ' checked' : ''}/></label>`
                 )
                 .join('') +
             note(t('activity.filters.dustHint')) +
@@ -833,7 +833,7 @@
                       .filter((code) => code !== 'XLM')
                       .map(
                           (code) =>
-                              `<label class="wallet-toggle"><span>${esc(code)}</span><input type="checkbox" data-filter-hidden="${esc(code)}"${draft.hiddenAssets.includes(code) ? ' checked' : ''}/></label>`
+                              `<label class="wallet-toggle"><span>${esc(code)}</span><input type="checkbox" role="switch" class="wallet-activity-switch" data-filter-hidden="${esc(code)}"${draft.hiddenAssets.includes(code) ? ' checked' : ''}/></label>`
                       )
                       .join('') || note(t('activity.filters.noAssets')))
                 : '') +
@@ -966,8 +966,23 @@
             : t('activity.detail.nativeAsset'),
         { html: !!issuer },
     ];
+    const compactTransferPairs = (record) => {
+        const labels = participantLabels(record);
+        if (labels[0] !== 'activity.detail.participant.sender') return [];
+        return [
+            [labels[0], record.source, 'participant-source'],
+            [labels[1], record.destination, 'participant-destination'],
+        ]
+            .filter(([, address]) => address)
+            .map(([key, address, action]) => [
+                t(key),
+                `<button type="button" class="wallet-detail-party" data-wallet-action="${action}" title="${esc(address)}" aria-label="${esc(t(key) + ': ' + address)}"><span>${esc(address.slice(0, 6))}…${esc(address.slice(-6))}</span>${W.icon('chevron')}</button>`,
+                { html: true },
+            ]);
+    };
     const specializedPairs = (record) => {
-        if (record.status === 'rejected') return '';
+        const participants = compactTransferPairs(record);
+        if (record.status === 'rejected') return participants.length ? pairs(participants) : '';
         const asset = W.asset(record.code);
         const items = [];
         let explanation = '';
@@ -1101,6 +1116,7 @@
         }
         if (record.code && record.detailKind !== 'contract')
             items.push([t('activity.detail.asset'), record.code], issuerPair('activity.detail.issuer', asset?.issuer));
+        items.push(...participants);
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
             items.push([
@@ -1195,18 +1211,19 @@
                     [t('activity.detail.transactionHash'), record.hash, { address: true }],
                 ]);
             const labels = participantLabels(record);
-            content +=
-                W.participantCard(record.source, t(labels[0]), 'participant-source') +
-                (labels[1]
-                    ? W.participantCard(
-                          record.destination,
-                          t(labels[1]),
-                          'participant-destination',
-                          true,
-                          record.memoType || 'none',
-                          record.memo || ''
-                      )
-                    : '');
+            if (labels[0] !== 'activity.detail.participant.sender')
+                content +=
+                    W.participantCard(record.source, t(labels[0]), 'participant-source') +
+                    (labels[1]
+                        ? W.participantCard(
+                              record.destination,
+                              t(labels[1]),
+                              'participant-destination',
+                              true,
+                              record.memoType || 'none',
+                              record.memo || ''
+                          )
+                        : '');
         }
         W.renderPage(t('activity.detail.title'), content, '', { back: 'activity-back' });
     }
