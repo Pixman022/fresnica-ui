@@ -739,8 +739,7 @@
         if (page !== 'activity') return;
         const caps = W.capabilities();
         const state = W.scenario();
-        const accountButton = `<button type="button" class="wallet-activity-account" data-wallet-action="account">${W.icon('wallet')}<span>${esc(W.accountName())}</span>${W.icon('down')}</button>`;
-        let content = accountButton;
+        let content = '';
         if (!W.account())
             content += `<div class="wallet-empty"><h2>${esc(t('nav.emptyNetworkTitle'))}</h2>${note(t('nav.emptyNetworkMessage'))}${button(t('settings.accounts'), 'accounts')}</div>`;
         else if (!caps.classic)
@@ -1227,12 +1226,6 @@
         }
     };
     W.bindActions(root, {
-        account: () =>
-            window.FresnicaAccounts?.openPicker({
-                opener: document.activeElement,
-                onSelect: renderActivity,
-                onAdd: () => F.go('mobile-settings-detail.html', { view: 'add-account' }),
-            }),
         accounts: () => F.go('mobile-settings-detail.html', { view: 'accounts' }),
         filters: openFilters,
         'clear-search': () => {

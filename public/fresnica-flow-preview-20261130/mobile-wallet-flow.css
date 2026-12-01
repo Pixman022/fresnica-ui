@@ -769,35 +769,28 @@ html.preview-immersive .home11-phone .wallet-page-footer {
 .home11-phone.gallery-activity-page .wallet-page-scroll {
     padding-top: 4px;
 }
-.home11-phone .wallet-activity-account {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border: 0;
-    min-height: 44px;
-    padding: 4px 0 8px;
-    background: transparent;
-    color: var(--native-content-secondary);
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-}
-.home11-phone .wallet-activity-account span {
-    max-width: 240px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.home11-phone .wallet-activity-account .wallet-icon {
-    width: 16px;
-    height: 16px;
-}
 .home11-phone .wallet-activity-search {
-    position: static;
+    position: relative;
     margin-top: 10px;
     margin-bottom: 6px;
 }
+.home11-phone .wallet-activity-search > .wallet-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.home11-phone .wallet-activity-search input {
+    padding-inline: 38px 42px;
+}
 .home11-phone .wallet-activity-search .wallet-icon-button {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
     width: 30px;
     min-width: 30px;
 }
