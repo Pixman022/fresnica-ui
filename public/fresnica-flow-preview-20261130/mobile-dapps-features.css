@@ -430,6 +430,73 @@
 .home11-phone .fc-dapp-row .fc-row-copy small {
     font-size: 11px;
 }
+.home11-phone .fc-recent-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 24px 0 12px;
+}
+.home11-phone .fc-recent-heading .fc-section {
+    margin: 0;
+}
+.home11-phone .fc-recent-manage {
+    flex: none;
+    min-height: 44px;
+    padding: 0 2px 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--native-primary);
+    font: 600 12px/1.4 var(--Fresnica-font-family, Roboto, sans-serif);
+    cursor: pointer;
+}
+.home11-phone .fc-recent-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    padding: 2px 0 4px;
+}
+.home11-phone .fc-recent-strip::-webkit-scrollbar {
+    display: none;
+}
+.home11-phone .fc-recent-app {
+    display: flex;
+    flex: 0 0 calc(25% - 6px);
+    box-sizing: border-box;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    font: inherit;
+    cursor: pointer;
+}
+.home11-phone .fc-recent-app strong {
+    width: 100%;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+}
+.home11-phone .fc-recent-empty {
+    margin: 0;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.home11-phone .fc-recent-app:focus-visible,
+.home11-phone .fc-recent-manage:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
 .home11-phone .fc-recent-row {
     display: flex;
     align-items: center;
