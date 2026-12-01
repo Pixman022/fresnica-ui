@@ -47,16 +47,28 @@
     font-weight: 600;
 }
 .actions-flow-avatar[data-avatar-tone='blue'] {
-    background: var(--Fresnica-accent-blue-color-bg);
-    color: var(--Fresnica-accent-blue-color);
+    background: var(--Fresnica-accent-blue-color-bg, #e9efff);
+    color: var(--Fresnica-accent-blue-color, #356ae6);
 }
 .actions-flow-avatar[data-avatar-tone='purple'] {
-    background: var(--Fresnica-accent-purple-color-bg);
-    color: var(--Fresnica-accent-purple-color);
+    background: var(--Fresnica-accent-purple-color-bg, #eeeaff);
+    color: var(--Fresnica-accent-purple-color, #6956c8);
 }
 .actions-flow-avatar[data-avatar-tone='orange'] {
-    background: var(--Fresnica-accent-orange-color-bg);
-    color: var(--Fresnica-accent-orange-color);
+    background: var(--Fresnica-accent-orange-color-bg, #fff0df);
+    color: var(--Fresnica-accent-orange-color, #c96a16);
+}
+[data-demo-theme='dark'] .actions-flow-avatar[data-avatar-tone='blue'] {
+    background: var(--Fresnica-accent-blue-color-bg, #1e2d52);
+    color: var(--Fresnica-accent-blue-color, #8eaeff);
+}
+[data-demo-theme='dark'] .actions-flow-avatar[data-avatar-tone='purple'] {
+    background: var(--Fresnica-accent-purple-color-bg, #302b4d);
+    color: var(--Fresnica-accent-purple-color, #b8a9ff);
+}
+[data-demo-theme='dark'] .actions-flow-avatar[data-avatar-tone='orange'] {
+    background: var(--Fresnica-accent-orange-color-bg, #4a2f1a);
+    color: var(--Fresnica-accent-orange-color, #ffb86b);
 }
 .actions-flow-recent {
     display: grid;
