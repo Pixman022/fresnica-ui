@@ -415,7 +415,7 @@ async function test(name, run) {
     });
     await test('Activity amount range retains the former single-bound saved filter', async () => {
         const f = await fixture('mobile-activity.html', '', {
-            'activity-view': { filters: { comparison: 'at-most', quantity: '50' } },
+            'wallet:mainnet:demo-1:activity-view': { filters: { comparison: 'at-most', quantity: '50' } },
         });
         assert(f.q('[data-tx="sent-xlm"]'));
         assert(!f.q('[data-tx="received-usdc"]'));
