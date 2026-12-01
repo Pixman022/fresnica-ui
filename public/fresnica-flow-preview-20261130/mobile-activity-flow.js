@@ -619,6 +619,10 @@
             ...(record.family === 'swaps' ? [record.sentCode || (record.sent || '100 XLM').split(' ')[1]] : []),
             ...quantityLegs(record).map((item) => item.code),
         ].includes(code);
+    const amountUnits = (value) => {
+        const [whole, fraction = ''] = String(value).split('.');
+        return BigInt(whole) * 10000000n + BigInt(fraction.padEnd(7, '0'));
+    };
     const displayed = () => {
         let list = records().slice(0, loaded);
         if (W.scenario() === 'empty') list = [];
@@ -636,7 +640,7 @@
                           : [filters.type];
                 if (!families.includes(record.family)) return false;
             }
-            const compareAmount = !!filters.comparison && !!filters.quantity;
+            const compareAmount = !!filters.comparison && W.validAmount(filters.quantity);
             if (filters.direction || compareAmount) {
                 if (
                     !quantityLegs(record).some(
@@ -646,8 +650,8 @@
                             W.validAmount(leg.amount) &&
                             (!compareAmount ||
                                 (filters.comparison === 'at-most'
-                                    ? Number(leg.amount) <= Number(filters.quantity)
-                                    : Number(leg.amount) >= Number(filters.quantity)))
+                                    ? amountUnits(leg.amount) <= amountUnits(filters.quantity)
+                                    : amountUnits(leg.amount) >= amountUnits(filters.quantity)))
                     )
                 )
                     return false;
@@ -780,6 +784,12 @@
     const filterTypes = ['all', 'payments', 'trustlines', 'swaps', 'offers', 'pools', 'accounts', 'other', 'failed'];
     const filterSelect = (name, label, value) =>
         `<div class="wallet-field"><label>${esc(label)}</label><button type="button" class="wallet-asset-selector" data-filter-select="${name}" aria-haspopup="dialog"><span>${esc(value)}</span>${W.icon('down')}</button></div>`;
+    const amountPlaceholder = (comparison, focused = false) =>
+        t(focused ? 'activity.filters.enterQuantity' : `activity.filters.${comparison || 'at-most'}Label`);
+    const renderAmountFilter = () => {
+        const comparison = draft.comparison || 'at-most';
+        return `<div class="wallet-field"><label for="wallet-activity-filter-quantity">${esc(t('activity.filters.amount'))}</label><div class="wallet-activity-amount-control"><select data-filter-comparison aria-label="${esc(t('activity.filters.comparison'))}"><option value="at-most"${comparison === 'at-most' ? ' selected' : ''} aria-label="${esc(t('activity.filters.at-most'))}">≤</option><option value="at-least"${comparison === 'at-least' ? ' selected' : ''} aria-label="${esc(t('activity.filters.at-least'))}">≥</option></select><input id="wallet-activity-filter-quantity" data-filter-quantity type="text" inputmode="decimal" autocomplete="off" value="${esc(draft.quantity)}" aria-label="${esc(t('activity.filters.amountValue'))}" placeholder="${esc(amountPlaceholder(comparison))}"/></div></div>`;
+    };
     const renderFilters = () => {
         filterSheet.overlay.querySelector('h2').textContent = t('activity.filters.title');
         const assets = [
@@ -795,12 +805,7 @@
             `<h3 class="wallet-section-title">${esc(t('activity.filters.direction'))}</h3><div class="wallet-chips">${['incoming', 'outgoing'].map((value) => `<button type="button" class="wallet-chip" data-filter-direction="${value}" aria-pressed="${draft.direction === value}">${esc(t(`activity.filters.${value}`))}</button>`).join('')}</div>` +
             filterSelect('asset', t('activity.filters.asset'), draft.asset || t('activity.filters.allAssets')) +
             note(t('activity.filters.loadedAssets')) +
-            `<h3 class="wallet-section-title">${esc(t('activity.filters.amount'))}</h3><div class="wallet-chips">${['at-most', 'at-least'].map((value) => `<button type="button" class="wallet-chip" data-filter-comparison="${value}" aria-pressed="${draft.comparison === value}">${esc(t(`activity.filters.${value}`))}</button>`).join('')}</div>` +
-            filterSelect(
-                'quantity',
-                t('activity.filters.amountValue'),
-                draft.quantity || t('activity.filters.anyAmount')
-            ) +
+            renderAmountFilter() +
             note(t('activity.filters.amountHint')) +
             [
                 ['hideDust', 'activity.filters.hideDust'],
@@ -832,27 +837,22 @@
             `<div class="wallet-stack">${button(t('activity.filters.apply'), 'apply-filters', 'primary')}${button(t('activity.refresh'), 'refresh-filters')}${button(t('common.cancel'), 'cancel-filters', 'quiet')}</div>`;
     };
     const chooseFilter = (name) => {
-        const label = t(name === 'quantity' ? 'activity.filters.amountValue' : `activity.filters.${name}`);
+        const label = t(`activity.filters.${name}`);
         filterSheet.overlay.querySelector('h2').textContent = label;
         const options =
             name === 'type'
                 ? filterTypes.map((key) => [key, t(`activity.filter.${key}`)])
-                : name === 'quantity'
-                  ? [
-                        ['', t('activity.filters.anyAmount')],
-                        ...['10', '25', '50', '100', '250', '500', '1000'].map((v) => [v, v]),
-                    ]
-                  : [
-                        ['', t('activity.filters.allAssets')],
-                        ...[
-                            ...new Set(
-                                records()
-                                    .slice(0, loaded)
-                                    .map((item) => item.code)
-                                    .filter(Boolean)
-                            ),
-                        ].map((v) => [v, v]),
-                    ];
+                : [
+                      ['', t('activity.filters.allAssets')],
+                      ...[
+                          ...new Set(
+                              records()
+                                  .slice(0, loaded)
+                                  .map((item) => item.code)
+                                  .filter(Boolean)
+                          ),
+                      ].map((v) => [v, v]),
+                  ];
         filterSheet.body.innerHTML =
             (name === 'asset'
                 ? `<div class="wallet-search">${W.icon('search')}<input data-filter-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/></div>`
@@ -901,15 +901,28 @@
                 draft.direction = draft.direction === next ? '' : next;
                 return renderFilters();
             }
-            const comparison = event.target.closest('[data-filter-comparison]');
-            if (comparison) {
-                const next = comparison.dataset.filterComparison;
-                draft.comparison = draft.comparison === next ? '' : next;
-                return renderFilters();
-            }
+        });
+        modal.body.addEventListener('focusin', (event) => {
+            if (event.target.matches('[data-filter-quantity]'))
+                event.target.placeholder = amountPlaceholder(draft.comparison, true);
+        });
+        modal.body.addEventListener('focusout', (event) => {
+            if (event.target.matches('[data-filter-quantity]'))
+                event.target.placeholder = amountPlaceholder(draft.comparison);
+        });
+        modal.body.addEventListener('input', (event) => {
+            if (!event.target.matches('[data-filter-quantity]')) return;
+            draft.quantity = event.target.value.trim();
+            draft.comparison ||= 'at-most';
+            event.target.setCustomValidity('');
+            event.target.removeAttribute('aria-invalid');
         });
         modal.body.addEventListener('change', (event) => {
             const target = event.target;
+            if (target.matches('[data-filter-comparison]')) {
+                draft.comparison = target.value;
+                modal.body.querySelector('[data-filter-quantity]').placeholder = amountPlaceholder(draft.comparison);
+            }
             if (target.dataset.filterToggle) draft[target.dataset.filterToggle] = target.checked;
             if (target.dataset.filterHidden)
                 draft.hiddenAssets = target.checked
@@ -928,7 +941,18 @@
                 F.go('mobile-activity.html', { scenario: 'ready' });
             },
             'apply-filters': () => {
-                filters = { ...draft, hiddenAssets: [...draft.hiddenAssets] };
+                const quantity = modal.body.querySelector('[data-filter-quantity]');
+                if (draft.quantity && !W.validAmount(draft.quantity)) {
+                    quantity.setCustomValidity(t('send.step.amountInvalid'));
+                    quantity.setAttribute('aria-invalid', 'true');
+                    quantity.reportValidity();
+                    return;
+                }
+                filters = {
+                    ...draft,
+                    comparison: draft.quantity ? draft.comparison || 'at-most' : '',
+                    hiddenAssets: [...draft.hiddenAssets],
+                };
                 search = '';
                 modal.close('applied');
                 saveView();

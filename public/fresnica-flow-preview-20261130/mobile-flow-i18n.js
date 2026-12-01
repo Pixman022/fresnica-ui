@@ -1731,6 +1731,10 @@
             'activity.filters.allAssets': 'All assets',
             'activity.filters.anyAmount': 'Any amount',
             'activity.filters.amountValue': 'Quantity',
+            'activity.filters.comparison': 'Amount comparison',
+            'activity.filters.at-mostLabel': 'At most',
+            'activity.filters.at-leastLabel': 'At least',
+            'activity.filters.enterQuantity': 'Enter quantity',
         },
         zh: {
             'app.opening': '正在打开 Fresnica...',
@@ -3303,6 +3307,10 @@
             'activity.filters.allAssets': '全部资产',
             'activity.filters.anyAmount': '不限数量',
             'activity.filters.amountValue': '数量',
+            'activity.filters.comparison': '比较方式',
+            'activity.filters.at-mostLabel': '小于或等于',
+            'activity.filters.at-leastLabel': '大于或等于',
+            'activity.filters.enterQuantity': '输入数量',
         },
         'zh-TW': {
             'app.opening': '正在開啟 Fresnica...',
@@ -4873,6 +4881,10 @@
             'activity.filters.allAssets': '全部資產',
             'activity.filters.anyAmount': '不限數量',
             'activity.filters.amountValue': '數量',
+            'activity.filters.comparison': '比較方式',
+            'activity.filters.at-mostLabel': '小於或等於',
+            'activity.filters.at-leastLabel': '大於或等於',
+            'activity.filters.enterQuantity': '輸入數量',
         },
     };
     const key = 'fresnica-flow-20261130:language';
