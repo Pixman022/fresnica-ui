@@ -29,7 +29,6 @@
     let filterSheet = null;
     let draft = null;
     let hiddenOpen = false;
-    let outputError = '';
     const dayAt = (days, hour, minute) => {
         const d = new Date();
         d.setDate(d.getDate() - days);
@@ -965,14 +964,8 @@
         const asset = W.asset(record.code);
         const items = [];
         let explanation = '';
-        if (['payments', 'accounts'].includes(record.family) && !record.detailKind)
-            items.push(
-                [
-                    t(record.family === 'accounts' ? 'activity.detail.startingBalance' : 'activity.detail.amount'),
-                    `${record.amount} ${record.code}`,
-                ],
-                [t('activity.detail.direction'), t(`activity.detail.${record.direction}`)]
-            );
+        if (record.family === 'accounts' && !record.detailKind)
+            items.push([t('activity.detail.startingBalance'), `${record.amount} ${record.code}`]);
         if (record.family === 'trustlines') items.push([t('activity.detail.limit'), record.limit || '10000']);
         if (record.family === 'swaps')
             items.push(
@@ -1198,7 +1191,7 @@
         else if (!record || state === 'not-found')
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
-            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.amount !== '' ? `<div class="wallet-amount">${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>` : ''}</div>`;
+            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.amount !== '' ? `<div class="wallet-amount${record.direction === 'incoming' ? ' is-positive' : record.direction === 'outgoing' ? ' is-negative' : ''}">${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>` : ''}</div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
             if (!caps.fresh)
@@ -1228,26 +1221,10 @@
                           record.memoType || 'none',
                           record.memo || ''
                       )
-                    : '') +
-                `<div class="wallet-stack">${button(t('activity.detail.hashCopy.action'), 'copy-hash')}${button(t('activity.detail.explorer.open'), 'explorer')}${button(t('activity.detail.refresh'), 'refresh-detail', 'quiet')}</div>` +
-                (outputError ? note(outputError, 'error') : '');
+                    : '');
         }
         W.renderPage(t('activity.detail.title'), content, '', { back: 'activity-back' });
     }
-    const openExplorerScene = async () => {
-        if (W.scenario() === 'explorer-error') {
-            outputError = t('activity.detail.explorer.error');
-            renderDetails();
-            return;
-        }
-        const record = records().find((item) => item.id === W.query.get('tx'));
-        if (!record) return;
-        const url = `https://stellar.expert/explorer/${W.context().networkId === 'testnet' ? 'testnet' : 'public'}/tx/${record.hash}`;
-        if (!(await F.openExternal(url))) {
-            outputError = t('activity.detail.explorer.error');
-            renderDetails();
-        }
-    };
     W.bindActions(root, {
         accounts: () => F.go('mobile-settings-detail.html', { view: 'accounts' }),
         filters: openFilters,
@@ -1288,17 +1265,6 @@
             if (record)
                 W.participant(record.destination, { editable: true, memo: record.memo, memoType: record.memoType });
         },
-        'copy-hash': async () => {
-            const record = records().find((item) => item.id === W.query.get('tx'));
-            if (!record) return;
-            const ok = await F.copy(record.hash);
-            if (ok) F.notify(t('activity.detail.hashCopy.success'));
-            else {
-                outputError = t('activity.detail.hashCopy.error');
-                renderDetails();
-            }
-        },
-        explorer: openExplorerScene,
     });
     let pullStart = null;
     root.addEventListener('pointerdown', (event) => {

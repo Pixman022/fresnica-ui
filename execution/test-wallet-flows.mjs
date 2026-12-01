@@ -461,7 +461,7 @@ async function test(name, run) {
         assert(f.q('[data-tx="received-usdc"]'));
         f.clean();
     });
-    await test('Activity operation families, unknown identifier and Explorer failure', async () => {
+    await test('Activity operation families and unknown identifier', async () => {
         for (const tx of [
             'sent-xlm',
             'swapped-xlm',
@@ -479,11 +479,34 @@ async function test(name, run) {
         const missing = await fixture('mobile-transaction-details.html', '?tx=does-not-exist');
         assert(!missing.q('.wallet-detail-hero'));
         missing.clean();
-        const fail = await fixture('mobile-transaction-details.html', '?tx=sent-xlm&scenario=external-open-failed');
-        fail.action('explorer');
-        await sleep();
-        assert(fail.q('[role="alert"]'));
-        fail.clean();
+    });
+    await test('Operation details remove repeated amount and direction and color signed hero amounts', async () => {
+        for (const [tx, sign, tone] of [
+            ['received-usdc', '+', 'is-positive'],
+            ['sent-xlm', '−', 'is-negative'],
+            ['offer-usdc', '', ''],
+        ]) {
+            const f = await fixture('mobile-transaction-details.html', `?tx=${tx}`);
+            const amount = f.q('.wallet-detail-hero .wallet-amount');
+            assert(amount);
+            assert.equal(amount.classList.contains('is-positive'), tone === 'is-positive');
+            assert.equal(amount.classList.contains('is-negative'), tone === 'is-negative');
+            if (sign) assert(amount.textContent.startsWith(sign));
+            const t = f.w.FresnicaWallet.t;
+            const labels = [...f.w.document.querySelectorAll('.wallet-page-scroll .wallet-pair > span')].map(
+                (node) => node.textContent
+            );
+            assert(!labels.includes(t('activity.detail.amount')));
+            assert(!labels.includes(t('activity.detail.direction')));
+            assert(labels.includes(t('activity.detail.transactionHash')));
+            assert(!f.q('[data-wallet-action="copy-hash"]'));
+            assert(!f.q('[data-wallet-action="explorer"]'));
+            assert(!f.q('[data-wallet-action="refresh-detail"]'));
+            f.clean();
+        }
+        const error = await fixture('mobile-transaction-details.html', '?tx=sent-xlm&scenario=error');
+        assert(error.q('[data-wallet-action="refresh-detail"]'));
+        error.clean();
     });
     await test('Claimable grouping, detail technical fields, full review, Back returns list', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?category=claimable');
