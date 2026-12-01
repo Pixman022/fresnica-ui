@@ -210,6 +210,9 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
         recent: [
             { origin: 'https://orbit.example', url: 'https://orbit.example/swap', networkId: 'mainnet', openedAt: 2 },
             { origin: 'https://nova.example', url: 'https://nova.example/pay', networkId: 'mainnet', openedAt: 1 },
+            { origin: 'https://atlas.example', url: 'https://atlas.example/pools', networkId: 'mainnet', openedAt: 0 },
+            { origin: 'https://a.example', url: 'https://a.example/', networkId: 'mainnet', openedAt: -1 },
+            { origin: 'https://b.example', url: 'https://b.example/', networkId: 'mainnet', openedAt: -2 },
             { origin: 'https://test.example', url: 'https://test.example/', networkId: 'testnet', openedAt: 3 },
         ],
     });
@@ -219,19 +222,21 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
     assert.deepEqual(headings, ['Recommended', 'Recent', 'All dApps']);
     const recent = [...doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]')];
-    assert.equal(recent.length, 2);
+    assert.equal(recent.length, 5);
     assert.equal(recent[0].querySelector('strong').textContent, 'Orbit Swap');
     assert.equal(recent[1].querySelector('strong').textContent, 'Nova Payments');
     const css = fs.readFileSync(path.join(root, 'mobile-dapps-features.css'), 'utf8');
     assert.match(css, /\.fc-recent-strip\s*\{[^}]*overflow-x: auto/);
+    assert.match(css, /\.fc-recent-app\s*\{[^}]*flex: 0 0 calc\(25% - 6px\)/);
+    assert.match(css, /\.fc-recent-app\s*\{[^}]*min-width: 0/);
     x.click('[data-c-action="category:payments"]');
     assert.equal(doc.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
-    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 2);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
     const input = doc.querySelector('#fc-search');
     input.value = 'no-such-app';
     input.dispatchEvent(new x.w.Event('input', { bubbles: true }));
     assert.equal(doc.querySelectorAll('[data-c-action^="app:"]').length, 0);
-    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 2);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
     x.click('.fc-recent-strip [data-c-action="recent:0"]');
     assert.ok(doc.querySelector('.fc-overlay'));
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
