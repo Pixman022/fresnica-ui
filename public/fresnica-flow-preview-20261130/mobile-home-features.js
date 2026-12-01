@@ -46,25 +46,40 @@
             currency
         );
     };
+    // Reuse the original home artwork and row classes; the balances still come from the active context.
+    const homeAssetIcons = new Map();
+    for (const id of ['xlm', 'usdc', 'aqua']) {
+        const original = root.querySelector(`.phone-list a[href$="asset=${id}"] .phone-asset-icon`);
+        if (original) homeAssetIcons.set(id, original.innerHTML);
+    }
+    const homeAssetIcon = (asset) => homeAssetIcons.get(asset.id) || icon(asset.kind === 'native' ? 'wallet' : 'swap');
+    const shortIssuer = (value) => (value && value.length > 12 ? `${value.slice(0, 4)}...${value.slice(-4)}` : value || '—');
+    const issuedAmount = (value) => {
+        const number = Number(value);
+        return Number.isFinite(number)
+            ? new Intl.NumberFormat(F.locale() === 'en' ? 'en-US' : 'zh-CN', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 7,
+              }).format(number)
+            : '—';
+    };
     const nativeRow = () => {
         const asset = W.asset('xlm');
         if (!asset) return '';
         const breakdown = W.nativeBreakdown();
-        return `<section class="wallet-native-pinned"><div class="wallet-native-row"><button type="button" class="wallet-native-identity" data-wallet-action="asset" data-asset="xlm" aria-label="${esc(t('home.asset.openNativeDetails'))}"><span class="wallet-asset-mark">${icon('wallet')}</span><span><strong>XLM</strong><small>${esc(t(breakdown ? 'home.asset.available' : 'home.asset.accountBalance'))}</small></span></button><button type="button" class="wallet-native-amount" data-wallet-action="toggle-fiat" aria-label="${esc(t(canShowFiat() ? 'home.asset.toggleFiat' : 'home.asset.fiatUnavailable'))}"${canShowFiat() ? '' : ' disabled'}>${showFiat && canShowFiat() ? '≈ ' + esc(fiat(breakdown ? asset.available : asset.balance)) : amount(breakdown ? asset.available : asset.balance)}</button></div>${S.settings().reserveDisplay !== false ? `<div class="wallet-reserve-row"><span>${esc(t('home.asset.reserved'))}</span><strong>${breakdown ? amount(breakdown.reserved) : '—'} XLM</strong>${breakdown && canShowFiat() ? `<small>≈ ${esc(fiat(breakdown.reserved))}</small>` : ''}</div>` : ''}</section>`;
+        const reserved = S.settings().reserveDisplay !== false;
+        return `<div class="phone-asset is-xlm wallet-native-pinned${reserved ? '' : ' wallet-native-no-reserve'}"><button type="button" class="wallet-native-identity" data-wallet-action="asset" data-asset="xlm" aria-label="${esc(t('home.asset.openNativeDetails'))}"><span class="phone-asset-icon">${homeAssetIcon(asset)}</span><span><b>XLM</b><small>${esc(tx('Stellar native asset', 'Stellar 原生资产', 'Stellar 原生資產'))}</small></span></button><button type="button" class="wallet-native-amount phone-asset-amount" data-wallet-action="toggle-fiat" aria-label="${esc(t(canShowFiat() ? 'home.asset.toggleFiat' : 'home.asset.fiatUnavailable'))}"${canShowFiat() ? '' : ' disabled'}>${showFiat && canShowFiat() ? '≈ ' + esc(fiat(asset.balance)) : amount(asset.balance)}</button>${reserved ? `<button type="button" class="phone-asset-reserved wallet-reserve-row" data-wallet-action="asset" data-asset="xlm"><span>${icon('info')}${esc(tx('Reserved', '储备金额', '儲備金額'))}</span><strong>${breakdown ? amount(breakdown.reserved) : '—'} XLM</strong></button>` : ''}</div>`;
     };
     const assetRows = () => {
         const issued = W.assets().filter((asset) => asset.kind === 'credit');
-        return (
-            (issued.length
-                ? issued
-                      .map(
-                          (asset) =>
-                              `<button type="button" class="wallet-home-asset" data-wallet-action="asset" data-asset="${esc(asset.id)}"><span class="wallet-asset-mark wallet-asset-${esc(asset.id)}">${icon('swap')}</span><span><strong>${esc(asset.code)}</strong><small>${esc(W.short(asset.issuer))}</small></span><strong>${amount(asset.balance)}</strong></button>`
-                      )
-                      .join('')
-                : note(tx('No other assets.', '没有其他资产。', '沒有其他資產。'))) +
-            note(t('home.assets.poolPositionsNotListed', { count: 1 }))
-        );
+        return issued.length
+            ? issued
+                  .map(
+                      (asset) =>
+                          `<a class="phone-asset" href="./mobile-asset-details.html?asset=${encodeURIComponent(asset.id)}" data-wallet-action="asset" data-asset="${esc(asset.id)}"><span class="phone-asset-icon">${homeAssetIcon(asset)}</span><div><b>${esc(asset.code)}</b><small>${esc(shortIssuer(asset.issuer))}</small></div><strong>${issuedAmount(asset.balance)}</strong></a>`
+                  )
+                  .join('')
+            : '';
     };
     const contractRows = () => {
         const ctx = W.context();
@@ -122,11 +137,11 @@
             list.innerHTML = `<div class="wallet-empty"><h2>${esc(t('nav.emptyNetworkTitle'))}</h2>${note(t('nav.emptyNetworkMessage'))}${button(t('settings.accounts'), 'accounts')}</div>`;
             return;
         }
-        const categoryKeys = {
-            assets: 'claimable.category.assets',
-            claimable: 'claimable.category.claimable',
-            pools: 'market.pools',
-            contracts: 'assets.contract.category',
+        const categoryLabels = {
+            assets: tx('Your assets', '我的资产', '我的資產'),
+            claimable: tx('Claimable balances', '待领取资产', '待領取資產'),
+            pools: t('market.pools'),
+            contracts: t('assets.contract.category'),
         };
         if (!caps.classic) category = 'assets';
         let content = '';
@@ -149,7 +164,7 @@
                 content += window.FresnicaMarkets?.claimableMarkup() || note(t('claimable.empty'));
             if (category === 'pools') content += window.FresnicaMarkets?.poolsMarkup() || note(t('market.empty'));
         }
-        list.innerHTML = `<div class="phone-list-header wallet-home-list-header"><button type="button" class="home11-category-trigger" data-wallet-action="category" aria-haspopup="dialog"><span>${esc(t(categoryKeys[category]))}</span>${icon('down')}</button><div class="home11-asset-header-actions">${caps.classic ? `<button type="button" class="wallet-home-text-action" data-wallet-action="orders">${esc(t('market.orders'))}</button>` : ''}${category === 'assets' ? `<button type="button" class="phone-asset-add" data-wallet-action="add-asset"${caps.canManageAssets ? '' : ' disabled'}>${icon('plus')}${esc(t('trustlines.add.title'))}</button>` : ''}</div></div>${category === 'assets' && caps.classic && caps.active && !['loading', 'error', 'offline-empty'].includes(W.scenario()) ? nativeRow() : ''}${caps.reasonKey && !caps.canSend && caps.active ? note(t(caps.reasonKey)) : ''}<div class="wallet-home-category" data-wallet-category="${category}">${content}</div>`;
+        list.innerHTML = `<div class="phone-list-header wallet-home-list-header"><button type="button" class="home11-category-trigger" data-wallet-action="category" aria-haspopup="dialog"><span>${esc(categoryLabels[category] || categoryLabels.assets)}</span>${icon('down')}</button><div class="home11-asset-header-actions">${category === 'assets' ? `<button type="button" class="phone-asset-add" data-wallet-action="add-asset" aria-label="${esc(t('trustlines.add.title'))}"${caps.canManageAssets ? '' : ' disabled'}>${icon('plus')}${esc(tx('Add', '添加', '新增'))}</button>` : ''}</div></div>${category === 'assets' && caps.classic && caps.active && !['loading', 'error', 'offline-empty'].includes(W.scenario()) ? nativeRow() : ''}${caps.reasonKey && !caps.canSend && caps.active ? note(t(caps.reasonKey)) : ''}<div class="wallet-home-category" data-wallet-category="${category}">${content}</div>`;
         root.querySelector('#wallet-contract-id')?.addEventListener('input', (event) => {
             const track = root.querySelector('[data-wallet-action="track-contract"]');
             if (track) track.disabled = !F.quick() && !/^C[A-Z2-7]{55}$/.test(event.target.value.trim());
@@ -171,12 +186,16 @@
         ];
         const modal = W.sheet({
             title: t('claimable.category.choose'),
-            content: available
-                .map(
-                    ([key, label]) =>
-                        `<button type="button" class="wallet-list-option" data-category="${key}"><strong>${esc(t(label))}</strong>${category === key ? icon('check') : ''}</button>`
-                )
-                .join(''),
+            content:
+                available
+                    .map(
+                        ([key, label]) =>
+                            `<button type="button" class="wallet-list-option" data-category="${key}"><strong>${esc(key === 'claimable' ? tx('Claimable balances', '待领取资产', '待領取資產') : t(label))}</strong>${category === key ? icon('check') : ''}</button>`
+                    )
+                    .join('') +
+                (caps.classic
+                    ? `<button type="button" class="wallet-list-option" data-wallet-action="orders"><strong>${esc(t('market.orders'))}</strong>${icon('chevron')}</button>`
+                    : ''),
         });
         modal.body.addEventListener('click', (event) => {
             const target = event.target.closest('[data-category]');
@@ -780,7 +799,10 @@
         category: openCategories,
         asset: (node) => openAssetDetails(node.dataset.asset),
         'add-asset': openAddAsset,
-        orders: () => F.go('mobile-markets.html', { view: 'orders' }),
+        orders: () => {
+            W.closeSheet();
+            F.go('mobile-markets.html', { view: 'orders' });
+        },
         refresh: retry,
         friendbot: () => {
             if (friendbotState === 'funding') return;

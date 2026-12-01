@@ -268,9 +268,28 @@ async function test(name, run) {
         assert(!f.q('#wallet-trustline-passphrase'));
         f.clean();
     });
-    await test('Home native reserve, contract validation, asset issuer warning', async () => {
-        const f = await fixture('mobile-demo-1-1.html');
-        assert(f.q('.wallet-reserve-row'));
+    await test('Home original asset presentation, native reserve, contract validation and issuer warning', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?lang=en');
+        assert.equal(f.q('.home11-category-trigger').textContent, 'Your assets');
+        assert.equal(f.q('.phone-asset-add').textContent, 'Add');
+        assert(f.q('.wallet-native-pinned .stellar-xlm-logo'));
+        assert.equal(f.q('.wallet-native-amount').textContent, '546,213.0231432');
+        assert.equal(f.q('.wallet-native-identity small').textContent, 'Stellar native asset');
+        assert(f.q('.wallet-reserve-row').textContent.includes('Reserved'));
+        assert(!f.q('.wallet-reserve-row small'));
+        assert(f.q('[data-asset="usdc"] .lucide-circle-dollar-sign'));
+        assert(f.q('[data-asset="aqua"] .lucide-waves-horizontal'));
+        assert.equal(f.q('[data-asset="usdc"] > strong').textContent, '250.00');
+        assert.equal(f.q('[data-asset="aqua"] > strong').textContent, '860.00');
+        assert(!f.q('.phone-list [data-wallet-action="orders"]'));
+        assert(!f.q('.wallet-home-category').textContent.includes('Liquidity-pool positions'));
+        f.action('category');
+        assert(f.q('[data-category="contracts"]'));
+        assert(f.q('[data-category="claimable"]'));
+        assert(f.q('[data-category="pools"]'));
+        f.action('orders');
+        assert.equal(f.navigations.at(-1).file, 'mobile-markets.html');
+        assert.equal(f.navigations.at(-1).params.view, 'orders');
         f.click('[data-wallet-action="asset"][data-asset="usdc"]');
         f.action('copy-issuer');
         assert(f.q('[data-issuer-warning]').textContent.length > 20);
