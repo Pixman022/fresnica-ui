@@ -46,9 +46,17 @@
     font-size: 18px;
     font-weight: 600;
 }
-.actions-flow-avatar svg {
-    width: 21px;
-    height: 21px;
+.actions-flow-avatar[data-avatar-tone='blue'] {
+    background: var(--Fresnica-accent-blue-color-bg);
+    color: var(--Fresnica-accent-blue-color);
+}
+.actions-flow-avatar[data-avatar-tone='purple'] {
+    background: var(--Fresnica-accent-purple-color-bg);
+    color: var(--Fresnica-accent-purple-color);
+}
+.actions-flow-avatar[data-avatar-tone='orange'] {
+    background: var(--Fresnica-accent-orange-color-bg);
+    color: var(--Fresnica-accent-orange-color);
 }
 .actions-flow-recent {
     display: grid;
@@ -79,17 +87,24 @@
 .actions-flow-suggestions {
     display: flex;
     gap: 10px;
-    overflow: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
     padding-bottom: 2px;
 }
+.actions-flow-suggestions::-webkit-scrollbar {
+    display: none;
+}
 .actions-flow-suggestions button {
-    flex: 1;
-    min-width: 120px;
+    flex: 0 0 calc(40% - 8px);
+    box-sizing: border-box;
+    min-width: 0;
     display: flex;
     align-items: flex-start;
     flex-direction: column;
     gap: 9px;
-    padding: 14px;
+    padding: 12px;
     border: 1px solid var(--flow-border);
     border-radius: 16px;
     background: var(--native-background);
@@ -97,11 +112,22 @@
     font-family: inherit;
     cursor: pointer;
 }
+.actions-flow-suggestions.is-short button {
+    flex: 1;
+}
 .actions-flow-suggestions strong {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
+    line-height: 18px;
+    min-height: 36px;
+    overflow-wrap: anywhere;
+    text-align: left;
 }
 .actions-flow-suggestions small {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 11px;
     color: var(--flow-muted);
 }
@@ -144,6 +170,31 @@
 .actions-flow-quick button:disabled {
     opacity: 0.5;
     cursor: default;
+}
+.actions-flow-scan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--flow-border);
+    border-radius: 16px;
+    background: var(--native-background);
+    color: var(--flow-content);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.actions-flow-scan svg {
+    width: 21px;
+    height: 21px;
+    color: var(--native-primary);
+}
+.actions-flow-scan strong {
+    font-weight: 600;
 }
 .actions-flow-sheet button:focus-visible {
     outline: 2px solid var(--native-primary);

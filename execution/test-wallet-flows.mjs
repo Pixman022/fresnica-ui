@@ -818,6 +818,41 @@ async function test(name, run) {
         assert(!f.w.FresnicaWallet.capabilities().canSend);
         f.clean();
     });
+    await test('Actions suggestions reveal a third card and scan is a separate horizontal action', async () => {
+        const recent = [
+            { origin: 'https://orbit.example', url: 'https://orbit.example/swap', networkId: 'mainnet', openedAt: 2 },
+            { origin: 'https://nova.example', url: 'https://nova.example/pay', networkId: 'mainnet', openedAt: 1 },
+        ];
+        const f = await fixture('mobile-demo-1-1.html', '?lang=zh&panel=actions', { recent }, { hostScripts: true });
+        const suggestions = f.q('.actions-flow-suggestions');
+        assert(suggestions);
+        assert.equal(suggestions.querySelectorAll('button').length, 3);
+        assert(!suggestions.classList.contains('is-short'));
+        const tones = [...suggestions.querySelectorAll('[data-avatar-tone]')].map((node) => node.dataset.avatarTone);
+        assert.equal(new Set(tones).size, 3);
+        assert(!f.q('.actions-flow-quick [data-actions-action="scan"]'));
+        assert(f.q('.actions-flow-scan[data-actions-action="scan"] svg'));
+        const style = fs.readFileSync(path.join(base, 'mobile-actions-flow.css'), 'utf8');
+        assert(style.includes('flex: 0 0 calc(40% - 8px)'));
+        assert(style.includes('overflow-x: auto'));
+        f.click('[data-actions-action="suggestion:2"]');
+        assert.equal(f.navigations.at(-1).file, 'mobile-dapps.html');
+        assert.equal(f.navigations.at(-1).params.scannedUrl, 'https://atlas.example/pools');
+        assert(!f.q('#document-actions-panel'));
+        f.w.FresnicaActions.open();
+        f.click('[data-actions-action="scan"]');
+        assert.equal(f.navigations.at(-1).file, 'mobile-request.html');
+        assert.equal(f.navigations.at(-1).params.view, 'scan');
+        f.clean();
+        const testnet = await fixture(
+            'mobile-demo-1-1.html',
+            '?panel=actions',
+            { network: 'testnet' },
+            { hostScripts: true }
+        );
+        assert.equal(testnet.q('.actions-flow-suggestions.is-short').querySelectorAll('button').length, 2);
+        testnet.clean();
+    });
     await test('Actions source loading and route intermediate never repeat endpoints', async () => {
         const loading = await fixture('mobile-swap.html', '?entry=actions&scenario=loading');
         assert(loading.q('.wallet-loading'));
