@@ -928,6 +928,41 @@ html.preview-immersive .home11-phone .wallet-page-footer {
 .home11-phone .wallet-detail-hero .wallet-amount.is-negative {
     color: var(--Fresnica-error-color, #b42318);
 }
+.home11-phone .wallet-detail-hero .wallet-amount {
+    margin-bottom: 6px;
+}
+.home11-phone .wallet-detail-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 0 12px;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
+}
+.home11-phone .wallet-detail-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.home11-phone .wallet-detail-status[data-status='submitted'] {
+    color: var(--Fresnica-success-color, var(--native-primary));
+}
+.home11-phone .wallet-detail-status[data-status='rejected'] {
+    color: var(--Fresnica-error-color, #b42318);
+}
+.home11-phone .wallet-detail-status[data-status='uncertain'] {
+    color: var(--Fresnica-warning-color, var(--native-content-secondary));
+}
+.home11-phone .wallet-detail-issuer {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .home11-phone .wallet-detail-hero h2 {
     font-size: 16px;
     line-height: 22px;

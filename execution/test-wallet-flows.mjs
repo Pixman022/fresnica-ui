@@ -508,6 +508,61 @@ async function test(name, run) {
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
     });
+    await test('Operation details show compact issuer addresses and all three localized statuses', async () => {
+        const pending = {
+            id: 'pending-payment',
+            family: 'payments',
+            status: 'uncertain',
+            direction: 'outgoing',
+            amount: '12',
+            code: 'USDC',
+            source: 'GA52TUG4YSKW5BIEGSTHK7O2IHE25HUVZQDAUPRWBI55KMTWUT7BC6ZD',
+            destination: 'GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS',
+            time: '2026-11-30T10:00:00Z',
+            hash: '40f68711e71c722f1ee59955a13f36160d9782a6b7e59a5d4d04388b6787c4ab',
+        };
+        for (const [lang, labels] of [
+            ['en', ['Success', 'Failed', 'Processing']],
+            ['zh', ['成功', '失败', '处理中']],
+            ['zh-TW', ['成功', '失敗', '處理中']],
+        ]) {
+            for (const [tx, status, label] of [
+                ['received-usdc', 'submitted', labels[0]],
+                ['failed-payment', 'rejected', labels[1]],
+                ['pending-payment', 'uncertain', labels[2]],
+            ]) {
+                const f = await fixture('mobile-transaction-details.html', `?lang=${lang}&tx=${tx}`, {
+                    'wallet:mainnet:demo-1:activity': [pending],
+                });
+                const badge = f.q('.wallet-detail-hero .wallet-detail-status');
+                assert.equal(badge.dataset.status, status);
+                assert.equal(badge.textContent, label);
+                const amount = f.q('.wallet-detail-hero .wallet-amount');
+                if (status === 'rejected') assert(!amount);
+                else assert.equal(amount.nextElementSibling, badge);
+                if (status === 'submitted') {
+                    const issuer = f.q('.wallet-detail-issuer');
+                    const address = f.w.FresnicaWallet.issuerA;
+                    assert.equal(issuer.title, address);
+                    assert.equal(issuer.textContent, `${address.slice(0, 6)}…${address.slice(-6)}`);
+                    assert(!issuer.closest('.wallet-pair-address'));
+                    const style = f.w.document.createElement('style');
+                    style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+                    f.w.document.head.append(style);
+                    assert.equal(f.w.getComputedStyle(issuer).whiteSpace, 'nowrap');
+                }
+                if (status === 'uncertain') assert(f.q('.wallet-note-warning'));
+                f.clean();
+            }
+        }
+        const swap = await fixture('mobile-transaction-details.html', '?tx=swapped-xlm');
+        assert(swap.w.document.querySelectorAll('.wallet-detail-issuer').length >= 1);
+        for (const issuer of swap.w.document.querySelectorAll('.wallet-detail-issuer')) {
+            assert(issuer.title.length > issuer.textContent.length);
+            assert(!issuer.closest('.wallet-pair-address'));
+        }
+        swap.clean();
+    });
     await test('Claimable grouping, detail technical fields, full review, Back returns list', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?category=claimable');
         assert.equal(f.w.document.querySelectorAll('[data-wallet-action="claim-detail"]').length, 4);
