@@ -53,7 +53,8 @@
         if (original) homeAssetIcons.set(id, original.innerHTML);
     }
     const homeAssetIcon = (asset) => homeAssetIcons.get(asset.id) || icon(asset.kind === 'native' ? 'wallet' : 'swap');
-    const shortIssuer = (value) => (value && value.length > 12 ? `${value.slice(0, 4)}...${value.slice(-4)}` : value || '—');
+    const shortIssuer = (value) =>
+        value && value.length > 12 ? `${value.slice(0, 4)}...${value.slice(-4)}` : value || '—';
     const issuedAmount = (value) => {
         const number = Number(value);
         return Number.isFinite(number)
@@ -68,7 +69,7 @@
         if (!asset) return '';
         const breakdown = W.nativeBreakdown();
         const reserved = S.settings().reserveDisplay !== false;
-        return `<div class="phone-asset is-xlm wallet-native-pinned${reserved ? '' : ' wallet-native-no-reserve'}"><button type="button" class="wallet-native-identity" data-wallet-action="asset" data-asset="xlm" aria-label="${esc(t('home.asset.openNativeDetails'))}"><span class="phone-asset-icon">${homeAssetIcon(asset)}</span><span><b>XLM</b><small>${esc(tx('Stellar native asset', 'Stellar 原生资产', 'Stellar 原生資產'))}</small></span></button><button type="button" class="wallet-native-amount phone-asset-amount" data-wallet-action="toggle-fiat" aria-label="${esc(t(canShowFiat() ? 'home.asset.toggleFiat' : 'home.asset.fiatUnavailable'))}"${canShowFiat() ? '' : ' disabled'}>${showFiat && canShowFiat() ? '≈ ' + esc(fiat(asset.balance)) : amount(asset.balance)}</button>${reserved ? `<button type="button" class="phone-asset-reserved wallet-reserve-row" data-wallet-action="asset" data-asset="xlm"><span>${icon('info')}${esc(tx('Reserved', '储备金额', '儲備金額'))}</span><strong>${breakdown ? amount(breakdown.reserved) : '—'} XLM</strong></button>` : ''}</div>`;
+        return `<div class="phone-asset is-xlm wallet-native-pinned"><button type="button" class="wallet-native-identity" data-wallet-action="asset" data-asset="xlm" aria-label="${esc(t('home.asset.openNativeDetails'))}"><span class="phone-asset-icon">${homeAssetIcon(asset)}</span><span><b>XLM</b><small>${esc(tx('Stellar native asset', 'Stellar 原生资产', 'Stellar 原生資產'))}</small></span></button><button type="button" class="wallet-native-amount phone-asset-amount" data-wallet-action="toggle-fiat" aria-label="${esc(t(canShowFiat() ? 'home.asset.toggleFiat' : 'home.asset.fiatUnavailable'))}"${canShowFiat() ? '' : ' disabled'}>${showFiat && canShowFiat() ? '≈ ' + esc(fiat(asset.balance)) : amount(asset.balance)}</button>${reserved ? `<button type="button" class="phone-asset-reserved wallet-reserve-row" data-wallet-action="asset" data-asset="xlm"><span>${icon('info')}${esc(tx('Reserved', '储备金额', '儲備金額'))}</span><strong>${breakdown ? amount(breakdown.reserved) : '—'} XLM</strong></button>` : ''}</div>`;
     };
     const assetRows = () => {
         const issued = W.assets().filter((asset) => asset.kind === 'credit');
