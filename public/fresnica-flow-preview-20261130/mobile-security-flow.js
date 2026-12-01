@@ -10,7 +10,7 @@
     const scenario = () => F.scenario();
     const fail = (...values) => values.includes(scenario());
     const lock = ({ returnTo = 'settings' } = {}) => {
-        S.saveSession({ locked: true, returnTo });
+        S.saveSession({ locked: !F.quick(), returnTo });
         F.go('mobile-settings-detail.html', { view: 'lock' });
     };
     window.FresnicaSecurity = Object.freeze({ lock });
@@ -529,12 +529,15 @@
                 return;
             }
             accepted = false;
-            S.saveSession({ locked: true, returnTo: 'settings' });
+            S.saveSession({ locked: !F.quick(), returnTo: 'settings' });
             F.go('mobile-settings-detail.html', { view: 'lock', from: 'passphrase' });
             return;
         }
         if (action === 'unlock' || action === 'biometric') {
-            if (fail('wrong-passphrase', 'unlock-error') || (action === 'biometric' && fail('biometric-error'))) {
+            if (
+                !F.quick() &&
+                (fail('wrong-passphrase', 'unlock-error') || (action === 'biometric' && fail('biometric-error')))
+            ) {
                 error = t('session.failed');
                 render();
                 return;
@@ -625,7 +628,7 @@
     window.addEventListener('fresnica-flow-20261130:state', (event) => {
         if (['network', 'active-account'].includes(event.detail?.type)) retire();
     });
-    if (page === 'lock' && !S.session().locked)
+    if (!F.quick() && page === 'lock' && !S.session().locked)
         S.saveSession({ locked: true, returnTo: S.session().returnTo || 'settings' });
     render();
 })();

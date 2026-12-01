@@ -905,7 +905,7 @@
         observer = null,
         measuring = null;
     const copy = {
-        title: ['Responsive review', '响应式验收台'],
+        title: ['Interface Flow 1.1 · Responsive review', '界面流程1.1 · 响应式验收台'],
         index: ['Back to page index', '返回页面索引'],
         host: ['Page host', '页面宿主'],
         state: ['Page / conditional state', '页面 / 条件状态'],

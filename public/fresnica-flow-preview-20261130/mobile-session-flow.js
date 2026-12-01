@@ -75,7 +75,9 @@
             }
             return;
         }
-        if (session.locked) {
+        if (session.locked && F.quick()) {
+            S.saveSession({ locked: false, fixtureLockComplete: true });
+        } else if (session.locked) {
             if (page() !== 'lock') move('mobile-settings-detail.html', { view: 'lock' });
             return;
         }
@@ -153,7 +155,7 @@
         params.delete('start');
         history.replaceState(null, '', '?' + params);
     }
-    if (scenario === 'locked' && S.session().fixtureLockComplete !== true && page() !== 'lock')
+    if (!F.quick() && scenario === 'locked' && S.session().fixtureLockComplete !== true && page() !== 'lock')
         S.saveSession({ locked: true, returnTo: filename === 'mobile-settings.html' ? 'settings' : 'home' });
     if (
         scenario === 'pending-backup' &&
@@ -186,7 +188,7 @@
             phone.classList.remove('session-background');
             phone.removeAttribute('aria-hidden');
             const timeout = Number(S.security().autoLock ?? 30) * 1000;
-            if (hiddenAt !== null && Date.now() - hiddenAt >= timeout && hasSoftware())
+            if (!F.quick() && hiddenAt !== null && Date.now() - hiddenAt >= timeout && hasSoftware())
                 S.saveSession({ locked: true, returnTo: filename + location.search });
             hiddenAt = null;
             resolve();

@@ -25,6 +25,7 @@ function env(view, options = {}) {
     });
     const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
     const w = dom.window;
+    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
     w.TextEncoder = TextEncoder;
     w.TextDecoder = TextDecoder;
     let clipboard = '';
@@ -733,9 +734,9 @@ async function test(name, fn) {
         e = env('passphrase', { query: 'quick=1' });
         e.click('[data-security-action="change"]');
         await wait();
-        assert.equal(e.S.session().locked, true);
+        assert.equal(e.S.session().locked, false);
         e.close();
-        e = env('lock', { query: 'quick=1', session: { locked: true } });
+        e = env('lock', { query: 'quick=1&scenario=wrong-passphrase', session: { locked: true } });
         e.click('[data-security-action="unlock"]');
         await wait();
         assert.equal(e.S.session().locked, false);

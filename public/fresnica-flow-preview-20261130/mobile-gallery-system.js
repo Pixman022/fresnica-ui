@@ -560,7 +560,8 @@
     const translatePage = () => {
         const locale = window.FresnicaI18n.locale();
         document.documentElement.lang = locale === 'zh' ? 'zh-CN' : locale;
-        document.title = 'Fresnica — ' + (lang === 'zh' ? current.zh : current.en);
+        const version = lang === 'zh' ? '界面流程1.1' : 'Interface Flow 1.1';
+        document.title = 'Fresnica — ' + version + ' — ' + (lang === 'zh' ? current.zh : current.en);
         document.querySelectorAll('[data-gallery-en][data-gallery-zh]').forEach((el) => {
             el.textContent = el.getAttribute('data-gallery-' + lang);
         });
@@ -678,34 +679,11 @@
     if (aside) {
         const links = document.createElement('div');
         links.className = 'flow-version-links';
-        const samePage = new URL(location.href);
-        samePage.pathname = samePage.pathname.replace(
-            '/fresnica-flow-preview-20261130/',
-            '/fresnica-v3-motion-preview/'
-        );
-        samePage.searchParams.delete('quick');
-        const oldNames = new Set([
-            'mobile-demo-1-1.html',
-            'mobile-activity.html',
-            'mobile-dapps.html',
-            'mobile-settings.html',
-            'mobile-settings-detail.html',
-            'mobile-send.html',
-            'mobile-swap.html',
-            'mobile-receive.html',
-            'mobile-asset-details.html',
-            'mobile-transaction-details.html',
-            'mobile-network-nodes.html',
-        ]);
-        if (!oldNames.has(file)) {
-            samePage.pathname = samePage.pathname.replace(/[^/]+$/, 'mobile-demo-1-1.html');
-            samePage.search = '';
-        }
         const oldLink = document.createElement('a');
         oldLink.className = 'flow-version-link';
-        oldLink.href = samePage.href;
-        oldLink.dataset.galleryEn = 'Interface Flow 1.0';
-        oldLink.dataset.galleryZh = '界面流程1.0';
+        oldLink.href = '../fresnica-v3-motion-preview/mobile-demo-1-1.html';
+        oldLink.dataset.galleryEn = 'Switch to Interface Flow 1.0';
+        oldLink.dataset.galleryZh = '切换至界面流程1.0';
         const indexLink = document.createElement('a');
         indexLink.className = 'flow-version-link';
         indexLink.href = './index.html?quick=' + (window.FresnicaFlow.quick() ? '1' : '0');
@@ -720,7 +698,9 @@
         quickLink.dataset.galleryEn = quick ? 'Quick review · switch to strict' : 'Strict review · switch to quick';
         quickLink.dataset.galleryZh = quick ? '快速走查 · 切换严格校验' : '严格校验 · 切换快速走查';
         links.append(oldLink, indexLink, quickLink);
-        aside.append(links);
+        const title = aside.querySelector('.preview-sidebar-title');
+        if (title) title.after(links);
+        else aside.prepend(links);
         const disclosure = document.createElement('p');
         disclosure.className = 'flow-preview-disclosure';
         disclosure.dataset.galleryEn =
@@ -729,4 +709,18 @@
         aside.append(disclosure);
     }
     applyTheme();
+    const updateVersionTitle = () => {
+        const version = lang === 'zh' ? '界面流程1.1' : 'Interface Flow 1.1';
+        const page = document.title
+            .replace(/^Fresnica — /, '')
+            .replace(/^(?:界面流程1\.1|Interface Flow 1\.1)(?: — |$)/, '');
+        const next = 'Fresnica — ' + version + (page ? ' — ' + page : '');
+        if (document.title !== next) document.title = next;
+    };
+    updateVersionTitle();
+    new MutationObserver(updateVersionTitle).observe(document.querySelector('title'), {
+        childList: true,
+        characterData: true,
+        subtree: true,
+    });
 })();

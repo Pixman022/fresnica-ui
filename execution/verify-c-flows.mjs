@@ -17,6 +17,7 @@ function boot(file, params = '', initial = {}) {
         virtualConsole,
     });
     const w = dom.window;
+    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
     openWindows.add(w);
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.navigator.clipboard = { writeText: async () => {} };

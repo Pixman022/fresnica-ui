@@ -12,12 +12,12 @@
         const params = new URLSearchParams(location.search);
         return params.get('scenario') || params.get('preview') || state.get('scenario', '');
     };
-    // Opt-in UI-only walkthrough mode; the original validation remains available.
+    // UI-only walkthrough mode is the default; strict validation remains available.
     const mode = new URLSearchParams(location.search).get('quick');
-    let quickReview = mode === '1';
+    let quickReview = mode !== '0';
     try {
         if (mode === '1' || mode === '0') sessionStorage.setItem(prefix + 'quick-review', mode);
-        else quickReview = sessionStorage.getItem(prefix + 'quick-review') === '1';
+        else quickReview = sessionStorage.getItem(prefix + 'quick-review') !== '0';
     } catch {
         /* The explicit URL mode also works without browser storage. */
     }

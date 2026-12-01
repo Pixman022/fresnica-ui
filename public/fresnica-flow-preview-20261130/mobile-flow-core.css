@@ -208,6 +208,13 @@
     line-height: 18px;
     margin-top: 12px;
 }
+.flow-version-links {
+    flex-shrink: 0;
+    margin-bottom: 12px;
+}
+.flow-version-links .flow-version-link:first-child {
+    margin-top: 0;
+}
 .flow-version-link small {
     display: block;
     opacity: 0.75;

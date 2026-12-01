@@ -22,6 +22,7 @@ async function fixture(file, query = '', seeds = {}, { hostScripts = false } = {
         virtualConsole: vc,
     });
     const { window: w } = dom;
+    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.ResizeObserver = class {
         observe() {}
