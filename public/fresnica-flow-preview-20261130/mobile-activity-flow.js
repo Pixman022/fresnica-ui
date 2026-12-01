@@ -1100,10 +1100,7 @@
             explanation += note(t(`activity.maintenance.explanation.${record.type}`));
         }
         if (record.code && record.detailKind !== 'contract')
-            items.push(
-                [t('activity.detail.asset'), record.code],
-                issuerPair('activity.detail.issuer', asset?.issuer)
-            );
+            items.push([t('activity.detail.asset'), record.code], issuerPair('activity.detail.issuer', asset?.issuer));
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
             items.push([
@@ -1178,8 +1175,7 @@
         else if (!record || state === 'not-found')
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
-            const status =
-                record.status === 'submitted' ? 'submitted' : record.status === 'rejected' ? 'rejected' : 'uncertain';
+            const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
             content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.amount !== '' ? `<div class="wallet-amount${record.direction === 'incoming' ? ' is-positive' : record.direction === 'outgoing' ? ' is-negative' : ''}">${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>` : ''}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
