@@ -934,19 +934,15 @@ html.preview-immersive .home11-phone .wallet-page-footer {
 .home11-phone .wallet-detail-status {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
     margin: 0 0 12px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: var(--native-background);
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--native-content-secondary);
     font-size: 12px;
     line-height: 18px;
     font-weight: 600;
-}
-.home11-phone .wallet-detail-status::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
 }
 .home11-phone .wallet-detail-status[data-status='submitted'] {
     color: var(--Fresnica-success-color, var(--native-primary));
