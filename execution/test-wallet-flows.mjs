@@ -363,6 +363,67 @@ async function test(name, run) {
         assert(button().classList.contains('wallet-button-quiet'));
         f.clean();
     });
+    await test('Activity amount range keeps independent inclusive bounds in one row', async () => {
+        const f = await fixture('mobile-activity.html', '?lang=zh');
+        const min = '[data-filter-quantity="minQuantity"]';
+        const max = '[data-filter-quantity="maxQuantity"]';
+        f.action('filters');
+        assert.equal(f.q(min).placeholder, '大于或等于');
+        assert.equal(f.q(max).placeholder, '小于或等于');
+        assert.equal(f.q(min).parentElement.parentElement, f.q(max).parentElement.parentElement);
+        assert.equal(f.q(min).parentElement.parentElement.className, 'wallet-activity-amount-range');
+        assert.equal(f.q(min).parentElement.textContent, '≥');
+        assert.equal(f.q(max).parentElement.textContent, '≤');
+        assert(!f.q('[data-filter-comparison]'));
+        assert(!f.q('[data-filter-select="quantity"]'));
+        f.q(max).focus();
+        assert.equal(f.q(max).placeholder, '输入数量');
+        f.input(max, '50.25');
+        f.action('apply-filters');
+        assert(f.q('[data-tx="sent-xlm"]'));
+        assert(!f.q('[data-tx="received-usdc"]'));
+        f.action('filters');
+        assert.equal(f.q(max).value, '50.25');
+        f.input(min, '45');
+        f.input(max, '45');
+        f.action('apply-filters');
+        assert(f.q('[data-tx="sent-xlm"]'));
+        assert(!f.q('[data-tx="received-usdc"]'));
+        assert(!f.q('[data-tx="swapped-xlm"]'));
+        assert.equal(f.q('[data-filter="minQuantity"]').textContent, '≥ 45');
+        assert.equal(f.q('[data-filter="maxQuantity"]').textContent, '≤ 45');
+        f.action('filters');
+        f.input(min, '200');
+        f.action('apply-filters');
+        assert.equal(f.q(max).getAttribute('aria-invalid'), 'true');
+        f.input(max, '');
+        f.action('apply-filters');
+        assert(f.q('[data-tx="received-usdc"]'));
+        assert(!f.q('[data-tx="sent-xlm"]'));
+        f.action('filters');
+        f.input(min, 'invalid');
+        f.action('apply-filters');
+        assert.equal(f.q(min).getAttribute('aria-invalid'), 'true');
+        f.action('cancel-filters');
+        assert(!f.q('[data-tx="sent-xlm"]'));
+        f.click('[data-filter="minQuantity"]');
+        assert(f.q('[data-tx="sent-xlm"]'));
+        assert(f.q('[data-tx="received-usdc"]'));
+        assert(!f.q('[data-filter="minQuantity"]'));
+        assert(!f.q('[data-filter="maxQuantity"]'));
+        f.clean();
+    });
+    await test('Activity amount range retains the former single-bound saved filter', async () => {
+        const f = await fixture('mobile-activity.html', '', {
+            'wallet:mainnet:demo-1:activity-view': { filters: { comparison: 'at-most', quantity: '50' } },
+        });
+        assert(f.q('[data-tx="sent-xlm"]'));
+        assert(!f.q('[data-tx="received-usdc"]'));
+        f.action('filters');
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '');
+        assert.equal(f.q('[data-filter-quantity="maxQuantity"]').value, '50');
+        f.clean();
+    });
     await test('Activity nine types, failed-type visibility override, search resets filters, Cancel discards', async () => {
         const f = await fixture('mobile-activity.html');
         f.action('filters');
