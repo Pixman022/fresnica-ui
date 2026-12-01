@@ -353,6 +353,16 @@ async function test(name, run) {
         assert(f.q('[data-wallet-action="clear-search"]').hidden);
         f.clean();
     });
+    await test('Activity load older uses the borderless quiet button in normal and filtered lists', async () => {
+        const f = await fixture('mobile-activity.html');
+        const button = () => f.q('[data-wallet-action="load-older"]');
+        assert(button().classList.contains('wallet-button-quiet'));
+        f.action('load-older');
+        assert(f.q('[data-tx="received-xlm"]'));
+        f.input('#wallet-activity-search', 'no-matching-activity');
+        assert(button().classList.contains('wallet-button-quiet'));
+        f.clean();
+    });
     await test('Activity nine types, failed-type visibility override, search resets filters, Cancel discards', async () => {
         const f = await fixture('mobile-activity.html');
         f.action('filters');

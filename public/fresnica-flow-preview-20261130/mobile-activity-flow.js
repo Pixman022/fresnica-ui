@@ -714,7 +714,7 @@
         if (clear) clear.hidden = !search;
         if (!list.length) {
             const empty = W.scenario() === 'empty';
-            box.innerHTML = `<div class="wallet-empty"><h2>${esc(t(empty ? 'activity.state.emptyTitle' : 'activity.state.noMatchTitle'))}</h2>${note(t(empty ? 'activity.state.emptyMessage' : 'activity.state.noMatchMessage'))}</div>${!empty && loaded < records().length ? `<div class="wallet-stack">${button(t('activity.loadOlder'), 'load-older')}</div>` : ''}`;
+            box.innerHTML = `<div class="wallet-empty"><h2>${esc(t(empty ? 'activity.state.emptyTitle' : 'activity.state.noMatchTitle'))}</h2>${note(t(empty ? 'activity.state.emptyMessage' : 'activity.state.noMatchMessage'))}</div>${!empty && loaded < records().length ? `<div class="wallet-stack">${button(t('activity.loadOlder'), 'load-older', 'quiet')}</div>` : ''}`;
             return;
         }
         const groups = new Map();
@@ -731,7 +731,7 @@
                 )
                 .join('') +
             (loaded < records().length
-                ? `<div class="wallet-stack">${button(t('activity.loadOlder'), 'load-older')}</div>`
+                ? `<div class="wallet-stack">${button(t('activity.loadOlder'), 'load-older', 'quiet')}</div>`
                 : '') +
             (W.scenario() === 'load-more-error' ? note(t('activity.loadMoreError'), 'error') : '');
     };
