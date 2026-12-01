@@ -29,7 +29,6 @@
     let filterSheet = null;
     let draft = null;
     let hiddenOpen = false;
-    let outputError = '';
     const dayAt = (days, hour, minute) => {
         const d = new Date();
         d.setDate(d.getDate() - days);
@@ -960,19 +959,20 @@
         });
         renderFilters();
     };
+    const issuerPair = (key, issuer) => [
+        t(key),
+        issuer
+            ? `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`
+            : t('activity.detail.nativeAsset'),
+        { html: !!issuer },
+    ];
     const specializedPairs = (record) => {
         if (record.status === 'rejected') return '';
         const asset = W.asset(record.code);
         const items = [];
         let explanation = '';
-        if (['payments', 'accounts'].includes(record.family) && !record.detailKind)
-            items.push(
-                [
-                    t(record.family === 'accounts' ? 'activity.detail.startingBalance' : 'activity.detail.amount'),
-                    `${record.amount} ${record.code}`,
-                ],
-                [t('activity.detail.direction'), t(`activity.detail.${record.direction}`)]
-            );
+        if (record.family === 'accounts' && !record.detailKind)
+            items.push([t('activity.detail.startingBalance'), `${record.amount} ${record.code}`]);
         if (record.family === 'trustlines') items.push([t('activity.detail.limit'), record.limit || '10000']);
         if (record.family === 'swaps')
             items.push(
@@ -980,33 +980,17 @@
                     t('activity.detail.actualSent'),
                     record.sent || `${record.sentAmount || '100'} ${record.sentCode || 'XLM'}`,
                 ],
-                [
-                    t('activity.detail.sourceIssuer'),
-                    W.asset(record.sentCode || 'XLM')?.issuer || t('activity.detail.nativeAsset'),
-                    { address: true },
-                ],
+                issuerPair('activity.detail.sourceIssuer', W.asset(record.sentCode || 'XLM')?.issuer),
                 [t('activity.detail.actualReceived'), record.received || `${record.amount} ${record.code}`],
-                [
-                    t('activity.detail.destinationIssuer'),
-                    asset?.issuer || t('activity.detail.nativeAsset'),
-                    { address: !!asset?.issuer },
-                ]
+                issuerPair('activity.detail.destinationIssuer', asset?.issuer)
             );
         if (record.family === 'offers') {
             items.push(
                 [t('activity.detail.offerId'), record.offerId],
                 [t('activity.detail.sellingAsset'), record.code],
-                [
-                    t('activity.detail.sellingIssuer'),
-                    asset?.issuer || t('activity.detail.nativeAsset'),
-                    { address: !!asset?.issuer },
-                ],
+                issuerPair('activity.detail.sellingIssuer', asset?.issuer),
                 [t('activity.detail.buyingAsset'), record.buying],
-                [
-                    t('activity.detail.buyingIssuer'),
-                    W.asset(record.buying)?.issuer || t('activity.detail.nativeAsset'),
-                    { address: true },
-                ],
+                issuerPair('activity.detail.buyingIssuer', W.asset(record.buying)?.issuer),
                 [t('activity.detail.orderQuantity'), `${record.amount} ${record.code}`],
                 [t('activity.detail.orderPrice'), record.price]
             );
@@ -1116,14 +1100,7 @@
             explanation += note(t(`activity.maintenance.explanation.${record.type}`));
         }
         if (record.code && record.detailKind !== 'contract')
-            items.push(
-                [t('activity.detail.asset'), record.code],
-                [
-                    t('activity.detail.issuer'),
-                    asset?.issuer || t('activity.detail.nativeAsset'),
-                    { address: !!asset?.issuer },
-                ]
-            );
+            items.push([t('activity.detail.asset'), record.code], issuerPair('activity.detail.issuer', asset?.issuer));
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
             items.push([
@@ -1150,7 +1127,7 @@
                         ]
                     );
                     const token = W.asset(event.code);
-                    if (token?.issuer) items.push([t('activity.detail.issuer'), token.issuer, { address: true }]);
+                    if (token?.issuer) items.push(issuerPair('activity.detail.issuer', token.issuer));
                     if (event.from) items.push([t('activity.contract.from'), event.from, { address: true }]);
                     if (event.to) items.push([t('activity.contract.to'), event.to, { address: true }]);
                     if (event.routingId) items.push([t('activity.contract.routingId'), event.routingId]);
@@ -1198,7 +1175,8 @@
         else if (!record || state === 'not-found')
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
-            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.amount !== '' ? `<div class="wallet-amount">${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>` : ''}</div>`;
+            const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
+            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.amount !== '' ? `<div class="wallet-amount${record.direction === 'incoming' ? ' is-positive' : record.direction === 'outgoing' ? ' is-negative' : ''}">${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>` : ''}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
             if (!caps.fresh)
@@ -1228,26 +1206,10 @@
                           record.memoType || 'none',
                           record.memo || ''
                       )
-                    : '') +
-                `<div class="wallet-stack">${button(t('activity.detail.hashCopy.action'), 'copy-hash')}${button(t('activity.detail.explorer.open'), 'explorer')}${button(t('activity.detail.refresh'), 'refresh-detail', 'quiet')}</div>` +
-                (outputError ? note(outputError, 'error') : '');
+                    : '');
         }
         W.renderPage(t('activity.detail.title'), content, '', { back: 'activity-back' });
     }
-    const openExplorerScene = async () => {
-        if (W.scenario() === 'explorer-error') {
-            outputError = t('activity.detail.explorer.error');
-            renderDetails();
-            return;
-        }
-        const record = records().find((item) => item.id === W.query.get('tx'));
-        if (!record) return;
-        const url = `https://stellar.expert/explorer/${W.context().networkId === 'testnet' ? 'testnet' : 'public'}/tx/${record.hash}`;
-        if (!(await F.openExternal(url))) {
-            outputError = t('activity.detail.explorer.error');
-            renderDetails();
-        }
-    };
     W.bindActions(root, {
         accounts: () => F.go('mobile-settings-detail.html', { view: 'accounts' }),
         filters: openFilters,
@@ -1288,17 +1250,6 @@
             if (record)
                 W.participant(record.destination, { editable: true, memo: record.memo, memoType: record.memoType });
         },
-        'copy-hash': async () => {
-            const record = records().find((item) => item.id === W.query.get('tx'));
-            if (!record) return;
-            const ok = await F.copy(record.hash);
-            if (ok) F.notify(t('activity.detail.hashCopy.success'));
-            else {
-                outputError = t('activity.detail.hashCopy.error');
-                renderDetails();
-            }
-        },
-        explorer: openExplorerScene,
     });
     let pullStart = null;
     root.addEventListener('pointerdown', (event) => {
