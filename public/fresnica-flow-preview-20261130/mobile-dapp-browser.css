@@ -1,20 +1,39 @@
 .home11-phone.fc-browser-phone .phone-header {
-    gap: 0;
-    padding: 31px 8px 8px;
+    gap: 6px;
+    padding: 31px 10px 8px;
     align-items: center;
     border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-browser-identity {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+}
+.home11-phone .fc-browser-app-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--native-primary-container, var(--Fresnica-primary-color-bg));
+    color: var(--native-primary);
+    font-size: 11px;
+    font-weight: 800;
 }
 .home11-phone .fc-browser-heading {
     flex: 1;
     min-width: 0;
-    text-align: center;
+    text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
 }
 .home11-phone .fc-browser-heading strong {
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -26,27 +45,46 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.home11-phone .fc-browser-toolbar {
+.home11-phone .fc-browser-tools {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 8px;
-    padding: 4px 12px 10px;
-    background: var(--native-surface);
-    border-top: 1px solid var(--native-separator);
+    gap: 4px;
 }
-.home11-phone .fc-browser-security {
+.home11-phone.fc-browser-phone .phone-header .fc-icon-button {
+    width: 32px;
+    height: 36px;
+    padding: 6px;
+    border-radius: 18px;
+    background: var(--native-background);
+}
+.home11-phone.fc-browser-phone .phone-header .fc-icon-button svg {
+    width: 20px;
+    height: 20px;
+}
+.home11-phone.fc-browser-phone .phone-header .fc-icon-button:disabled {
+    opacity: 0.35;
+}
+.home11-phone.fc-browser-phone .phone-header .fc-browser-network-tool {
     display: flex;
+    width: 42px;
     align-items: center;
     justify-content: center;
-    flex: 1;
-    gap: 6px;
-    color: var(--native-content-secondary);
-    font-size: 11px;
+    gap: 3px;
 }
-.home11-phone .fc-browser-security svg {
-    width: 13px;
-    height: 13px;
+.home11-phone .fc-browser-network-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--Fresnica-success-color, var(--native-primary));
+}
+.home11-phone .fc-browser-network-dot.is-testnet {
+    background: var(--Fresnica-warning-color, #b77d17);
+}
+.home11-phone.fc-browser-phone .phone-header .fc-icon-button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 1px;
 }
 .home11-phone.fc-browser-phone .flow-c {
     padding: 20px 16px 28px;

@@ -464,6 +464,39 @@ await test('DS04 external browser failure retains review and does not record a v
     assert.ok(x.w.document.querySelector('.fc-overlay'));
     x.close();
 });
+await test('DS05 native browser header owns every tool and shows current catalog identity and network', () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit');
+    const doc = x.w.document;
+    const header = doc.querySelector('.phone-header');
+    assert.deepEqual(
+        [...header.querySelectorAll('[data-browser-action]')].map((node) => node.dataset.browserAction),
+        ['back', 'forward', 'reload', 'menu', 'close']
+    );
+    assert.equal(header.querySelector('.fc-browser-heading strong').textContent, 'Orbit Swap');
+    assert.equal(header.querySelector('.fc-browser-heading small').textContent, 'https://orbit.example');
+    assert(header.querySelector('.fc-browser-app-icon'));
+    assert(header.querySelector('.fc-browser-network-dot:not(.is-testnet)'));
+    assert(header.querySelector('[data-browser-action="back"]').disabled);
+    assert(header.querySelector('[data-browser-action="forward"]').disabled);
+    assert(!doc.querySelector('.fc-browser-toolbar'));
+    x.click('[data-browser-action="site-next"]');
+    assert(!header.querySelector('[data-browser-action="back"]').disabled);
+    x.click('[data-browser-action="close"]');
+    assert.ok(x.w.__lastNavigation.includes('mobile-dapps.html'));
+    x.close();
+    const manual = boot('mobile-dapp-browser.html', '?url=https://public.example/path', { network: 'testnet' });
+    const manualHeader = manual.w.document.querySelector('.phone-header');
+    assert.equal(manualHeader.querySelector('.fc-browser-heading strong').textContent, 'https://public.example');
+    assert(!manualHeader.querySelector('.fc-browser-app-icon'));
+    assert(manualHeader.querySelector('.fc-browser-network-dot.is-testnet'));
+    manual.close();
+    const unavailable = boot('mobile-dapp-browser.html', '?scenario=browser-unavailable');
+    const unavailableHeader = unavailable.w.document.querySelector('.phone-header');
+    assert.equal(unavailableHeader.querySelectorAll('[data-browser-action]').length, 1);
+    assert(unavailableHeader.querySelector('[data-browser-action="close"]'));
+    assert(!unavailable.w.document.querySelector('.fc-website'));
+    unavailable.close();
+});
 await test('DS05 browser history is functional and origin change clears one-document read access', () => {
     const x = connectedBrowser('?scenario=browser-origin-change');
     x.click('[data-browser-action="site-next"]');
