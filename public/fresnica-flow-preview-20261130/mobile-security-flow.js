@@ -334,11 +334,10 @@
                 esc(t('session.locked')) +
                 '</h2></div>';
             if (!F.quick()) {
-                html +=
-                    note(t('session.explanation')) +
-                    section(
-                        '<div class="security-protected">' + field('security-unlock', t('session.passphrase')) + '</div>'
-                    );
+                html += note(t('session.explanation'));
+                html += section(
+                    '<div class="security-protected">' + field('security-unlock', t('session.passphrase')) + '</div>'
+                );
             }
             html += button(t(busy ? 'session.unlocking' : 'session.unlock'), 'unlock', false, true);
             if (!F.quick() && biometric) html += button(t('session.biometricUnlock'), 'biometric', true, busy);
