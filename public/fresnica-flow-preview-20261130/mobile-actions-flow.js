@@ -17,6 +17,13 @@
     };
     const icon = (name) =>
         `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.globe}</svg>`;
+    const appAvatar = (origin, initial) => {
+        const hostname = new URL(origin).hostname.replace(/^www\./, '');
+        const tone =
+            { 'orbit.example': 'primary', 'nova.example': 'orange', 'atlas.example': 'purple' }[hostname] ||
+            ['blue', 'purple', 'orange'][Array.from(hostname).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3];
+        return `<span class="actions-flow-avatar" data-avatar-tone="${tone}" aria-hidden="true">${e(initial || hostname.slice(0, 2).toUpperCase())}</span>`;
+    };
     const destinations = [
         { file: 'mobile-demo-1-1.html', key: 'nav.home' },
         { file: 'mobile-activity.html', key: 'nav.activity' },
@@ -135,17 +142,18 @@
                 ...(S.network() === 'mainnet'
                     ? [{ name: 'Nova Payments', origin: 'https://nova.example/pay', initial: 'N' }]
                     : []),
+                { name: 'Atlas Pools', origin: 'https://atlas.example/pools', initial: 'A' },
             ];
             const recentContent =
                 recent.length || recentFailed
-                    ? `<section><h3>${e(t('dapps.catalog.recent'))}</h3>${recentFailed ? `<p class="flow-copy">${e(t('dapps.website.recentUnavailable'))}</p>${button('retry-recent', t('dapps.catalog.retry'))}` : `<div class="actions-flow-recent">${recent.map((item, index) => `<button type="button" data-actions-action="recent:${index}" aria-label="${e(item.origin)}"><span class="actions-flow-avatar">${icon('history')}</span><strong>${e(new URL(item.origin).hostname)}</strong></button>`).join('')}</div>`}</section>`
+                    ? `<section><h3>${e(t('dapps.catalog.recent'))}</h3>${recentFailed ? `<p class="flow-copy">${e(t('dapps.website.recentUnavailable'))}</p>${button('retry-recent', t('dapps.catalog.retry'))}` : `<div class="actions-flow-recent">${recent.map((item, index) => `<button type="button" data-actions-action="recent:${index}" aria-label="${e(item.origin)}">${appAvatar(item.origin)}<strong>${e(new URL(item.origin).hostname)}</strong></button>`).join('')}</div>`}</section>`
                     : '';
             let suggestions = '';
             if (phase !== 'empty') {
                 const status = ['loading', 'offline', 'error', 'unavailable'].includes(phase);
-                suggestions = `<section><h3>${e(t('actions.suggestions'))}</h3>${status ? `<p class="flow-copy" role="status">${e(t('dapps.catalog.' + phase))}</p>${phase !== 'loading' ? button('retry-catalog', t('dapps.catalog.retry')) : ''}` : `${['cached', 'stale'].includes(phase) ? `<p class="flow-copy">${e(t('dapps.catalog.' + phase))}</p>${button('retry-catalog', t('dapps.catalog.retry'))}` : ''}<div class="actions-flow-suggestions">${apps.map((item, index) => `<button type="button" data-actions-action="suggestion:${index}"><span class="actions-flow-avatar">${e(item.initial)}</span><strong>${e(item.name)}</strong><small>${e(new URL(item.origin).hostname)}</small></button>`).join('')}</div>`}</section>`;
+                suggestions = `<section><h3>${e(t('actions.suggestions'))}</h3>${status ? `<p class="flow-copy" role="status">${e(t('dapps.catalog.' + phase))}</p>${phase !== 'loading' ? button('retry-catalog', t('dapps.catalog.retry')) : ''}` : `${['cached', 'stale'].includes(phase) ? `<p class="flow-copy">${e(t('dapps.catalog.' + phase))}</p>${button('retry-catalog', t('dapps.catalog.retry'))}` : ''}<div class="actions-flow-suggestions${apps.length < 3 ? ' is-short' : ''}">${apps.map((item, index) => `<button type="button" data-actions-action="suggestion:${index}">${appAvatar(item.origin, item.initial)}<strong>${e(item.name)}</strong><small>${e(new URL(item.origin).hostname)}</small></button>`).join('')}</div>`}</section>`;
             }
-            overlay.innerHTML = `<section id="document-actions-panel" class="flow-sheet actions-flow-sheet" role="dialog" aria-modal="true" aria-labelledby="document-actions-heading"><button type="button" class="actions-drag-handle" aria-label="${e(t('nav.actionsDragClose'))}" data-actions-handle><span></span></button><div class="flow-sheet-heading"><h2 id="document-actions-heading">${e(t('nav.actions'))}</h2><button class="flow-icon-button" type="button" data-actions-action="close" aria-label="${e(t('nav.actionsClose'))}">${icon('close')}</button></div>${recentContent}${suggestions}<section><h3>${e(t('nav.quickActions'))}</h3><div class="actions-flow-quick"><button type="button" data-actions-action="swap"${caps.canSwap ? '' : ' disabled'}>${icon('swap')}<strong>${e(t('nav.swap'))}</strong>${caps.canSwap ? '' : `<small>${e(t(caps.reasonKey || 'nav.accountUnavailable'))}</small>`}</button>${showFex() ? `<button type="button" data-actions-action="activity">${icon('history')}<strong>${e(t('nav.activity'))}</strong></button>` : ''}<button type="button" data-actions-action="scan">${icon('scan')}<strong>${e(t('actions.scan'))}</strong></button></div></section></section>`;
+            overlay.innerHTML = `<section id="document-actions-panel" class="flow-sheet actions-flow-sheet" role="dialog" aria-modal="true" aria-labelledby="document-actions-heading"><button type="button" class="actions-drag-handle" aria-label="${e(t('nav.actionsDragClose'))}" data-actions-handle><span></span></button><div class="flow-sheet-heading"><h2 id="document-actions-heading">${e(t('nav.actions'))}</h2><button class="flow-icon-button" type="button" data-actions-action="close" aria-label="${e(t('nav.actionsClose'))}">${icon('close')}</button></div>${recentContent}${suggestions}<section><h3>${e(t('nav.quickActions'))}</h3><div class="actions-flow-quick"><button type="button" data-actions-action="swap"${caps.canSwap ? '' : ' disabled'}>${icon('swap')}<strong>${e(t('nav.swap'))}</strong>${caps.canSwap ? '' : `<small>${e(t(caps.reasonKey || 'nav.accountUnavailable'))}</small>`}</button>${showFex() ? `<button type="button" data-actions-action="activity">${icon('history')}<strong>${e(t('nav.activity'))}</strong></button>` : ''}</div><button type="button" class="actions-flow-scan" data-actions-action="scan">${icon('scan')}<strong>${e(t('actions.scan'))}</strong></button></section></section>`;
             overlay.dataset.recentOrigins = JSON.stringify(recent.map((item) => item.origin));
             overlay.dataset.suggestionUrls = JSON.stringify(apps.map((item) => item.origin));
         }
