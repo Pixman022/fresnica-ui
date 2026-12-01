@@ -326,6 +326,33 @@ async function test(name, run) {
         assert.equal(f.navigations.length, 0);
         f.clean();
     });
+    await test('Activity search field contains its icons without an account switcher', async () => {
+        const f = await fixture('mobile-activity.html');
+        assert(!f.q('.wallet-activity-account'));
+        assert(!f.q('.wallet-page-scroll [data-wallet-action="account"]'));
+        const search = f.q('.wallet-activity-search');
+        const input = f.q('#wallet-activity-search');
+        const clear = f.q('[data-wallet-action="clear-search"]');
+        assert.equal(input.parentElement, search);
+        const hint = f.w.FresnicaWallet.t('activity.searchHint');
+        assert.equal(input.getAttribute('aria-description'), hint);
+        assert(!f.q('.wallet-page-scroll').textContent.includes(hint));
+        assert.equal(clear.parentElement, search);
+        assert(search.querySelector(':scope > svg.wallet-icon'));
+        assert(clear.hidden);
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        assert.equal(f.w.getComputedStyle(search).position, 'relative');
+        assert.equal(f.w.getComputedStyle(search.querySelector('svg')).position, 'absolute');
+        assert.equal(f.w.getComputedStyle(clear).position, 'absolute');
+        f.input('#wallet-activity-search', 'USDC');
+        assert(!clear.hidden);
+        f.action('clear-search');
+        assert.equal(f.q('#wallet-activity-search').value, '');
+        assert(f.q('[data-wallet-action="clear-search"]').hidden);
+        f.clean();
+    });
     await test('Activity nine types, failed-type visibility override, search resets filters, Cancel discards', async () => {
         const f = await fixture('mobile-activity.html');
         f.action('filters');

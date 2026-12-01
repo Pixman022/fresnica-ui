@@ -739,8 +739,7 @@
         if (page !== 'activity') return;
         const caps = W.capabilities();
         const state = W.scenario();
-        const accountButton = `<button type="button" class="wallet-activity-account" data-wallet-action="account">${W.icon('wallet')}<span>${esc(W.accountName())}</span>${W.icon('down')}</button>`;
-        let content = accountButton;
+        let content = '';
         if (!W.account())
             content += `<div class="wallet-empty"><h2>${esc(t('nav.emptyNetworkTitle'))}</h2>${note(t('nav.emptyNetworkMessage'))}${button(t('settings.accounts'), 'accounts')}</div>`;
         else if (!caps.classic)
@@ -758,7 +757,7 @@
                         t(state === 'stale' ? 'activity.cache.staleMessage' : 'activity.cache.refreshFailed'),
                         'warning'
                     ) + button(t('activity.refresh'), 'refresh', 'quiet');
-            content += `<div class="wallet-search wallet-activity-search">${W.icon('search')}<input id="wallet-activity-search" value="${esc(search)}" placeholder="${esc(t('activity.searchPlaceholder'))}" aria-label="${esc(t('activity.searchLabel'))}"/><button type="button" class="wallet-icon-button" data-wallet-action="clear-search" aria-label="${esc(t('assets.picker.clear'))}">${W.icon('close')}</button></div>${note(t('activity.searchHint'))}<div class="wallet-chips" data-wallet-active-filters></div><div data-wallet-activity-records></div>`;
+            content += `<div class="wallet-search wallet-activity-search">${W.icon('search')}<input id="wallet-activity-search" value="${esc(search)}" placeholder="${esc(t('activity.searchPlaceholder'))}" aria-label="${esc(t('activity.searchLabel'))}" aria-description="${esc(t('activity.searchHint'))}"/><button type="button" class="wallet-icon-button" data-wallet-action="clear-search" aria-label="${esc(t('assets.picker.clear'))}">${W.icon('close')}</button></div><div class="wallet-chips" data-wallet-active-filters></div><div data-wallet-activity-records></div>`;
         }
         const scrollTop = root.querySelector('.wallet-page-scroll')?.scrollTop || 0;
         W.renderPage(t('activity.title'), content, '', {
@@ -1227,12 +1226,6 @@
         }
     };
     W.bindActions(root, {
-        account: () =>
-            window.FresnicaAccounts?.openPicker({
-                opener: document.activeElement,
-                onSelect: renderActivity,
-                onAdd: () => F.go('mobile-settings-detail.html', { view: 'add-account' }),
-            }),
         accounts: () => F.go('mobile-settings-detail.html', { view: 'accounts' }),
         filters: openFilters,
         'clear-search': () => {
