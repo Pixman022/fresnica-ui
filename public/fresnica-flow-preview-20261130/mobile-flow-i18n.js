@@ -808,7 +808,8 @@
             'dapps.website.confirm': 'Open in device browser',
             'dapps.website.openInApp': 'Open inside Fresnica (wallet connection requires approval)',
             'dapps.website.openInAppShort': 'Open inside Fresnica',
-            'dapps.website.reviewNotice': 'Check the website address. Connecting your wallet requires separate approval.',
+            'dapps.website.reviewNotice':
+                'Check the website address. Connecting your wallet requires separate approval.',
             'dapps.website.cancel': 'Cancel',
             'dapps.website.opening': 'Opening browser…',
             'dapps.website.invalid':
