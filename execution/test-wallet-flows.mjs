@@ -363,6 +363,23 @@ async function test(name, run) {
         assert(button().classList.contains('wallet-button-quiet'));
         f.clean();
     });
+    await test('Activity filter footer has only Apply and closing discards uncommitted changes', async () => {
+        const f = await fixture('mobile-activity.html');
+        f.action('filters');
+        const footer = f.q('.wallet-overlay .wallet-sheet-body > .wallet-stack');
+        assert(footer);
+        assert.equal(footer.querySelectorAll('button').length, 1);
+        assert.equal(footer.querySelector('button').dataset.walletAction, 'apply-filters');
+        assert(!f.q('[data-wallet-action="refresh-filters"]'));
+        assert(!f.q('[data-wallet-action="cancel-filters"]'));
+        f.input('[data-filter-quantity="minQuantity"]', '200');
+        f.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
+        assert(!f.q('.wallet-overlay'));
+        assert(f.q('[data-tx="sent-xlm"]'));
+        f.action('filters');
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '');
+        f.clean();
+    });
     await test('Activity amount range keeps independent inclusive bounds in one row', async () => {
         const f = await fixture('mobile-activity.html', '?lang=zh');
         const min = '[data-filter-quantity="minQuantity"]';
@@ -404,7 +421,7 @@ async function test(name, run) {
         f.input(min, 'invalid');
         f.action('apply-filters');
         assert.equal(f.q(min).getAttribute('aria-invalid'), 'true');
-        f.action('cancel-filters');
+        f.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
         assert(!f.q('[data-tx="sent-xlm"]'));
         f.click('[data-filter="minQuantity"]');
         assert(f.q('[data-tx="sent-xlm"]'));
@@ -440,7 +457,7 @@ async function test(name, run) {
         f.action('filters');
         f.click('[data-filter-select="type"]');
         f.click('[data-filter-choice="offers"]');
-        f.action('cancel-filters');
+        f.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
         assert(f.q('[data-tx="received-usdc"]'));
         f.clean();
     });

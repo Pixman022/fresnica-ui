@@ -838,7 +838,7 @@
                       )
                       .join('') || note(t('activity.filters.noAssets')))
                 : '') +
-            `<div class="wallet-stack">${button(t('activity.filters.apply'), 'apply-filters', 'primary')}${button(t('activity.refresh'), 'refresh-filters')}${button(t('common.cancel'), 'cancel-filters', 'quiet')}</div>`;
+            `<div class="wallet-stack">${button(t('activity.filters.apply'), 'apply-filters', 'primary')}</div>`;
     };
     const chooseFilter = (name) => {
         const label = t(`activity.filters.${name}`);
@@ -935,11 +935,6 @@
             'manage-hidden': () => {
                 hiddenOpen = !hiddenOpen;
                 renderFilters();
-            },
-            'cancel-filters': () => modal.close(),
-            'refresh-filters': () => {
-                modal.close();
-                F.go('mobile-activity.html', { scenario: 'ready' });
             },
             'apply-filters': () => {
                 const invalid = ['minQuantity', 'maxQuantity'].find((key) => draft[key] && !W.validAmount(draft[key]));
