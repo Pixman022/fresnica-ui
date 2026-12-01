@@ -205,15 +205,41 @@ await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     assert.ok(y.text().includes('Stellar wallet'));
     y.close();
 });
-await test('DS02 directory tab, category and search; DS03 empty recent is empty', () => {
-    const x = boot('mobile-dapps.html');
-    assert.ok(x.text().includes('Recommended'));
+await test('DS02 single directory page keeps horizontal Recent between Recommended and All dApps', () => {
+    const x = boot('mobile-dapps.html', '', {
+        recent: [
+            { origin: 'https://orbit.example', url: 'https://orbit.example/swap', networkId: 'mainnet', openedAt: 2 },
+            { origin: 'https://nova.example', url: 'https://nova.example/pay', networkId: 'mainnet', openedAt: 1 },
+            { origin: 'https://test.example', url: 'https://test.example/', networkId: 'testnet', openedAt: 3 },
+        ],
+    });
+    const doc = x.w.document;
+    assert(!doc.querySelector('.fc-dapps [role="tablist"]'));
+    assert(!doc.querySelector('[data-c-action="tab:recent"]'));
+    const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
+    assert.deepEqual(headings, ['Recommended', 'Recent', 'All dApps']);
+    const recent = [...doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]')];
+    assert.equal(recent.length, 2);
+    assert.equal(recent[0].querySelector('strong').textContent, 'Orbit Swap');
+    assert.equal(recent[1].querySelector('strong').textContent, 'Nova Payments');
+    const css = fs.readFileSync(path.join(root, 'mobile-dapps-features.css'), 'utf8');
+    assert.match(css, /\.fc-recent-strip\s*\{[^}]*overflow-x: auto/);
     x.click('[data-c-action="category:payments"]');
-    assert.equal(x.w.document.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
-    x.click('[data-c-action="tab:recent"]');
-    assert.ok(x.text().includes('No websites opened'));
-    assert.equal(x.w.document.querySelectorAll('[data-c-action^="recent:"]').length, 0);
+    assert.equal(doc.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 2);
+    const input = doc.querySelector('#fc-search');
+    input.value = 'no-such-app';
+    input.dispatchEvent(new x.w.Event('input', { bubbles: true }));
+    assert.equal(doc.querySelectorAll('[data-c-action^="app:"]').length, 0);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 2);
+    x.click('.fc-recent-strip [data-c-action="recent:0"]');
+    assert.ok(doc.querySelector('.fc-overlay'));
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.close();
+    const empty = boot('mobile-dapps.html');
+    assert.ok(empty.text().includes('No websites opened'));
+    assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip button').length, 0);
+    empty.close();
 });
 await test('DS04 URL rejection and review is not a persistent grant', () => {
     const x = boot('mobile-dapps.html');
@@ -232,13 +258,18 @@ await test('DS04 URL rejection and review is not a persistent grant', () => {
     x.close();
 });
 await test('DS03 delete and clear current network only', () => {
-    const x = boot('mobile-dapps.html', '?tab=recent', {
+    const x = boot('mobile-dapps.html', '', {
         recent: [
             { origin: 'https://a.example', url: 'https://a.example/', networkId: 'mainnet', openedAt: 2 },
+            { origin: 'https://c.example', url: 'https://c.example/', networkId: 'mainnet', openedAt: 1 },
             { origin: 'https://b.example', url: 'https://b.example/', networkId: 'testnet', openedAt: 3 },
         ],
     });
-    x.click('[data-c-action="clear-recent"]');
+    x.click('[data-c-action="manage-recent"]');
+    x.click('.fc-overlay [data-c-action="remove:0"]');
+    assert.equal(x.w.document.querySelectorAll('.fc-recent-strip button').length, 1);
+    assert(!x.w.FresnicaPreviewState.recent().some((item) => item.origin === 'https://a.example'));
+    x.click('.fc-overlay [data-c-action="clear-recent"]');
     x.click('.fc-overlay [data-c-action="clear"]');
     assert.equal(x.w.FresnicaPreviewState.recent().length, 1);
     assert.equal(x.w.FresnicaPreviewState.recent()[0].networkId, 'testnet');

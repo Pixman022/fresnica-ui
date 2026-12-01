@@ -12,8 +12,7 @@
     host.dataset.flowCopy = '';
     header.dataset.flowCopy = '';
     const query = new URLSearchParams(location.search);
-    let tab = query.get('tab') === 'recent' ? 'recent' : 'home',
-        search = '',
+    let search = '',
         category = 'all',
         error = '',
         opening = false;
@@ -163,6 +162,33 @@
     function appRows(items, featured = false) {
         return `<div class="${featured ? 'fc-featured-grid' : 'fc-card'}">${items.map((item) => `<button type="button" class="${featured ? 'fc-featured-app' : 'fc-row fc-dapp-row'}" data-c-action="app:${item.id}"${opening ? ' disabled' : ''}><span class="fc-app-icon ${item.id}" aria-hidden="true">${item.initials}</span><span class="fc-row-copy"><strong>${e(item.name)}</strong><small>${e(tx(...item.description))}</small>${featured ? '' : `<small>${e(new URL(item.url).hostname)}</small>`}</span>${featured ? '' : C.icon('next')}</button>`).join('')}</div>`;
     }
+    const recentRecords = () =>
+        S.recent()
+            .filter((x) => x.networkId === S.network())
+            .sort((a, b) => b.openedAt - a.openedAt);
+    const recentUnavailable = () =>
+        (F.scenario() === 'recent-load-failed' && !S.get('recentRetry', false)) || S.get('recentFailure', false);
+    function recentStrip() {
+        const items = recentRecords();
+        const unavailable = recentUnavailable();
+        const heading = `<div class="fc-recent-heading"><h2 class="fc-section">${e(t('dapps.catalog.recent'))}</h2>${!unavailable && items.length ? `<button type="button" class="fc-recent-manage" data-c-action="manage-recent"${opening ? ' disabled' : ''}>${e(t('dapps.website.recentManage'))}</button>` : ''}</div>`;
+        if (unavailable)
+            return (
+                heading +
+                C.note(t('dapps.website.recentUnavailable'), 'error') +
+                C.button('retry-recent', t('dapps.catalog.retry'), 'quiet')
+            );
+        if (!items.length) return heading + `<p class="fc-recent-empty">${e(t('dapps.website.recentEmpty'))}</p>`;
+        const cards = items
+            .map((item, index) => {
+                const matches = catalog().filter((entry) => new URL(entry.url).origin === item.origin);
+                const entry = matches.length === 1 ? matches[0] : null;
+                const hostname = new URL(item.origin).hostname;
+                return `<button type="button" class="fc-recent-app" data-c-action="recent:${index}" aria-label="${e(item.origin)}"${opening ? ' disabled' : ''}><span class="fc-app-icon${entry ? ' ' + entry.id : ''}" aria-hidden="true">${e(entry?.initials || hostname.slice(0, 2).toUpperCase())}</span><strong>${e(entry?.name || hostname)}</strong></button>`;
+            })
+            .join('');
+        return heading + `<div class="fc-recent-strip">${cards}</div>`;
+    }
     function directory() {
         const controls = `<label class="fc-dapp-search" for="fc-search">${C.icon('search')}<input id="fc-search" type="search" value="${e(search)}" aria-label="${e(t('dapps.catalog.search'))}" placeholder="${e(t('dapps.catalog.search'))}"></label><div class="fc-categories" aria-label="${e(t('dapps.catalog.all'))}">${categories()
             .map(
@@ -181,7 +207,8 @@
                     ? C.note(t('dapps.catalog.previewNotice')) +
                       `<div class="fc-card">${C.row(t('dapps.catalog.sample.directory.title'), t('dapps.catalog.sample.directory.body'))}${C.row(t('dapps.catalog.sample.tools.title'), t('dapps.catalog.sample.tools.body'))}</div>` +
                       C.button('clear-sample', t('dapps.catalog.previewClear'), 'quiet')
-                    : '')
+                    : '') +
+                recentStrip()
             );
         const matches = catalog().filter(
             (x) =>
@@ -198,26 +225,27 @@
             return (
                 controls +
                 notice +
+                recentStrip() +
                 `<div class="fc-empty">${C.icon('search')}<div>${e(t(catalog().length ? 'dapps.catalog.noMatch' : 'dapps.catalog.empty'))}</div></div>`
             );
         return (
             controls +
             notice +
             (featured.length
-                ? `<h2 class="fc-section">${e(t('dapps.catalog.featured'))}</h2>${appRows(featured, true)}<h2 class="fc-section">${e(t('dapps.catalog.allApps'))}</h2>`
+                ? `<h2 class="fc-section">${e(t('dapps.catalog.featured'))}</h2>${appRows(featured, true)}`
                 : '') +
+            recentStrip() +
+            `<h2 class="fc-section">${e(t('dapps.catalog.allApps'))}</h2>` +
             appRows(matches)
         );
     }
     function recent() {
-        if ((F.scenario() === 'recent-load-failed' && !S.get('recentRetry', false)) || S.get('recentFailure', false))
+        if (recentUnavailable())
             return (
                 C.note(t('dapps.website.recentUnavailable'), 'error') +
                 C.button('retry-recent', t('dapps.catalog.retry'), 'quiet')
             );
-        const items = S.recent()
-            .filter((x) => x.networkId === S.network())
-            .sort((a, b) => b.openedAt - a.openedAt);
+        const items = recentRecords();
         return (
             C.note(t('dapps.website.recentNotice')) +
             (items.length
@@ -225,10 +253,75 @@
                 : `<div class="fc-empty">${C.icon('history')}<div>${e(t('dapps.website.recentEmpty'))}</div></div>`)
         );
     }
+    function openRecent(index) {
+        const item = recentRecords()[Number(index)];
+        const url = item && validWebsite(item.url || item.origin);
+        if (url) reviewWebsite(url);
+    }
+    function retryRecent() {
+        S.set('recentRetry', true);
+        S.set('recentFailure', false);
+        error = '';
+        render();
+    }
+    function confirmClearRecent() {
+        let prompt;
+        prompt = C.sheet({
+            title: () => t('dapps.website.recentClearTitle'),
+            body: () =>
+                C.note(t('dapps.website.recentClearNotice')) +
+                C.button('clear', t('dapps.website.recentClearConfirm'), 'danger') +
+                C.button('keep', t('dapps.website.recentClearCancel'), 'quiet'),
+            onAction(a) {
+                if (a === 'keep') prompt.close();
+                if (a === 'clear') {
+                    if (!S.saveRecent(S.recent().filter((x) => x.networkId !== S.network())))
+                        prompt.error(() => t('dapps.website.recentUnavailable'));
+                    else {
+                        prompt.close('complete');
+                        render();
+                    }
+                }
+            },
+        });
+    }
+    function manageRecent() {
+        const title = () => t('dapps.catalog.recent');
+        const prompt = C.sheet({
+            title,
+            body: recent,
+            onAction(action) {
+                const [kind, index] = action.split(':');
+                if (kind === 'recent') {
+                    prompt.close();
+                    openRecent(index);
+                }
+                if (kind === 'remove') {
+                    const item = recentRecords()[Number(index)];
+                    if (!item) return;
+                    if (
+                        !S.saveRecent(
+                            S.recent().filter((x) => !(x.networkId === item.networkId && x.origin === item.origin))
+                        )
+                    )
+                        prompt.error(() => t('dapps.website.recentUnavailable'));
+                    else prompt.update(title, recent);
+                }
+                if (kind === 'retry-recent') {
+                    retryRecent();
+                    prompt.update(title, recent);
+                }
+                if (kind === 'clear-recent') {
+                    prompt.close();
+                    confirmClearRecent();
+                }
+            },
+        });
+    }
     function render() {
         const focus = document.activeElement?.id === 'fc-search';
         header.innerHTML = `<h1 class="gallery-screen-title">${e(t('nav.dapps'))}</h1><button type="button" class="fc-icon-button" data-c-open-url aria-label="${e(t('dapps.website.customTitle'))}">${C.icon('plus')}</button>`;
-        host.innerHTML = `<div class="fc-segments" role="tablist"><button type="button" role="tab" data-c-action="tab:home" aria-selected="${tab === 'home'}">${e(t('dapps.catalog.home'))}</button><button type="button" role="tab" data-c-action="tab:recent" aria-selected="${tab === 'recent'}">${e(t('dapps.catalog.recent'))}</button></div>${tab === 'home' ? directory() : recent()}${error ? C.note(error, 'error') : ''}`;
+        host.innerHTML = directory() + (error ? C.note(error, 'error') : '');
         if (focus) {
             const input = host.querySelector('#fc-search');
             input?.focus();
@@ -239,11 +332,6 @@
         const target = event.target.closest('[data-c-action]');
         if (!target || target.disabled || !host.contains(target)) return;
         const [action, arg] = target.dataset.cAction.split(':');
-        if (action === 'tab') {
-            tab = arg;
-            error = '';
-            render();
-        }
         if (action === 'category') {
             category = arg;
             render();
@@ -267,48 +355,9 @@
             if (phase === 'ready') launchInApp(url, item, true);
             else reviewWebsite(url, item);
         }
-        if (action === 'recent' || action === 'remove') {
-            const records = S.recent()
-                    .filter((x) => x.networkId === S.network())
-                    .sort((a, b) => b.openedAt - a.openedAt),
-                item = records[Number(arg)];
-            if (!item) return;
-            if (action === 'recent') {
-                const url = validWebsite(item.url || item.origin);
-                if (url) reviewWebsite(url);
-            } else if (
-                !S.saveRecent(S.recent().filter((x) => !(x.networkId === item.networkId && x.origin === item.origin)))
-            )
-                error = t('dapps.website.recentUnavailable');
-            render();
-        }
-        if (action === 'retry-recent') {
-            S.set('recentRetry', true);
-            S.set('recentFailure', false);
-            error = '';
-            render();
-        }
-        if (action === 'clear-recent') {
-            let prompt;
-            prompt = C.sheet({
-                title: () => t('dapps.website.recentClearTitle'),
-                body: () =>
-                    C.note(t('dapps.website.recentClearNotice')) +
-                    C.button('clear', t('dapps.website.recentClearConfirm'), 'danger') +
-                    C.button('keep', t('dapps.website.recentClearCancel'), 'quiet'),
-                onAction(a) {
-                    if (a === 'keep') prompt.close();
-                    if (a === 'clear') {
-                        if (!S.saveRecent(S.recent().filter((x) => x.networkId !== S.network())))
-                            prompt.error(() => t('dapps.website.recentUnavailable'));
-                        else {
-                            prompt.close('complete');
-                            render();
-                        }
-                    }
-                },
-            });
-        }
+        if (action === 'recent') openRecent(arg);
+        if (action === 'manage-recent') manageRecent();
+        if (action === 'retry-recent') retryRecent();
     });
     host.addEventListener('input', (event) => {
         if (event.target.id === 'fc-search') {
@@ -345,5 +394,5 @@
         } else if (['fex-browser-unavailable', 'browser-unavailable'].includes(F.scenario()) || !S.activeAccount())
             reviewWebsite(fixed);
         else launchInApp(fixed, null, false);
-    }
+    } else if (query.get('tab') === 'recent') manageRecent();
 })();
