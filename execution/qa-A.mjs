@@ -25,6 +25,7 @@ function env(view, options = {}) {
     });
     const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
     const w = dom.window;
+    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
     w.TextEncoder = TextEncoder;
     w.TextDecoder = TextDecoder;
     let clipboard = '';
@@ -710,6 +711,35 @@ async function test(name, fn) {
         e.input('#account-passphrase', 'fixture');
         e.S.setNetwork('testnet');
         assert.equal(e.doc.querySelector('#account-passphrase').value, '');
+        e.close();
+    });
+    await test('Quick review: empty creation, backup verification, and password change remain navigable', async () => {
+        let e = env('account-create', { query: 'context=first&quick=1', accounts: [] });
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.accounts().length, 1);
+        assert.equal(e.S.accounts()[0].active, true);
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 12);
+        e.click('[data-account-action="verify-start"]');
+        e.click('[data-account-action="verify-submit"]');
+        await wait();
+        assert.equal(e.S.accounts()[0].backupStatus, 'confirmed');
+        assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
+        e.close();
+        e = env('account-import-phrase', { query: 'context=first&quick=1', accounts: [] });
+        e.click('[data-account-action="submit"]');
+        await wait();
+        assert.equal(e.S.accounts().length, 1);
+        e.close();
+        e = env('passphrase', { query: 'quick=1' });
+        e.click('[data-security-action="change"]');
+        await wait();
+        assert.equal(e.S.session().locked, false);
+        e.close();
+        e = env('lock', { query: 'quick=1&scenario=wrong-passphrase', session: { locked: true } });
+        e.click('[data-security-action="unlock"]');
+        await wait();
+        assert.equal(e.S.session().locked, false);
         e.close();
     });
     const output = {

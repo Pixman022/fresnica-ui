@@ -905,7 +905,7 @@
         observer = null,
         measuring = null;
     const copy = {
-        title: ['Responsive review', '响应式验收台'],
+        title: ['Interface Flow 1.1 · Responsive review', '界面流程1.1 · 响应式验收台'],
         index: ['Back to page index', '返回页面索引'],
         host: ['Page host', '页面宿主'],
         state: ['Page / conditional state', '页面 / 条件状态'],
@@ -958,6 +958,7 @@
         const url = new URL(route, location.href);
         url.searchParams.set('lang', I.chosenLocale());
         url.searchParams.set('theme', theme);
+        url.searchParams.set('quick', new URLSearchParams(location.search).get('quick') === '0' ? '0' : '1');
         return url;
     }
     function saveUrl() {
@@ -972,6 +973,7 @@
         const index = new URL('./index.html', location.href);
         index.searchParams.set('lang', I.chosenLocale());
         index.searchParams.set('theme', theme);
+        index.searchParams.set('quick', url.searchParams.get('quick') === '0' ? '0' : '1');
         document.querySelector('#review-index-link').href = index.href;
     }
     function renderControls() {

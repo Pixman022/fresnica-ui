@@ -251,7 +251,16 @@
     };
     const quote = () => {
         values();
-        const value = draft.mode === 'strict_send' ? draft.pay : draft.receive;
+        let value = draft.mode === 'strict_send' ? draft.pay : draft.receive;
+        if (F.quick() && draft.source !== draft.destination) {
+            const available = Number(W.asset(draft.source).available);
+            const max = draft.mode === 'strict_send' ? available : available * rate();
+            if (!W.validAmount(value) || Number(value) > max) {
+                value = decimal(Math.min(10, max));
+                if (draft.mode === 'strict_send') draft.pay = value;
+                else draft.receive = value;
+            }
+        }
         if (!W.validAmount(value) || draft.source === draft.destination) {
             draft.error = t('swap.error.invalid');
             render();
@@ -472,6 +481,9 @@
                 draft.error = t('swap.error.expired');
                 render();
                 return;
+            }
+            if (F.quick() && (!/^\d+$/.test(draft.slippage) || Number(draft.slippage) > 1000)) {
+                draft.slippage = '50';
             }
             if (!/^\d+$/.test(draft.slippage) || Number(draft.slippage) > 1000) {
                 draft.error = t('swap.error.slippage');

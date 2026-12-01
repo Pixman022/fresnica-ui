@@ -25,16 +25,34 @@ export const VERSION_LINK_APPEND = Buffer.from(
     'use strict';
     var sidebar = document.querySelector('.preview-sidebar');
     if (!sidebar || document.getElementById('${VERSION_LINK_MARKER}')) return;
+    var heading = sidebar.querySelector('.preview-sidebar-title strong');
+    if (heading) {
+        heading.setAttribute('data-gallery-en', 'Interface Flow 1.0');
+        heading.setAttribute('data-gallery-zh', '界面流程1.0');
+        heading.textContent = document.documentElement.lang.indexOf('zh') === 0
+            ? '界面流程1.0' : 'Interface Flow 1.0';
+    }
     var link = document.createElement('a');
     link.id = '${VERSION_LINK_MARKER}';
-    link.href = '../${FLOW_DIRECTORY}/index.html';
-    link.setAttribute('data-gallery-en', 'Open document flow version');
-    link.setAttribute('data-gallery-zh', '打开流程文档版');
+    link.href = '../${FLOW_DIRECTORY}/mobile-demo-1-1.html?quick=1';
+    link.setAttribute('data-gallery-en', 'Switch to Interface Flow 1.1');
+    link.setAttribute('data-gallery-zh', '切换至界面流程1.1');
     link.textContent = document.documentElement.lang.indexOf('zh') === 0
-        ? '打开流程文档版' : 'Open document flow version';
+        ? '切换至界面流程1.1' : 'Switch to Interface Flow 1.1';
     link.style.cssText = 'display:block;margin:12px 0;padding:12px 14px;border:1px solid currentColor;border-radius:12px;color:inherit;text-decoration:none;font:inherit;';
-    var foot = sidebar.querySelector('.preview-sidebar-foot');
-    sidebar.insertBefore(link, foot || null);
+    var title = sidebar.querySelector('.preview-sidebar-title');
+    if (title) title.after(link);
+    else sidebar.prepend(link);
+    function updateVersionTitle() {
+        var version = document.documentElement.lang.indexOf('zh') === 0 ? '界面流程1.0' : 'Interface Flow 1.0';
+        var page = document.title.replace(/^Fresnica — /, '').replace(/^(?:界面流程1\\.0|Interface Flow 1\\.0)(?: — |$)/, '');
+        var next = 'Fresnica — ' + version + (page ? ' — ' + page : '');
+        if (document.title !== next) document.title = next;
+    }
+    updateVersionTitle();
+    new MutationObserver(updateVersionTitle).observe(document.querySelector('title'), {
+        childList: true, characterData: true, subtree: true
+    });
 })();
 `,
     'utf8'

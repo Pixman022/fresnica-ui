@@ -10,7 +10,7 @@
     const scenario = () => F.scenario();
     const fail = (...values) => values.includes(scenario());
     const lock = ({ returnTo = 'settings' } = {}) => {
-        S.saveSession({ locked: true, returnTo });
+        S.saveSession({ locked: !F.quick(), returnTo });
         F.go('mobile-settings-detail.html', { view: 'lock' });
     };
     window.FresnicaSecurity = Object.freeze({ lock });
@@ -354,10 +354,11 @@
                 'save',
                 fail('security-unavailable') ||
                     !Object.keys(patch).length ||
-                    (hasProtected() && !value('security-current'))
+                    (hasProtected() && !F.quick() && !value('security-current'))
             );
-        if (page === 'recovery' || page === 'account-recovery') disable('reveal', !value('security-recovery-current'));
-        if (page === 'lock') disable('unlock', !value('security-unlock'));
+        if (page === 'recovery' || page === 'account-recovery')
+            disable('reveal', !F.quick() && !value('security-recovery-current'));
+        if (page === 'lock') disable('unlock', !F.quick() && !value('security-unlock'));
         if (page === 'passphrase') {
             const text = value('security-change-new');
             const result = A?.assess(text);
@@ -369,12 +370,13 @@
             }
             disable(
                 'change',
-                !value('security-change-current') ||
-                    !result ||
-                    result.rejection ||
-                    (!result.meetsMinimum && !accepted) ||
-                    text !== value('security-change-confirm') ||
-                    text === value('security-change-current')
+                !F.quick() &&
+                    (!value('security-change-current') ||
+                        !result ||
+                        result.rejection ||
+                        (!result.meetsMinimum && !accepted) ||
+                        text !== value('security-change-confirm') ||
+                        text === value('security-change-current'))
             );
         }
     }
@@ -505,11 +507,12 @@
                             : !!a.pendingTransactions)
                 );
             if (
-                !used.current ||
-                used.current === used.next ||
-                used.next !== used.confirm ||
-                assessment?.rejection ||
-                (!assessment?.meetsMinimum && !accepted) ||
+                (!F.quick() &&
+                    (!used.current ||
+                        used.current === used.next ||
+                        used.next !== used.confirm ||
+                        assessment?.rejection ||
+                        (!assessment?.meetsMinimum && !accepted))) ||
                 pending ||
                 fail(
                     'wrong-passphrase',
@@ -526,12 +529,15 @@
                 return;
             }
             accepted = false;
-            S.saveSession({ locked: true, returnTo: 'settings' });
+            S.saveSession({ locked: !F.quick(), returnTo: 'settings' });
             F.go('mobile-settings-detail.html', { view: 'lock', from: 'passphrase' });
             return;
         }
         if (action === 'unlock' || action === 'biometric') {
-            if (fail('wrong-passphrase', 'unlock-error') || (action === 'biometric' && fail('biometric-error'))) {
+            if (
+                !F.quick() &&
+                (fail('wrong-passphrase', 'unlock-error') || (action === 'biometric' && fail('biometric-error')))
+            ) {
                 error = t('session.failed');
                 render();
                 return;
@@ -622,7 +628,7 @@
     window.addEventListener('fresnica-flow-20261130:state', (event) => {
         if (['network', 'active-account'].includes(event.detail?.type)) retire();
     });
-    if (page === 'lock' && !S.session().locked)
+    if (!F.quick() && page === 'lock' && !S.session().locked)
         S.saveSession({ locked: true, returnTo: S.session().returnTo || 'settings' });
     render();
 })();

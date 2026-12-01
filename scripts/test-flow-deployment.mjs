@@ -181,7 +181,7 @@ try {
     });
     test('Version entry changes only the outer sidebar and writes no old or new storage', () => {
         const dom = new JSDOM(
-            '<html lang="zh"><aside class="preview-sidebar"><footer class="preview-sidebar-foot">Old footer</footer></aside><main id="wallet">Old content</main></html>',
+            '<html lang="zh"><head><title>Fresnica — 首页</title></head><aside class="preview-sidebar"><div class="preview-sidebar-title"><strong>界面示例</strong></div><nav class="preview-nav"></nav><footer class="preview-sidebar-foot">Old footer</footer></aside><main id="wallet">Old content</main></html>',
             {
                 url: 'https://preview.example/fresnica-v3-motion-preview/mobile-demo-1-1.html',
                 runScripts: 'outside-only',
@@ -194,8 +194,15 @@ try {
             dom.window.eval(VERSION_LINK_APPEND.toString('utf8'));
             const links = dom.window.document.querySelectorAll(`#${VERSION_LINK_MARKER}`);
             nodeAssert.equal(links.length, 1);
-            nodeAssert.equal(links[0].textContent, '打开流程文档版');
-            nodeAssert.equal(new URL(links[0].href).pathname, `/${FLOW_DIRECTORY}/index.html`);
+            nodeAssert.equal(links[0].textContent, '切换至界面流程1.1');
+            nodeAssert.equal(new URL(links[0].href).pathname, `/${FLOW_DIRECTORY}/mobile-demo-1-1.html`);
+            nodeAssert.equal(dom.window.document.title, 'Fresnica — 界面流程1.0 — 首页');
+            nodeAssert.equal(
+                dom.window.document.querySelector('.preview-sidebar-title strong').textContent,
+                '界面流程1.0'
+            );
+            nodeAssert.equal(links[0].nextElementSibling.className, 'preview-nav');
+            nodeAssert.equal(new URL(links[0].href).searchParams.get('quick'), '1');
             nodeAssert.equal(dom.window.document.querySelector('main').outerHTML, before);
             nodeAssert.equal(dom.window.localStorage.length, 1);
             nodeAssert.equal(dom.window.localStorage.getItem('fresnica-gallery-language'), 'zh');

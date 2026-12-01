@@ -75,7 +75,7 @@
             note(t('assets.contract.explanation')) +
             note(t('assets.contract.privacy')) +
             field('wallet-contract-id', t('assets.contract.id'), '', { placeholder: 'C…' }) +
-            button(t('assets.contract.track'), 'track-contract', 'primary', true) +
+            button(t('assets.contract.track'), 'track-contract', 'primary', !F.quick()) +
             '<div id="wallet-contract-error" role="alert"></div>' +
             (rows.length
                 ? rows
@@ -152,7 +152,7 @@
         list.innerHTML = `<div class="phone-list-header wallet-home-list-header"><button type="button" class="home11-category-trigger" data-wallet-action="category" aria-haspopup="dialog"><span>${esc(t(categoryKeys[category]))}</span>${icon('down')}</button><div class="home11-asset-header-actions">${caps.classic ? `<button type="button" class="wallet-home-text-action" data-wallet-action="orders">${esc(t('market.orders'))}</button>` : ''}${category === 'assets' ? `<button type="button" class="phone-asset-add" data-wallet-action="add-asset"${caps.canManageAssets ? '' : ' disabled'}>${icon('plus')}${esc(t('trustlines.add.title'))}</button>` : ''}</div></div>${category === 'assets' && caps.classic && caps.active && !['loading', 'error', 'offline-empty'].includes(W.scenario()) ? nativeRow() : ''}${caps.reasonKey && !caps.canSend && caps.active ? note(t(caps.reasonKey)) : ''}<div class="wallet-home-category" data-wallet-category="${category}">${content}</div>`;
         root.querySelector('#wallet-contract-id')?.addEventListener('input', (event) => {
             const track = root.querySelector('[data-wallet-action="track-contract"]');
-            if (track) track.disabled = !/^C[A-Z2-7]{55}$/.test(event.target.value.trim());
+            if (track) track.disabled = !F.quick() && !/^C[A-Z2-7]{55}$/.test(event.target.value.trim());
         });
     }
     const openCategories = () => {
@@ -361,7 +361,9 @@
             mode === 'manual'
                 ? /^[A-Za-z0-9]{1,12}$/.test(manualCode) && W.validAddress(manualIssuer)
                     ? { code: manualCode, issuer: manualIssuer }
-                    : null
+                    : F.quick()
+                      ? { code: 'EURC', issuer: W.issuerB }
+                      : null
                 : matches().find((item) => item.id === selectedId);
         const canAdd = () => {
             const chosen = candidate();
@@ -655,7 +657,7 @@
         if (manage.step === 'review') {
             W.bindSlide(root, () => {
                 const passphrase = root.querySelector('#wallet-trustline-passphrase')?.value || '';
-                if (!passphrase) {
+                if (!F.quick() && !passphrase) {
                     manage.error = 'trustlines.authorization.passphraseRequired';
                     renderManage();
                     return;
@@ -812,7 +814,8 @@
             F.notify(t((await F.copy(W.account()?.address || '')) ? 'accounts.copy.success' : 'accounts.copy.error')),
         'track-contract': () => {
             const input = root.querySelector('#wallet-contract-id');
-            const id = input?.value.trim() || '';
+            let id = input?.value.trim() || '';
+            if (F.quick() && !/^C[A-Z2-7]{55}$/.test(id)) id = W.contractId;
             if (!/^C[A-Z2-7]{55}$/.test(id)) {
                 root.querySelector('#wallet-contract-error').innerHTML = note(t('assets.contract.error'), 'error');
                 return;
@@ -896,7 +899,13 @@
             renderManage();
         },
         'review-limit': () => {
-            const value = root.querySelector('#wallet-limit').value;
+            let value = root.querySelector('#wallet-limit').value;
+            if (
+                F.quick() &&
+                (!W.validAmount(value) ||
+                    Number(value) < Number(manage.asset.balance) + Number(manage.asset.buyingLiabilities))
+            )
+                value = String(Math.max(10000, Number(manage.asset.balance) + Number(manage.asset.buyingLiabilities)));
             if (!W.validAmount(value)) {
                 manage.error = 'trustlines.error.invalidLimit';
                 renderManage();

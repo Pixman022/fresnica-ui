@@ -19,6 +19,7 @@ async function app(route, options = {}) {
         virtualConsole: vc,
     });
     const w = dom.window;
+    if (!options.quick) w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.TextEncoder = TextEncoder;
     w.TextDecoder = TextDecoder;
@@ -74,6 +75,29 @@ for (const name of fs.readdirSync(root).filter((name) => /^mobile-.*\.html$/.tes
         }
     });
 }
+await test('Default quick review clears old lock and identifies the version in the title and menu', async () => {
+    const a = await app('mobile-demo-1-1.html?lang=zh', {
+        quick: true,
+        storage: { 'fresnica-flow-20261130:session': { locked: true, returnTo: 'home' } },
+    });
+    try {
+        const S = a.w.FresnicaPreviewState;
+        assert.equal(a.w.FresnicaFlow.quick(), true);
+        assert.equal(S.session().locked, false);
+        assert.match(a.w.document.title, /界面流程1\.1/);
+        const sidebar = a.w.document.querySelector('.preview-sidebar');
+        assert.equal(sidebar.querySelector('.preview-sidebar-title strong').textContent, '界面流程1.1');
+        const links = sidebar.querySelector('.flow-version-links');
+        assert.equal(links.previousElementSibling.className, 'preview-sidebar-title');
+        assert.equal(
+            new URL(links.querySelector('a').href).pathname,
+            '/fresnica-v3-motion-preview/mobile-demo-1-1.html'
+        );
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
 await test('Classic projection preserves provenance and independent network balances', async () => {
     const a = await app('mobile-request.html');
     try {
