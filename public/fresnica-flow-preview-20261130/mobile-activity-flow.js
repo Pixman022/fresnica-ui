@@ -788,8 +788,10 @@
     const filterTypes = ['all', 'payments', 'trustlines', 'swaps', 'offers', 'pools', 'accounts', 'other', 'failed'];
     const filterSelect = (name, label, value) =>
         `<div class="wallet-field"><label>${esc(label)}</label><button type="button" class="wallet-asset-selector" data-filter-select="${name}" aria-haspopup="dialog"><span>${esc(value)}</span>${W.icon('down')}</button></div>`;
-    const amountPlaceholder = (key, focused = false) =>
-        t(focused ? 'activity.filters.enterQuantity' : key === 'minQuantity' ? 'activity.filters.at-leastLabel' : 'activity.filters.at-mostLabel');
+    const amountPlaceholder = (key, focused = false) => {
+        if (focused) return t('activity.filters.enterQuantity');
+        return t(key === 'minQuantity' ? 'activity.filters.at-leastLabel' : 'activity.filters.at-mostLabel');
+    };
     const renderAmountFilter = () =>
         `<div class="wallet-field"><label for="wallet-activity-filter-minQuantity">${esc(t('activity.filters.amount'))}</label><div class="wallet-activity-amount-range">${['minQuantity', 'maxQuantity'].map((key) => `<div class="wallet-activity-amount-control"><span class="wallet-activity-amount-symbol" aria-hidden="true">${key === 'minQuantity' ? '≥' : '≤'}</span><input id="wallet-activity-filter-${key}" data-filter-quantity="${key}" type="text" inputmode="decimal" autocomplete="off" value="${esc(draft[key])}" aria-label="${esc(t(key === 'minQuantity' ? 'activity.filters.at-least' : 'activity.filters.at-most'))}" placeholder="${esc(amountPlaceholder(key))}"/></div>`).join('')}</div></div>`;
     const renderFilters = () => {
@@ -942,10 +944,14 @@
             'apply-filters': () => {
                 const invalid = ['minQuantity', 'maxQuantity'].find((key) => draft[key] && !W.validAmount(draft[key]));
                 const reversed =
-                    !invalid && draft.minQuantity && draft.maxQuantity && amountUnits(draft.minQuantity) > amountUnits(draft.maxQuantity);
+                    !invalid &&
+                    draft.minQuantity &&
+                    draft.maxQuantity &&
+                    amountUnits(draft.minQuantity) > amountUnits(draft.maxQuantity);
                 if (invalid || reversed) {
                     const quantity = modal.body.querySelector(`[data-filter-quantity="${invalid || 'maxQuantity'}"]`);
-                    quantity.setCustomValidity(t(invalid ? 'send.step.amountInvalid' : 'activity.filters.amountRangeInvalid'));
+                    const message = invalid ? 'send.step.amountInvalid' : 'activity.filters.amountRangeInvalid';
+                    quantity.setCustomValidity(t(message));
                     quantity.setAttribute('aria-invalid', 'true');
                     quantity.reportValidity();
                     return;
