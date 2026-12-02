@@ -279,6 +279,23 @@ await test('DS24 invalid, duplicate and built-in protection', async () => {
     assert.ok(x.text().includes('already saved'));
     x.close();
 });
+await test('DS25 privacy switches retain their associated native disclosures', () => {
+    const x = boot('mobile-settings-detail.html', '?view=privacy');
+    const doc = x.w.document;
+    const sections = [...doc.querySelectorAll('.fc-privacy-section')];
+    assert.equal(sections.length, 3);
+    assert.deepEqual(
+        sections.map((section) => section.querySelector('[role="switch"]').dataset.cAction),
+        ['toggle:tokenImages', 'toggle:accountAvatars', 'toggle:dappLogos']
+    );
+    assert.equal(sections[0].querySelectorAll('.fc-privacy-copy .fc-note').length, 2);
+    assert.equal(sections[1].querySelectorAll('.fc-privacy-copy .fc-note').length, 1);
+    assert.equal(sections[2].querySelectorAll('.fc-privacy-copy .fc-note').length, 1);
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=privacy&scenario=dapp-logos-unavailable');
+    assert.equal(y.w.document.querySelectorAll('.fc-privacy-section').length, 2);
+    y.close();
+});
 await test('DS25/26 avatar consent separate, version2 saved and not repeated', () => {
     const x = boot('mobile-settings-detail.html', '?view=privacy');
     x.click('[data-c-action="toggle:accountAvatars"]');

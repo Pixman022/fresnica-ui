@@ -91,6 +91,7 @@
     ];
     host.classList.add('flow-c');
     if (view === 'advanced') host.classList.add('fc-advanced-settings');
+    if (view === 'privacy') host.classList.add('fc-privacy-settings');
     if (view === 'general') host.classList.add('fc-general-settings');
     if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
     if (view === 'image-theme') host.classList.add('fc-image-theme');
@@ -273,16 +274,14 @@
     function renderPrivacy() {
         const p = preferences(),
             disabled = scenario() === 'privacy-unavailable';
+        const section = (key, ...notes) =>
+            card(
+                `<section class="fc-privacy-section">${toggle(key, t(`settings.privacy.${key}`), '', p[key], disabled)}<div class="fc-privacy-copy">${notes.map((note) => C.note(t(`settings.privacy.${note}`))).join('')}</div></section>`
+            );
         return (
-            card(toggle('tokenImages', t('settings.privacy.tokenImages'), '', p.tokenImages, disabled)) +
-            C.note(t('settings.privacy.tokenImagesInfo')) +
-            C.note(t('settings.privacy.tokenImagesNetworkInfo')) +
-            card(toggle('accountAvatars', t('settings.privacy.accountAvatars'), '', p.accountAvatars, disabled)) +
-            C.note(t('settings.privacy.accountAvatarsInfo')) +
-            (scenario() === 'dapp-logos-unavailable'
-                ? ''
-                : card(toggle('dappLogos', t('settings.privacy.dappLogos'), '', p.dappLogos, disabled)) +
-                  C.note(t('settings.privacy.dappLogosInfo')))
+            section('tokenImages', 'tokenImagesInfo', 'tokenImagesNetworkInfo') +
+            section('accountAvatars', 'accountAvatarsInfo') +
+            (scenario() === 'dapp-logos-unavailable' ? '' : section('dappLogos', 'dappLogosInfo'))
         );
     }
     function renderLogs() {
