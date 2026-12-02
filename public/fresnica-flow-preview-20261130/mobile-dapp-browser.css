@@ -100,6 +100,33 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     padding: 20px 16px 28px;
     background: var(--native-background);
 }
+.home11-phone .fc-notification-panel {
+    flex: none;
+    padding: 16px;
+    background: var(--native-surface);
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-notification-panel[hidden] {
+    display: none;
+}
+.home11-phone .fc-notification-panel h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+}
+.home11-phone .fc-notification-origin {
+    margin: 8px 0 0;
+    color: var(--native-content-secondary);
+    font-size: 13px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+.home11-phone .fc-notification-panel .fc-sign-review-actions {
+    margin-top: 14px;
+}
 .home11-phone .fc-website-masthead {
     display: flex;
     align-items: center;

@@ -465,7 +465,8 @@ await test('DS13 review retains contract identity, privacy notice and read-only 
     assert.equal(rows[1].querySelector('strong').textContent, 'Stellar Mainnet');
     assert.equal(rows[2].querySelector('strong').textContent, x.w.FresnicaPreviewState.activeAccount().address);
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="cancel"].quiet'));
-    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]').textContent, 'Track this token');
+    const track = dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]');
+    assert.equal(track.textContent, 'Track this token');
     assert.equal(dialog.querySelector('[data-c-close]'), null);
     assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
     x.click('.fc-sign-review-actions [data-c-action="cancel"]');
@@ -486,16 +487,38 @@ await test('DS13 tracks same three-key W23 record, no duplicate', async () => {
     assert.equal(x.w.FresnicaPreviewState.trackedAssets().length, 1);
     x.close();
 });
-await test('DS14 notification is Android-only and one request', () => {
+await test('DS14 notification is Android-only and one inline request', () => {
     const x = connectedBrowser();
     assert.equal(x.w.document.querySelector('[data-browser-action="notification"]'), null);
+    assert.equal(x.w.document.querySelector('.fc-notification-panel').hidden, true);
     x.close();
     const y = connectedBrowser('?platform=android');
+    const doc = y.w.document;
     y.click('[data-browser-action="notification"]');
-    y.click('.fc-overlay [data-c-action="allow"]');
+    const panel = doc.querySelector('.fc-notification-panel');
+    assert.equal(panel.hidden, false);
+    assert.ok(panel.previousElementSibling.matches('.phone-header'));
+    assert.ok(panel.nextElementSibling.matches('.home11-scroll'));
+    assert.equal(panel.querySelector('.fc-notification-origin').textContent, 'https://orbit.example');
+    assert.equal(doc.querySelector('.fc-overlay'), null);
+    assert.equal(doc.querySelector('[data-browser-action="notification"]').disabled, true);
+    y.click('[data-browser-action="notification-cancel"]');
+    assert.equal(panel.hidden, true);
+    assert.equal(y.w.FresnicaPreviewState.get('lastDappResult').status, 'cancelled');
+    y.click('[data-browser-action="notification"]');
+    y.click('[data-browser-action="notification-allow"]');
     assert.equal(y.w.FresnicaPreviewState.get('lastDappResult').status, 'displayed');
-    assert.equal(y.w.document.querySelector('.fc-overlay'), null);
+    assert.equal(panel.hidden, true);
+    assert.equal(doc.querySelector('[data-browser-action="notification-allow"]'), null);
     y.close();
+});
+await test('DS14 stale notification is not displayed', () => {
+    const x = connectedBrowser('?platform=android&scenario=notification-expired');
+    x.click('[data-browser-action="notification"]');
+    x.click('[data-browser-action="notification-allow"]');
+    assert.equal(x.w.FresnicaPreviewState.get('lastDappResult').status, 'expired');
+    assert.equal(x.w.document.querySelector('.fc-notification-panel').hidden, true);
+    x.close();
 });
 
 await test('DS02 unavailable sample is read-only and can clear; no fabricated catalog rows', () => {

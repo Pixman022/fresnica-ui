@@ -14,7 +14,12 @@
     const HASH = 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0';
     const host = phone.querySelector('.home11-scroll'),
         header = phone.querySelector('.phone-header');
-    [host, header].forEach((x) => (x.dataset.flowCopy = ''));
+    const notificationPanel = document.createElement('section');
+    notificationPanel.className = 'fc-notification-panel';
+    notificationPanel.hidden = true;
+    notificationPanel.setAttribute('aria-labelledby', 'fc-notification-heading');
+    host.before(notificationPanel);
+    [host, header, notificationPanel].forEach((x) => (x.dataset.flowCopy = ''));
     host.classList.add('flow-c');
     const scenario = () => F.scenario();
     const urlValid = (value) => C.publicWebsite(value, { promoteBareDomain: false, allowHash: true });
@@ -63,7 +68,8 @@
     const address = () => account()?.address || '—';
     const originHeader = () =>
         `<div class="fc-request-origin">${C.icon('globe')}<span><strong>${e(url?.hostname || '')}</strong><small>${e(url?.origin || '')}</small></span></div>`;
-    const canRequest = () => !!account() && !error && !androidUnavailable && !busy && !invalidated;
+    const canRequest = () =>
+        !!account() && !error && !androidUnavailable && !busy && !invalidated && activeRequest?.kind !== 'notification';
     const titleFor = (kind) =>
         t(
             kind === 'message'
@@ -154,6 +160,11 @@
         F.go('mobile-dapps.html', { tab: 'home' });
     }
     function render() {
+        const notificationPending = !!url && !error && !invalidated && activeRequest?.kind === 'notification';
+        notificationPanel.hidden = !notificationPending;
+        notificationPanel.innerHTML = notificationPending
+            ? `<h2 id="fc-notification-heading">${e(t('dapps.notification.title'))}</h2><p class="fc-notification-origin">${e(url.origin)}</p><div class="fc-sign-review-actions">${C.button('notification-cancel', t('common.cancel'), 'quiet').replace('data-c-action', 'data-browser-action')}${C.button('notification-allow', t('dapps.notification.allow')).replace('data-c-action', 'data-browser-action')}</div>`
+            : '';
         if (!url || error || invalidated) {
             header.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="close" aria-label="${e(t('common.back'))}">${C.icon('back')}</button><h1 class="secondary-title">${e(t('nav.dapps'))}</h1>`;
             host.innerHTML = `<div class="fc-empty">${C.icon('globe')}<div>${e(error || t('dapps.browser.unavailable'))}</div></div>${C.button('close', t('common.back'), 'quiet')}`;
@@ -810,39 +821,28 @@
             F.notify(t('dapps.browser.unavailable'));
             return;
         }
-        if (!canRequest()) return;
+        if (!canRequest() || activeRequest) return;
         ensureConnected(() => {
-            const captured = newContext();
-            const request = { kind: 'notification', captured };
+            const request = { kind: 'notification', captured: newContext() };
             activeRequest = request;
-            request.sheet = C.sheet({
-                title: () => t('dapps.notification.title'),
-                body: () =>
-                    originHeader() +
-                    C.note(tx('Your payment is ready for review.', '你的付款已可供审阅。', '你的付款已可供審閱。')) +
-                    C.button('allow', t('dapps.notification.allow')) +
-                    C.button('cancel', t('common.cancel'), 'quiet'),
-                onAction(action) {
-                    if (action === 'cancel') {
-                        finishRequest('cancelled');
-                        return;
-                    }
-                    if (action === 'allow') {
-                        if (document.hidden || captured !== newContext() || scenario() === 'notification-expired') {
-                            finishRequest('expired');
-                            return;
-                        }
-                        finishRequest('displayed', tx('Notification displayed.', '通知已显示。', '通知已顯示。'));
-                    }
-                },
-                onClose(reason) {
-                    if (reason === 'cancelled' && activeRequest === request) finishRequest('cancelled');
-                },
-            });
             request.timer = setTimeout(() => {
                 if (activeRequest === request) finishRequest('expired');
             }, 30000);
+            render();
         });
+    }
+    function answerNotification(allowed) {
+        const request = activeRequest;
+        if (request?.kind !== 'notification') return;
+        if (!allowed) {
+            finishRequest('cancelled');
+            return;
+        }
+        if (document.hidden || request.captured !== newContext() || scenario() === 'notification-expired') {
+            finishRequest('expired');
+            return;
+        }
+        finishRequest('displayed', tx('Notification displayed.', '通知已显示。', '通知已顯示。'));
     }
     phone.addEventListener('click', (event) => {
         const action =
@@ -855,6 +855,8 @@
         if (['transaction', 'message', 'authorization'].includes(action)) signRequest(action);
         if (action === 'track') trackContract();
         if (action === 'notification') notifyRequest();
+        if (action === 'notification-allow') answerNotification(true);
+        if (action === 'notification-cancel') answerNotification(false);
         if (action === 'reload') {
             invalidate('document');
             result = '';
