@@ -453,3 +453,24 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     color: var(--native-content-secondary);
     margin: 0 0 28px;
 }
+
+/* Advanced settings retain the native grouping and compact settings rows. */
+.home11-phone .fc-advanced-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-advanced-settings .fc-row:not([role='switch']) .fc-row-copy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-advanced-settings .fc-row:not([role='switch']) .fc-row-copy strong {
+    flex: none;
+}
+.home11-phone .fc-advanced-settings .fc-row:not([role='switch']) .fc-row-copy small {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}

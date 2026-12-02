@@ -138,6 +138,12 @@ await test('DS19 59 language choices and English fallback retain selected locale
 });
 await test('DS20 logs hidden before developer; DS21 enable auth then disable verifies Mainnet', async () => {
     const x = boot('mobile-settings-detail.html', '?view=advanced');
+    const panel = x.w.document.querySelector('.fc-advanced-settings');
+    assert.ok(panel);
+    assert.ok(panel.querySelector('[data-c-action="open:network"]'));
+    assert.equal(panel.querySelector('[data-c-action="open:about"]'), null);
+    assert.equal(panel.querySelectorAll('.fc-card').length, 3);
+    assert.equal(panel.querySelector('[data-c-action="toggle:developerMode"]').getAttribute('role'), 'switch');
     assert.equal(x.w.document.querySelector('[data-c-action="open:logs"]'), null);
     x.click('[data-c-action="toggle:developerMode"]');
     x.click('.fc-overlay [data-c-action="confirm"]');
