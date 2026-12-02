@@ -446,6 +446,33 @@ await test('DS12 signing failure stays on passphrase; changing account expires r
     assert.ok(x.text().includes('expired'));
     x.close();
 });
+await test('DS13 review retains contract identity, privacy notice and read-only confirmation', () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="track"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    const content = dialog.querySelector('.fc-sheet-content');
+    assert.ok(content.children[0].matches('.fc-note.warning'));
+    assert.ok(content.children[0].textContent.includes('No transaction is sent or signed.'));
+    assert.ok(content.children[1].matches('.fc-sign-review-identity'));
+    assert.equal(content.children[1].querySelector('strong').textContent, 'Orbit Swap');
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    const rows = [...content.children[2].querySelectorAll('.fc-pair')];
+    assert.equal(rows.length, 3);
+    const contract = rows[0].querySelector('strong').textContent;
+    assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
+    assert.equal(rows[1].querySelector('strong').textContent, 'Stellar Mainnet');
+    assert.equal(rows[2].querySelector('strong').textContent, x.w.FresnicaPreviewState.activeAccount().address);
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="cancel"].quiet'));
+    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]').textContent, 'Track this token');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
+    x.click('.fc-sign-review-actions [data-c-action="cancel"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    assert.equal(x.w.FresnicaPreviewState.trackedAssets().length, 0);
+    x.close();
+});
 await test('DS13 tracks same three-key W23 record, no duplicate', async () => {
     const x = connectedBrowser();
     x.click('[data-browser-action="track"]');

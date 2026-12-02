@@ -61,8 +61,6 @@
         );
     const newContext = () => `${F.contextKey()}|${url?.origin}|${docRevision}`;
     const address = () => account()?.address || '—';
-    const publicAccount = () =>
-        `<div class="fc-card">${C.pair(t('dapps.permission.network'), network())}${C.pair(t('dapps.sign.source'), address(), true)}</div>`;
     const originHeader = () =>
         `<div class="fc-request-origin">${C.icon('globe')}<span><strong>${e(url?.hostname || '')}</strong><small>${e(url?.origin || '')}</small></span></div>`;
     const canRequest = () => !!account() && !error && !androidUnavailable && !busy && !invalidated;
@@ -491,6 +489,10 @@
             );
         return null;
     }
+    function reviewIdentity() {
+        const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
+        return `<div class="fc-request-origin fc-sign-review-identity">${listed ? `<div class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</div>` : C.icon('globe')}<span><strong>${e(listed?.name || url.hostname)}</strong><small>${e(url.origin)}</small></span></div>`;
+    }
     function reviewBody(request) {
         const pair = (key, value, mono = false) => C.pair(t(key), value, mono);
         if (request.pendingStatus === 'uncertain')
@@ -501,8 +503,7 @@
                 C.button('close-result', t('common.close'), 'quiet')
             );
         const invalid = request.expired || request.captured !== newContext();
-        const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
-        const identity = `<div class="fc-request-origin fc-sign-review-identity">${listed ? `<div class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</div>` : C.icon('globe')}<span><strong>${e(listed?.name || url.hostname)}</strong><small>${e(url.origin)}</small></span></div>`;
+        const identity = reviewIdentity();
         let body;
         if (request.kind === 'message') {
             const message = params.get('message') || `Sign in to ${url.hostname}\nAccount: ${address()}\nNonce: 753901`;
@@ -734,14 +735,14 @@
             const request = { kind: 'track', captured };
             activeRequest = request;
             prompt = C.sheet({
+                className: 'fc-sign-review-overlay',
                 title: () => t('dapps.contract.title'),
+                showClose: false,
                 body: () =>
-                    originHeader() +
-                    publicAccount() +
-                    `<div class="fc-card">${C.pair(t('assets.contract.id'), CONTRACT, true)}</div>` +
                     C.note(t('assets.contract.privacy'), 'warning') +
-                    C.button('track', t('dapps.contract.confirm')) +
-                    C.button('cancel', t('common.cancel'), 'quiet'),
+                    reviewIdentity() +
+                    `<div class="fc-sign-review-meta">${C.pair(t('assets.contract.id'), CONTRACT, true)}${C.pair(t('dapps.permission.network'), network())}${C.pair(t('dapps.sign.source'), address(), true)}</div>` +
+                    `<div class="fc-sign-review-actions">${C.button('cancel', t('common.cancel'), 'quiet')}${C.button('track', t('dapps.contract.confirm'))}</div>`,
                 onAction(action) {
                     if (action === 'cancel') {
                         finishRequest('cancelled');

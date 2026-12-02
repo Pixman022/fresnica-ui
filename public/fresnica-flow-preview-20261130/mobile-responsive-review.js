@@ -729,7 +729,7 @@
             titleEn: 'Confirm tracking a contract token',
             entry: '网站通过桥发起跟踪合约代币请求',
             entryEn: 'A website asks to track a contract token. Confirm, cancel or inspect an already tracked token.',
-            route: 'mobile-dapp-browser.html?request=track',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=track',
         },
         {
             id: 'DS14',
