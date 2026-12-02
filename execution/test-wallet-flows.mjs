@@ -875,7 +875,10 @@ async function test(name, run) {
         const icons = row.querySelectorAll('.wallet-order-asset-icon');
         assert.equal(f.w.getComputedStyle(icons[0]).width, '32px');
         assert.equal(f.w.getComputedStyle(icons[1]).marginLeft, '-16px');
-        assert.equal(f.w.getComputedStyle(row.querySelector('.wallet-pool-shares strong')).fontWeight, '700');
+        const shares = row.querySelector('.wallet-pool-shares');
+        assert.equal(f.w.getComputedStyle(shares).display, 'flex');
+        assert.equal(f.w.getComputedStyle(shares).whiteSpace, 'nowrap');
+        assert.equal(f.w.getComputedStyle(shares.querySelector('strong')).fontWeight, '700');
         f.action('pool-detail');
         assert(f.q('#wallet-pool-slippage'));
         f.clean();
