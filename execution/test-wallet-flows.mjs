@@ -783,6 +783,12 @@ async function test(name, run) {
         const account = f.q('.wallet-account-card > div');
         assert.equal(account.firstElementChild.textContent, f.w.FresnicaWallet.accountName());
         assert.equal(account.children[1].textContent, f.w.FresnicaWallet.networkLabel());
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        assert.equal(f.w.getComputedStyle(account).gridTemplateColumns, 'minmax(0, 1fr) max-content');
+        assert.equal(f.w.getComputedStyle(account.children[1]).justifySelf, 'end');
+        assert.equal(f.w.getComputedStyle(account.querySelector('code')).gridColumn, '1 / -1');
         const row = f.q('[data-offer="31742051"]');
         assert.equal(row.querySelectorAll('.wallet-order-asset-icon svg').length, 2);
         assert(row.querySelector('.wallet-order-asset-icon .stellar-xlm-logo'));
