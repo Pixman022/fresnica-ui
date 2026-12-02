@@ -91,9 +91,13 @@
     ];
     host.classList.add('flow-c');
     if (view === 'advanced') host.classList.add('fc-advanced-settings');
+    if (view === 'privacy') host.classList.add('fc-privacy-settings');
     if (view === 'general') host.classList.add('fc-general-settings');
+    if (view === 'terms') host.classList.add('fc-terms-settings');
+    if (view === 'about') host.classList.add('fc-about-settings');
     if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
     if (view === 'image-theme') host.classList.add('fc-image-theme');
+    if (view === 'logs') host.classList.add('fc-logs-settings');
     host.dataset.flowCopy = '';
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
@@ -132,6 +136,18 @@
         { at: '10:32:01', event: 'session.started' },
         { at: '10:32:02', event: 'network.ready', network: 'mainnet' },
         { at: '10:32:03', event: 'screen.opened', screen: 'settings' },
+        { at: '10:32:08', event: 'screen.opened', screen: 'home' },
+        { at: '10:32:15', event: 'screen.opened', screen: 'activity' },
+        { at: '10:32:23', event: 'screen.opened', screen: 'dapps' },
+        { at: '10:32:31', event: 'screen.opened', screen: 'settings' },
+        { at: '10:32:36', event: 'screen.opened', screen: 'general' },
+        { at: '10:32:42', event: 'screen.opened', screen: 'appearance' },
+        { at: '10:32:49', event: 'screen.opened', screen: 'language' },
+        { at: '10:32:56', event: 'screen.opened', screen: 'advanced' },
+        { at: '10:33:04', event: 'screen.opened', screen: 'network' },
+        { at: '10:33:09', event: 'network.ready', network: 'mainnet' },
+        { at: '10:33:17', event: 'screen.opened', screen: 'privacy' },
+        { at: '10:33:25', event: 'screen.opened', screen: 'logs' },
     ];
     const heading = (text) => `<h2 class="fc-section">${e(text)}</h2>`;
     const card = (body) => `<div class="fc-card">${body}</div>`;
@@ -237,10 +253,10 @@
                     .map((option) => {
                         const current = option.code === chosen,
                             translated = ['en', 'zh', 'zh-TW'].includes(option.code);
-                        const status = t(translated ? 'language.translated' : 'language.fallback');
+                        const status = translated ? `<small>${e(t('language.translated'))}</small>` : '';
                         const currentText = e(t('language.current'));
                         const selected = current ? `<small class="fc-language-current">${currentText}</small>` : '';
-                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}<small>${e(status)}</small></span></button>`;
+                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}${status}</span></button>`;
                     })
                     .join('')
             )
@@ -273,16 +289,14 @@
     function renderPrivacy() {
         const p = preferences(),
             disabled = scenario() === 'privacy-unavailable';
+        const section = (key, ...notes) =>
+            card(
+                `<section class="fc-privacy-section">${toggle(key, t(`settings.privacy.${key}`), notes.map((note) => t(`settings.privacy.${note}`)).join('\n\n'), p[key], disabled)}</section>`
+            );
         return (
-            card(toggle('tokenImages', t('settings.privacy.tokenImages'), '', p.tokenImages, disabled)) +
-            C.note(t('settings.privacy.tokenImagesInfo')) +
-            C.note(t('settings.privacy.tokenImagesNetworkInfo')) +
-            card(toggle('accountAvatars', t('settings.privacy.accountAvatars'), '', p.accountAvatars, disabled)) +
-            C.note(t('settings.privacy.accountAvatarsInfo')) +
-            (scenario() === 'dapp-logos-unavailable'
-                ? ''
-                : card(toggle('dappLogos', t('settings.privacy.dappLogos'), '', p.dappLogos, disabled)) +
-                  C.note(t('settings.privacy.dappLogosInfo')))
+            section('tokenImages', 'tokenImagesInfo', 'tokenImagesNetworkInfo') +
+            section('accountAvatars', 'accountAvatarsInfo') +
+            (scenario() === 'dapp-logos-unavailable' ? '' : section('dappLogos', 'dappLogosInfo'))
         );
     }
     function renderLogs() {
@@ -358,10 +372,12 @@
         if (view === 'support')
             body =
                 C.note(t('settings.supportOpenFailed'), 'error') +
-                `<a class="fc-button quiet" href="https://fchain.io" target="_blank" rel="noopener noreferrer">${e(t('settings.support'))} ↗</a>`;
+                card(
+                    `<a class="fc-row" href="https://fchain.io/" target="_blank" rel="noopener noreferrer"><span class="fc-row-copy"><strong>${e(t('settings.support'))}</strong><small>fchain.io</small></span>${C.icon('arrow')}</a>`
+                );
         if (view === 'about')
             body =
-                `<div class="fc-about-mark" aria-hidden="true">F</div><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
+                `<img class="fc-about-mark" src="./fresnica-app-logo.svg" alt="" width="72" height="72" /><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
                 card(
                     C.row(t('settings.project'), 'fresnica-mobile') +
                         C.row(t('settings.currentNetwork'), window.FresnicaNetworkSheet.name(S.network()))
@@ -372,6 +388,8 @@
         let prompt;
         prompt = C.sheet({
             title: () => t('settings.privacy.avatarConsentTitle'),
+            className: 'fc-avatar-consent-overlay',
+            showClose: false,
             body: () =>
                 C.note(t('settings.privacy.accountAvatarsInfo')) +
                 C.note(t('settings.privacy.avatarConsentDetail')) +
