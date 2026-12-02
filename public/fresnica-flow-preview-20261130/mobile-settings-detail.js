@@ -92,6 +92,7 @@
     host.classList.add('flow-c');
     if (view === 'advanced') host.classList.add('fc-advanced-settings');
     if (view === 'general') host.classList.add('fc-general-settings');
+    if (view === 'terms') host.classList.add('fc-terms-settings');
     if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
     if (view === 'image-theme') host.classList.add('fc-image-theme');
     host.dataset.flowCopy = '';
