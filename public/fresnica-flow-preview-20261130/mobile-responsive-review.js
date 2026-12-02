@@ -745,7 +745,7 @@
             titleEn: 'Connected dApps',
             entry: 'Settings > Connected dApps',
             entryEn: 'Settings → Connected dApps → revoke a specific website/account/network grant.',
-            route: 'mobile-settings-detail.html?view=connected-dapps',
+            route: 'mobile-settings-detail.html?view=connected-dapps&review=connected',
         },
         {
             id: 'DS16',

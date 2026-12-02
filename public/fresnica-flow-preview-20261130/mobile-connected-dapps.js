@@ -1,6 +1,7 @@
 /* Persistent public-account access, scoped by origin + account + network. */
 (() => {
-    const view = new URLSearchParams(location.search).get('view');
+    const params = new URLSearchParams(location.search);
+    const view = params.get('view');
     if (!['connected', 'connected-dapps'].includes(view)) return;
     const F = window.FresnicaFlow,
         S = window.FresnicaPreviewState,
@@ -19,13 +20,22 @@
     }
     let revokeFailed = false,
         networkId = S.network();
+    const reviewRecords =
+        params.get('review') === 'connected'
+            ? ['orbit', 'atlas', 'nova'].map((site) => ({
+                  origin: `https://${site}.example`,
+                  accountId: 'demo-1',
+                  networkId,
+              }))
+            : null;
+    const permissions = () => reviewRecords ?? S.permissions();
     function render() {
         title.textContent = t('dapps.connected.title');
         const scenario = F.scenario();
         let readFailed = ['connected-load-failed', 'permission-load-failed'].includes(scenario);
         let records = [];
         try {
-            records = S.permissions().filter((x) => x.networkId === S.network());
+            records = permissions().filter((x) => x.networkId === S.network());
         } catch {
             readFailed = true;
         }
@@ -51,11 +61,12 @@
     host.addEventListener('click', (event) => {
         const target = event.target.closest('[data-disconnect]');
         if (!target) return;
-        const records = S.permissions().filter((x) => x.networkId === S.network()),
+        const records = permissions().filter((x) => x.networkId === S.network()),
             record = records[Number(target.dataset.disconnect)];
         if (!record) return;
         revokeFailed = false;
         if (['connected-revoke-failed', 'permission-revoke-failed'].includes(F.scenario())) revokeFailed = true;
+        else if (reviewRecords) reviewRecords.splice(reviewRecords.indexOf(record), 1);
         else {
             const remaining = S.permissions().filter(
                 (x) =>

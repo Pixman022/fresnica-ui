@@ -1022,6 +1022,19 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     assert.ok(y.text().includes('Could not disconnect'));
     y.close();
 });
+await test('DS15 review grants are isolated from normal permissions', () => {
+    const x = boot('mobile-settings-detail.html', '?view=connected-dapps&review=connected');
+    const doc = x.w.document;
+    assert.equal(doc.querySelectorAll('.fc-connected-record').length, 3);
+    for (const site of ['orbit', 'atlas', 'nova']) {
+        assert.ok(x.text().includes(`https://${site}.example`));
+    }
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    x.click('[data-disconnect="0"]');
+    assert.equal(doc.querySelectorAll('.fc-connected-record').length, 2);
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    x.close();
+});
 await test('DS15 loading, load failure and empty remain distinct', () => {
     for (const [scenario, copy] of [
         ['permissions-loading', 'Loading permissions'],
