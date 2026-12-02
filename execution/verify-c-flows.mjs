@@ -237,6 +237,25 @@ await test('DS22/24 Mainnet custom node saves without developer and does not swi
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
     x.close();
 });
+await test('DS23 quick switch uses network radios and shared node rows', async () => {
+    const x = boot('mobile-settings-detail.html', '?view=general', {
+        settings: { developerMode: true },
+    });
+    const doc = x.w.document;
+    x.w.FresnicaNetworkSheet.open({ source: 'home' });
+    assert.equal(doc.querySelectorAll('.fc-network-switch-group').length, 2);
+    assert.equal(doc.querySelectorAll('.fc-network-switch-nodes').length, 1);
+    assert.ok(doc.querySelector('.fc-network-switch-nodes .fc-network-page-node.is-current .fc-network-health'));
+    x.click('[data-network-action="expand"][data-network="testnet"]');
+    assert.equal(x.w.FresnicaPreviewState.network(), 'mainnet');
+    assert.ok(doc.querySelector('.fc-network-switch-nodes [data-network="testnet"][data-network-action="add"]'));
+    x.click('[data-network-action="use-network"][data-network="testnet"]');
+    assert.equal(x.w.FresnicaPreviewState.network(), 'mainnet');
+    x.click('.fc-overlay:last-child [data-c-action="confirm"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.network(), 'testnet');
+    x.close();
+});
 await test('DS23 sheet add offers Use now and changes only after confirmation', async () => {
     const x = boot('mobile-settings-detail.html', '?view=general');
     x.w.FresnicaNetworkSheet.open({ source: 'home' });

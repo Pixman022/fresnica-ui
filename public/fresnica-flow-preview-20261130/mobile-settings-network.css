@@ -180,3 +180,59 @@
 .home11-phone .fc-network-page-group > .fc-note {
     padding: 0 12px;
 }
+
+/* Quick switch shares the managed node row controls; only the network group expands. */
+.home11-phone .fc-network-switch-overlay .fc-sheet-head {
+    align-items: center;
+}
+.home11-phone .fc-network-switch-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+}
+.home11-phone .fc-network-switch-overlay .fc-network-group {
+    margin: 0 0 12px;
+    overflow: hidden;
+}
+.home11-phone .fc-network-switch-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 60px;
+    padding: 8px 12px;
+}
+.home11-phone .fc-network-switch-header.is-expanded {
+    background: var(--native-primary-color-bg);
+}
+.home11-phone .fc-network-switch-identity {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-network-switch-identity strong,
+.home11-phone .fc-network-switch-section strong {
+    font-size: 13px;
+}
+.home11-phone .fc-network-switch-identity small {
+    font-size: 12px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .fc-network-switch-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-network-switch-nodes .fc-network-page-node.is-current {
+    background: transparent;
+}

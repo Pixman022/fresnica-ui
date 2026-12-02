@@ -235,19 +235,7 @@
             },
         });
     }
-    function nodeRows(id) {
-        const tests = S.get('nodeTests', {});
-        return nodes(id)
-            .filter((endpoint) => id === 'mainnet' || developer() || endpoint === builtins[id])
-            .map((endpoint) => {
-                const isSelected = selected(id) === endpoint,
-                    isBuiltin = endpoint === builtins[id],
-                    test = tests[`${id}|${endpoint}`];
-                return `<article class="fc-network-node"><div class="fc-network-node-heading"><span class="fc-mono">${e(endpoint)}</span>${isSelected ? `<span class="fc-tag">${e(t('networkManage.defaultNode'))}</span>` : ''}</div><p class="fc-network-test">${e(test ? t(`networkManage.test.${test}`) : t('networkSwitch.notTested'))}</p><div class="fc-node-actions"><button type="button" data-network-action="test" data-network="${id}" data-endpoint="${e(endpoint)}"${busy ? ' disabled' : ''}>${e(t('networkManage.test'))}</button><button type="button" data-network-action="select" data-network="${id}" data-endpoint="${e(endpoint)}"${busy ? ' disabled' : ''}>${e(t('networkManage.select'))}</button>${!isBuiltin ? `<button type="button" data-network-action="remove" data-network="${id}" data-endpoint="${e(endpoint)}"${busy ? ' disabled' : ''}>${e(t('networkManage.remove'))}</button>` : ''}</div></article>`;
-            })
-            .join('');
-    }
-    function pageNodeRows(id) {
+    function nodeRows(id, source = 'page') {
         const tests = S.get('nodeTests', {});
         return nodes(id)
             .filter((endpoint) => id === 'mainnet' || developer() || endpoint === builtins[id])
@@ -265,7 +253,7 @@
                 ]
                     .filter(Boolean)
                     .join(' · ');
-                return `<article class="fc-network-page-node${current ? ' is-current' : ''}"><div class="fc-network-page-row"><button type="button" class="fc-node-identity" data-network-action="select" ${attrs}${busy || current ? ' disabled' : ''}><span class="fc-mono">${e(endpoint)}</span>${status ? `<small>${e(status)}</small>` : ''}</button><div class="fc-node-controls">${iconButton('test', 'networkManage.test', C.icon('reload'))}${isBuiltin ? '' : iconButton('remove', 'networkManage.remove', C.icon('trash'))}${iconButton('select', 'networkManage.select', '<span class="fc-node-radio"></span>', `role="radio" aria-checked="${isSelected}"`)}</div></div>${current ? health() : ''}${test ? `<p class="fc-network-test">${e(t(`networkManage.test.${test}`))}</p>` : ''}</article>`;
+                return `<article class="fc-network-page-node${current ? ' is-current' : ''}"><div class="fc-network-page-row"><button type="button" class="fc-node-identity" data-network-action="select" ${attrs}${busy || current ? ' disabled' : ''}><span class="fc-mono">${e(endpoint)}</span>${status ? `<small>${e(status)}</small>` : ''}</button><div class="fc-node-controls">${iconButton('test', 'networkManage.test', C.icon('reload'))}${isBuiltin ? '' : iconButton('remove', 'networkManage.remove', C.icon('trash'))}${iconButton('select', 'networkManage.select', '<span class="fc-node-radio"></span>', `role="radio" aria-checked="${isSelected}"`)}</div></div>${current ? health() : ''}${test || (source === 'sheet' && !current) ? `<p class="fc-network-test">${e(t(test ? `networkManage.test.${test}` : 'networkSwitch.notTested'))}</p>` : ''}</article>`;
             })
             .join('');
     }
@@ -277,16 +265,19 @@
                 const add = allowed
                     ? `<button type="button" class="fc-node-icon" data-network-action="add" data-network="${id}" aria-label="${e(t('networkManage.add'))}"${busy ? ' disabled' : ''}>${C.icon('plus')}</button>`
                     : '';
-                return `<section class="fc-card fc-network-group fc-network-page-group"><header class="fc-network-page-header"><span class="fc-network-dot ${id}" aria-hidden="true"></span><strong>${e(name(id))}</strong>${current ? `<small>${e(t('networkManage.currentNetwork'))}</small>` : ''}${add}</header>${pageNodeRows(id)}${allowed ? '' : C.note(t('networkManage.retainedTestnet'))}</section>`;
+                return `<section class="fc-card fc-network-group fc-network-page-group"><header class="fc-network-page-header"><span class="fc-network-dot ${id}" aria-hidden="true"></span><strong>${e(name(id))}</strong>${current ? `<small>${e(t('networkManage.currentNetwork'))}</small>` : ''}${add}</header>${nodeRows(id)}${allowed ? '' : C.note(t('networkManage.retainedTestnet'))}</section>`;
             })
             .join('');
     }
-    function sections(source, expanded) {
-        return networkList(source === 'sheet')
+    function sheetSections(expanded) {
+        return networkList(true)
             .map((id) => {
-                const open = source !== 'sheet' || expanded === id,
-                    allowed = id === 'mainnet' || developer();
-                return `<section class="fc-card fc-network-group"><button type="button" class="fc-row" data-network-action="expand" data-network="${id}" aria-expanded="${open}"><span class="fc-row-copy"><strong>${e(name(id))}</strong><small>${e(S.network() === id ? t('settings.activeNetwork') : id === 'testnet' ? t('networkSwitch.testNetworks') : t('networkManage.currentNetwork'))}</small></span>${C.icon(open ? 'check' : 'next')}</button>${open ? `<div class="fc-network-content">${nodeRows(id)}${allowed ? `<button type="button" class="fc-button quiet small" data-network-action="add" data-network="${id}"${busy ? ' disabled' : ''}>${e(t(source === 'sheet' ? 'networkSwitch.addEndpoint' : 'networkManage.add'))}</button>` : C.note(t('networkManage.retainedTestnet'))}</div>` : ''}</section>`;
+                const open = expanded === id;
+                const current = S.network() === id;
+                const endpoint = selected(id);
+                const endpointLabel = endpoint.replace(/^https:\/\//, '');
+                const label = t('networkSwitch.useNetwork');
+                return `<section class="fc-card fc-network-group fc-network-switch-group"><div class="fc-network-switch-header${open ? ' is-expanded' : ''}"><span class="fc-network-dot ${id}" aria-hidden="true"></span><button type="button" class="fc-network-switch-identity" data-network-action="expand" data-network="${id}" aria-expanded="${open}"${busy ? ' disabled' : ''}><strong>${e(name(id))}</strong><small>${e(endpointLabel)}</small></button><button type="button" class="fc-node-icon" data-network-action="use-network" data-network="${id}" data-endpoint="${e(endpoint)}" role="radio" aria-label="${e(label)}: ${e(name(id))}" aria-checked="${current}"${busy ? ' disabled' : ''}><span class="fc-node-radio"></span></button></div>${open ? `<div class="fc-network-switch-nodes"><div class="fc-network-switch-section"><strong>${e(t('networkSwitch.endpoints', { network: name(id) }))}</strong><button type="button" class="fc-node-icon" data-network-action="add" data-network="${id}" aria-label="${e(t('networkSwitch.addEndpoint'))}"${busy ? ' disabled' : ''}>${C.icon('plus')}</button></div>${nodeRows(id, 'sheet')}</div>` : ''}</section>`;
             })
             .join('');
     }
@@ -299,7 +290,12 @@
             rerender();
         }
         if (action === 'add') addPrompt(id, source, onChanged);
-        if (action === 'select' && (source !== 'page' || S.network() !== id || selected(id) !== endpoint))
+        if (action === 'use-network') {
+            setExpanded?.(id);
+            rerender();
+            if (S.network() !== id) selectPrompt(id, endpoint, source, onChanged);
+        }
+        if (action === 'select' && (S.network() !== id || selected(id) !== endpoint))
             selectPrompt(id, endpoint, source, onChanged);
         if (action === 'remove') removePrompt(id, endpoint);
         if (action === 'test') {
@@ -332,10 +328,11 @@
         if (activeSheet) activeSheet.close();
         let expanded = S.network();
         const body = () =>
-            `<div class="flow-c-network">${C.note(t('networkManage.partitionNotice'))}${health()}${managed() ? sections('sheet', expanded) : C.note(t('settings.controlsUnavailable'))}</div>`;
+            `<div class="flow-c-network">${managed() ? sheetSections(expanded) : health() + C.note(t('settings.controlsUnavailable'))}</div>`;
         const render = () => activeSheet?.update(t('networkSwitch.title'), body());
         activeSheet = C.sheet({
             title: () => t('networkSwitch.title'),
+            className: 'fc-network-switch-overlay',
             body: body,
             onAction(action) {
                 if (action === 'retry-health') retryHealth();
