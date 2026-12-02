@@ -400,6 +400,9 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     font-size: 17px;
     text-align: center;
 }
+.home11-phone .fc-sign-review-overlay .fc-sheet-content > .fc-note:first-child {
+    text-align: center;
+}
 .home11-phone .fc-sign-review-identity small {
     user-select: text;
 }
