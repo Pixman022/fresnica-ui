@@ -12,6 +12,7 @@
             'general',
             'appearance',
             'theme',
+            'image-theme',
             'language',
             'advanced',
             'network',
@@ -91,6 +92,7 @@
     host.classList.add('flow-c');
     if (view === 'general') host.classList.add('fc-general-settings');
     if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
+    if (view === 'image-theme') host.classList.add('fc-image-theme');
     host.dataset.flowCopy = '';
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
@@ -98,6 +100,7 @@
     if (back)
         back.href = `./mobile-settings-detail.html?view=${subviews.includes(view) ? 'general' : view === 'logs' || view === 'network' ? 'advanced' : ''}`;
     if (back && !subviews.includes(view) && !['logs', 'network'].includes(view)) back.href = './mobile-settings.html';
+    if (back && view === 'image-theme') back.href = './mobile-settings-detail.html?view=appearance';
     if (back && view === 'network' && query.get('context') === 'first') {
         back.style.visibility = 'hidden';
         back.removeAttribute('href');
@@ -120,6 +123,7 @@
     let error = '',
         imageEpoch = 0,
         imageBusy = false,
+        imageDraft = '',
         logsBusy = false,
         logsFailed = false,
         logsVisible = true;
@@ -171,24 +175,54 @@
     }
     function renderAppearance() {
         const p = preferences();
-        const available = p.imagePalette || scenario() === 'saved-palette';
-        const items = ['light', 'dark', 'system', ...(available ? ['image'] : [])];
-        return (
-            card(
-                items
+        const items = ['light', 'dark', 'system'];
+        const imageSelected = p.themeMode === 'image';
+        return card(
+            items
+                .map(
+                    (value) =>
+                        `<button type="button" class="fc-row" data-c-action="theme:${value}" aria-pressed="${p.themeMode === value}"${!interactive() ? ' disabled' : ''}><span class="fc-row-copy"><strong>${e(t(`preferences.theme.${value}`))}</strong></span>${p.themeMode === value ? '<span class="fc-check" aria-hidden="true">✓</span>' : ''}</button>`
+                )
+                .join('') +
+                `<button type="button" class="fc-row fc-image-theme-entry${imageSelected ? ' is-selected' : ''}" data-c-action="open:image-theme"${imageSelected ? ' aria-current="true"' : ''}><span class="fc-row-copy"><strong>${e(t('preferences.imageThemeTitle'))}</strong></span>${imageSelected ? '<span class="fc-check" aria-hidden="true">✓</span>' : ''}${C.icon('next')}</button>`
+        );
+    }
+    function themeImageColor() {
+        const p = preferences();
+        const color = imageDraft || p.imagePalette?.primary || (scenario() === 'saved-palette' ? '#0f7954' : '');
+        return /^#[0-9a-f]{6}$/i.test(color) ? color : '';
+    }
+    function renderImageTheme() {
+        const color = themeImageColor();
+        let preview = '';
+        if (color) {
+            const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+            const linear = rgb.map((v) => {
+                const x = v / 255;
+                return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+            });
+            const bright = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.22;
+            const onColor = bright ? '#101312' : '#ffffff';
+            preview =
+                `<div class="fc-image-swatch"><span style="background:${color}"></span><div><strong>${e(t('preferences.imageColor'))}</strong><small>${e(color.toUpperCase())}</small></div></div>` +
+                heading(t('preferences.imagePreview')) +
+                `<div class="fc-image-theme-previews" style="--image-accent:${color};--image-on-accent:${onColor}">${['light', 'dark']
                     .map(
-                        (value) =>
-                            `<button type="button" class="fc-row" data-c-action="theme:${value}" aria-pressed="${p.themeMode === value}"${imageBusy || !interactive() ? ' disabled' : ''}><span class="fc-row-copy"><strong>${e(t(`preferences.theme.${value}`))}</strong>${value === 'image' ? `<small>${e(t('preferences.savedPalette'))}</small>` : ''}</span>${p.themeMode === value ? '<span class="fc-check" aria-hidden="true">✓</span>' : ''}</button>`
+                        (mode) =>
+                            `<div class="fc-image-mode"><div class="fc-image-mini is-${mode}"><strong>Fresnica</strong><div class="fc-image-mini-card"><span>XLM</span><span class="fc-image-mini-dot"></span></div><span class="fc-image-mini-action">${e(t('home.asset.send'))}</span></div><small>${e(t(`preferences.theme.${mode}`))}</small></div>`
                     )
-                    .join('')
-            ) +
+                    .join('')}</div>`;
+        }
+        return (
+            (preview || `<div class="fc-image-theme-empty">${C.icon('plus')}<strong>${e(t('preferences.imageEmpty'))}</strong></div>`) +
             C.note(t('preferences.imageNote')) +
             C.button(
                 'pick-image',
-                imageBusy ? t('networkManage.working') : t('preferences.pickImage'),
-                '',
+                imageBusy ? t('networkManage.working') : t(color ? 'preferences.imageChooseAgain' : 'preferences.pickImage'),
+                color ? 'quiet' : '',
                 imageBusy || !interactive() || scenario() === 'image-unavailable'
             ) +
+            C.button('apply-image-theme', t('preferences.imageApply'), '', !color || imageBusy || !interactive()) +
             '<input id="fc-theme-image" type="file" accept="image/*" hidden>'
         );
     }
@@ -298,6 +332,7 @@
             general: 'settings.general',
             appearance: 'settings.theme',
             theme: 'settings.theme',
+            'image-theme': 'preferences.imageThemeTitle',
             language: 'language.title',
             advanced: 'settings.advanced',
             network: 'settings.network',
@@ -313,6 +348,7 @@
         let body = '';
         if (view === 'general') body = renderGeneral();
         if (view === 'appearance' || view === 'theme') body = renderAppearance();
+        if (view === 'image-theme') body = renderImageTheme();
         if (view === 'language') body = renderLanguage();
         if (view === 'advanced') body = renderAdvanced();
         if (view === 'privacy') body = renderPrivacy();
@@ -349,6 +385,7 @@
         });
     }
     async function readThemeImage(file) {
+        if (!file || view !== 'image-theme') return;
         const owner = ++imageEpoch;
         imageBusy = true;
         error = '';
@@ -356,7 +393,6 @@
         let bitmap;
         try {
             if (
-                !file ||
                 file.size > 10 * 1024 * 1024 ||
                 !file.type.startsWith('image/') ||
                 scenario() === 'image-error'
@@ -391,15 +427,7 @@
                             .padStart(2, '0')
                     )
                     .join('');
-            if (
-                owner === imageEpoch &&
-                S.saveSettings({
-                    themeMode: 'image',
-                    palette: color,
-                    imagePalette: { primary: color, secondary: color },
-                }) === false
-            )
-                throw new Error('save');
+            if (owner === imageEpoch) imageDraft = color;
         } catch {
             if (owner === imageEpoch) error = t('preferences.imageError');
         } finally {
@@ -442,6 +470,17 @@
             render();
         }
         if (action === 'pick-image') host.querySelector('#fc-theme-image')?.click();
+        if (action === 'apply-image-theme' && view === 'image-theme') {
+            const color = themeImageColor();
+            if (
+                color &&
+                !imageBusy &&
+                save({ themeMode: 'image', palette: color, imagePalette: { primary: color, secondary: color } })
+            ) {
+                imageDraft = '';
+                F.go('mobile-settings-detail.html', { view: 'appearance' });
+            }
+        }
         if (action === 'logs-refresh') {
             logsFailed = scenario() === 'logs-read-failed';
             render();
@@ -495,6 +534,7 @@
     window.addEventListener('pagehide', () => {
         imageEpoch++;
         imageBusy = false;
+        imageDraft = '';
         logsVisible = false;
         events = [];
         if (view === 'logs') host.innerHTML = '';
