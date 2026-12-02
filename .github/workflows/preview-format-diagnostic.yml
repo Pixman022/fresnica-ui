@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: d84c8437d5d08f494ec3e7d6da0137953a625ec8
       - uses: actions/setup-node@v4
         with:
           node-version: 22
