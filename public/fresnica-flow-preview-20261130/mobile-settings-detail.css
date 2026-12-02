@@ -416,18 +416,29 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
 }
 /* Audited C-group settings surfaces; account/security views keep their own styles. */
 .home11-phone .flow-c .fc-language-row {
-    min-height: 86px;
-    align-items: flex-start;
+    min-height: 56px;
+    align-items: center;
+    padding: 10px 14px;
+    gap: 12px;
 }
-.home11-phone .fc-language-current {
-    font-size: 11px;
+.home11-phone .fc-language-row .fc-row-copy {
+    gap: 2px;
+}
+.home11-phone .fc-language-row[aria-pressed='true'] .fc-row-copy strong {
     color: var(--native-primary);
-    padding-top: 3px;
-    flex: none;
 }
-.home11-phone .fc-language-current .fc-check {
-    margin-left: 4px;
-    font-size: 15px;
+.home11-phone .fc-language-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex: none;
+    max-width: 42%;
+    text-align: right;
+}
+.home11-phone .fc-language-status .fc-language-current {
+    color: var(--native-primary);
+    font-weight: 600;
 }
 .home11-phone .fc-about-mark {
     display: grid;
@@ -452,4 +463,182 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     font-size: 14px;
     color: var(--native-content-secondary);
     margin: 0 0 28px;
+}
+
+/* General preferences follow the compact settings home rows. */
+.home11-phone .fc-general-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-general-settings [data-c-action^='open:'] .fc-row-copy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-general-settings [data-c-action^='open:'] .fc-row-copy strong {
+    flex: none;
+}
+.home11-phone .fc-general-settings [data-c-action^='open:'] .fc-row-copy small {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home11-phone .fc-general-settings .fc-general-currency {
+    justify-content: space-between;
+}
+.home11-phone .fc-general-settings .fc-general-currency select {
+    min-height: 36px;
+    max-width: 50%;
+    margin-left: auto;
+    padding: 6px 10px;
+    border: 1px solid var(--native-border);
+    border-radius: 8px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font: inherit;
+    font-size: 13px;
+}
+.home11-phone .fc-general-settings .fc-note:not(.error) {
+    margin: 8px 0 16px;
+}
+
+/* Theme choices use the same row rhythm as general preferences. */
+.home11-phone .fc-theme-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-theme-settings .fc-row[aria-pressed='true'] .fc-row-copy strong {
+    color: var(--native-primary);
+}
+.home11-phone .fc-theme-settings .fc-row-copy strong {
+    line-height: 1.4;
+}
+.home11-phone .fc-theme-settings .fc-note:not(.error) {
+    margin: 12px 0 16px;
+}
+
+.home11-phone .fc-theme-settings .fc-image-theme-entry.is-selected .fc-row-copy strong {
+    color: var(--native-primary);
+}
+.home11-phone .fc-image-theme .fc-image-swatch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 16px;
+    padding: 14px;
+    background: var(--native-surface);
+}
+.home11-phone .fc-image-swatch > span {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--native-separator);
+    border-radius: 12px;
+}
+.home11-phone .fc-image-swatch strong,
+.home11-phone .fc-image-swatch small {
+    display: block;
+    font-size: 14px;
+}
+.home11-phone .fc-image-swatch small {
+    margin-top: 4px;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+}
+.home11-phone .fc-image-theme-previews {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.home11-phone .fc-image-mode {
+    min-width: 0;
+    text-align: center;
+}
+.home11-phone .fc-image-mode > small {
+    display: block;
+    margin-top: 8px;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+}
+.home11-phone .fc-image-mini {
+    padding: 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 16px;
+    text-align: left;
+    background: #f7f8fa;
+    color: #171a18;
+    font-size: 12px;
+}
+.home11-phone .fc-image-mini.is-dark {
+    background: #131514;
+    color: #f2f3f2;
+}
+.home11-phone .fc-image-mini-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 14px 0;
+    padding: 10px;
+    background: #ffffff;
+    border-radius: 8px;
+}
+.home11-phone .fc-image-mini.is-dark .fc-image-mini-card {
+    background: #242625;
+}
+.home11-phone .fc-image-mini-dot {
+    width: 12px;
+    height: 12px;
+    background: var(--image-accent);
+    border-radius: 50%;
+    flex: none;
+}
+.home11-phone .fc-image-mini-action {
+    display: block;
+    background: var(--image-accent);
+    color: var(--image-on-accent);
+    border-radius: 8px;
+    padding: 9px 4px;
+    text-align: center;
+    font-weight: 600;
+}
+.home11-phone .fc-image-theme-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 168px;
+    border: 1px dashed var(--native-border);
+    border-radius: 16px;
+    color: var(--native-content-secondary);
+    font-size: 14px;
+    text-align: center;
+}
+.home11-phone .fc-image-theme-empty svg {
+    width: 28px;
+    height: 28px;
+}
+
+.home11-phone .fc-theme-settings .fc-image-theme-entry .fc-row-copy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-theme-settings .fc-image-theme-entry .fc-row-copy strong {
+    flex: none;
+}
+.home11-phone .fc-theme-settings .fc-image-theme-entry .fc-row-copy small {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

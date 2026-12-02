@@ -102,6 +102,23 @@ await test('DS16 native settings group order and direct lock action', () => {
     assert.ok(groups[3].querySelector('[data-settings-support]'));
     x.close();
 });
+await test('DS17 groups inline preferences and omits the retired FEX tab replacement', () => {
+    const x = boot('mobile-settings-detail.html', '?view=general');
+    const doc = x.w.document;
+    const group = doc.querySelector('.fc-general-settings .fc-card');
+    assert.ok(group.querySelector('[data-c-action="open:appearance"] small'));
+    assert.ok(group.querySelector('[data-c-action="open:language"] small'));
+    const currency = group.querySelector('.fc-general-currency #fc-currency');
+    const currencies = [...currency.options].map((option) => option.value);
+    assert.deepEqual(currencies, ['USD', 'EUR', 'CNY']);
+    currency.value = 'EUR';
+    currency.dispatchEvent(new x.w.Event('change', { bubbles: true }));
+    assert.equal(x.w.FresnicaPreviewState.settings().currency, 'EUR');
+    x.w.FresnicaI18n.setLocale('zh');
+    assert.equal(doc.querySelector('[data-c-action="toggle:activityFexShortcut"]'), null);
+    assert.equal(doc.querySelectorAll('.fc-general-settings [role="switch"]').length, 3);
+    x.close();
+});
 await test('DS17 preferences persist and failure keeps previous value', () => {
     const x = boot('mobile-settings-detail.html', '?view=general');
     x.click('[data-c-action="toggle:haptics"]');
@@ -113,24 +130,72 @@ await test('DS17 preferences persist and failure keeps previous value', () => {
     assert.ok(y.text().includes('previous preference'));
     y.close();
 });
-await test('DS18 image mode only exists for saved palette', () => {
+await test('DS18 four theme choices and dedicated image theme entry', () => {
     const x = boot('mobile-settings-detail.html', '?view=appearance');
-    assert.equal(x.w.document.querySelector('[data-c-action="theme:image"]'), null);
+    const doc = x.w.document;
+    const panel = doc.querySelector('.fc-theme-settings');
+    assert.equal(panel.querySelectorAll('[data-c-action^="theme:"]').length, 3);
+    assert.ok(panel.querySelector('[data-c-action="open:image-theme"]'));
+    assert.equal(panel.querySelector('[data-c-action="pick-image"]'), null);
     x.click('[data-c-action="theme:dark"]');
     assert.equal(x.w.FresnicaPreviewState.settings().themeMode, 'dark');
+    x.click('[data-c-action="open:image-theme"]');
+    assert.ok(x.w.__lastNavigation.includes('view=image-theme'));
     x.close();
-    const y = boot('mobile-settings-detail.html', '?view=appearance', {
-        settings: { imagePalette: { primary: '#345678' } },
+});
+await test('DS18 image theme preview and explicit apply preserve saved preferences', () => {
+    const x = boot('mobile-settings-detail.html', '?view=image-theme');
+    assert.equal(x.w.document.querySelector('[data-c-action="apply-image-theme"]').disabled, true);
+    assert.ok(x.w.document.querySelector('.secondary-back').href.includes('view=appearance'));
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=image-theme', {
+        settings: { themeMode: 'system', imagePalette: { primary: '#345678', secondary: '#345678' } },
     });
-    assert.ok(y.w.document.querySelector('[data-c-action="theme:image"]'));
+    assert.equal(y.w.document.querySelectorAll('.fc-image-mini').length, 2);
+    assert.equal(y.w.FresnicaPreviewState.settings().themeMode, 'system');
+    y.click('[data-c-action="apply-image-theme"]');
+    assert.equal(y.w.FresnicaPreviewState.settings().themeMode, 'image');
+    assert.equal(y.w.FresnicaPreviewState.settings().palette, '#345678');
+    assert.ok(y.w.__lastNavigation.includes('view=appearance'));
     y.close();
+});
+await test('DS18 newly selected image remains a draft until applied', async () => {
+    const x = boot('mobile-settings-detail.html', '?view=image-theme');
+    const w = x.w;
+    w.createImageBitmap = async () => ({ close() {} });
+    w.HTMLCanvasElement.prototype.getContext = () => ({
+        drawImage() {},
+        getImageData: () => ({ data: new Uint8ClampedArray([52, 86, 120, 255]) }),
+    });
+    const input = w.document.querySelector('#fc-theme-image');
+    Object.defineProperty(input, 'files', {
+        value: [new w.File(['image'], 'theme.png', { type: 'image/png' })],
+    });
+    input.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await sleep(30);
+    assert.equal(w.FresnicaPreviewState.settings().themeMode, 'system');
+    assert.equal(w.FresnicaPreviewState.settings().imagePalette, undefined);
+    assert.ok(w.document.querySelector('.fc-image-swatch').textContent.includes('#345678'));
+    x.click('[data-c-action="apply-image-theme"]');
+    assert.equal(w.FresnicaPreviewState.settings().themeMode, 'image');
+    assert.equal(w.FresnicaPreviewState.settings().imagePalette.primary, '#345678');
+    x.close();
 });
 await test('DS19 59 language choices and English fallback retain selected locale', () => {
     const x = boot('mobile-settings-detail.html', '?view=language');
-    assert.equal(x.w.document.querySelectorAll('[data-c-action^="language:"]').length, 59);
+    const doc = x.w.document;
+    assert.equal(doc.querySelectorAll('[data-c-action^="language:"]').length, 59);
+    const english = doc.querySelector('[data-c-action="language:en"]');
+    assert.equal(english.querySelector('.fc-row-copy small').textContent, 'English · en');
+    assert.equal(english.querySelector('.fc-language-current').textContent, 'Current');
+    assert.ok(english.querySelector('.fc-language-status').textContent.includes('Fresnica translation available'));
+    const afrikaans = doc.querySelector('[data-c-action="language:af"]');
+    assert.ok(afrikaans.querySelector('.fc-language-status small').textContent.includes('English fallback'));
     x.click('[data-c-action="language:af"]');
     assert.equal(x.w.FresnicaI18n.chosenLocale(), 'af');
     assert.equal(x.w.FresnicaI18n.locale(), 'en');
+    assert.equal(doc.querySelectorAll('.fc-language-row[aria-pressed="true"]').length, 1);
+    assert.ok(doc.querySelector('[data-c-action="language:af"] .fc-language-current'));
     assert.ok(x.text().includes('English fallback'));
     x.click('[data-c-action="language:zh"]');
     assert.equal(x.w.FresnicaI18n.locale(), 'zh');
