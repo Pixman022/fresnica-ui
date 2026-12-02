@@ -489,12 +489,7 @@
                 pair('dapps.sign.amount', '2.5') +
                 pair('dapps.sign.asset', 'USDC')
             );
-        return (
-            `<h3 class="fc-operation-title">${e(t('dapps.sign.payment'))} 1</h3>` +
-            pair('dapps.sign.destination', DESTINATION, true) +
-            pair('dapps.sign.amount', '2.5 XLM') +
-            pair('dapps.sign.asset', 'XLM')
-        );
+        return `<div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.payment'))} 1</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 XLM')}">2.5 XLM</strong><span class="fc-sign-payment-label">${e(t('dapps.sign.destination'))}</span><strong class="fc-sign-payment-address fc-mono">${e(DESTINATION)}</strong></div>`;
     }
     function reviewBody(request) {
         const pair = (key, value, mono = false) => C.pair(t(key), value, mono);
@@ -507,7 +502,8 @@
             );
         const invalid = request.expired || request.captured !== newContext();
         const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
-        let body = `<div class="fc-request-origin fc-sign-review-identity">${listed ? `<div class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</div>` : C.icon('globe')}<span><strong>${e(listed?.name || url.hostname)}</strong><small>${e(url.origin)}</small></span></div>`;
+        const identity = `<div class="fc-request-origin fc-sign-review-identity">${listed ? `<div class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</div>` : C.icon('globe')}<span><strong>${e(listed?.name || url.hostname)}</strong><small>${e(url.origin)}</small></span></div>`;
+        let body = identity;
         if (request.kind === 'message') {
             const message = params.get('message') || `Sign in to ${url.hostname}\nAccount: ${address()}\nNonce: 753901`;
             body +=
@@ -520,12 +516,14 @@
                 publicAccount() +
                 `<div class="fc-card fc-contract-review">${pair('dapps.sign.contract', CONTRACT, true)}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.sign.destination', DESTINATION, true)}${pair('dapps.sign.amount', '2.5 USDC')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${pair('dapps.sign.hash', HASH, true)}</div>`;
         } else {
-            body +=
+            body =
                 C.note(
                     t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'),
                     request.operation === 'trustline' ? 'warning' : ''
                 ) +
-                `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div><section class="fc-sign-review-operation">${operationBody(request.operation)}</section>`;
+                `<section class="fc-sign-review-operation">${operationBody(request.operation)}</section>` +
+                identity +
+                `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div>`;
             if (request.memoRequired) body += C.note(t('dapps.sign.memoRequired'), 'error');
             if (request.memoUnchecked)
                 body +=
