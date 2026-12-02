@@ -694,17 +694,17 @@ async function test(name, run) {
         const f = await fixture('mobile-demo-1-1.html', '?category=claimable');
         const rows = [...f.w.document.querySelectorAll('.wallet-claim-row')];
         assert.equal(rows.length, 4);
-        assert(
-            rows.every(
-                (row) => row.querySelector('.wallet-claim-asset-icon') && row.querySelector('.wallet-claim-quantity')
-            )
-        );
+        for (const row of rows) {
+            assert(row.querySelector('.wallet-claim-asset-icon'));
+            assert(row.querySelector('.wallet-claim-quantity'));
+        }
         const usdc = rows[0];
         const xlm = rows[1];
         assert(usdc.querySelector('.wallet-claim-asset-icon svg'));
         assert(xlm.querySelector('.wallet-claim-asset-icon .stellar-xlm-logo'));
         const artwork = usdc.querySelector('.wallet-claim-asset-icon').innerHTML;
-        assert.equal(usdc.querySelector('.wallet-claim-quantity').textContent, f.w.FresnicaWallet.amount('25.0000000'));
+        const quantity = f.w.FresnicaWallet.amount('25.0000000');
+        assert.equal(usdc.querySelector('.wallet-claim-quantity').textContent, quantity);
         const style = f.w.document.createElement('style');
         style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
         f.w.document.head.append(style);
@@ -716,7 +716,7 @@ async function test(name, run) {
             assert(summary);
             assert.equal(summary.querySelector('.wallet-claim-asset-icon').innerHTML, artwork);
             assert.equal(summary.querySelector('.wallet-amount small').textContent, 'USDC');
-            assert(summary.querySelector('.wallet-amount').textContent.includes(f.w.FresnicaWallet.amount('25.0000000')));
+            assert(summary.querySelector('.wallet-amount').textContent.includes(quantity));
             assert.equal(f.w.getComputedStyle(summary.querySelector('.wallet-amount')).fontSize, '30px');
             const issuerLine = summary.querySelector('.wallet-claim-issuer');
             assert.equal(issuerLine.textContent, issuer);
