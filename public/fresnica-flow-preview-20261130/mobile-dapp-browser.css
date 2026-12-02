@@ -489,6 +489,13 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     overflow-wrap: anywhere;
     margin: 12px 0 22px;
 }
+.home11-phone .fc-sign-review-overlay .fc-message-payload {
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 4px 0 0;
+    user-select: text;
+}
 .home11-phone .fc-contract-review {
     border-top: 3px solid var(--native-primary);
 }

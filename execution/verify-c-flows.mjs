@@ -705,6 +705,33 @@ await test('Signing reviews show only the matching catalog identity or the websi
     assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
     x.close();
 });
+await test('DS10 message review prioritizes exact quoted payload and preserves app identity', () => {
+    const message = 'Sign in to Orbit Swap\nAccount: public address\tNonce: 753901 <test>';
+    const x = connectedBrowser('?catalog=orbit&message=' + encodeURIComponent(message));
+    x.click('[data-browser-action="message"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    const content = dialog.querySelector('.fc-sheet-content');
+    assert.ok(content.children[0].matches('.fc-note'));
+    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.equal(dialog.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
+    assert.equal(dialog.querySelector('.fc-message-payload test'), null);
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 2);
+    assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
+    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    x.click('.fc-sign-review-actions [data-c-action="sign"]');
+    assert.ok(doc.querySelector('#flow-auth-passphrase'));
+    x.click('.flow-overlay [data-auth-close]');
+    assert.equal(doc.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
+    x.click('.fc-sign-review-actions [data-c-action="reject"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    x.close();
+});
 await test('DS09 all supported operation schemas have specific fields', () => {
     for (const [op, label] of [
         ['create-account', 'Create account'],

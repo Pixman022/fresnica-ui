@@ -506,10 +506,11 @@
         let body = identity;
         if (request.kind === 'message') {
             const message = params.get('message') || `Sign in to ${url.hostname}\nAccount: ${address()}\nNonce: 753901`;
-            body +=
+            body =
                 C.note(t('dapps.signMessage.notice')) +
-                publicAccount() +
-                `<h3 class="fc-operation-title plain">${e(t('dapps.signMessage.payload'))}</h3><pre class="fc-message-payload">${e(JSON.stringify(message))}</pre>`;
+                `<section class="fc-sign-review-operation"><h3 class="fc-operation-title">${e(t('dapps.signMessage.payload'))}</h3><pre class="fc-message-payload">${e(JSON.stringify(message))}</pre></section>` +
+                identity +
+                `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}</div>`;
         } else if (request.kind === 'authorization') {
             body +=
                 C.note(t('dapps.signAuth.notice'), 'warning') +
@@ -545,7 +546,7 @@
             request.unsupported ||
             busy;
         body +=
-            request.kind === 'transaction'
+            request.kind !== 'authorization'
                 ? `<div class="fc-sign-review-actions">${C.button('reject', t('dapps.sign.reject'), 'quiet', busy)}${C.button('sign', busy ? t('dapps.sign.signing') : tx('Continue', '继续', '繼續'), '', disabled)}</div>`
                 : C.button('sign', busy ? t('dapps.sign.signing') : t('dapps.sign.confirm'), '', disabled) +
                   C.button('reject', t('dapps.sign.reject'), 'quiet', busy);
@@ -573,9 +574,9 @@
             };
             activeRequest = request;
             request.sheet = C.sheet({
-                className: kind === 'transaction' ? 'fc-sign-review-overlay' : '',
+                className: kind === 'authorization' ? '' : 'fc-sign-review-overlay',
                 title: () => titleFor(kind),
-                showClose: kind !== 'transaction',
+                showClose: kind === 'authorization',
                 body: () => reviewBody(request),
                 onAction(action) {
                     if (action === 'reject' || action === 'close-expired' || action === 'close-result') {
