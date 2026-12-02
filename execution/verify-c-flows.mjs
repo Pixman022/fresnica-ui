@@ -183,10 +183,19 @@ await test('DS18 newly selected image remains a draft until applied', async () =
 });
 await test('DS19 59 language choices and English fallback retain selected locale', () => {
     const x = boot('mobile-settings-detail.html', '?view=language');
-    assert.equal(x.w.document.querySelectorAll('[data-c-action^="language:"]').length, 59);
+    const doc = x.w.document;
+    assert.equal(doc.querySelectorAll('[data-c-action^="language:"]').length, 59);
+    const english = doc.querySelector('[data-c-action="language:en"]');
+    assert.equal(english.querySelector('.fc-row-copy small'), null);
+    assert.ok(english.querySelector('.fc-check svg'));
+    assert.equal(english.querySelector('.fc-language-status small'), null);
+    const afrikaans = doc.querySelector('[data-c-action="language:af"]');
+    assert.ok(afrikaans.querySelector('.fc-language-status small').textContent.includes('English fallback'));
     x.click('[data-c-action="language:af"]');
     assert.equal(x.w.FresnicaI18n.chosenLocale(), 'af');
     assert.equal(x.w.FresnicaI18n.locale(), 'en');
+    assert.equal(doc.querySelectorAll('.fc-language-row[aria-pressed="true"]').length, 1);
+    assert.ok(doc.querySelector('[data-c-action="language:af"] .fc-check svg'));
     assert.ok(x.text().includes('English fallback'));
     x.click('[data-c-action="language:zh"]');
     assert.equal(x.w.FresnicaI18n.locale(), 'zh');

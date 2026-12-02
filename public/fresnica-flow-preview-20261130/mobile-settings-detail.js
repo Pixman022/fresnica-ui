@@ -214,18 +214,13 @@
                     .join('')}</div>`;
         }
         const empty = `<div class="fc-image-theme-empty">${C.icon('plus')}<strong>${e(t('preferences.imageEmpty'))}</strong></div>`;
-        const pickLabel = imageBusy
-            ? t('networkManage.working')
-            : t(color ? 'preferences.imageChooseAgain' : 'preferences.pickImage');
+        const pickKey = color ? 'preferences.imageChooseAgain' : 'preferences.pickImage';
+        const pickLabel = t(imageBusy ? 'networkManage.working' : pickKey);
+        const pickDisabled = imageBusy || !interactive() || scenario() === 'image-unavailable';
         return (
             (preview || empty) +
             C.note(t('preferences.imageNote')) +
-            C.button(
-                'pick-image',
-                pickLabel,
-                color ? 'quiet' : '',
-                imageBusy || !interactive() || scenario() === 'image-unavailable'
-            ) +
+            C.button('pick-image', pickLabel, color ? 'quiet' : '', pickDisabled) +
             C.button('apply-image-theme', t('preferences.imageApply'), '', !color || imageBusy || !interactive()) +
             '<input id="fc-theme-image" type="file" accept="image/*" hidden>'
         );
@@ -240,7 +235,10 @@
                     .map((option) => {
                         const current = option.code === chosen,
                             translated = ['en', 'zh', 'zh-TW'].includes(option.code);
-                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small><small>${e(t(translated ? 'language.translated' : 'language.fallback'))}</small></span>${current ? `<span class="fc-language-current">${e(t('language.current'))} <span class="fc-check">✓</span></span>` : ''}</button>`;
+                        const detail = option.englishName === option.localName ? '' : option.englishName;
+                        const status = translated ? '' : e(t('language.fallback'));
+                        const selected = current ? `<span class="fc-check">${C.icon('check')}</span>` : '';
+                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong>${detail ? `<small>${e(detail)}</small>` : ''}</span><span class="fc-language-status">${status ? `<small>${status}</small>` : ''}${selected}</span></button>`;
                     })
                     .join('')
             )
@@ -396,11 +394,7 @@
         render();
         let bitmap;
         try {
-            if (
-                file.size > 10 * 1024 * 1024 ||
-                !file.type.startsWith('image/') ||
-                scenario() === 'image-error'
-            )
+            if (file.size > 10 * 1024 * 1024 || !file.type.startsWith('image/') || scenario() === 'image-error')
                 throw new Error('image');
             bitmap = await createImageBitmap(file);
             if (owner !== imageEpoch) return;

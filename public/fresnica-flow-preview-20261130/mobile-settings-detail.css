@@ -416,18 +416,33 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
 }
 /* Audited C-group settings surfaces; account/security views keep their own styles. */
 .home11-phone .flow-c .fc-language-row {
-    min-height: 86px;
-    align-items: flex-start;
+    min-height: 56px;
+    align-items: center;
+    padding: 10px 14px;
+    gap: 12px;
 }
-.home11-phone .fc-language-current {
-    font-size: 11px;
+.home11-phone .fc-language-row .fc-row-copy {
+    gap: 2px;
+}
+.home11-phone .fc-language-row[aria-pressed='true'] .fc-row-copy strong {
     color: var(--native-primary);
-    padding-top: 3px;
-    flex: none;
 }
-.home11-phone .fc-language-current .fc-check {
-    margin-left: 4px;
-    font-size: 15px;
+.home11-phone .fc-language-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex: none;
+    max-width: 42%;
+    text-align: right;
+}
+.home11-phone .fc-language-status .fc-check {
+    display: flex;
+    align-items: center;
+}
+.home11-phone .fc-language-status .fc-check svg {
+    width: 18px;
+    height: 18px;
 }
 .home11-phone .fc-about-mark {
     display: grid;
