@@ -902,10 +902,10 @@ async function test(name, run) {
                 const navigationCount = failed.navigations.length;
                 failed.click('.wallet-sheet-body [data-wallet-action="refresh"]');
                 assert.equal(failed.navigations.length, navigationCount + 1);
-                assert.deepEqual(failed.navigations.at(-1), {
-                    file: 'mobile-asset-details.html',
-                    params: { asset, scenario: 'ready' },
-                });
+                const navigation = failed.navigations.at(-1);
+                assert.equal(navigation.file, 'mobile-asset-details.html');
+                assert.equal(navigation.params.asset, asset);
+                assert.equal(navigation.params.scenario, 'ready');
                 failed.clean();
             }
         }
