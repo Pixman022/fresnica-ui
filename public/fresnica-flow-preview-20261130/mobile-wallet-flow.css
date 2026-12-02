@@ -1190,7 +1190,8 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     max-width: 100%;
     text-align: center;
 }
-.home11-phone .wallet-order-row > .wallet-order-main {
+.home11-phone .wallet-order-row > .wallet-order-main,
+.home11-phone .wallet-pool-row > .wallet-order-main {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -1206,7 +1207,7 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     border: 2px solid var(--native-surface);
 }
 .home11-phone .wallet-order-asset-icon + .wallet-order-asset-icon {
-    margin-left: -8px;
+    margin-left: -16px;
 }
 .home11-phone .wallet-order-copy {
     display: grid;
@@ -1214,6 +1215,29 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     min-width: 0;
 }
 .home11-phone .wallet-order-price {
+    font-variant-numeric: tabular-nums;
+}
+.home11-phone .wallet-pool-row {
+    gap: 8px;
+}
+.home11-phone .wallet-pool-row > .wallet-order-main {
+    flex: 1;
+    gap: 10px;
+}
+.home11-phone .wallet-pool-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+.home11-phone .wallet-pool-shares {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+}
+.home11-phone .wallet-pool-shares strong {
+    font-size: 16px;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 .home11-phone .wallet-order-detail-pair {
