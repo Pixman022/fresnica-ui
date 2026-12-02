@@ -309,6 +309,13 @@ await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     assert.equal(x.w.document.querySelector('#settings-detail-content button'), null);
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=about');
+    const about = y.w.document.querySelector('.fc-about-settings');
+    assert.ok(about);
+    const logo = about.querySelector('img.fc-about-mark');
+    assert.ok(logo);
+    assert.equal(logo.getAttribute('src'), './fresnica-app-logo.svg');
+    assert.ok(fs.existsSync(path.join(root, 'fresnica-app-logo.svg')));
+    assert.equal(about.querySelectorAll('.fc-card .fc-row-copy small').length, 2);
     assert.ok(y.text().includes('fresnica-mobile'));
     assert.ok(y.text().includes('Stellar wallet'));
     y.close();
