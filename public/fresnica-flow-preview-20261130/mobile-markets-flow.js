@@ -83,12 +83,9 @@
             : t(`claimable.${item.availability === 'claimable' ? 'ready' : item.availability}`);
     // The orders screen does not mount the original Home asset rows; reuse their artwork here.
     const marketArtwork = {
-        xlm:
-            '<svg class="stellar-xlm-logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="2449.41" height="2033.372" viewBox="0 0 2449.41 2033.372" ><path d="M2103.7,266.085,1808.771,413.514l-1424.2,711.73A815.412,815.412,0,0,1,489.895,603.3c73.575-125.778,179.364-230.514,306.887-303.835a862.609,862.609,0,0,1,842.653-8.568l168.812-84.39,25.184-12.608C1678.783,83.77,1496.119,17.739,1305.619,3.1A1053.3,1053.3,0,0,0,753.966,110.95C583.732,196.113,440.814,325.8,341,485.669a1002.469,1002.469,0,0,0-152.6,531.189q0,38.832,3.006,77.375a182.071,182.071,0,0,1-23.636,104.561,186.985,186.985,0,0,1-78.751,74.184L0,1317.511v207.722l262.082-131.059,84.873-42.5,83.63-41.789,1501.4-750.569L2100.7,475.027,2449.41,300.654V93.034ZM2449.41,508.572,515.873,1474.49l-168.71,84.492L0,1732.542v207.519l344.779-172.34,294.932-147.429L2065.36,907.549a832.228,832.228,0,0,1,7.25,109.4,820.369,820.369,0,0,1-112.531,413.755c-73.652,125.929-179.582,230.771-307.294,304.118a862.621,862.621,0,0,1-843.537,7.68l-10.363,5.389L615.876,1839.4c154.609,110.122,337.243,176.172,527.712,190.844a1053.177,1053.177,0,0,0,551.6-107.705c170.236-85.1,313.175-214.722,413.028-374.54a1002.454,1002.454,0,0,0,152.794-531.049c0-26.131-1.04-52.261-3.011-78.087a182.182,182.182,0,0,1,23.612-104.538,187.037,187.037,0,0,1,78.673-74.211l89.122-44.534Z" transform="translate(0 0.003)" fill="currentColor" fill-rule="evenodd" ></path></svg>',
-        usdc:
-            '<svg class="lucide lucide-circle-dollar-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="10"></circle><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 18V6"></path></svg>',
-        aqua:
-            '<svg class="lucide lucide-waves-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"></path><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"></path><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"></path></svg>',
+        xlm: '<svg class="stellar-xlm-logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="2449.41" height="2033.372" viewBox="0 0 2449.41 2033.372" ><path d="M2103.7,266.085,1808.771,413.514l-1424.2,711.73A815.412,815.412,0,0,1,489.895,603.3c73.575-125.778,179.364-230.514,306.887-303.835a862.609,862.609,0,0,1,842.653-8.568l168.812-84.39,25.184-12.608C1678.783,83.77,1496.119,17.739,1305.619,3.1A1053.3,1053.3,0,0,0,753.966,110.95C583.732,196.113,440.814,325.8,341,485.669a1002.469,1002.469,0,0,0-152.6,531.189q0,38.832,3.006,77.375a182.071,182.071,0,0,1-23.636,104.561,186.985,186.985,0,0,1-78.751,74.184L0,1317.511v207.722l262.082-131.059,84.873-42.5,83.63-41.789,1501.4-750.569L2100.7,475.027,2449.41,300.654V93.034ZM2449.41,508.572,515.873,1474.49l-168.71,84.492L0,1732.542v207.519l344.779-172.34,294.932-147.429L2065.36,907.549a832.228,832.228,0,0,1,7.25,109.4,820.369,820.369,0,0,1-112.531,413.755c-73.652,125.929-179.582,230.771-307.294,304.118a862.621,862.621,0,0,1-843.537,7.68l-10.363,5.389L615.876,1839.4c154.609,110.122,337.243,176.172,527.712,190.844a1053.177,1053.177,0,0,0,551.6-107.705c170.236-85.1,313.175-214.722,413.028-374.54a1002.454,1002.454,0,0,0,152.794-531.049c0-26.131-1.04-52.261-3.011-78.087a182.182,182.182,0,0,1,23.612-104.538,187.037,187.037,0,0,1,78.673-74.211l89.122-44.534Z" transform="translate(0 0.003)" fill="currentColor" fill-rule="evenodd" ></path></svg>',
+        usdc: '<svg class="lucide lucide-circle-dollar-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="10"></circle><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 18V6"></path></svg>',
+        aqua: '<svg class="lucide lucide-waves-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"></path><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"></path><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"></path></svg>',
     };
     const assetBadge = (item, className = 'wallet-claim-asset-icon') => {
         const known = W.baseAssets.find((asset) => asset.code === item.code && asset.issuer === item.issuer);
@@ -186,16 +183,18 @@
         if (listError) html += note(t(listError), 'error');
         return html;
     };
-    const orderRow = (item) => {
-        const selling = W.asset(item.selling) || { code: item.selling.toUpperCase() };
-        const buying = W.asset(item.buying) || { code: item.buying.toUpperCase() };
+    const orderPrice = (item, selling, buying) => {
         const ratio = Number(item.n) / Number(item.d);
         const price = new Intl.NumberFormat('en-US', {
             useGrouping: false,
             maximumSignificantDigits: 9,
         }).format(ratio);
-        const priceText = Number(price) === ratio ? '=' : '≈';
-        return `<button type="button" class="wallet-list-option wallet-order-row" data-wallet-action="offer-detail" data-offer="${esc(item.id)}"><span class="wallet-order-main"><span class="wallet-order-icons">${assetBadge(selling, 'wallet-order-asset-icon')}${assetBadge(buying, 'wallet-order-asset-icon')}</span><span class="wallet-order-copy"><strong>${esc(selling.code)} → ${esc(buying.code)}</strong><small>${esc(W.amount(item.amount))} ${esc(selling.code)}</small><small class="wallet-order-price">1 ${esc(selling.code)} ${priceText} ${esc(price)} ${esc(buying.code)}</small></span></span>${W.icon('chevron')}</button>`;
+        return `1 ${selling.code} ${Number(price) === ratio ? '=' : '≈'} ${price} ${buying.code}`;
+    };
+    const orderRow = (item) => {
+        const selling = W.asset(item.selling) || { code: item.selling.toUpperCase() };
+        const buying = W.asset(item.buying) || { code: item.buying.toUpperCase() };
+        return `<button type="button" class="wallet-list-option wallet-order-row" data-wallet-action="offer-detail" data-offer="${esc(item.id)}"><span class="wallet-order-main"><span class="wallet-order-icons">${assetBadge(selling, 'wallet-order-asset-icon')}${assetBadge(buying, 'wallet-order-asset-icon')}</span><span class="wallet-order-copy"><strong>${esc(selling.code)} → ${esc(buying.code)}</strong><small>${esc(W.amount(item.amount))} ${esc(selling.code)}</small><small class="wallet-order-price">${esc(orderPrice(item, selling, buying))}</small></span></span>${W.icon('chevron')}</button>`;
     };
     const renderHost = () => {
         if (page !== 'markets') {
@@ -446,32 +445,38 @@
         } else if (flow.kind === 'offer') {
             title = t('market.orderDetails');
             if (!W.capabilities().canSign) html += note(t('market.readOnly'));
-            if (flow.offer)
-                html += pairs([
-                    [t('market.offerId'), flow.offer.id],
-                    [t('market.selling'), assetKey(W.asset(flow.base)), { address: true }],
-                    [t('market.buying'), assetKey(W.asset(flow.counter)), { address: true }],
-                    [t('market.effectivePrice'), `${flow.offer.n}/${flow.offer.d}`],
-                ]);
-            else
+            if (flow.offer) {
+                const selling = W.asset(flow.base);
+                const buying = W.asset(flow.counter);
+                const identity = (asset, label) =>
+                    `<div class="wallet-order-detail-asset">${assetBadge(asset)}<strong>${esc(asset.code)}</strong><small>${esc(t(label))}</small></div>`;
+                html +=
+                    `<div class="wallet-order-detail-pair">${identity(selling, 'market.selling')}<span aria-hidden="true">→</span>${identity(buying, 'market.buying')}</div>` +
+                    pairs([
+                        [t('market.offerId'), flow.offer.id],
+                        ...(selling.issuer ? [[t('market.selling'), selling.issuer, { address: true }]] : []),
+                        ...(buying.issuer ? [[t('market.buying'), buying.issuer, { address: true }]] : []),
+                        [t('market.currentPrice'), orderPrice(flow.offer, selling, buying)],
+                    ]) +
+                    field('wallet-order-amount', `${t('market.orderAmount')} (${selling.code})`, flow.amount, {
+                        inputmode: 'decimal',
+                    }) +
+                    field('wallet-order-price', `${t('market.orderPrice')} (${buying.code} / ${selling.code})`, flow.price, {
+                        inputmode: 'decimal',
+                    }) +
+                    note(t('market.offerWarning'));
+                footer = `<div class="wallet-inline-actions wallet-order-actions">${button(t('market.cancelOffer'), 'offer-cancel', 'secondary', !canSign() || flow.busy)}${button(t('market.update'), 'offer-prepare', 'primary', !canSign() || flow.busy || !flow.counter)}</div>`;
+            } else {
                 html +=
                     note(t('market.pairHint')) +
                     W.assetButton('market-base', t('market.base'), W.asset(flow.base)) +
                     W.assetButton('market-counter', t('market.counter'), W.asset(flow.counter)) +
-                    `<div class="wallet-chips">${['sell', 'buy'].map((side) => `<button type="button" class="wallet-chip" data-wallet-action="market-side" data-side="${side}" aria-pressed="${flow.side === side}">${esc(t(`market.${side}`))}</button>`).join('')}</div>`;
-            html +=
-                field('wallet-order-amount', t('market.amount'), flow.amount, { inputmode: 'decimal' }) +
-                field('wallet-order-price', t('market.price'), flow.price, { inputmode: 'decimal' }) +
-                note(t('market.offerWarning')) +
-                button(
-                    t(flow.offer ? 'market.update' : 'market.create'),
-                    'offer-prepare',
-                    'primary',
-                    !canSign() || flow.busy || !flow.counter
-                );
-            if (flow.offer)
-                html += `<div class="wallet-stack">${button(t('market.cancelOffer'), 'offer-cancel', 'secondary', !canSign() || flow.busy)}</div>`;
-            footer = button(t('common.close'), 'market-close');
+                    `<div class="wallet-chips">${['sell', 'buy'].map((side) => `<button type="button" class="wallet-chip" data-wallet-action="market-side" data-side="${side}" aria-pressed="${flow.side === side}">${esc(t(`market.${side}`))}</button>`).join('')}</div>` +
+                    field('wallet-order-amount', t('market.amount'), flow.amount, { inputmode: 'decimal' }) +
+                    field('wallet-order-price', t('market.price'), flow.price, { inputmode: 'decimal' }) +
+                    note(t('market.offerWarning')) +
+                    button(t('market.create'), 'offer-prepare', 'primary', !canSign() || flow.busy || !flow.counter);
+            }
         } else if (flow.kind === 'pool') {
             title = t('market.poolDetails');
             const p = flow.position;
