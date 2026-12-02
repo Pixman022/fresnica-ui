@@ -261,6 +261,26 @@
     gap: 4px;
     min-width: 0;
 }
+body[data-wallet-page='markets'] .home11-phone .wallet-account-card > div {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 8px;
+    align-items: baseline;
+}
+body[data-wallet-page='markets'] .home11-phone .wallet-account-card strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body[data-wallet-page='markets'] .home11-phone .wallet-account-card small {
+    justify-self: end;
+    text-align: right;
+    white-space: nowrap;
+}
+body[data-wallet-page='markets'] .home11-phone .wallet-account-card .wallet-address {
+    grid-column: 1 / -1;
+}
 body[data-wallet-page='send'] .home11-phone .wallet-account-card > div {
     flex: 1;
     grid-template-columns: max-content minmax(0, 1fr);
