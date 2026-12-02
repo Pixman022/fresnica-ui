@@ -140,6 +140,14 @@ async function test(name, run) {
             assert.equal(card.querySelector('small').textContent, label);
             assert.equal(card.querySelector('strong').textContent, f.w.FresnicaWallet.accountName());
             assert.equal(card.querySelector('code').textContent, f.w.FresnicaWallet.account().address);
+            const style = f.w.document.createElement('style');
+            style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+            f.w.document.head.appendChild(style);
+            assert.equal(
+                f.w.getComputedStyle(card.querySelector(':scope > div')).gridTemplateColumns,
+                'max-content minmax(0, 1fr)'
+            );
+            assert.equal(f.w.getComputedStyle(card.querySelector('code')).gridColumn, '1 / -1');
             f.clean();
         }
     });
