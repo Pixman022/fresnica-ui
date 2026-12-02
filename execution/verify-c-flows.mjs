@@ -190,13 +190,16 @@ await test('DS19 59 language choices and English fallback retain selected locale
     assert.equal(english.querySelector('.fc-language-current').textContent, 'Current');
     assert.ok(english.querySelector('.fc-language-status').textContent.includes('Fresnica translation available'));
     const afrikaans = doc.querySelector('[data-c-action="language:af"]');
-    assert.ok(afrikaans.querySelector('.fc-language-status small').textContent.includes('English fallback'));
+    assert.equal(afrikaans.querySelector('.fc-language-status small'), null);
+    assert.equal(doc.querySelectorAll('.fc-language-status small:not(.fc-language-current)').length, 3);
     x.click('[data-c-action="language:af"]');
     assert.equal(x.w.FresnicaI18n.chosenLocale(), 'af');
     assert.equal(x.w.FresnicaI18n.locale(), 'en');
     assert.equal(doc.querySelectorAll('.fc-language-row[aria-pressed="true"]').length, 1);
     assert.ok(doc.querySelector('[data-c-action="language:af"] .fc-language-current'));
-    assert.ok(x.text().includes('English fallback'));
+    assert.ok(x.text().includes('Fresnica-specific copy will use English until its translation is migrated.'));
+    const selected = doc.querySelector('[data-c-action="language:af"]');
+    assert.equal(selected.querySelector('.fc-language-status small:not(.fc-language-current)'), null);
     x.click('[data-c-action="language:zh"]');
     assert.equal(x.w.FresnicaI18n.locale(), 'zh');
     x.close();
@@ -245,12 +248,36 @@ await test('DS20 logs hidden before developer; DS21 enable auth then disable ver
 await test('DS22/24 Mainnet custom node saves without developer and does not switch', async () => {
     const x = boot('mobile-network-nodes.html');
     assert.equal(x.w.document.querySelectorAll('.fc-network-group').length, 1);
+    const group = x.w.document.querySelector('.fc-network-page-group');
+    assert.ok(group.querySelector('header [data-network-action="add"]'));
+    assert.ok(group.querySelector('.fc-network-page-node.is-current .fc-network-health'));
+    assert.ok(group.querySelector('[role="radio"][aria-checked="true"]'));
+    assert.equal(x.w.document.querySelector('.fc-network-page > .fc-card:not(.fc-network-group)'), null);
     x.click('[data-network-action="add"]');
     x.w.document.querySelector('#fc-node-url').value = 'https://custom.example/horizon';
     x.click('.fc-overlay [data-c-action="add"]');
     await sleep();
     assert.equal(x.w.FresnicaPreviewState.get('networkNodes').mainnet.length, 1);
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
+    x.close();
+});
+await test('DS23 quick switch uses network radios and shared node rows', async () => {
+    const x = boot('mobile-settings-detail.html', '?view=general', {
+        settings: { developerMode: true },
+    });
+    const doc = x.w.document;
+    x.w.FresnicaNetworkSheet.open({ source: 'home' });
+    assert.equal(doc.querySelectorAll('.fc-network-switch-group').length, 2);
+    assert.equal(doc.querySelectorAll('.fc-network-switch-nodes').length, 1);
+    assert.ok(doc.querySelector('.fc-network-switch-nodes .fc-network-page-node.is-current .fc-network-health'));
+    x.click('[data-network-action="expand"][data-network="testnet"]');
+    assert.equal(x.w.FresnicaPreviewState.network(), 'mainnet');
+    assert.ok(doc.querySelector('.fc-network-switch-nodes [data-network="testnet"][data-network-action="add"]'));
+    x.click('[data-network-action="use-network"][data-network="testnet"]');
+    assert.equal(x.w.FresnicaPreviewState.network(), 'mainnet');
+    x.click('.fc-overlay:last-child [data-c-action="confirm"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.network(), 'testnet');
     x.close();
 });
 await test('DS23 sheet add offers Use now and changes only after confirmation', async () => {
@@ -267,6 +294,29 @@ await test('DS23 sheet add offers Use now and changes only after confirmation', 
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://new.example');
     x.close();
 });
+await test('DS24 confirmations identify network and node without applying on cancel', () => {
+    const x = boot('mobile-network-nodes.html', '', {
+        networkNodes: { mainnet: ['https://custom.example'] },
+    });
+    const doc = x.w.document;
+    x.click('[data-network-action="add"]');
+    let dialog = doc.querySelector('.fc-node-confirm-overlay');
+    assert.ok(dialog.querySelector('.fc-node-confirm-target').textContent.includes('Stellar Mainnet'));
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    assert.ok(dialog.querySelector('#fc-node-url'));
+    x.click('.fc-node-confirm-overlay [data-c-action="cancel"]');
+    x.click('[data-network-action="select"][data-endpoint="https://custom.example"]');
+    dialog = doc.querySelector('.fc-node-confirm-overlay');
+    assert.ok(dialog.querySelector('.fc-node-confirm-target').textContent.includes('https://custom.example'));
+    x.click('.fc-node-confirm-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
+    x.click('[data-network-action="remove"][data-endpoint="https://custom.example"]');
+    dialog = doc.querySelector('.fc-node-confirm-overlay');
+    assert.ok(dialog.querySelector('[data-c-action="confirm"].danger'));
+    x.click('.fc-node-confirm-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaPreviewState.get('networkNodes').mainnet.length, 1);
+    x.close();
+});
 await test('DS24 invalid, duplicate and built-in protection', async () => {
     const x = boot('mobile-network-nodes.html');
     assert.equal(x.w.document.querySelector('[data-network-action="remove"]'), null);
@@ -279,10 +329,40 @@ await test('DS24 invalid, duplicate and built-in protection', async () => {
     assert.ok(x.text().includes('already saved'));
     x.close();
 });
+await test('DS25 privacy switches retain their associated native disclosures', () => {
+    const x = boot('mobile-settings-detail.html', '?view=privacy');
+    const doc = x.w.document;
+    const sections = [...doc.querySelectorAll('.fc-privacy-section')];
+    assert.equal(sections.length, 3);
+    assert.deepEqual(
+        sections.map((section) => section.querySelector('[role="switch"]').dataset.cAction),
+        ['toggle:tokenImages', 'toggle:accountAvatars', 'toggle:dappLogos']
+    );
+    const t = x.w.FresnicaI18n.t;
+    assert.deepEqual(
+        sections.map((section) => section.querySelector('[role="switch"] .fc-row-copy strong + small').textContent),
+        [
+            [t('settings.privacy.tokenImagesInfo'), t('settings.privacy.tokenImagesNetworkInfo')].join('\n\n'),
+            t('settings.privacy.accountAvatarsInfo'),
+            t('settings.privacy.dappLogosInfo'),
+        ]
+    );
+    assert.equal(doc.querySelectorAll('.fc-privacy-copy').length, 0);
+    x.close();
+    const y = boot('mobile-settings-detail.html', '?view=privacy&scenario=dapp-logos-unavailable');
+    assert.equal(y.w.document.querySelectorAll('.fc-privacy-section').length, 2);
+    y.close();
+});
 await test('DS25/26 avatar consent separate, version2 saved and not repeated', () => {
     const x = boot('mobile-settings-detail.html', '?view=privacy');
     x.click('[data-c-action="toggle:accountAvatars"]');
-    assert.ok(x.text().includes('horizon.stellarcn.org'));
+    const dialog = x.w.document.querySelector('.fc-avatar-consent-overlay');
+    assert.ok(dialog);
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    assert.equal(dialog.querySelectorAll('.fc-sheet-content > .fc-note').length, 2);
+    assert.ok(dialog.querySelector('[data-c-action="accept"]'));
+    assert.ok(dialog.querySelector('[data-c-action="cancel"]'));
+    assert.ok(dialog.textContent.includes('horizon.stellarcn.org'));
     x.click('.fc-overlay [data-c-action="cancel"]');
     assert.equal(x.w.FresnicaPreviewState.settings().accountAvatars, false);
     x.click('[data-c-action="toggle:accountAvatars"]');
@@ -296,19 +376,42 @@ await test('DS25/26 avatar consent separate, version2 saved and not repeated', (
 });
 await test('DS27 logs clear immediate; redacted log fields', () => {
     const x = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: true } });
+    const panel = x.w.document.querySelector('.fc-logs-settings');
+    assert.ok(panel);
+    assert.ok(panel.querySelector('.fc-card .fc-row-copy small'));
+    const log = panel.querySelector('.fc-code[aria-live="polite"]');
+    assert.ok(log);
+    assert.equal(log.textContent.split('\n').length, 15);
+    assert.ok(log.textContent.includes('screen=logs'));
+    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-refresh"]'));
+    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-export"]'));
     assert.ok(x.text().includes('session.started'));
     assert.ok(!x.text().includes('GA52'));
     x.click('[data-c-action="logs-clear"]');
+    assert.equal(panel.querySelector('.fc-code').textContent, '');
     assert.ok(!x.text().includes('session.started'));
     x.close();
+    const y = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: false } });
+    assert.equal(y.w.document.querySelector('.fc-code'), null);
+    assert.equal(y.w.document.querySelector('[data-c-action="logs-export"]'), null);
+    y.close();
 });
 await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     const x = boot('mobile-settings-detail.html', '?view=terms');
-    assert.ok(x.text().includes('20260713'));
+    const panel = x.w.document.querySelector('.fc-terms-settings');
+    assert.ok(panel);
+    assert.equal(panel.querySelector('.fc-row-copy small').textContent, '20260713');
     assert.ok(x.text().includes('does not record acceptance'));
     assert.equal(x.w.document.querySelector('#settings-detail-content button'), null);
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=about');
+    const about = y.w.document.querySelector('.fc-about-settings');
+    assert.ok(about);
+    const logo = about.querySelector('img.fc-about-mark');
+    assert.ok(logo);
+    assert.equal(logo.getAttribute('src'), './fresnica-app-logo.svg');
+    assert.ok(fs.existsSync(path.join(root, 'fresnica-app-logo.svg')));
+    assert.equal(about.querySelectorAll('.fc-card .fc-row-copy small').length, 2);
     assert.ok(y.text().includes('fresnica-mobile'));
     assert.ok(y.text().includes('Stellar wallet'));
     y.close();
@@ -1087,7 +1190,13 @@ await test('DS24 context change during verification does not save a new node', a
 await test('DS29 failure page links only to official support site', () => {
     const x = boot('mobile-settings-detail.html', '?view=support');
     assert.ok(x.text().includes('Unable to open the official support'));
-    assert.equal(x.w.document.querySelector('#settings-detail-content a').href, 'https://fchain.io/');
+    const link = x.w.document.querySelector('#settings-detail-content .fc-card a.fc-row');
+    assert.ok(link);
+    assert.equal(link.href, 'https://fchain.io/');
+    assert.equal(link.querySelector('small').textContent, 'fchain.io');
+    assert.ok(link.querySelector('svg[aria-hidden="true"]'));
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener noreferrer');
     x.close();
 });
 await test('C modal content switches to native Chinese without losing an entered URL', () => {

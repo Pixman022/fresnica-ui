@@ -109,3 +109,221 @@
 .home11-phone:has(> .fc-developer-confirm-overlay) > .flow-overlay .flow-input {
     min-height: 52px;
 }
+
+/* Managed network page: group controls and health with their own node. */
+.home11-phone .fc-network-page-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    min-height: 52px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-network-page-header strong {
+    font-size: 14px;
+    flex: 1;
+}
+.home11-phone .fc-network-page-header small,
+.home11-phone .fc-node-identity small {
+    font-size: 11px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .fc-network-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--native-primary);
+    flex: none;
+}
+.home11-phone .fc-network-dot.testnet {
+    background: #bf7443;
+}
+.home11-phone .fc-network-page-node {
+    padding: 12px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-network-page-node:last-of-type {
+    border-bottom: 0;
+}
+.home11-phone .fc-network-page-node.is-current {
+    background: var(--native-primary-color-bg);
+}
+.home11-phone .fc-network-page-row,
+.home11-phone .fc-node-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.home11-phone .fc-node-identity {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    border: 0;
+    padding: 4px 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.home11-phone .fc-node-identity .fc-mono {
+    font-size: 12px;
+    line-height: 1.5;
+}
+.home11-phone .fc-node-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 44px;
+    border: 0;
+    padding: 8px;
+    background: transparent;
+    color: var(--native-content-secondary);
+    cursor: pointer;
+}
+.home11-phone .fc-node-icon svg {
+    width: 18px;
+    height: 18px;
+}
+.home11-phone .fc-node-icon:disabled {
+    opacity: 0.4;
+}
+.home11-phone .fc-node-radio {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--native-content-secondary);
+}
+.home11-phone .fc-node-icon[aria-checked='true'] .fc-node-radio {
+    border-color: var(--native-primary);
+}
+.home11-phone .fc-node-icon[aria-checked='true'] .fc-node-radio::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--native-primary);
+}
+.home11-phone .fc-network-page-node .fc-network-health {
+    margin: 8px 0 0;
+}
+.home11-phone .fc-network-page-node .fc-note {
+    margin: 6px 0 0;
+}
+.home11-phone .fc-network-page-group > .fc-note {
+    padding: 0 12px;
+}
+
+/* Quick switch shares the managed node row controls; only the network group expands. */
+.home11-phone .fc-network-switch-overlay .fc-sheet-head {
+    align-items: center;
+}
+.home11-phone .fc-network-switch-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+}
+.home11-phone .fc-network-switch-overlay .fc-network-group {
+    margin: 0 0 12px;
+    overflow: hidden;
+}
+.home11-phone .fc-network-switch-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 60px;
+    padding: 8px 12px;
+}
+.home11-phone .fc-network-switch-header.is-expanded {
+    background: var(--native-primary-color-bg);
+}
+.home11-phone .fc-network-switch-identity {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-network-switch-identity strong,
+.home11-phone .fc-network-switch-section strong {
+    font-size: 13px;
+}
+.home11-phone .fc-network-switch-identity small {
+    font-size: 12px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .fc-network-switch-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-network-switch-nodes .fc-network-page-node.is-current {
+    background: transparent;
+}
+
+/* Node operations use compact centered confirmations. */
+.home11-phone .fc-node-confirm-overlay {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.home11-phone .fc-node-confirm-overlay .fc-sheet {
+    max-width: 340px;
+    border-radius: 20px;
+}
+.home11-phone .fc-node-confirm-overlay .fc-handle {
+    display: none;
+}
+.home11-phone .fc-node-confirm-overlay .fc-sheet-head {
+    justify-content: center;
+}
+.home11-phone .fc-node-confirm-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+    text-align: center;
+}
+.home11-phone .fc-node-confirm-target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--native-separator);
+    border-radius: 12px;
+    text-align: center;
+}
+.home11-phone .fc-node-confirm-target strong {
+    font-size: 14px;
+}
+.home11-phone .fc-node-confirm-target .fc-mono {
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--native-content-secondary);
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+.home11-phone .fc-node-confirm-overlay .fc-note:not(.error) {
+    text-align: center;
+}
+.home11-phone .fc-node-confirm-overlay .fc-field input {
+    min-height: 52px;
+}
+.home11-phone:has(> .fc-node-confirm-overlay) > .fc-network-switch-overlay {
+    visibility: hidden;
+}
