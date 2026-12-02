@@ -792,6 +792,8 @@ async function test(name, run) {
         const row = f.q('[data-offer="31742051"]');
         assert.equal(row.querySelectorAll('.wallet-order-asset-icon svg').length, 2);
         assert(row.querySelector('.wallet-order-asset-icon .stellar-xlm-logo'));
+        const icons = row.querySelectorAll('.wallet-order-asset-icon');
+        assert.equal(f.w.getComputedStyle(icons[1]).marginLeft, '-16px');
         assert.equal(row.querySelector('.wallet-order-price').textContent, '1 USDC = 6.6666667 XLM');
         assert(!row.textContent.includes('66666667/10000000'));
         assert(!row.textContent.includes('31742051'));
@@ -854,6 +856,28 @@ async function test(name, run) {
         assert(f.q('.wallet-result-submitted'));
         f.action('market-close');
         assert.equal(f.w.FresnicaWallet.get('offers', []).length, 1);
+        f.clean();
+    });
+    await test('Pool list uses shared half-overlapped token icons and header refresh', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=pools&lang=zh');
+        const row = f.q('.wallet-pool-row');
+        assert.equal(row.querySelectorAll('.wallet-order-asset-icon svg').length, 2);
+        assert(row.querySelector('.wallet-order-asset-icon .stellar-xlm-logo'));
+        assert(row.textContent.includes('450 XLM / 63.5 USDC'));
+        assert.equal(row.querySelector('.wallet-pool-shares strong').textContent, '25');
+        const refresh = f.q('.wallet-home-list-header [data-wallet-action="market-refresh"]');
+        assert(refresh);
+        assert(refresh.querySelector('svg'));
+        assert.equal(f.w.document.querySelectorAll('[data-wallet-action="market-refresh"]').length, 1);
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        const icons = row.querySelectorAll('.wallet-order-asset-icon');
+        assert.equal(f.w.getComputedStyle(icons[0]).width, '32px');
+        assert.equal(f.w.getComputedStyle(icons[1]).marginLeft, '-16px');
+        assert.equal(f.w.getComputedStyle(row.querySelector('.wallet-pool-shares strong')).fontWeight, '700');
+        f.action('pool-detail');
+        assert(f.q('#wallet-pool-slippage'));
         f.clean();
     });
     await test('Pool partial disables cleanup, invalid slippage blocked, exact minimum review', async () => {
