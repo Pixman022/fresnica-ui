@@ -371,6 +371,8 @@
         let prompt;
         prompt = C.sheet({
             title: () => t('settings.privacy.avatarConsentTitle'),
+            className: 'fc-avatar-consent-overlay',
+            showClose: false,
             body: () =>
                 C.note(t('settings.privacy.accountAvatarsInfo')) +
                 C.note(t('settings.privacy.avatarConsentDetail')) +
