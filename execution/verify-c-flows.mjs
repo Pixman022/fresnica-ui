@@ -224,6 +224,11 @@ await test('DS20 logs hidden before developer; DS21 enable auth then disable ver
 await test('DS22/24 Mainnet custom node saves without developer and does not switch', async () => {
     const x = boot('mobile-network-nodes.html');
     assert.equal(x.w.document.querySelectorAll('.fc-network-group').length, 1);
+    const group = x.w.document.querySelector('.fc-network-page-group');
+    assert.ok(group.querySelector('header [data-network-action="add"]'));
+    assert.ok(group.querySelector('.fc-network-page-node.is-current .fc-network-health'));
+    assert.ok(group.querySelector('[role="radio"][aria-checked="true"]'));
+    assert.equal(x.w.document.querySelector('.fc-network-page > .fc-card:not(.fc-network-group)'), null);
     x.click('[data-network-action="add"]');
     x.w.document.querySelector('#fc-node-url').value = 'https://custom.example/horizon';
     x.click('.fc-overlay [data-c-action="add"]');

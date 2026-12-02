@@ -247,6 +247,40 @@
             })
             .join('');
     }
+    function pageNodeRows(id) {
+        const tests = S.get('nodeTests', {});
+        return nodes(id)
+            .filter((endpoint) => id === 'mainnet' || developer() || endpoint === builtins[id])
+            .map((endpoint) => {
+                const isSelected = selected(id) === endpoint;
+                const current = S.network() === id && isSelected;
+                const isBuiltin = endpoint === builtins[id];
+                const test = tests[`${id}|${endpoint}`];
+                const attrs = `data-network="${id}" data-endpoint="${e(endpoint)}"`;
+                const iconButton = (action, label, icon, extra = '') =>
+                    `<button type="button" class="fc-node-icon" data-network-action="${action}" ${attrs} aria-label="${e(t(label))}: ${e(endpoint)}" ${extra}${busy ? ' disabled' : ''}>${icon}</button>`;
+                const status = [
+                    isSelected ? t('networkManage.defaultNode') : '',
+                    current ? t('networkHealth.currentNode') : '',
+                ]
+                    .filter(Boolean)
+                    .join(' · ');
+                return `<article class="fc-network-page-node${current ? ' is-current' : ''}"><div class="fc-network-page-row"><button type="button" class="fc-node-identity" data-network-action="select" ${attrs}${busy || current ? ' disabled' : ''}><span class="fc-mono">${e(endpoint)}</span>${status ? `<small>${e(status)}</small>` : ''}</button><div class="fc-node-controls">${iconButton('test', 'networkManage.test', C.icon('reload'))}${isBuiltin ? '' : iconButton('remove', 'networkManage.remove', C.icon('trash'))}${iconButton('select', 'networkManage.select', '<span class="fc-node-radio"></span>', `role="radio" aria-checked="${isSelected}"`)}</div></div>${current ? health() : ''}${test ? `<p class="fc-network-test">${e(t(`networkManage.test.${test}`))}</p>` : ''}</article>`;
+            })
+            .join('');
+    }
+    function pageSections() {
+        return networkList(false)
+            .map((id) => {
+                const allowed = id === 'mainnet' || developer();
+                const current = S.network() === id;
+                const add = allowed
+                    ? `<button type="button" class="fc-node-icon" data-network-action="add" data-network="${id}" aria-label="${e(t('networkManage.add'))}"${busy ? ' disabled' : ''}>${C.icon('plus')}</button>`
+                    : '';
+                return `<section class="fc-card fc-network-group fc-network-page-group"><header class="fc-network-page-header"><span class="fc-network-dot ${id}" aria-hidden="true"></span><strong>${e(name(id))}</strong>${current ? `<small>${e(t('networkManage.currentNetwork'))}</small>` : ''}${add}</header>${pageNodeRows(id)}${allowed ? '' : C.note(t('networkManage.retainedTestnet'))}</section>`;
+            })
+            .join('');
+    }
     function sections(source, expanded) {
         return networkList(source === 'sheet')
             .map((id) => {
@@ -265,7 +299,8 @@
             rerender();
         }
         if (action === 'add') addPrompt(id, source, onChanged);
-        if (action === 'select') selectPrompt(id, endpoint, source, onChanged);
+        if (action === 'select' && (source !== 'page' || S.network() !== id || selected(id) !== endpoint))
+            selectPrompt(id, endpoint, source, onChanged);
         if (action === 'remove') removePrompt(id, endpoint);
         if (action === 'test') {
             busy = true;
@@ -374,7 +409,7 @@
     }
     function renderPage(host, options = {}) {
         if (!host) return;
-        host.classList.add('flow-c');
+        host.classList.add('flow-c', 'fc-network-page');
         host.dataset.flowCopy = '';
         const first = options.first || new URLSearchParams(location.search).get('context') === 'first';
         const render = () => {
@@ -386,7 +421,23 @@
                 '请选择网络后继续。这里可以添加主网自定义节点；开发者模式用于启用测试网及测试网自定义节点。',
                 '請選擇網路後繼續。這裡可新增主網自訂節點；開發者模式用於啟用測試網及測試網自訂節點。'
             );
-            host.innerHTML = `${C.note(first ? initial : t('networkManage.partitionNotice'))}${first && managed() ? C.note(t(developer() ? 'networkManage.developerOn' : 'networkManage.developerOff')) + C.button('toggle-first-developer', t(developer() ? 'networkManage.disable' : 'networkManage.enable'), 'quiet', busy) : ''}<h2 class="fc-section">${e(t('networkManage.currentNetwork'))}</h2><div class="fc-card">${C.pair(t('settings.network'), name(current))}${C.pair(t('settings.networkId'), nativeId(current))}${C.pair(t('networkHealth.currentNode'), selected(current), true)}</div>${health()}${managed() ? sections('page', current) : C.note(t('settings.controlsUnavailable'))}${first ? C.button('continue', t(`networkManage.continue.${nativeId(current)}`), '', busy) : ''}`;
+            const intro = C.note(first ? initial : t('networkManage.partitionNotice'));
+            const firstMode =
+                first && managed()
+                    ? C.note(t(developer() ? 'networkManage.developerOn' : 'networkManage.developerOff')) +
+                      C.button(
+                          'toggle-first-developer',
+                          t(developer() ? 'networkManage.disable' : 'networkManage.enable'),
+                          'quiet',
+                          busy
+                      )
+                    : '';
+            const readOnly =
+                `<h2 class="fc-section">${e(t('networkManage.currentNetwork'))}</h2><div class="fc-card">${C.pair(t('settings.network'), name(current))}${C.pair(t('settings.networkId'), nativeId(current))}${C.pair(t('networkHealth.currentNode'), selected(current), true)}</div>` +
+                health() +
+                C.note(t('settings.controlsUnavailable'));
+            const next = first ? C.button('continue', t(`networkManage.continue.${nativeId(current)}`), '', busy) : '';
+            host.innerHTML = intro + firstMode + (managed() ? pageSections() : readOnly) + next;
         };
         host.addEventListener('click', (event) => {
             handleAction(event, 'page', render, options.onChanged);
