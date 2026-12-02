@@ -306,7 +306,13 @@ await test('DS25 privacy switches retain their associated native disclosures', (
 await test('DS25/26 avatar consent separate, version2 saved and not repeated', () => {
     const x = boot('mobile-settings-detail.html', '?view=privacy');
     x.click('[data-c-action="toggle:accountAvatars"]');
-    assert.ok(x.text().includes('horizon.stellarcn.org'));
+    const dialog = x.w.document.querySelector('.fc-avatar-consent-overlay');
+    assert.ok(dialog);
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    assert.equal(dialog.querySelectorAll('.fc-sheet-content > .fc-note').length, 2);
+    assert.ok(dialog.querySelector('[data-c-action="accept"]'));
+    assert.ok(dialog.querySelector('[data-c-action="cancel"]'));
+    assert.ok(dialog.textContent.includes('horizon.stellarcn.org'));
     x.click('.fc-overlay [data-c-action="cancel"]');
     assert.equal(x.w.FresnicaPreviewState.settings().accountAvatars, false);
     x.click('[data-c-action="toggle:accountAvatars"]');
