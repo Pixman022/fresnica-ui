@@ -299,7 +299,8 @@
             all: true,
             closeLine: false,
             amount: '',
-            slippage: '50',
+            slippagePercent: '0.5',
+            technical: false,
             error: '',
             busy: false,
             applied: false,
@@ -313,13 +314,31 @@
             ['wallet-order-amount', 'amount'],
             ['wallet-order-price', 'price'],
             ['wallet-pool-shares', 'amount'],
-            ['wallet-pool-slippage', 'slippage'],
+            ['wallet-pool-slippage', 'slippagePercent'],
         ]) {
             const input = modal.body.querySelector(`#${id}`);
             if (input) flow[key] = input.value;
         }
         const close = modal.body.querySelector('#wallet-pool-close');
         if (close) flow.closeLine = close.checked;
+    };
+    const slippageBps = (percent) =>
+        /^\d{1,2}(?:\.\d{1,2})?$/.test(percent) ? Math.round(Number(percent) * 100) : NaN;
+    const poolEstimate = () => {
+        const p = flow.position;
+        const shares = flow.all ? Number(p.shares) : Number(flow.amount);
+        if (!flow.all && (!W.validAmount(flow.amount) || shares > Number(p.shares))) return null;
+        if (W.scenario() === 'pool-unavailable') return null;
+        const ratio = shares / Number(p.shares);
+        return [Number(p.underlyingA) * ratio, Number(p.underlyingB) * ratio];
+    };
+    const updatePoolEstimate = () => {
+        if (flow?.kind !== 'pool') return;
+        const values = poolEstimate();
+        for (const [index, key] of ['assetA', 'assetB'].entries()) {
+            const node = modal.body.querySelector(`[data-pool-estimate="${key}"]`);
+            if (node) node.textContent = values ? `${W.amount(values[index])} ${W.asset(flow.position[key])?.code || flow.position[key].toUpperCase()}` : '—';
+        }
     };
     const reviewFacts = () => {
         const common = [
@@ -332,7 +351,7 @@
             const ratio = shares / Number(p.shares);
             const a = Number(p.underlyingA) * ratio;
             const b = Number(p.underlyingB) * ratio;
-            const minFactor = 1 - Number(flow.slippage) / 10000;
+            const minFactor = 1 - slippageBps(flow.slippagePercent) / 10000;
             return common.concat([
                 [t('market.poolId'), p.id, { address: true }],
                 [t('market.assetA'), assetKey(W.asset(p.assetA)), { address: true }],
@@ -343,7 +362,7 @@
                 [t('market.expectedB'), `${W.amount(b)} ${W.asset(p.assetB).code}`],
                 [t('market.minimumA'), `${W.amount(Math.floor(a * minFactor * 1e7) / 1e7)} ${W.asset(p.assetA).code}`],
                 [t('market.minimumB'), `${W.amount(Math.floor(b * minFactor * 1e7) / 1e7)} ${W.asset(p.assetB).code}`],
-                [t('market.slippage'), flow.slippage],
+                [t('market.slippagePercent'), `${W.amount(Number(flow.slippagePercent), 2)}%`],
                 [t('market.cleanup'), t(flow.closeLine ? 'market.close' : 'market.keep')],
                 [t('market.reserveReleased'), flow.closeLine && !p.sponsor ? '1' : '0'],
                 [t('market.sponsorReserveReleased'), flow.closeLine && p.sponsor ? '1' : '0'],
@@ -479,21 +498,20 @@
         } else if (flow.kind === 'pool') {
             title = t('market.poolDetails');
             const p = flow.position;
-            html = pairs([
-                [t('market.poolId'), p.id, { address: true }],
-                [t('market.shares'), W.amount(p.shares)],
-            ]);
+            const assetA = W.asset(p.assetA) || { code: p.assetA.toUpperCase() };
+            const assetB = W.asset(p.assetB) || { code: p.assetB.toUpperCase() };
+            html = `<div class="wallet-claim-summary wallet-pool-summary"><span class="wallet-order-icons">${assetBadge(assetA, 'wallet-order-asset-icon')}${assetBadge(assetB, 'wallet-order-asset-icon')}</span><strong>${esc(assetA.code)} / ${esc(assetB.code)}</strong><div class="wallet-amount">${esc(W.amount(p.shares))} <small>${esc(t('market.shares'))}</small></div></div>`;
             if (W.scenario() === 'pool-unavailable') html += note(t('market.poolUnavailable'), 'error');
             else
-                html += pairs([
-                    [t('market.assetA'), assetKey(W.asset(p.assetA)), { address: true }],
-                    [t('market.assetB'), assetKey(W.asset(p.assetB)), { address: true }],
-                    [t('market.expectedA'), W.amount(p.underlyingA)],
-                    [t('market.expectedB'), W.amount(p.underlyingB)],
-                ]);
+                html +=
+                    `<h3 class="wallet-section-title">${esc(t('market.estimatedReceived'))}</h3>` +
+                    pairs([
+                        [assetA.code, '<span data-pool-estimate="assetA">—</span>', { html: true }],
+                        [assetB.code, '<span data-pool-estimate="assetB">—</span>', { html: true }],
+                    ]);
             html +=
                 note(t('market.liveWarning')) +
-                `<div class="wallet-chips">${[
+                `<div class="wallet-chips wallet-pool-modes">${[
                     ['all', true],
                     ['partial', false],
                 ]
@@ -505,14 +523,20 @@
                 (flow.all
                     ? ''
                     : field('wallet-pool-shares', t('market.shares'), flow.amount, { inputmode: 'decimal' })) +
-                field('wallet-pool-slippage', t('market.slippage'), flow.slippage, {
-                    inputmode: 'numeric',
-                    hint: t('market.slippageHint'),
-                }) +
-                `<label class="wallet-toggle"><span>${esc(t('market.closeLine'))}</span><input id="wallet-pool-close" type="checkbox"${flow.closeLine ? ' checked' : ''}${!flow.all || flow.busy ? ' disabled' : ''}/></label>` +
+                `<div class="wallet-pool-slippage">${field('wallet-pool-slippage', t('market.slippagePercent'), flow.slippagePercent, {
+                    inputmode: 'decimal',
+                    hint: t('market.slippagePercentHint'),
+                })}<span class="wallet-pool-percent" aria-hidden="true">%</span></div>` +
+                `<label class="wallet-toggle"><span>${esc(t('market.closeLine'))}</span><input id="wallet-pool-close" class="wallet-activity-switch" role="switch" type="checkbox"${flow.closeLine ? ' checked' : ''}${!flow.all || flow.busy ? ' disabled' : ''}/></label>` +
                 note(t('market.closeWarning')) +
-                button(t('market.exit'), 'pool-prepare', 'primary', !canSign() || flow.busy);
-            footer = button(t('common.close'), 'market-close');
+                `<button type="button" class="wallet-market-group" data-wallet-action="pool-technical" aria-expanded="${flow.technical}"><span>${esc(t('claimable.technicalDetails'))}</span>${W.icon('down')}</button>`;
+            if (flow.technical)
+                html += pairs([
+                    [t('market.poolId'), p.id, { address: true }],
+                    [assetA.code, assetA.issuer || t('claimable.nativeIssuer'), { address: !!assetA.issuer }],
+                    [assetB.code, assetB.issuer || t('claimable.nativeIssuer'), { address: !!assetB.issuer }],
+                ]);
+            footer = button(t('market.exit'), 'pool-prepare', 'primary', !canSign() || flow.busy);
         } else if (flow.kind === 'market-review') {
             title = t('market.review');
             html =
@@ -537,6 +561,7 @@
         if (flow.error) html += note(t(flow.error), 'error');
         const target = ensureModal(title, full);
         target.body.innerHTML = html;
+        updatePoolEstimate();
         if (flow.busy)
             target.body.querySelectorAll('input,select,button').forEach((node) => {
                 node.disabled = true;
@@ -546,7 +571,12 @@
             target.body.after(
                 Object.assign(document.createElement('footer'), { className: 'wallet-modal-footer', innerHTML: footer })
             );
-        target.body.querySelectorAll('input').forEach((input) => input.addEventListener('input', readFields));
+        target.body.querySelectorAll('input').forEach((input) =>
+            input.addEventListener('input', () => {
+                readFields();
+                updatePoolEstimate();
+            })
+        );
         target.body.querySelector('#wallet-market-passphrase')?.addEventListener('input', (event) => {
             if (flow?.kind !== 'market-review') return;
             const slide = target.overlay.querySelector('[data-wallet-slide]');
@@ -587,7 +617,8 @@
         readFields();
         if (F.quick() && !cancel) {
             if (operation === 'exit') {
-                if (!/^\d{1,4}$/.test(flow.slippage) || Number(flow.slippage) > 1000) flow.slippage = '50';
+                const bps = slippageBps(flow.slippagePercent);
+                if (!Number.isFinite(bps) || bps > 1000) flow.slippagePercent = '0.5';
                 if (!flow.all && (!W.validAmount(flow.amount) || Number(flow.amount) > Number(flow.position.shares)))
                     flow.amount = String(Math.min(1, Number(flow.position.shares)));
             } else {
@@ -597,8 +628,8 @@
         }
         let error = '';
         if (operation === 'exit') {
-            if (!/^\d{1,4}$/.test(flow.slippage) || Number(flow.slippage) > 1000)
-                error = 'market.error.slippage_out_of_range';
+            const bps = slippageBps(flow.slippagePercent);
+            if (!Number.isFinite(bps) || bps > 1000) error = 'market.error.slippage_out_of_range';
             else if (!flow.all && (!W.validAmount(flow.amount) || Number(flow.amount) > Number(flow.position.shares)))
                 error = 'market.error.insufficient_pool_shares';
             else if (flow.closeLine && !flow.all) error = 'market.error.close_requires_full_exit';
@@ -879,6 +910,11 @@
             readFields();
             flow.all = node.dataset.all === 'true';
             if (!flow.all) flow.closeLine = false;
+            renderFlow();
+        },
+        'pool-technical': () => {
+            readFields();
+            flow.technical = !flow.technical;
             renderFlow();
         },
         'pool-prepare': () => prepareMarket('exit'),
