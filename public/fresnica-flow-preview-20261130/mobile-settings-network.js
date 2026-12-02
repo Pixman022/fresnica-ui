@@ -365,6 +365,8 @@
         let prompt;
         prompt = C.sheet({
             title: () => t(enabled ? 'networkManage.enable' : 'networkManage.disable'),
+            className: 'fc-developer-confirm-overlay',
+            showClose: false,
             body: () =>
                 C.note(t(enabled ? 'networkManage.prompt.enable' : 'networkManage.prompt.disable')) +
                 `<div class="fc-actions">${C.button('cancel', t('networkManage.cancel'), 'quiet')}${C.button('confirm', t('networkManage.confirm'))}</div>`,
@@ -398,8 +400,15 @@
                     );
                 if (enabled)
                     F.requestPassphrase({
-                        title: t('networkManage.enable'),
-                        description: t('networkManage.prompt.enable'),
+                        title: tx('Enter App Passphrase', '输入应用密码', '輸入應用程式密碼'),
+                        description: tx(
+                            'Enter your app passphrase to enable Developer Mode.',
+                            '请输入应用密码以开启开发者模式。',
+                            '請輸入應用程式密碼以開啟開發者模式。'
+                        ),
+                        inputLabel: tx('App Passphrase', '应用密码', '應用程式密碼'),
+                        cancelLabel: tx('Back', '返回', '返回'),
+                        showClose: false,
                         contextKey: F.contextKey(),
                         onConfirm: apply,
                         onCancel: (reason) => {

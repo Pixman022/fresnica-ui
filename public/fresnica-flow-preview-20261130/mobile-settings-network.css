@@ -70,6 +70,46 @@
     opacity: 0.4;
 }
 
+/* Developer confirmation follows the native compact dialog, with a single authorization surface. */
+.home11-phone .fc-developer-confirm-overlay {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.home11-phone .fc-developer-confirm-overlay .fc-sheet {
+    border-radius: 20px;
+    max-width: 340px;
+}
+.home11-phone .fc-developer-confirm-overlay .fc-handle {
+    display: none;
+}
+.home11-phone .fc-developer-confirm-overlay .fc-sheet-head {
+    justify-content: center;
+}
+.home11-phone .fc-developer-confirm-overlay .fc-sheet-head h2 {
+    text-align: center;
+    font-size: 17px;
+}
+.home11-phone .fc-developer-confirm-overlay .fc-sheet-content > .fc-note:first-child {
+    text-align: center;
+}
+.home11-phone:has(> .flow-overlay) > .fc-developer-confirm-overlay {
+    visibility: hidden;
+}
+.home11-phone:has(> .fc-developer-confirm-overlay) > .flow-overlay .flow-sheet-heading {
+    justify-content: center;
+}
+.home11-phone:has(> .fc-developer-confirm-overlay) > .flow-overlay .flow-sheet-heading h2 {
+    font-size: 17px;
+    text-align: center;
+}
+.home11-phone:has(> .fc-developer-confirm-overlay) > .flow-overlay .flow-copy {
+    text-align: center;
+}
+.home11-phone:has(> .fc-developer-confirm-overlay) > .flow-overlay .flow-input {
+    min-height: 52px;
+}
+
 /* Managed network page: group controls and health with their own node. */
 .home11-phone .fc-network-page-header {
     display: flex;

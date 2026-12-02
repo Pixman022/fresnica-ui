@@ -90,6 +90,7 @@
         { code: 'zh-TW', englishName: 'Chinese (Traditional)', localName: '漢語' },
     ];
     host.classList.add('flow-c');
+    if (view === 'advanced') host.classList.add('fc-advanced-settings');
     if (view === 'general') host.classList.add('fc-general-settings');
     if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
     if (view === 'image-theme') host.classList.add('fc-image-theme');
@@ -250,10 +251,7 @@
         return (
             card(C.row(t('settings.network'), t('settings.networkDetail'), 'open:network')) +
             heading(t('settings.releaseInformation')) +
-            card(
-                C.row(t('settings.about'), '', 'open:about') +
-                    C.row(t('settings.version'), S.get('appVersion', null) || t('settings.unavailable'))
-            ) +
+            card(C.row(t('settings.version'), S.get('appVersion', null) || t('settings.unavailable'))) +
             heading(t('settings.debug')) +
             card(
                 scenario() === 'network-readonly'

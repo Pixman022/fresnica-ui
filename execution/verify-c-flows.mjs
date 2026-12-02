@@ -203,10 +203,30 @@ await test('DS19 59 language choices and English fallback retain selected locale
 });
 await test('DS20 logs hidden before developer; DS21 enable auth then disable verifies Mainnet', async () => {
     const x = boot('mobile-settings-detail.html', '?view=advanced');
+    const panel = x.w.document.querySelector('.fc-advanced-settings');
+    assert.ok(panel);
+    assert.ok(panel.querySelector('[data-c-action="open:network"]'));
+    assert.equal(panel.querySelector('[data-c-action="open:about"]'), null);
+    assert.equal(panel.querySelectorAll('.fc-card').length, 3);
+    assert.equal(panel.querySelector('[data-c-action="toggle:developerMode"]').getAttribute('role'), 'switch');
     assert.equal(x.w.document.querySelector('[data-c-action="open:logs"]'), null);
+    x.click('[data-c-action="toggle:developerMode"]');
+    const dialog = x.w.document.querySelector('.fc-developer-confirm-overlay');
+    assert.ok(dialog);
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    assert.ok(dialog.textContent.includes('Only add nodes you trust.'));
+    x.click('.fc-developer-confirm-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaPreviewState.settings().developerMode, false);
     x.click('[data-c-action="toggle:developerMode"]');
     x.click('.fc-overlay [data-c-action="confirm"]');
     assert.ok(x.w.document.querySelector('#flow-auth-passphrase'));
+    assert.equal(x.w.document.querySelector('#flow-auth-title').textContent, 'Enter App Passphrase');
+    assert.equal(x.w.document.querySelector('.flow-sheet-heading [data-auth-close]'), null);
+    assert.equal(x.w.document.querySelector('.flow-form-actions [data-auth-close]').textContent, 'Back');
+    x.click('.flow-form-actions [data-auth-close]');
+    assert.ok(x.w.document.querySelector('.fc-developer-confirm-overlay'));
+    assert.equal(x.w.FresnicaPreviewState.settings().developerMode, false);
+    x.click('.fc-overlay [data-c-action="confirm"]');
     x.w.document.querySelector('#flow-auth-passphrase').value = 'fixture passphrase';
     x.w.document
         .querySelector('[data-auth-form]')
@@ -215,6 +235,7 @@ await test('DS20 logs hidden before developer; DS21 enable auth then disable ver
     assert.equal(x.w.FresnicaPreviewState.settings().developerMode, true);
     assert.ok(x.w.document.querySelector('[data-c-action="open:logs"]'));
     x.click('[data-c-action="toggle:developerMode"]');
+    assert.ok(x.w.document.querySelector('.fc-developer-confirm-overlay').textContent.includes('built-in Mainnet'));
     x.click('.fc-overlay [data-c-action="confirm"]');
     await sleep();
     assert.equal(x.w.FresnicaPreviewState.settings().developerMode, false);
