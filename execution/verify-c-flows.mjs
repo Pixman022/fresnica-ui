@@ -299,12 +299,16 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     const panel = x.w.document.querySelector('.fc-logs-settings');
     assert.ok(panel);
     assert.ok(panel.querySelector('.fc-card .fc-row-copy small'));
-    assert.ok(panel.querySelector('.fc-code[aria-live="polite"]'));
+    const log = panel.querySelector('.fc-code[aria-live="polite"]');
+    assert.ok(log);
+    assert.equal(log.textContent.split('\n').length, 15);
+    assert.ok(log.textContent.includes('screen=logs'));
     assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-refresh"]'));
     assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-export"]'));
     assert.ok(x.text().includes('session.started'));
     assert.ok(!x.text().includes('GA52'));
     x.click('[data-c-action="logs-clear"]');
+    assert.equal(panel.querySelector('.fc-code').textContent, '');
     assert.ok(!x.text().includes('session.started'));
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: false } });
