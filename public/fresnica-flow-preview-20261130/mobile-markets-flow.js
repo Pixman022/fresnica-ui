@@ -172,7 +172,7 @@
             W.scenario() === 'pool-unavailable'
                 ? t('market.poolUnavailable')
                 : `${W.amount(item.underlyingA)} ${assetA.code} / ${W.amount(item.underlyingB)} ${assetB.code}`;
-        return `<button type="button" class="wallet-list-option wallet-pool-row" data-wallet-action="pool-detail" data-pool="${esc(item.id)}"><span class="wallet-order-main"><span class="wallet-order-icons">${assetBadge(assetA, 'wallet-order-asset-icon')}${assetBadge(assetB, 'wallet-order-asset-icon')}</span><span class="wallet-order-copy"><strong>${esc(assetA.code)} / ${esc(assetB.code)}</strong><small>${esc(underlying)}</small></span></span><span class="wallet-pool-end"><span class="wallet-pool-shares"><strong>${esc(W.amount(item.shares))}</strong><small>${esc(t('market.shares'))}</small></span>${W.icon('chevron')}</span></button>`;
+        return `<button type="button" class="wallet-list-option wallet-pool-row" data-wallet-action="pool-detail" data-pool="${esc(item.id)}"><span class="wallet-order-main"><span class="wallet-order-icons">${assetBadge(assetA, 'wallet-order-asset-icon')}${assetBadge(assetB, 'wallet-order-asset-icon')}</span><span class="wallet-order-copy"><strong>${esc(assetA.code)} / ${esc(assetB.code)}</strong><small>${esc(underlying)}</small></span></span><span class="wallet-pool-end"><span class="wallet-pool-shares"><strong>${esc(W.amount(item.shares))}</strong><small>${esc(t('market.shareUnit'))}</small></span>${W.icon('chevron')}</span></button>`;
     };
     const poolsMarkup = () => {
         let html = !W.capabilities().canSign ? note(t('market.readOnly')) : '';
@@ -337,7 +337,10 @@
         const values = poolEstimate();
         for (const [index, key] of ['assetA', 'assetB'].entries()) {
             const node = modal.body.querySelector(`[data-pool-estimate="${key}"]`);
-            if (node) node.textContent = values ? `${W.amount(values[index])} ${W.asset(flow.position[key])?.code || flow.position[key].toUpperCase()}` : '—';
+            if (node) {
+                const asset = W.asset(flow.position[key])?.code || flow.position[key].toUpperCase();
+                node.textContent = values ? `${W.amount(values[index])} ${asset}` : '—';
+            }
         }
     };
     const reviewFacts = () => {
@@ -500,7 +503,7 @@
             const p = flow.position;
             const assetA = W.asset(p.assetA) || { code: p.assetA.toUpperCase() };
             const assetB = W.asset(p.assetB) || { code: p.assetB.toUpperCase() };
-            html = `<div class="wallet-claim-summary wallet-pool-summary"><span class="wallet-order-icons">${assetBadge(assetA, 'wallet-order-asset-icon')}${assetBadge(assetB, 'wallet-order-asset-icon')}</span><strong>${esc(assetA.code)} / ${esc(assetB.code)}</strong><div class="wallet-amount">${esc(W.amount(p.shares))} <small>${esc(t('market.shares'))}</small></div></div>`;
+            html = `<div class="wallet-claim-summary wallet-pool-summary"><span class="wallet-order-icons">${assetBadge(assetA, 'wallet-order-asset-icon')}${assetBadge(assetB, 'wallet-order-asset-icon')}</span><strong>${esc(assetA.code)} / ${esc(assetB.code)}</strong><div class="wallet-amount">${esc(W.amount(p.shares))} <small>${esc(t('market.shareUnit'))}</small></div></div>`;
             if (W.scenario() === 'pool-unavailable') html += note(t('market.poolUnavailable'), 'error');
             else
                 html +=
