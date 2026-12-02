@@ -139,7 +139,7 @@
             return;
         }
         const categoryLabels = {
-            assets: tx('Your assets', '我的资产', '我的資產'),
+            assets: t('claimable.category.assets'),
             claimable: tx('Claimable balances', '待领取资产', '待領取資產'),
             pools: t('market.pools'),
             contracts: t('assets.contract.category'),
