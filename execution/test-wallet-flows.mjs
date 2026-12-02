@@ -797,8 +797,20 @@ async function test(name, run) {
         assert(!row.textContent.includes('31742051'));
         assert.equal(f.q('[data-offer="31742052"] .wallet-order-price').textContent, '1 AQUA = 0.001 USDC');
         f.click('[data-offer="31742051"]');
-        assert(f.q('.wallet-sheet-body').textContent.includes('31742051'));
-        assert(f.q('.wallet-sheet-body').textContent.includes('66666667/10000000'));
+        const detail = f.q('.wallet-sheet-body');
+        assert(detail.textContent.includes('31742051'));
+        assert(detail.textContent.includes('1 USDC = 6.6666667 XLM'));
+        assert(!detail.textContent.includes('66666667/10000000'));
+        assert.equal(detail.querySelectorAll('.wallet-order-detail-asset svg').length, 2);
+        assert.equal(detail.querySelector('label[for="wallet-order-amount"]').textContent, '卖出数量 (USDC)');
+        assert.equal(detail.querySelector('label[for="wallet-order-price"]').textContent, '价格 (XLM / USDC)');
+        const actions = f.q('.wallet-modal-footer .wallet-order-actions');
+        assert.equal(actions.children[0].dataset.walletAction, 'offer-cancel');
+        assert.equal(actions.children[1].dataset.walletAction, 'offer-prepare');
+        assert.equal(f.w.getComputedStyle(actions).display, 'flex');
+        assert(!f.q('.wallet-overlay [data-wallet-action="market-close"]'));
+        f.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
+        assert(!f.q('.wallet-overlay'));
         f.clean();
     });
     await test('SDEX create picker stack, exact review, inline auth and result', async () => {
@@ -1020,7 +1032,7 @@ async function test(name, run) {
         f.input('#wallet-order-amount', '10');
         f.input('#wallet-order-price', '0.3');
         f.action('offer-prepare');
-        f.action('market-close');
+        f.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
         await sleep(300);
         assert(!f.q('.wallet-overlay'));
         f.clean();
