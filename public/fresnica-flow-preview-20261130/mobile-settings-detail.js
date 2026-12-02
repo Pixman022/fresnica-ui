@@ -184,7 +184,7 @@
                         `<button type="button" class="fc-row" data-c-action="theme:${value}" aria-pressed="${p.themeMode === value}"${!interactive() ? ' disabled' : ''}><span class="fc-row-copy"><strong>${e(t(`preferences.theme.${value}`))}</strong></span>${p.themeMode === value ? '<span class="fc-check" aria-hidden="true">✓</span>' : ''}</button>`
                 )
                 .join('') +
-                `<button type="button" class="fc-row fc-image-theme-entry${imageSelected ? ' is-selected' : ''}" data-c-action="open:image-theme"${imageSelected ? ' aria-current="true"' : ''}><span class="fc-row-copy"><strong>${e(t('preferences.imageThemeTitle'))}</strong></span>${imageSelected ? '<span class="fc-check" aria-hidden="true">✓</span>' : ''}${C.icon('next')}</button>`
+                `<button type="button" class="fc-row fc-image-theme-entry${imageSelected ? ' is-selected' : ''}" data-c-action="open:image-theme"${imageSelected ? ' aria-current="true"' : ''}><span class="fc-row-copy"><strong>${e(t('preferences.imageThemeTitle'))}</strong><small>${e(t('preferences.imageThemeDetail'))}</small></span>${imageSelected ? '<span class="fc-check" aria-hidden="true">✓</span>' : ''}${C.icon('next')}</button>`
         );
     }
     function themeImageColor() {
@@ -213,12 +213,16 @@
                     )
                     .join('')}</div>`;
         }
+        const empty = `<div class="fc-image-theme-empty">${C.icon('plus')}<strong>${e(t('preferences.imageEmpty'))}</strong></div>`;
+        const pickLabel = imageBusy
+            ? t('networkManage.working')
+            : t(color ? 'preferences.imageChooseAgain' : 'preferences.pickImage');
         return (
-            (preview || `<div class="fc-image-theme-empty">${C.icon('plus')}<strong>${e(t('preferences.imageEmpty'))}</strong></div>`) +
+            (preview || empty) +
             C.note(t('preferences.imageNote')) +
             C.button(
                 'pick-image',
-                imageBusy ? t('networkManage.working') : t(color ? 'preferences.imageChooseAgain' : 'preferences.pickImage'),
+                pickLabel,
                 color ? 'quiet' : '',
                 imageBusy || !interactive() || scenario() === 'image-unavailable'
             ) +

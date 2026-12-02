@@ -613,3 +613,21 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     width: 28px;
     height: 28px;
 }
+
+.home11-phone .fc-theme-settings .fc-image-theme-entry .fc-row-copy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-theme-settings .fc-image-theme-entry .fc-row-copy strong {
+    flex: none;
+}
+.home11-phone .fc-theme-settings .fc-image-theme-entry .fc-row-copy small {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
