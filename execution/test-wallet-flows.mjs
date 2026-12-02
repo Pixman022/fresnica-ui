@@ -796,10 +796,29 @@ async function test(name, run) {
                 f.clean();
             }
     });
+    await test('W04/W05 retry appears only when asset data needs recovery', async () => {
+        for (const asset of ['xlm', 'usdc']) {
+            const ready = await fixture('mobile-asset-details.html', `?asset=${asset}&scenario=ready`);
+            assert(ready.q('.wallet-sheet-body .wallet-amount'));
+            assert(!ready.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
+            ready.clean();
+            for (const scenario of ['stale', 'error']) {
+                const failed = await fixture('mobile-asset-details.html', `?asset=${asset}&scenario=${scenario}`);
+                assert(failed.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
+                failed.action('refresh');
+                assert.deepEqual(failed.navigations.at(-1), {
+                    file: 'mobile-asset-details.html',
+                    params: { asset, scenario: 'ready' },
+                });
+                failed.clean();
+            }
+        }
+    });
     await test('Asset missing reserve metadata and inactive states never fabricate zero', async () => {
         const f = await fixture('mobile-asset-details.html', '?asset=xlm&scenario=reserve-unavailable');
         assert(f.text().includes('has not been calculated'));
         assert(!f.q('.wallet-sheet-body').textContent.includes('12 XLM'));
+        assert(f.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
         f.clean();
         const f2 = await fixture('mobile-asset-details.html', '?asset=xlm&scenario=inactive');
         assert(f2.q('.wallet-sheet-body').textContent.includes('not activated'));
