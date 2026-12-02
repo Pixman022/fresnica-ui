@@ -697,7 +697,7 @@
             titleEn: 'Review a dApp transaction',
             entry: '当前网站发起受支持的交易签名或添加发行资产请求',
             entryEn: 'Allow a connection if requested, then inspect the transaction before signing.',
-            route: 'mobile-dapp-browser.html?request=transaction',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=transaction',
         },
         {
             id: 'DS10',
@@ -705,7 +705,7 @@
             titleEn: 'Review a message signature',
             entry: '网站发起受支持消息签名请求',
             entryEn: 'Allow a connection if requested, then review the quoted message to sign.',
-            route: 'mobile-dapp-browser.html?request=message',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=message',
         },
         {
             id: 'DS11',
@@ -713,7 +713,7 @@
             titleEn: 'Review contract authorization',
             entry: '网站发起可检查的独立合约授权请求',
             entryEn: 'Allow a connection if requested, then review contract authorization details.',
-            route: 'mobile-dapp-browser.html?request=authorization',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=authorization',
         },
         {
             id: 'DS12',

@@ -317,6 +317,28 @@ await test('DS03 delete and clear current network only', () => {
     assert.equal(x.w.FresnicaPreviewState.recent()[0].networkId, 'testnet');
     x.close();
 });
+await test('DS08 connects using native layout and dismisses without a grant', () => {
+    const x = boot('mobile-dapp-browser.html');
+    x.click('[data-browser-action="connect"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-dapp-connect-overlay');
+    assert.ok(dialog);
+    assert.equal(
+        dialog.querySelector('.fc-connect-address').textContent,
+        x.w.FresnicaPreviewState.activeAccount().address
+    );
+    assert.equal(dialog.querySelector('.fc-connect-origin').textContent, 'https://orbit.example');
+    assert.equal(dialog.querySelectorAll('.fc-connect-network .fc-pair').length, 1);
+    assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="once"].quiet'));
+    assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="always"]:not(.quiet)'));
+    assert.equal(dialog.querySelector('[data-c-action="cancel"]'), null);
+    assert.equal(dialog.querySelector('[data-c-close]').getAttribute('aria-label'), 'Cancel');
+    x.click('.fc-dapp-connect-overlay [data-c-close]');
+    assert.equal(doc.querySelector('.fc-dapp-connect-overlay'), null);
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    assert.ok(x.text().includes('Wallet not connected'));
+    x.close();
+});
 await test('DS08 allow once is ephemeral, always saves origin/account/network triple', () => {
     const x = boot('mobile-dapp-browser.html');
     x.click('[data-browser-action="connect"]');
@@ -593,7 +615,14 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     x.click('.fc-overlay [data-c-action="about"]');
     assert.ok(x.text().includes('Saved details'));
     assert.ok(x.text().includes('not an endorsement'));
-    assert.equal(x.w.document.querySelector('.fc-overlay [data-c-action="inside"]'), null);
+    const detail = x.w.document.querySelector('.fc-dapp-detail-overlay');
+    assert.ok(detail);
+    assert.equal(detail.querySelector('.fc-sheet-head h2').textContent, 'Orbit Swap');
+    assert.ok(detail.querySelector('.fc-detail-icon'));
+    assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
+    assert.equal(detail.querySelector('a'), null);
+    assert.ok(detail.querySelector('[data-c-action="share-details"].quiet'));
+    assert.equal(detail.querySelector('[data-c-action="inside"]'), null);
     x.click('.fc-overlay [data-c-action="refresh"]');
     await sleep();
     assert.ok(!x.w.document.querySelector('.fc-overlay').textContent.includes('Saved details'));
@@ -602,6 +631,18 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     y.click('[data-browser-action="menu"]');
     assert.equal(y.w.document.querySelector('.fc-overlay [data-c-action="about"]'), null);
     y.close();
+});
+await test('DS07 offline details retain origin, trust notice and share without refresh', () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit&scenario=details-offline');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="about"]');
+    const detail = x.w.document.querySelector('.fc-dapp-detail-overlay');
+    assert.ok(detail.textContent.includes('https://orbit.example'));
+    assert.ok(detail.textContent.includes('not an endorsement'));
+    assert.ok(detail.querySelector('[data-c-action="share-details"]'));
+    assert.equal(detail.querySelector('[data-c-action="refresh"]'), null);
+    assert.equal(detail.querySelectorAll('.fc-detail-link').length, 0);
+    x.close();
 });
 await test('DS08 context change closes obsolete connection request', () => {
     const x = boot('mobile-dapp-browser.html');
@@ -612,24 +653,45 @@ await test('DS08 context change closes obsolete connection request', () => {
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.close();
 });
-await test('DS09 native transaction review keeps complete metadata and paired actions', () => {
-    const x = connectedBrowser('?operation=payment');
+await test('DS09 review retains matching app identity, complete metadata and paired actions', () => {
+    const x = connectedBrowser('?catalog=orbit&operation=payment');
     x.click('[data-browser-action="transaction"]');
     const doc = x.w.document;
     const dialog = doc.querySelector('.fc-sign-review-overlay');
     assert.ok(dialog);
-    assert.equal(dialog.querySelector('.fc-sign-review-origin').textContent, 'https://orbit.example');
+    const identity = dialog.querySelector('.fc-sign-review-identity');
+    assert.ok(identity.querySelector('.fc-browser-app-icon'));
+    assert.equal(identity.querySelector('strong').textContent, 'Orbit Swap');
+    assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
     assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 7);
     assert.equal(dialog.querySelector('.fc-sign-review-operation .fc-operation-title').textContent, 'Payment 1');
-    assert.ok(
-        dialog.querySelector('.fc-sign-review-meta').textContent.includes(x.w.FresnicaPreviewState.activeAccount().address)
-    );
+    const metadata = dialog.querySelector('.fc-sign-review-meta').textContent;
+    assert.ok(metadata.includes(x.w.FresnicaPreviewState.activeAccount().address));
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
     assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
     assert.equal(dialog.querySelector('[data-c-close]'), null);
     x.click('.fc-sign-review-actions [data-c-action="reject"]');
     assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
     assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
+    x.close();
+});
+await test('Signing reviews show only the matching catalog identity or the website hostname', () => {
+    for (const kind of ['transaction', 'message', 'authorization']) {
+        const x = connectedBrowser('?catalog=orbit');
+        x.click('[data-browser-action="' + kind + '"]');
+        const identity = x.w.document.querySelector('.fc-sign-review-identity');
+        assert.ok(identity.querySelector('.fc-browser-app-icon'));
+        assert.equal(identity.querySelector('strong').textContent, 'Orbit Swap');
+        assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
+        x.close();
+    }
+    const x = connectedBrowser('?catalog=atlas');
+    x.click('[data-browser-action="transaction"]');
+    const identity = x.w.document.querySelector('.fc-sign-review-identity');
+    assert.ok(identity.querySelector('svg'));
+    assert.equal(identity.querySelector('.fc-browser-app-icon'), null);
+    assert.equal(identity.querySelector('strong').textContent, 'orbit.example');
+    assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
     x.close();
 });
 await test('DS09 all supported operation schemas have specific fields', () => {
