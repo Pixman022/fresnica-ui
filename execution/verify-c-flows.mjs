@@ -540,7 +540,14 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     x.click('.fc-overlay [data-c-action="about"]');
     assert.ok(x.text().includes('Saved details'));
     assert.ok(x.text().includes('not an endorsement'));
-    assert.equal(x.w.document.querySelector('.fc-overlay [data-c-action="inside"]'), null);
+    const detail = x.w.document.querySelector('.fc-dapp-detail-overlay');
+    assert.ok(detail);
+    assert.equal(detail.querySelector('.fc-sheet-head h2').textContent, 'Orbit Swap');
+    assert.ok(detail.querySelector('.fc-detail-icon'));
+    assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
+    assert.equal(detail.querySelector('a'), null);
+    assert.ok(detail.querySelector('[data-c-action="share-details"]'));
+    assert.equal(detail.querySelector('[data-c-action="inside"]'), null);
     x.click('.fc-overlay [data-c-action="refresh"]');
     await sleep();
     assert.ok(!x.w.document.querySelector('.fc-overlay').textContent.includes('Saved details'));
@@ -549,6 +556,18 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     y.click('[data-browser-action="menu"]');
     assert.equal(y.w.document.querySelector('.fc-overlay [data-c-action="about"]'), null);
     y.close();
+});
+await test('DS07 offline details retain origin, trust notice and share without refresh', () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit&scenario=details-offline');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="about"]');
+    const detail = x.w.document.querySelector('.fc-dapp-detail-overlay');
+    assert.ok(detail.textContent.includes('https://orbit.example'));
+    assert.ok(detail.textContent.includes('not an endorsement'));
+    assert.ok(detail.querySelector('[data-c-action="share-details"]'));
+    assert.equal(detail.querySelector('[data-c-action="refresh"]'), null);
+    assert.equal(detail.querySelectorAll('.fc-detail-link').length, 0);
+    x.close();
 });
 await test('DS08 context change closes obsolete connection request', () => {
     const x = boot('mobile-dapp-browser.html');

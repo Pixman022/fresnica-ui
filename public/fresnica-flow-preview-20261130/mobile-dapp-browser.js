@@ -351,21 +351,30 @@
                     ? 'cached'
                     : 'ready';
         const body = () => {
-            const intro = `<div class="fc-detail-identity"><span class="fc-website-logo">${e(catalog.name[0])}</span><h3>${e(catalog.name)}</h3><p>${e(url.origin)}</p><span class="fc-tag">${e(network())}</span></div>${C.note(t('dapps.details.untrusted'))}`;
-            if (state === 'loading') return intro + C.note(t('dapps.details.loading'));
-            if (state === 'error' || state === 'unavailable')
+            const intro =
+                `<span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span>` +
+                (online
+                    ? `<button type="button" class="fc-icon-button fc-detail-refresh" data-c-action="refresh" aria-label="${e(t('dapps.details.retry'))}"${state === 'loading' ? ' disabled aria-busy="true"' : ''}>${C.icon('reload')}</button>`
+                    : '') +
+                C.note(t('dapps.details.untrusted')) +
+                `<p class="fc-detail-origin">${e(url.origin)}</p><p class="fc-detail-value">${e(t('dapps.permission.network'))}: ${e(network())}</p>`;
+            const share = C.button('share-details', t('dapps.browser.shareOrigin'));
+            const fallback = C.note(
+                tx(
+                    'Stellar asset tools and public project information.',
+                    'Stellar 资产工具和公开项目信息。',
+                    'Stellar 資產工具與公開專案資訊。'
+                )
+            );
+            if (state === 'loading')
                 return (
                     intro +
-                    C.note(t('dapps.details.unavailable')) +
-                    C.note(
-                        tx(
-                            'Stellar asset tools and public project information.',
-                            'Stellar 资产工具和公开项目信息。',
-                            'Stellar 資產工具與公開專案資訊。'
-                        )
-                    ) +
-                    C.button('refresh', t('dapps.details.retry'), 'quiet', !online)
+                    fallback +
+                    `<p class="fc-detail-value" role="status">${e(t('dapps.details.loading'))}</p>` +
+                    share
                 );
+            if (state === 'error' || state === 'unavailable')
+                return intro + fallback + C.note(t('dapps.details.unavailable')) + share;
             const website = scenario() === 'details-url-changed' ? 'https://project.example' : url.origin;
             const links = [
                 ['dapps.details.website', website],
@@ -383,24 +392,42 @@
                         '探索公開的 Stellar 資產、流動性與付款，並逐次審閱錢包請求。'
                     )
                 ) +
-                `<div class="fc-card">${C.pair(t('dapps.details.developer'), catalog.name + ' contributors')}${links.map(([key, link]) => `<a class="fc-row" href="${e(link)}" target="_blank" rel="noopener noreferrer"><span class="fc-row-copy"><strong>${e(t(key))}</strong><small>${e(link)}</small></span>${C.icon('arrow')}</a>`).join('')}${C.pair(t('dapps.details.networks'), catalog.networks.map(N.name).join(', '))}</div>` +
+                `<p class="fc-detail-value">${e(t('dapps.details.developer'))}: ${e(catalog.name + ' contributors')}</p>` +
+                links
+                    .map(
+                        ([key, link]) =>
+                            `<div class="fc-detail-link"><h3>${e(t(key))}</h3><p class="fc-detail-origin">${e(link)}</p></div>`
+                    )
+                    .join('') +
+                `<p class="fc-detail-value">${e(t('dapps.details.networks'))}: ${e(catalog.networks.map(N.name).join(' / '))}</p>` +
                 (website !== url.origin
                     ? C.note(t('dapps.details.launchUrlChanged'), 'warning') + C.note(catalog.url)
                     : '') +
-                C.button('refresh', t('dapps.details.retry'), 'quiet', !online)
+                share
             );
         };
-        let prompt = C.sheet({
-            title: () => t('dapps.details.title'),
-            body: body,
+        const prompt = C.sheet({
+            className: 'fc-dapp-detail-overlay',
+            title: () => catalog.name,
+            body,
             onAction(action) {
                 if (action === 'refresh') {
                     state = 'loading';
-                    prompt.update(t('dapps.details.title'), body());
+                    prompt.update(catalog.name, body());
                     setTimeout(() => {
                         state = 'ready';
-                        prompt.update(t('dapps.details.title'), body());
+                        prompt.update(catalog.name, body());
                     }, 350);
+                }
+                if (action === 'share-details') {
+                    if (scenario() === 'share-failed') {
+                        prompt.error(() => t('dapps.browser.shareFailed'));
+                        return;
+                    }
+                    F.copy(url.origin).then((ok) => {
+                        if (!ok) prompt.error(() => t('dapps.browser.shareFailed'));
+                        else F.notify(tx('Website address copied', '已复制网站地址', '已複製網站地址'));
+                    });
                 }
             },
         });
