@@ -644,6 +644,30 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
 }
 
 /* Advanced settings retain the native grouping and compact settings rows. */
+.home11-phone .fc-logs-settings > .fc-note:first-child {
+    margin-top: 0;
+}
+.home11-phone .fc-logs-settings .fc-card .fc-row-copy {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-logs-settings .fc-card .fc-row-copy small {
+    min-width: 0;
+    text-align: right;
+}
+.home11-phone .fc-logs-settings .fc-code {
+    min-height: 120px;
+    padding: 12px;
+}
+.home11-phone .fc-logs-settings .fc-actions {
+    flex-wrap: nowrap;
+}
+.home11-phone .fc-logs-settings .fc-actions > .fc-button {
+    min-width: 0;
+}
+
 .home11-phone .fc-advanced-settings .fc-row {
     min-height: 56px;
     padding: 10px 14px;
