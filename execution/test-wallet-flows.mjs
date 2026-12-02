@@ -711,18 +711,23 @@ async function test(name, run) {
         assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontWeight, '700');
         assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontSize, '16px');
         f.action('claim-detail');
-        const assertSummary = () => {
+        const assertSummary = (issuer) => {
             const summary = f.q('.wallet-claim-summary');
             assert(summary);
             assert.equal(summary.querySelector('.wallet-claim-asset-icon').innerHTML, artwork);
             assert.equal(summary.querySelector('.wallet-amount small').textContent, 'USDC');
             assert(summary.querySelector('.wallet-amount').textContent.includes(f.w.FresnicaWallet.amount('25.0000000')));
             assert.equal(f.w.getComputedStyle(summary.querySelector('.wallet-amount')).fontSize, '30px');
+            const issuerLine = summary.querySelector('.wallet-claim-issuer');
+            assert.equal(issuerLine.textContent, issuer);
+            assert.equal(summary.querySelector('.wallet-amount').nextElementSibling, issuerLine);
+            assert.equal(f.w.getComputedStyle(issuerLine).textAlign, 'center');
         };
-        assertSummary();
+        assertSummary(f.w.FresnicaWallet.short(f.w.FresnicaWallet.issuerA));
         f.action('claim-prepare');
         await sleep(290);
-        assertSummary();
+        assertSummary(f.w.FresnicaWallet.issuerA);
+        assert.equal(f.q('.wallet-sheet-body').textContent.split(f.w.FresnicaWallet.issuerA).length, 2);
         assert(f.q('#wallet-market-passphrase'));
         assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-amount').length, 1);
         f.clean();
