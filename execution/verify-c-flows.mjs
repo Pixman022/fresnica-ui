@@ -508,6 +508,29 @@ await test('DS05 browser history is functional and origin change clears one-docu
     assert.ok(x.text().includes('https://atlas.example'));
     x.close();
 });
+await test('DS06 connection menu and account picker distinguish disconnected and selected states', () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit');
+    const doc = x.w.document;
+    x.click('[data-browser-action="menu"]');
+    const menu = doc.querySelector('.fc-browser-menu-overlay');
+    assert.ok(menu);
+    assert.ok(menu.textContent.includes('https://orbit.example'));
+    assert.equal(menu.querySelector('[data-c-action="disconnect"]'), null);
+    assert.ok(menu.querySelector('[data-c-action="accounts"]'));
+    x.click('[data-browser-action="menu"]');
+    assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="accounts"]');
+    assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
+    assert.equal(doc.querySelectorAll('.fc-browser-account-row').length, 2);
+    assert.equal(doc.querySelector('[data-c-action="account:demo-1"]').getAttribute('aria-checked'), 'true');
+    assert.equal(doc.querySelector('[data-c-action="account:demo-2"]').getAttribute('aria-checked'), 'false');
+    x.click('[data-c-action="account:demo-2"]');
+    assert.equal(x.w.FresnicaPreviewState.activeAccount().id, 'demo-2');
+    assert.equal(doc.querySelector('.fc-overlay'), null);
+    assert.ok(x.text().includes('Wallet not connected'));
+    x.close();
+});
 await test('DS06 disconnect affects only current origin/account/network grant', () => {
     const perms = [
         { origin: 'https://orbit.example', accountId: 'demo-1', networkId: 'mainnet' },

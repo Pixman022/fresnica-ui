@@ -236,16 +236,32 @@
         if (readAccess) action();
         else connect(action);
     }
+    const browserAccounts = () =>
+        S.accounts().filter(
+            (x) => !x.hidden && x.networkId === S.network() && (!x.identityKind || x.identityKind === 'classic')
+        );
     function showMenu() {
+        if (activeMenu) {
+            activeMenu.close();
+            return;
+        }
         const menuBody = () =>
-            originHeader() +
-            `<p class="fc-connection-label">${e(t(readAccess ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'))}</p>` +
-            publicAccount() +
-            C.note(t('dapps.browser.noSigning')) +
-            `<div class="fc-card">${C.row(t('dapps.browser.switchAccount'), '', 'accounts')}${C.row(t('dapps.browser.switchNetwork'), '', 'network')}${catalog && new URL(catalog.url).origin === url.origin ? C.row(t('dapps.browser.about'), '', 'about') : ''}${C.row(t('dapps.browser.shareOrigin'), '', 'share')}</div>` +
-            C.button('disconnect', t('dapps.browser.disconnect'), 'quiet', busy);
+            `<p class="fc-browser-menu-value">${e(url.origin)}</p><p class="fc-browser-menu-value">${e(t('dapps.permission.network'))}: ${e(network())}</p>` +
+            (readAccess
+                ? `<p class="fc-browser-menu-value fc-mono">${e(address())}</p>` +
+                  C.button('disconnect', t('dapps.browser.disconnect'), 'quiet', busy)
+                : '') +
+            (browserAccounts().some((x) => x.id !== account()?.id)
+                ? C.button('accounts', t('dapps.browser.switchAccount'), 'quiet', busy)
+                : '') +
+            C.button('network', t('dapps.browser.switchNetwork'), 'quiet', busy) +
+            (catalog && new URL(catalog.url).origin === url.origin
+                ? C.button('about', t('dapps.browser.about'), 'quiet')
+                : '') +
+            C.button('share', t('dapps.browser.shareOrigin'), 'quiet');
         activeMenu = C.sheet({
-            title: () => t('dapps.browser.connection'),
+            className: 'fc-browser-menu-overlay',
+            title: () => t(readAccess ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'),
             body: menuBody,
             onAction(action) {
                 if (busy) {
@@ -309,14 +325,25 @@
                 activeMenu = null;
             },
         });
+        if (activeMenu) activeMenu.el.style.top = `${header.offsetTop + header.offsetHeight}px`;
     }
     function selectAccount() {
         let prompt;
-        const items = S.accounts().filter((x) => !x.hidden && (!x.identityKind || x.identityKind === 'classic'));
+        const items = browserAccounts();
+        const accountRow = (item) => {
+            const selected = item.id === account()?.id;
+            const label = item.name || item.address;
+            const kind = t(
+                item.type === 'watch-only' || item.canSign === false
+                    ? 'accounts.add.watchOnly.title'
+                    : 'accounts.select.kind.classic'
+            );
+            return `<button type="button" class="fc-row fc-browser-account-row" role="radio" aria-checked="${selected}" aria-label="${e(label + ', ' + kind)}" data-c-action="account:${e(item.id)}"><span class="fc-browser-account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7"/><path d="M16 14h.01"/></svg></span><span class="fc-row-copy"><strong>${e(label)}</strong><small>${e(kind)}</small><small class="fc-browser-account-address" title="${e(item.address)}">${e(item.address)}</small></span>${selected ? `<span class="fc-browser-account-current">${e(t('accounts.select.current'))}</span>` : ''}</button>`;
+        };
         prompt = C.sheet({
             title: () => t('accounts.select.title'),
             body: () =>
-                `<div class="fc-card">${items.map((x) => C.row(x.name || x.address, x.address, 'account:' + x.id, x.id === account()?.id ? '<span class="fc-check">✓</span>' : '')).join('')}</div>`,
+                `<p class="fc-browser-account-count">${e(t(items.length === 1 ? 'settings.accountCount.one' : 'settings.accountCount.other', { count: items.length }))}</p><div class="fc-card fc-browser-account-list" role="radiogroup" aria-label="${e(t('accounts.select.title'))}">${items.map(accountRow).join('')}</div>`,
             onAction(action) {
                 if (!action.startsWith('account:')) return;
                 if (action.slice(8) === account()?.id) {
