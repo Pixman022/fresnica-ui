@@ -827,7 +827,9 @@ async function test(name, run) {
             for (const scenario of ['stale', 'error']) {
                 const failed = await fixture('mobile-asset-details.html', `?asset=${asset}&scenario=${scenario}`);
                 assert(failed.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
+                const navigationCount = failed.navigations.length;
                 failed.action('refresh');
+                assert.equal(failed.navigations.length, navigationCount + 1);
                 assert.deepEqual(failed.navigations.at(-1), {
                     file: 'mobile-asset-details.html',
                     params: { asset, scenario: 'ready' },
