@@ -103,6 +103,8 @@
         }
         return S.setNetwork(id);
     }
+    const nodeTarget = (id, endpoint = '') =>
+        `<div class="fc-node-confirm-target"><strong>${e(name(id))}</strong>${endpoint ? `<span class="fc-mono">${e(endpoint)}</span>` : ''}</div>`;
     function selectPrompt(id, endpoint, source, onChanged) {
         if (id === 'testnet' && !developer() && endpoint !== builtins[id]) {
             F.notify(t('networkManage.error.developer-mode-required'));
@@ -114,8 +116,10 @@
         let prompt;
         prompt = C.sheet({
             title,
+            className: 'fc-node-confirm-overlay',
+            showClose: false,
             body: () =>
-                C.note(endpoint) +
+                nodeTarget(id, endpoint) +
                 C.note(t(switching ? 'networkSwitch.switchDetail' : 'networkSwitch.useNodeDetail')) +
                 `<div class="fc-actions">${C.button('cancel', t('networkManage.cancel'), 'quiet')}${C.button('confirm', t(switching ? 'networkSwitch.switchAction' : 'networkManage.select'))}</div>`,
             onAction(action) {
@@ -141,9 +145,11 @@
         let prompt;
         prompt = C.sheet({
             title: () => t('networkManage.remove'),
+            className: 'fc-node-confirm-overlay',
+            showClose: false,
             body: () =>
+                nodeTarget(id, endpoint) +
                 C.note(t('networkManage.prompt.remove')) +
-                C.note(endpoint) +
                 `<div class="fc-actions">${C.button('cancel', t('networkManage.cancel'), 'quiet')}${C.button('confirm', t('networkManage.confirm'), 'danger')}</div>`,
             onAction(action) {
                 if (action === 'cancel') prompt.close();
@@ -172,9 +178,10 @@
         let prompt;
         prompt = C.sheet({
             title: () => t('networkSwitch.added'),
+            className: 'fc-node-confirm-overlay',
+            showClose: false,
             body: () =>
-                C.note(name(id)) +
-                C.note(endpoint) +
+                nodeTarget(id, endpoint) +
                 `<div class="fc-actions">${C.button('cancel', t('networkSwitch.notNow'), 'quiet')}${C.button('use', t('networkSwitch.useNow'))}</div>`,
             onAction(action) {
                 if (action === 'cancel') prompt.close();
@@ -199,7 +206,10 @@
         let prompt;
         prompt = C.sheet({
             title: () => t(source === 'sheet' ? 'networkSwitch.addEndpoint' : 'networkManage.add'),
+            className: 'fc-node-confirm-overlay',
+            showClose: false,
             body: () =>
+                nodeTarget(id) +
                 C.note(t('networkManage.prompt.add')) +
                 C.field('fc-node-url', t('networkManage.endpoint'), '', 'url', 'https://') +
                 `<div class="fc-actions">${C.button('cancel', t('networkManage.cancel'), 'quiet')}${C.button('add', t('networkManage.add'))}</div>`,

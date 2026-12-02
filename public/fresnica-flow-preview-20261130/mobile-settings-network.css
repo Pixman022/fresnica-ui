@@ -236,3 +236,54 @@
 .home11-phone .fc-network-switch-nodes .fc-network-page-node.is-current {
     background: transparent;
 }
+
+/* Node operations use compact centered confirmations. */
+.home11-phone .fc-node-confirm-overlay {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.home11-phone .fc-node-confirm-overlay .fc-sheet {
+    max-width: 340px;
+    border-radius: 20px;
+}
+.home11-phone .fc-node-confirm-overlay .fc-handle {
+    display: none;
+}
+.home11-phone .fc-node-confirm-overlay .fc-sheet-head {
+    justify-content: center;
+}
+.home11-phone .fc-node-confirm-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+    text-align: center;
+}
+.home11-phone .fc-node-confirm-target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--native-separator);
+    border-radius: 12px;
+    text-align: center;
+}
+.home11-phone .fc-node-confirm-target strong {
+    font-size: 14px;
+}
+.home11-phone .fc-node-confirm-target .fc-mono {
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--native-content-secondary);
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+.home11-phone .fc-node-confirm-overlay .fc-note:not(.error) {
+    text-align: center;
+}
+.home11-phone .fc-node-confirm-overlay .fc-field input {
+    min-height: 52px;
+}
+.home11-phone:has(> .fc-node-confirm-overlay) > .fc-network-switch-overlay {
+    visibility: hidden;
+}

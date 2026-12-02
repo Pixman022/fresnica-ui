@@ -270,6 +270,29 @@ await test('DS23 sheet add offers Use now and changes only after confirmation', 
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://new.example');
     x.close();
 });
+await test('DS24 confirmations identify network and node without applying on cancel', () => {
+    const x = boot('mobile-network-nodes.html', '', {
+        networkNodes: { mainnet: ['https://custom.example'] },
+    });
+    const doc = x.w.document;
+    x.click('[data-network-action="add"]');
+    let dialog = doc.querySelector('.fc-node-confirm-overlay');
+    assert.ok(dialog.querySelector('.fc-node-confirm-target').textContent.includes('Stellar Mainnet'));
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    assert.ok(dialog.querySelector('#fc-node-url'));
+    x.click('.fc-node-confirm-overlay [data-c-action="cancel"]');
+    x.click('[data-network-action="select"][data-endpoint="https://custom.example"]');
+    dialog = doc.querySelector('.fc-node-confirm-overlay');
+    assert.ok(dialog.querySelector('.fc-node-confirm-target').textContent.includes('https://custom.example'));
+    x.click('.fc-node-confirm-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
+    x.click('[data-network-action="remove"][data-endpoint="https://custom.example"]');
+    dialog = doc.querySelector('.fc-node-confirm-overlay');
+    assert.ok(dialog.querySelector('[data-c-action="confirm"].danger'));
+    x.click('.fc-node-confirm-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaPreviewState.get('networkNodes').mainnet.length, 1);
+    x.close();
+});
 await test('DS24 invalid, duplicate and built-in protection', async () => {
     const x = boot('mobile-network-nodes.html');
     assert.equal(x.w.document.querySelector('[data-network-action="remove"]'), null);
