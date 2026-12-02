@@ -221,16 +221,22 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     assert(!doc.querySelector('[data-c-action="tab:recent"]'));
     const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
     assert.deepEqual(headings, ['Recommended', 'Recent', 'All dApps']);
+    const featured = doc.querySelector('.fc-featured-grid');
+    assert.equal(featured.querySelectorAll('.fc-featured-app').length, 3);
+    assert(!featured.classList.contains('is-short'));
     const recent = [...doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]')];
     assert.equal(recent.length, 5);
     assert.equal(recent[0].querySelector('strong').textContent, 'Orbit Swap');
     assert.equal(recent[1].querySelector('strong').textContent, 'Nova Payments');
     const css = fs.readFileSync(path.join(root, 'mobile-dapps-features.css'), 'utf8');
+    assert.match(css, /\.fc-featured-grid\s*\{[^}]*overflow-x: auto/);
+    assert.match(css, /\.fc-featured-app\s*\{[^}]*flex: 0 0 calc\(40% - 8px\)/);
     assert.match(css, /\.fc-recent-strip\s*\{[^}]*overflow-x: auto/);
     assert.match(css, /\.fc-recent-app\s*\{[^}]*flex: 0 0 calc\(25% - 6px\)/);
     assert.match(css, /\.fc-recent-app\s*\{[^}]*min-width: 0/);
     x.click('[data-c-action="category:payments"]');
     assert.equal(doc.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
+    assert.equal(doc.querySelectorAll('.fc-featured-grid.is-short .fc-featured-app').length, 1);
     assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
     const input = doc.querySelector('#fc-search');
     input.value = 'no-such-app';
@@ -261,10 +267,14 @@ await test('DS04 website entry and review copy in all three locales', () => {
         x.click('[data-c-open-url]');
         const doc = x.w.document;
         assert.equal(doc.querySelector('.fc-overlay [data-c-action="review"]').textContent.trim(), label);
+        assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
+        assert(doc.querySelector('.fc-overlay [data-c-close]'));
         doc.querySelector('#fc-website').value = 'https://public.example/path';
         x.click('.fc-overlay [data-c-action="review"]');
         assert.equal(doc.querySelector('.fc-overlay .fc-sheet-head h2').textContent, title);
         assert.equal(doc.querySelector('.fc-overlay [data-c-action="inside"]').textContent.trim(), label);
+        assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
+        assert(doc.querySelector('.fc-overlay [data-c-close]'));
         assert.ok(x.text().includes(notice));
         assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
         assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
@@ -472,6 +482,9 @@ await test('DS05 native browser header owns every tool and shows current catalog
         [...header.querySelectorAll('[data-browser-action]')].map((node) => node.dataset.browserAction),
         ['back', 'forward', 'reload', 'menu', 'close']
     );
+    assert.equal(header.querySelector('.fc-browser-tools').children.length, 5);
+    assert.equal(header.querySelector('.fc-browser-tools').lastElementChild.dataset.browserAction, 'close');
+    assert.equal(header.firstElementChild.className, 'fc-browser-identity');
     assert.equal(header.querySelector('.fc-browser-heading strong').textContent, 'Orbit Swap');
     assert.equal(header.querySelector('.fc-browser-heading small').textContent, 'https://orbit.example');
     assert(header.querySelector('.fc-browser-app-icon'));

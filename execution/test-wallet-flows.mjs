@@ -898,11 +898,17 @@ async function test(name, run) {
         assert(!suggestions.classList.contains('is-short'));
         const tones = [...suggestions.querySelectorAll('[data-avatar-tone]')].map((node) => node.dataset.avatarTone);
         assert.equal(new Set(tones).size, 3);
+        assert.equal(suggestions.closest('section').nextElementSibling, f.q('.actions-flow-recent').closest('section'));
+        for (const action of ['swap', 'activity']) {
+            assert(f.q(`[data-actions-action="${action}"] > svg + .actions-flow-quick-copy > strong`));
+        }
         assert(!f.q('.actions-flow-quick [data-actions-action="scan"]'));
         assert(f.q('.actions-flow-scan[data-actions-action="scan"] svg'));
         const style = fs.readFileSync(path.join(base, 'mobile-actions-flow.css'), 'utf8');
         assert(style.includes('flex: 0 0 calc(40% - 8px)'));
         assert(style.includes('overflow-x: auto'));
+        assert.match(style, /\.actions-flow-quick button\s*\{[^}]*flex-direction: row/);
+        assert.match(style, /\.actions-flow-scan\s*\{[^}]*background: #111111/);
         f.click('[data-actions-action="suggestion:2"]');
         assert.equal(f.navigations.at(-1).file, 'mobile-dapps.html');
         assert.equal(f.navigations.at(-1).params.scannedUrl, 'https://atlas.example/pools');
