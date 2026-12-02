@@ -346,64 +346,90 @@
     const reviewFacts = () => {
         const common = [
             [t('market.network'), W.networkLabel()],
-            [t('market.source'), W.account()?.address || '—', { address: true }],
+            [t('market.source'), `${W.accountName()} · ${W.short(W.account()?.address)}`],
         ];
+        const source = [t('market.source'), W.account()?.address || '—', { address: true }];
         if (flow.operation === 'exit') {
             const p = flow.position;
+            const assetA = W.asset(p.assetA);
+            const assetB = W.asset(p.assetB);
             const shares = flow.all ? Number(p.shares) : Number(flow.amount);
             const ratio = shares / Number(p.shares);
             const a = Number(p.underlyingA) * ratio;
             const b = Number(p.underlyingB) * ratio;
             const minFactor = 1 - slippageBps(flow.slippagePercent) / 10000;
-            return common.concat([
-                [t('market.poolId'), p.id, { address: true }],
-                [t('market.assetA'), assetKey(W.asset(p.assetA)), { address: true }],
-                [t('market.assetB'), assetKey(W.asset(p.assetB)), { address: true }],
-                [t('market.mode'), t(flow.all ? 'market.all' : 'market.exact_shares')],
-                [t('market.shares'), W.amount(shares)],
-                [t('market.expectedA'), `${W.amount(a)} ${W.asset(p.assetA).code}`],
-                [t('market.expectedB'), `${W.amount(b)} ${W.asset(p.assetB).code}`],
-                [t('market.minimumA'), `${W.amount(Math.floor(a * minFactor * 1e7) / 1e7)} ${W.asset(p.assetA).code}`],
-                [t('market.minimumB'), `${W.amount(Math.floor(b * minFactor * 1e7) / 1e7)} ${W.asset(p.assetB).code}`],
-                [t('market.slippagePercent'), `${W.amount(Number(flow.slippagePercent), 2)}%`],
-                [t('market.cleanup'), t(flow.closeLine ? 'market.close' : 'market.keep')],
-                [t('market.reserveReleased'), flow.closeLine && !p.sponsor ? '1' : '0'],
-                [t('market.sponsorReserveReleased'), flow.closeLine && p.sponsor ? '1' : '0'],
-                [t('market.subentriesReleased'), flow.closeLine ? '2' : '0'],
-                [t('market.sponsor'), p.sponsor || '—'],
-                [t('market.snapshot'), new Date(flow.preparedAt).toLocaleString()],
-                [t('market.ledger'), p.ledger],
-                [t('market.operations'), t(flow.closeLine ? 'market.op.withdraw_close' : 'market.op.withdraw')],
-                [t('market.fee'), flow.closeLine ? '0.0000200' : '0.0000100'],
-                [t('market.expires'), new Date(flow.expires).toLocaleString()],
-            ]);
+            const minimum = (amount) => W.amount(Math.floor(amount * minFactor * 1e7) / 1e7);
+            return {
+                summary: `<div class="wallet-claim-summary wallet-pool-summary"><span class="wallet-order-icons">${assetBadge(assetA, 'wallet-order-asset-icon')}${assetBadge(assetB, 'wallet-order-asset-icon')}</span><strong>${esc(assetA.code)} / ${esc(assetB.code)}</strong><div class="wallet-amount">${esc(W.amount(shares))} <small>${esc(t('market.shareUnit'))}</small></div></div>`,
+                primary: [
+                    [t('market.estimatedReceived'), `${W.amount(a)} ${assetA.code} / ${W.amount(b)} ${assetB.code}`],
+                    [t('market.minimumReceived'), `${minimum(a)} ${assetA.code} / ${minimum(b)} ${assetB.code}`],
+                    [t('market.mode'), t(flow.all ? 'market.all' : 'market.exact_shares')],
+                    [t('market.slippagePercent'), `${W.amount(Number(flow.slippagePercent), 2)}%`],
+                    [t('market.cleanup'), t(flow.closeLine ? 'market.close' : 'market.keep')],
+                    ...(flow.closeLine
+                        ? [
+                              [t('market.reserveReleased'), !p.sponsor ? '1' : '0'],
+                              [t('market.sponsorReserveReleased'), p.sponsor ? '1' : '0'],
+                          ]
+                        : []),
+                    ...common,
+                    [t('market.fee'), flow.closeLine ? '0.0000200' : '0.0000100'],
+                    [t('market.expires'), new Date(flow.expires).toLocaleString()],
+                ],
+                technical: [
+                    source,
+                    [t('market.poolId'), p.id, { address: true }],
+                    [t('market.assetA'), assetKey(assetA), { address: true }],
+                    [t('market.assetB'), assetKey(assetB), { address: true }],
+                    [t('market.shares'), W.amount(shares)],
+                    [t('market.subentriesReleased'), flow.closeLine ? '2' : '0'],
+                    [t('market.sponsor'), p.sponsor || '—'],
+                    [t('market.snapshot'), new Date(flow.preparedAt).toLocaleString()],
+                    [t('market.ledger'), p.ledger],
+                    [t('market.operations'), t(flow.closeLine ? 'market.op.withdraw_close' : 'market.op.withdraw')],
+                ],
+            };
         }
         const base = W.asset(flow.base);
         const counter = W.asset(flow.counter);
-        const quantity = flow.action === 'cancel' ? 0 : Number(flow.amount);
+        const cancel = flow.action === 'cancel';
+        const quantity = cancel ? 0 : Number(flow.amount);
         const total = quantity * Number(flow.price);
-        return common.concat([
-            [t('market.action'), t(`market.${flow.action}`)],
-            [t('market.side'), t(`market.${flow.side}`)],
-            [t('market.offerId'), flow.offer?.id || '0'],
-            [t('market.base'), assetKey(base), { address: true }],
-            [t('market.counter'), assetKey(counter), { address: true }],
-            [t('market.amount'), W.amount(quantity)],
-            [t('market.requestedPrice'), flow.action === 'cancel' ? '1' : flow.price],
-            [t('market.effectivePrice'), `${Math.round(Number(flow.price || 1) * 10000000)}/10000000`],
-            [t('market.counterTotal'), W.amount(total)],
-            [
-                t('market.requiredSelling'),
-                `${W.amount(flow.side === 'sell' ? quantity : total)} ${flow.side === 'sell' ? base.code : counter.code}`,
+        const selling = flow.side === 'sell' ? base : counter;
+        const buying = flow.side === 'sell' ? counter : base;
+        const sellQuantity = flow.side === 'sell' ? quantity : total;
+        const buyQuantity = flow.side === 'sell' ? total : quantity;
+        const ratio = { n: Math.round(Number(flow.price || 1) * 10000000), d: 10000000 };
+        const price = cancel ? orderPrice(flow.offer, selling, buying) : orderPrice(ratio, base, counter);
+        const summaryAmount = cancel ? W.amount(flow.offer.amount) : W.amount(sellQuantity);
+        const summaryNote = cancel
+            ? t('market.cancelReviewNote')
+            : `${t('market.estimatedBuy')} ${W.amount(buyQuantity)} ${buying.code}`;
+        return {
+            summary: `<div class="wallet-claim-summary wallet-market-review-summary"><div class="wallet-market-direction">${assetBadge(selling)}<span aria-hidden="true">→</span>${assetBadge(buying)}</div><strong>${esc(selling.code)} → ${esc(buying.code)}</strong><div class="wallet-amount">${esc(summaryAmount)} <small>${esc(selling.code)}</small></div>${note(summaryNote)}</div>`,
+            primary: [
+                [t('market.orderPrice'), price],
+                [t('market.action'), t(`market.${flow.action}`)],
+                ...common,
+                [t('market.fee'), '0.0000100'],
+                [t('market.expires'), new Date(flow.expires).toLocaleString()],
             ],
-            [
-                t('market.requiredBuying'),
-                `${W.amount(flow.side === 'sell' ? total : quantity)} ${flow.side === 'sell' ? counter.code : base.code}`,
+            technical: [
+                source,
+                [t('market.side'), t(`market.${flow.side}`)],
+                [t('market.offerId'), flow.offer?.id || '0'],
+                [t('market.base'), assetKey(base), { address: true }],
+                [t('market.counter'), assetKey(counter), { address: true }],
+                [t('market.amount'), W.amount(quantity)],
+                [t('market.requestedPrice'), cancel ? '1' : flow.price],
+                [t('market.effectivePrice'), `${ratio.n}/${ratio.d}`],
+                [t('market.counterTotal'), W.amount(total)],
+                [t('market.requiredSelling'), `${W.amount(sellQuantity)} ${selling.code}`],
+                [t('market.requiredBuying'), `${W.amount(buyQuantity)} ${buying.code}`],
+                [t('market.operations'), t(flow.side === 'buy' ? 'market.op.buy_offer' : 'market.op.sell_offer')],
             ],
-            [t('market.operations'), t(flow.side === 'buy' ? 'market.op.buy_offer' : 'market.op.sell_offer')],
-            [t('market.fee'), '0.0000100'],
-            [t('market.expires'), new Date(flow.expires).toLocaleString()],
-        ]);
+        };
     };
     function renderFlow() {
         if (!flow) return;
@@ -482,9 +508,14 @@
                     field('wallet-order-amount', `${t('market.orderAmount')} (${selling.code})`, flow.amount, {
                         inputmode: 'decimal',
                     }) +
-                    field('wallet-order-price', `${t('market.orderPrice')} (${buying.code} / ${selling.code})`, flow.price, {
-                        inputmode: 'decimal',
-                    }) +
+                    field(
+                        'wallet-order-price',
+                        `${t('market.orderPrice')} (${buying.code} / ${selling.code})`,
+                        flow.price,
+                        {
+                            inputmode: 'decimal',
+                        }
+                    ) +
                     note(t('market.offerWarning'));
                 footer = `<div class="wallet-inline-actions wallet-order-actions">${button(t('market.cancelOffer'), 'offer-cancel', 'secondary', !canSign() || flow.busy)}${button(t('market.update'), 'offer-prepare', 'primary', !canSign() || flow.busy || !flow.counter)}</div>`;
             } else {
@@ -526,10 +557,15 @@
                 (flow.all
                     ? ''
                     : field('wallet-pool-shares', t('market.shares'), flow.amount, { inputmode: 'decimal' })) +
-                `<div class="wallet-pool-slippage">${field('wallet-pool-slippage', t('market.slippagePercent'), flow.slippagePercent, {
-                    inputmode: 'decimal',
-                    hint: t('market.slippagePercentHint'),
-                })}<span class="wallet-pool-percent" aria-hidden="true">%</span></div>` +
+                `<div class="wallet-pool-slippage">${field(
+                    'wallet-pool-slippage',
+                    t('market.slippagePercent'),
+                    flow.slippagePercent,
+                    {
+                        inputmode: 'decimal',
+                        hint: t('market.slippagePercentHint'),
+                    }
+                )}<span class="wallet-pool-percent" aria-hidden="true">%</span></div>` +
                 `<label class="wallet-toggle"><span>${esc(t('market.closeLine'))}</span><input id="wallet-pool-close" class="wallet-activity-switch" role="switch" type="checkbox"${flow.closeLine ? ' checked' : ''}${!flow.all || flow.busy ? ' disabled' : ''}/></label>` +
                 note(t('market.closeWarning')) +
                 `<button type="button" class="wallet-market-group" data-wallet-action="pool-technical" aria-expanded="${flow.technical}"><span>${esc(t('claimable.technicalDetails'))}</span>${W.icon('down')}</button>`;
@@ -541,17 +577,18 @@
                 ]);
             footer = button(t('market.exit'), 'pool-prepare', 'primary', !canSign() || flow.busy);
         } else if (flow.kind === 'market-review') {
-            title = t('market.review');
+            title = t(flow.operation === 'exit' ? 'market.exit' : `market.review.${flow.action}`);
+            const review = reviewFacts();
             html =
                 note(t('market.reviewWarning')) +
-                pairs(reviewFacts()) +
+                review.summary +
+                pairs(review.primary) +
+                `<details class="wallet-market-review-details"><summary class="wallet-market-group"><span>${esc(t('claimable.technicalDetails'))}</span>${W.icon('down')}</summary>${pairs(review.technical)}</details>` +
                 field('wallet-market-passphrase', t('market.passphrase'), '', {
                     type: 'password',
                     hint: t('market.passphraseHint'),
                 });
-            footer =
-                W.slider(t('market.confirm'), !F.quick() || flow.busy || !canSign()) +
-                `<div class="wallet-stack">${button(t('common.close'), 'market-close')}</div>`;
+            footer = W.slider(t('market.confirm'), !F.quick() || flow.busy || !canSign());
         } else if (flow.kind === 'market-result') {
             title = t('market.result');
             html =
