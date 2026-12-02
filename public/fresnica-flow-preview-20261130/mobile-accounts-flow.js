@@ -243,7 +243,7 @@
             else if (!busy) renderPicker();
         };
         function renderPicker() {
-            const rows = visible();
+            const rows = options.accounts ? options.accounts() : visible();
             host.innerHTML =
                 '<div class="accounts-picker-backdrop" data-picker-close></div><section class="accounts-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="accounts-picker-title"><div class="accounts-picker-heading"><h2 id="accounts-picker-title">' +
                 esc(t('accounts.select.title')) +
@@ -319,7 +319,11 @@
             renderPicker();
             await busyDelay();
             if (!active) return;
-            if (fail('select-error', 'default-error', 'save-error') || !S.setActiveAccount(row.dataset.pickAccount)) {
+            const selected = options.selectAccount
+                ? options.selectAccount(row.dataset.pickAccount)
+                : !fail('select-error', 'default-error', 'save-error') && S.setActiveAccount(row.dataset.pickAccount);
+            if (!selected) {
+                if (!active) return;
                 busy = false;
                 error = t('accounts.select.error');
                 renderPicker();

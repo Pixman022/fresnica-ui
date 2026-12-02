@@ -45,6 +45,8 @@ function boot(file, params = '', initial = {}) {
               : file === 'mobile-dapp-browser.html'
                 ? 'mobile-dapp-browser.js'
                 : null;
+    if (file === 'mobile-dapp-browser.html')
+        w.eval(fs.readFileSync(path.join(root, 'mobile-accounts-flow.js'), 'utf8'));
     if (module) w.eval(fs.readFileSync(path.join(root, module), 'utf8'));
     if (file === 'mobile-settings-detail.html')
         w.eval(fs.readFileSync(path.join(root, 'mobile-connected-dapps.js'), 'utf8'));
@@ -519,6 +521,57 @@ await test('DS05 browser history is functional and origin change clears one-docu
     assert.ok(x.text().includes('https://orbit.example'));
     x.click('[data-browser-action="forward"]');
     assert.ok(x.text().includes('https://atlas.example'));
+    x.close();
+});
+await test('DS06 connection menu has no close icon and reuses the Home account picker', async () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit');
+    const doc = x.w.document;
+    x.click('[data-browser-action="menu"]');
+    const menu = doc.querySelector('.fc-browser-menu-overlay');
+    assert.ok(menu);
+    assert.ok(menu.textContent.includes('https://orbit.example'));
+    assert.equal(menu.querySelector('[data-c-close]'), null);
+    assert.equal(menu.querySelector('[data-c-action="disconnect"]'), null);
+    assert.ok(menu.querySelector('[data-c-action="accounts"]'));
+    x.click('.fc-browser-menu-overlay');
+    assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
+    x.click('[data-browser-action="menu"]');
+    x.click('[data-browser-action="menu"]');
+    assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="accounts"]');
+    assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
+    assert.ok(doc.querySelector('.accounts-picker-sheet'));
+    assert.equal(doc.querySelector('[data-picker-add]'), null);
+    assert.equal(doc.querySelectorAll('[data-pick-account]').length, 2);
+    assert.equal(doc.querySelector('[data-pick-account="demo-1"]').getAttribute('aria-checked'), 'true');
+    assert.equal(doc.querySelector('[data-pick-account="demo-2"]').getAttribute('aria-checked'), 'false');
+    x.click('[data-pick-account="demo-2"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.activeAccount().id, 'demo-2');
+    assert.equal(doc.querySelector('.accounts-picker-overlay'), null);
+    assert.ok(x.text().includes('Wallet not connected'));
+    x.close();
+});
+await test('DS06 account picker retains a current connection when choosing the same account', async () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="accounts"]');
+    x.click('[data-pick-account="demo-1"]');
+    await sleep();
+    x.click('[data-browser-action="menu"]');
+    assert.ok(x.w.document.querySelector('[data-c-action="disconnect"]'));
+    x.close();
+});
+await test('DS06 account switching retains the existing failure fixture', async () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit&scenario=account-switch-failed');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="accounts"]');
+    x.click('[data-pick-account="demo-2"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.activeAccount().id, 'demo-1');
+    assert.equal(x.w.document.querySelector('.accounts-picker-overlay'), null);
+    assert.equal(x.w.document.querySelector('[data-browser-action="menu"]'), null);
     x.close();
 });
 await test('DS06 disconnect affects only current origin/account/network grant', () => {

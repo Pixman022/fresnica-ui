@@ -271,11 +271,41 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     color: var(--native-content-secondary);
     overflow-wrap: anywhere;
 }
-.home11-phone .fc-connection-label {
-    font-size: 14px;
-    font-weight: 600;
-    margin: 16px 0;
-    color: var(--native-primary);
+.home11-phone .fc-browser-menu-overlay {
+    align-items: flex-start;
+    justify-content: flex-end;
+    background: transparent;
+    padding: 0 8px 0 0;
+}
+.home11-phone .fc-browser-menu-overlay .fc-sheet {
+    width: 90%;
+    max-width: 360px;
+    max-height: 90%;
+    padding: 12px;
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+}
+.home11-phone .fc-browser-menu-overlay .fc-handle {
+    display: none;
+}
+.home11-phone .fc-browser-menu-overlay .fc-sheet-head {
+    align-items: center;
+    margin-bottom: 8px;
+}
+.home11-phone .fc-browser-menu-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+    margin: 0;
+}
+.home11-phone .fc-browser-menu-value {
+    color: var(--native-content-primary);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-browser-menu-overlay .fc-button {
+    margin-top: 8px;
+    min-height: 44px;
 }
 .home11-phone .fc-connect-hero {
     text-align: center;

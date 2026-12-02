@@ -76,7 +76,7 @@
             return null;
         }
     }
-    function sheet({ title, body, onAction, onClose, label, className = '' }) {
+    function sheet({ title, body, onAction, onClose, label, className = '', showClose = true }) {
         const phone = document.querySelector('.home11-phone');
         if (!phone) return null;
         const previous = document.activeElement;
@@ -90,7 +90,7 @@
         const set = (heading, content) => {
             heading = typeof heading === 'function' ? heading() : heading;
             content = typeof content === 'function' ? content() : content;
-            overlay.innerHTML = `<section class="fc-sheet" role="dialog" aria-modal="true" aria-labelledby="${id}"><span class="fc-handle" aria-hidden="true"></span><header class="fc-sheet-head"><h2 id="${id}">${e(heading)}</h2><button type="button" class="fc-icon-button" data-c-close aria-label="${e(label || F.t('common.close'))}">${icon('close')}</button></header><div class="fc-sheet-content">${content}</div></section>`;
+            overlay.innerHTML = `<section class="fc-sheet" role="dialog" aria-modal="true" aria-labelledby="${id}"><span class="fc-handle" aria-hidden="true"></span><header class="fc-sheet-head"><h2 id="${id}">${e(heading)}</h2>${showClose ? `<button type="button" class="fc-icon-button" data-c-close aria-label="${e(label || F.t('common.close'))}">${icon('close')}</button>` : ''}</header><div class="fc-sheet-content">${content}</div></section>`;
             if (isBusy)
                 overlay.querySelectorAll('button,input,select').forEach((el) => {
                     el.disabled = true;

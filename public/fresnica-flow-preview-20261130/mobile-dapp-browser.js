@@ -236,16 +236,33 @@
         if (readAccess) action();
         else connect(action);
     }
+    const browserAccounts = () =>
+        S.accounts().filter(
+            (x) => !x.hidden && x.networkId === S.network() && (!x.identityKind || x.identityKind === 'classic')
+        );
     function showMenu() {
+        if (activeMenu) {
+            activeMenu.close();
+            return;
+        }
         const menuBody = () =>
-            originHeader() +
-            `<p class="fc-connection-label">${e(t(readAccess ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'))}</p>` +
-            publicAccount() +
-            C.note(t('dapps.browser.noSigning')) +
-            `<div class="fc-card">${C.row(t('dapps.browser.switchAccount'), '', 'accounts')}${C.row(t('dapps.browser.switchNetwork'), '', 'network')}${catalog && new URL(catalog.url).origin === url.origin ? C.row(t('dapps.browser.about'), '', 'about') : ''}${C.row(t('dapps.browser.shareOrigin'), '', 'share')}</div>` +
-            C.button('disconnect', t('dapps.browser.disconnect'), 'quiet', busy);
+            `<p class="fc-browser-menu-value">${e(url.origin)}</p><p class="fc-browser-menu-value">${e(t('dapps.permission.network'))}: ${e(network())}</p>` +
+            (readAccess
+                ? `<p class="fc-browser-menu-value fc-mono">${e(address())}</p>` +
+                  C.button('disconnect', t('dapps.browser.disconnect'), 'quiet', busy)
+                : '') +
+            (browserAccounts().some((x) => x.id !== account()?.id)
+                ? C.button('accounts', t('dapps.browser.switchAccount'), 'quiet', busy)
+                : '') +
+            C.button('network', t('dapps.browser.switchNetwork'), 'quiet', busy) +
+            (catalog && new URL(catalog.url).origin === url.origin
+                ? C.button('about', t('dapps.browser.about'), 'quiet')
+                : '') +
+            C.button('share', t('dapps.browser.shareOrigin'), 'quiet');
         activeMenu = C.sheet({
-            title: () => t('dapps.browser.connection'),
+            className: 'fc-browser-menu-overlay',
+            showClose: false,
+            title: () => t(readAccess ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'),
             body: menuBody,
             onAction(action) {
                 if (busy) {
@@ -309,30 +326,29 @@
                 activeMenu = null;
             },
         });
+        if (activeMenu) activeMenu.el.style.top = `${header.offsetTop + header.offsetHeight}px`;
     }
     function selectAccount() {
-        let prompt;
-        const items = S.accounts().filter((x) => !x.hidden && (!x.identityKind || x.identityKind === 'classic'));
-        prompt = C.sheet({
-            title: () => t('accounts.select.title'),
-            body: () =>
-                `<div class="fc-card">${items.map((x) => C.row(x.name || x.address, x.address, 'account:' + x.id, x.id === account()?.id ? '<span class="fc-check">✓</span>' : '')).join('')}</div>`,
-            onAction(action) {
-                if (!action.startsWith('account:')) return;
-                if (action.slice(8) === account()?.id) {
-                    prompt.close('complete');
-                    return;
-                }
-                if (scenario() === 'account-switch-failed' || !S.setActiveAccount(action.slice(8))) {
+        const previous = account()?.id;
+        const picker = window.FresnicaAccounts.openPicker({
+            opener: header.querySelector('[data-browser-action="menu"]'),
+            accounts: browserAccounts,
+            onAdd: false,
+            selectAccount(id) {
+                if (id === previous) return true;
+                if (scenario() === 'account-switch-failed' || !S.setActiveAccount(id)) {
                     error = t('dapps.browser.switchFailed');
                     readAccess = false;
-                    prompt.close('failed');
+                    picker.close();
                     render();
-                    return;
+                    return false;
                 }
+                return true;
+            },
+            onSelect(picked) {
+                if (picked?.id === previous) return;
                 context = F.contextKey();
                 invalidate('account');
-                prompt.close('complete');
             },
         });
     }
