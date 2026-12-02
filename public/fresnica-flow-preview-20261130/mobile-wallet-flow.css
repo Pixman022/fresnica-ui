@@ -349,6 +349,25 @@ body[data-wallet-page='send'] .home11-phone .wallet-account-card .wallet-address
     font-weight: 700;
     overflow-wrap: anywhere;
 }
+.home11-phone .wallet-add-asset-header {
+    gap: 4px;
+}
+.home11-phone .wallet-add-asset-header h2 {
+    margin-right: auto;
+    min-width: 0;
+}
+.home11-phone .wallet-add-asset-header > button[hidden] {
+    display: none;
+}
+.home11-phone .wallet-add-asset-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: stretch;
+    gap: 8px;
+}
+.home11-phone .wallet-add-asset-actions .wallet-button {
+    min-width: 0;
+    padding-inline: 8px;
+}
 .home11-phone .wallet-sheet-body {
     overflow-y: auto;
     padding: 16px;
