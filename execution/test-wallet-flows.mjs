@@ -270,7 +270,7 @@ async function test(name, run) {
     });
     await test('Home original asset presentation, native reserve, contract validation and issuer warning', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?lang=en');
-        assert.equal(f.q('.home11-category-trigger').textContent, 'Your assets');
+        assert.equal(f.q('.home11-category-trigger').textContent, 'Assets');
         assert.equal(f.q('.phone-asset-add').textContent, 'Add');
         assert(f.q('.wallet-native-pinned .stellar-xlm-logo'));
         assert.equal(f.q('.wallet-native-amount').textContent, '546,213.0231432');
