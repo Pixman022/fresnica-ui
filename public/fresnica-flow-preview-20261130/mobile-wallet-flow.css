@@ -1279,6 +1279,33 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     opacity: 0.45;
     cursor: default;
 }
+.home11-phone .wallet-market-direction {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .wallet-market-direction .wallet-claim-asset-icon {
+    width: 44px;
+    height: 44px;
+}
+.home11-phone .wallet-market-review-summary .wallet-note {
+    margin: 0;
+    text-align: center;
+}
+.home11-phone .wallet-market-review-details {
+    margin-bottom: 16px;
+}
+.home11-phone .wallet-market-review-details > summary {
+    list-style: none;
+    cursor: pointer;
+}
+.home11-phone .wallet-market-review-details > summary::-webkit-details-marker {
+    display: none;
+}
+.home11-phone .wallet-market-review-details[open] > summary .wallet-icon {
+    transform: rotate(180deg);
+}
 .home11-phone .wallet-order-detail-pair {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
