@@ -94,6 +94,7 @@
     if (view === 'general') host.classList.add('fc-general-settings');
     if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
     if (view === 'image-theme') host.classList.add('fc-image-theme');
+    if (view === 'logs') host.classList.add('fc-logs-settings');
     host.dataset.flowCopy = '';
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
