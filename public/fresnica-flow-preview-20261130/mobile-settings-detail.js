@@ -358,7 +358,9 @@
         if (view === 'support')
             body =
                 C.note(t('settings.supportOpenFailed'), 'error') +
-                `<a class="fc-button quiet" href="https://fchain.io" target="_blank" rel="noopener noreferrer">${e(t('settings.support'))} ↗</a>`;
+                card(
+                    `<a class="fc-row" href="https://fchain.io/" target="_blank" rel="noopener noreferrer"><span class="fc-row-copy"><strong>${e(t('settings.support'))}</strong><small>fchain.io</small></span>${C.icon('arrow')}</a>`
+                );
         if (view === 'about')
             body =
                 `<div class="fc-about-mark" aria-hidden="true">F</div><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
