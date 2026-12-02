@@ -1619,6 +1619,9 @@
             'market.buy': 'Buy base',
             'market.sell': 'Sell base',
             'market.amount': 'Amount in base units',
+            'market.orderAmount': 'Sell amount',
+            'market.orderPrice': 'Price',
+            'market.currentPrice': 'Current price',
             'market.price': 'Counter units per base unit',
             'market.offerWarning':
                 'Orders may fill immediately or remain open. Remaining orders show current selling/buying state, not the historical order form. Updates below use selling asset as base.',
@@ -3216,6 +3219,9 @@
             'market.buy': '买入基础资产',
             'market.sell': '卖出基础资产',
             'market.amount': '基础资产数量',
+            'market.orderAmount': '卖出数量',
+            'market.orderPrice': '价格',
+            'market.currentPrice': '当前价格',
             'market.price': '每单位基础资产的计价数量',
             'market.offerWarning':
                 '挂单可能立即成交或保留。剩余挂单展示当前卖出／买入状态，不推断历史委托类型。此处修改以卖出资产为基础资产。',
@@ -4803,6 +4809,9 @@
             'market.buy': '買入基礎資產',
             'market.sell': '賣出基礎資產',
             'market.amount': '基礎資產數量',
+            'market.orderAmount': '賣出數量',
+            'market.orderPrice': '價格',
+            'market.currentPrice': '目前價格',
             'market.price': '每單位基礎資產的計價數量',
             'market.offerWarning':
                 '掛單可能立即成交或保留。剩餘掛單顯示目前賣出／買入狀態，不推斷歷史委託類型。此處修改以賣出資產為基礎資產。',
