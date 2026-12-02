@@ -802,6 +802,41 @@ async function test(name, run) {
         assert(f.q('.wallet-result-submitted'));
         f.clean();
     });
+    await test('W07 asset catalog header and manual action layout', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?lang=zh&scenario=catalog-error');
+        f.action('add-asset');
+        const refresh = f.q('[data-wallet-action="refresh-catalog"]');
+        const close = f.q('.wallet-add-asset-header [data-wallet-dismiss]');
+        assert(refresh && close);
+        assert.equal(refresh.nextElementSibling, close);
+        assert(!refresh.hidden && !refresh.disabled);
+        assert.equal(refresh.getAttribute('aria-label'), '刷新');
+        assert(!f.q('[data-wallet-action="cancel-add"]'));
+        const actions = f.q('.wallet-add-asset-actions');
+        const manual = f.q('[data-wallet-action="toggle-catalog-mode"]');
+        const add = f.q('[data-wallet-action="add-selected"]');
+        assert.equal(actions.firstElementChild, manual);
+        assert.equal(manual.nextElementSibling, add);
+        assert.equal(manual.textContent, '手动添加');
+        assert(add.disabled);
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        assert.equal(f.w.getComputedStyle(actions).gridTemplateColumns, 'minmax(0, 1fr) minmax(0, 2fr)');
+        f.action('refresh-catalog');
+        assert(f.q('[data-add-asset="eurc"]'));
+        assert(!f.q('[data-wallet-action="add-selected"]').disabled);
+        f.action('toggle-catalog-mode');
+        assert(refresh.hidden);
+        assert.equal(f.w.getComputedStyle(refresh).display, 'none');
+        assert(f.q('#wallet-asset-code'));
+        assert.equal(f.q('[data-wallet-action="toggle-catalog-mode"]').textContent, '列表');
+        f.action('toggle-catalog-mode');
+        assert(!refresh.hidden);
+        close.click();
+        assert(!f.q('.wallet-add-asset-header'));
+        f.clean();
+    });
     await test('Add asset explicit selection then action, native sources and manual URL state', async () => {
         const f = await fixture('mobile-demo-1-1.html');
         f.action('add-asset');
@@ -865,7 +900,7 @@ async function test(name, run) {
                 const failed = await fixture('mobile-asset-details.html', `?asset=${asset}&scenario=${scenario}`);
                 assert(failed.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
                 const navigationCount = failed.navigations.length;
-                failed.action('refresh');
+                failed.click('.wallet-sheet-body [data-wallet-action="refresh"]');
                 assert.equal(failed.navigations.length, navigationCount + 1);
                 assert.deepEqual(failed.navigations.at(-1), {
                     file: 'mobile-asset-details.html',
