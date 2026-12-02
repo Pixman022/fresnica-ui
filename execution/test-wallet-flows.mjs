@@ -348,6 +348,43 @@ async function test(name, run) {
         assert.equal(f.navigations.length, 0);
         f.clean();
     });
+    await test('Shared wallet search fields place the search icon inside the input', async () => {
+        for (const [file, open, selector, clear] of [
+            ['mobile-demo-1-1.html', (f) => f.action('add-asset'), '[data-directory-search]', false],
+            ['mobile-send.html', (f) => f.action('choose-asset'), '[data-wallet-asset-search]', true],
+            [
+                'mobile-activity.html',
+                (f) => {
+                    f.action('filters');
+                    f.click('[data-filter-select="asset"]');
+                },
+                '[data-filter-search]',
+                false,
+            ],
+        ]) {
+            const f = await fixture(file);
+            open(f);
+            const input = f.q(selector);
+            assert(input, selector);
+            const search = input.closest('.wallet-search');
+            assert(search, selector);
+            const icon = search.querySelector(':scope > svg.wallet-icon');
+            assert(icon, selector);
+            const style = f.w.document.createElement('style');
+            style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+            f.w.document.head.append(style);
+            assert.equal(f.w.getComputedStyle(search).position, 'relative', selector);
+            assert.equal(f.w.getComputedStyle(icon).position, 'absolute', selector);
+            assert.equal(f.w.getComputedStyle(icon).pointerEvents, 'none', selector);
+            if (clear)
+                assert.equal(
+                    f.w.getComputedStyle(search.querySelector(':scope > .wallet-icon-button')).position,
+                    'absolute',
+                    selector
+                );
+            f.clean();
+        }
+    });
     await test('Activity search field contains its icons without an account switcher', async () => {
         const f = await fixture('mobile-activity.html');
         assert(!f.q('.wallet-activity-account'));
