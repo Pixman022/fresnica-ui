@@ -198,7 +198,8 @@ await test('DS19 59 language choices and English fallback retain selected locale
     assert.equal(doc.querySelectorAll('.fc-language-row[aria-pressed="true"]').length, 1);
     assert.ok(doc.querySelector('[data-c-action="language:af"] .fc-language-current'));
     assert.ok(x.text().includes('Fresnica-specific copy will use English until its translation is migrated.'));
-    assert.equal(doc.querySelector('[data-c-action="language:af"] .fc-language-status small:not(.fc-language-current)'), null);
+    const selected = doc.querySelector('[data-c-action="language:af"]');
+    assert.equal(selected.querySelector('.fc-language-status small:not(.fc-language-current)'), null);
     x.click('[data-c-action="language:zh"]');
     assert.equal(x.w.FresnicaI18n.locale(), 'zh');
     x.close();
