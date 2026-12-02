@@ -83,7 +83,7 @@
             content = `<h2 class="wallet-section-title">${esc(tx('No assets available', '没有可用资产', '沒有可用資產'))}</h2>${note(tx('No displayable balance is available for this account.', '此账户没有可显示的余额。', '此帳戶沒有可顯示的餘額。'))}`;
         } else if (draft.step === 'details') {
             content =
-                W.accountCard({ label: t('send.form.from', { account: W.accountName() }) }) +
+                W.accountCard({ label: t('send.form.from') }) +
                 W.assetButton('choose-asset', t('send.form.asset'), asset, W.assets().length < 2) +
                 field('wallet-send-amount', t('send.form.amount'), draft.amount, {
                     inputmode: 'decimal',
