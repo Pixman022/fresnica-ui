@@ -22,9 +22,6 @@
     border-bottom: 1px solid var(--native-separator);
     cursor: pointer;
 }
-.home11-phone.settings-home-phone .gallery-settings-destination:has(.gallery-row-copy small) {
-    min-height: 64px;
-}
 .home11-phone.settings-home-phone .gallery-settings-destination:last-child {
     border-bottom: 0;
 }
@@ -32,20 +29,29 @@
     display: flex;
     flex: 1;
     min-width: 0;
-    flex-direction: column;
-    gap: 4px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
 .home11-phone.settings-home-phone .gallery-row-copy b {
     font-size: 14px;
     line-height: 1.4;
     font-weight: 600;
-    overflow-wrap: anywhere;
+    flex: none;
+    white-space: nowrap;
 }
 .home11-phone.settings-home-phone .gallery-row-copy small {
     font-size: 12px;
     line-height: 1.5;
     color: var(--native-content-secondary);
-    overflow-wrap: anywhere;
+    flex: 1;
+    min-width: 0;
+    margin: 0 0 0 auto;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .home11-phone.settings-home-phone .gallery-row-icon {
     color: var(--native-content-secondary);
