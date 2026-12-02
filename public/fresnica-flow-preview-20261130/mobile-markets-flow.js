@@ -165,21 +165,20 @@
                             },
                         ]
               );
+    const poolRow = (item) => {
+        const assetA = W.asset(item.assetA) || { code: item.assetA.toUpperCase() };
+        const assetB = W.asset(item.assetB) || { code: item.assetB.toUpperCase() };
+        const underlying =
+            W.scenario() === 'pool-unavailable'
+                ? t('market.poolUnavailable')
+                : `${W.amount(item.underlyingA)} ${assetA.code} / ${W.amount(item.underlyingB)} ${assetB.code}`;
+        return `<button type="button" class="wallet-list-option wallet-pool-row" data-wallet-action="pool-detail" data-pool="${esc(item.id)}"><span class="wallet-order-main"><span class="wallet-order-icons">${assetBadge(assetA, 'wallet-order-asset-icon')}${assetBadge(assetB, 'wallet-order-asset-icon')}</span><span class="wallet-order-copy"><strong>${esc(assetA.code)} / ${esc(assetB.code)}</strong><small>${esc(underlying)}</small></span></span><span class="wallet-pool-end"><span class="wallet-pool-shares"><strong>${esc(W.amount(item.shares))}</strong><small>${esc(t('market.shares'))}</small></span>${W.icon('chevron')}</span></button>`;
+    };
     const poolsMarkup = () => {
         let html = !W.capabilities().canSign ? note(t('market.readOnly')) : '';
-        if (W.scenario() === 'pools-loading') html += '<div class="wallet-loading" role="status"></div>';
-        if (['pools-error', 'market-error'].includes(W.scenario()))
-            return html + note(t('market.loadError'), 'error') + button(t('market.refresh'), 'market-refresh');
-        html += button(t('market.refresh'), 'market-refresh', 'quiet');
-        const rows = positions();
-        html += rows.length
-            ? rows
-                  .map(
-                      (item) =>
-                          `<button type="button" class="wallet-list-option" data-wallet-action="pool-detail" data-pool="${esc(item.id)}"><span><strong>${esc(W.asset(item.assetA)?.code || item.assetA)} / ${esc(W.asset(item.assetB)?.code || item.assetB)}</strong><small>${esc(t('market.shares'))}: ${esc(W.amount(item.shares))}</small><small>${esc(W.scenario() === 'pool-unavailable' ? t('market.poolUnavailable') : `${W.amount(item.underlyingA)} / ${W.amount(item.underlyingB)}`)}</small></span>${W.icon('chevron')}</button>`
-                  )
-                  .join('')
-            : note(t('market.empty'));
+        if (W.scenario() === 'pools-loading') return html + '<div class="wallet-loading" role="status"></div>';
+        if (['pools-error', 'market-error'].includes(W.scenario())) return html + note(t('market.loadError'), 'error');
+        html += positions().map(poolRow).join('') || note(t('market.empty'));
         if (listError) html += note(t(listError), 'error');
         return html;
     };
