@@ -594,10 +594,11 @@
                     }
                     const reviewRevision = request.reviewRevision;
                     authorization = F.requestPassphrase({
-                        title: t('dapps.sign.passphrase'),
+                        title: tx('Enter App Passphrase', '输入应用密码', '輸入應用程式密碼'),
                         description: t('dapps.sign.passphraseRequired'),
                         inputLabel: t('dapps.sign.passphrase'),
-                        confirmLabel: t('dapps.sign.confirm'),
+                        confirmLabel: t('passphrase.prompt.sign'),
+                        showClose: false,
                         cancelLabel: t('dapps.sign.backToReview'),
                         busyLabel: t('dapps.sign.signing'),
                         failureMessage: t('dapps.sign.retryError'),

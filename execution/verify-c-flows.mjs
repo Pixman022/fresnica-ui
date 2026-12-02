@@ -404,6 +404,31 @@ await test('DS09 Memo gate and DS12 back clears input without signing', () => {
     assert.ok(x.w.document.querySelector('.fc-overlay'));
     x.close();
 });
+await test('DS12 uses shared password prompt and returns to the original signing review', () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="transaction"]');
+    const doc = x.w.document;
+    const review = doc.querySelector('.fc-sign-review-overlay');
+    x.click('.fc-sign-review-actions [data-c-action="sign"]');
+    const prompt = doc.querySelector('.flow-overlay');
+    const input = prompt.querySelector('#flow-auth-passphrase');
+    assert.equal(prompt.querySelector('#flow-auth-title').textContent, 'Enter App Passphrase');
+    assert.equal(prompt.querySelector('.flow-sheet-heading [data-auth-close]'), null);
+    assert.equal(prompt.querySelector('button[type="submit"]').textContent, 'Confirm and sign');
+    assert.equal(prompt.querySelector('[data-auth-close]').textContent, 'Back to review');
+    assert.equal(input.type, 'password');
+    assert.equal(input.value, '');
+    assert.equal(doc.activeElement, input);
+    input.value = 'temporary fixture';
+    x.click('.flow-overlay [data-auth-close]');
+    assert.equal(doc.querySelector('.flow-overlay'), null);
+    assert.equal(input.value, '');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), review);
+    assert.equal(doc.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
+    x.click('.fc-sign-review-actions [data-c-action="sign"]');
+    assert.equal(doc.querySelector('#flow-auth-passphrase').value, '');
+    x.close();
+});
 await test('DS12 signing failure stays on passphrase; changing account expires request', async () => {
     const x = connectedBrowser('?scenario=signing-failed');
     x.click('[data-browser-action="message"]');

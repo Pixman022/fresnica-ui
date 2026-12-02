@@ -719,9 +719,9 @@
             id: 'DS12',
             title: 'dApp 签名应用密码',
             titleEn: 'Authorize a dApp signature',
-            entry: '交易、消息或合约授权审阅后点击 Sign',
-            entryEn: 'Review the dApp request first, then open its separate App Passphrase prompt.',
-            route: 'mobile-dapp-browser.html?request=transaction',
+            entry: '交易、消息或合约授权审阅后点击继续',
+            entryEn: 'Review the dApp request first, then select Continue to open the App Passphrase prompt.',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=transaction',
         },
         {
             id: 'DS13',

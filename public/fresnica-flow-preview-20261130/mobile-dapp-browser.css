@@ -403,6 +403,27 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 .home11-phone .fc-sign-review-overlay .fc-sheet-content > .fc-note:first-child {
     text-align: center;
 }
+.fc-browser-phone:has(> .flow-overlay) > .fc-sign-review-overlay {
+    visibility: hidden;
+}
+.fc-browser-phone:has(> .fc-sign-review-overlay) > .flow-overlay {
+    background: #08110c70;
+}
+.fc-browser-phone:has(> .fc-sign-review-overlay) > .flow-overlay .flow-sheet-heading {
+    justify-content: center;
+}
+.fc-browser-phone:has(> .fc-sign-review-overlay) > .flow-overlay .flow-sheet-heading h2 {
+    font-size: 17px;
+    font-weight: 650;
+    text-align: center;
+}
+.fc-browser-phone:has(> .fc-sign-review-overlay) > .flow-overlay .flow-copy {
+    font-size: 13px;
+    text-align: center;
+}
+.fc-browser-phone:has(> .fc-sign-review-overlay) > .flow-overlay .flow-input {
+    min-height: 52px;
+}
 .home11-phone .fc-sign-review-identity small {
     user-select: text;
 }
