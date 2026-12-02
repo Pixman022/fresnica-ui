@@ -1242,6 +1242,43 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+.home11-phone .wallet-pool-summary .wallet-order-asset-icon {
+    width: 48px;
+    height: 48px;
+}
+.home11-phone .wallet-pool-summary .wallet-order-asset-icon + .wallet-order-asset-icon {
+    margin-left: -24px;
+}
+.home11-phone .wallet-pool-summary .wallet-order-asset-icon svg {
+    width: 30px;
+    height: 30px;
+}
+.home11-phone .wallet-pool-modes {
+    gap: 8px;
+}
+.home11-phone .wallet-pool-modes .wallet-chip {
+    flex: 1;
+    justify-content: center;
+}
+.home11-phone .wallet-pool-slippage {
+    position: relative;
+}
+.home11-phone .wallet-pool-slippage input {
+    padding-right: 36px;
+}
+.home11-phone .wallet-pool-percent {
+    position: absolute;
+    top: 48px;
+    right: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 14px;
+    color: var(--native-content-secondary);
+}
+.home11-phone #wallet-pool-close:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
 .home11-phone .wallet-order-detail-pair {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
