@@ -1116,7 +1116,6 @@
         }
         if (record.code && record.detailKind !== 'contract')
             items.push([t('activity.detail.asset'), record.code], issuerPair('activity.detail.issuer', asset?.issuer));
-        items.push(...participants);
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
             items.push([
@@ -1156,7 +1155,7 @@
                         : 'activity.detail.warning.unsupportedType'
                 )
             );
-        return (items.length ? pairs(items) : '') + explanation;
+        return (items.length ? pairs(items) : '') + (participants.length ? pairs(participants) : '') + explanation;
     };
     const participantLabels = (record) =>
         record.family === 'accounts'

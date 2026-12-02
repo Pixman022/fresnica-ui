@@ -533,7 +533,7 @@ async function test(name, run) {
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
     });
-    await test('Payment and swap details show compact From and To after issuer with full-address actions', async () => {
+    await test('Payment and swap details group From and To separately after asset and issuer', async () => {
         for (const tx of ['received-usdc', 'sent-xlm', 'swapped-xlm', 'failed-payment']) {
             const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
             const from = f.q('[data-wallet-action="participant-source"]');
@@ -545,8 +545,13 @@ async function test(name, run) {
             assert.equal(fromRow.firstElementChild.textContent, 'From');
             assert.equal(toRow.firstElementChild.textContent, 'To');
             assert.equal(fromRow.nextElementSibling, toRow);
+            const parties = fromRow.closest('.wallet-card');
+            assert.equal(toRow.closest('.wallet-card'), parties);
+            assert.equal(parties.children.length, 2);
             if (tx !== 'failed-payment') {
-                const issuer = fromRow.previousElementSibling;
+                const assets = parties.previousElementSibling;
+                assert(assets.classList.contains('wallet-card'));
+                const issuer = assets.lastElementChild;
                 assert.equal(issuer.firstElementChild.textContent, f.w.FresnicaWallet.t('activity.detail.issuer'));
                 assert.equal(
                     issuer.previousElementSibling.firstElementChild.textContent,
