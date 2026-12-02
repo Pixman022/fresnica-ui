@@ -133,6 +133,18 @@
         { at: '10:32:01', event: 'session.started' },
         { at: '10:32:02', event: 'network.ready', network: 'mainnet' },
         { at: '10:32:03', event: 'screen.opened', screen: 'settings' },
+        { at: '10:32:08', event: 'screen.opened', screen: 'home' },
+        { at: '10:32:15', event: 'screen.opened', screen: 'activity' },
+        { at: '10:32:23', event: 'screen.opened', screen: 'dapps' },
+        { at: '10:32:31', event: 'screen.opened', screen: 'settings' },
+        { at: '10:32:36', event: 'screen.opened', screen: 'general' },
+        { at: '10:32:42', event: 'screen.opened', screen: 'appearance' },
+        { at: '10:32:49', event: 'screen.opened', screen: 'language' },
+        { at: '10:32:56', event: 'screen.opened', screen: 'advanced' },
+        { at: '10:33:04', event: 'screen.opened', screen: 'network' },
+        { at: '10:33:09', event: 'network.ready', network: 'mainnet' },
+        { at: '10:33:17', event: 'screen.opened', screen: 'privacy' },
+        { at: '10:33:25', event: 'screen.opened', screen: 'logs' },
     ];
     const heading = (text) => `<h2 class="fc-section">${e(text)}</h2>`;
     const card = (body) => `<div class="fc-card">${body}</div>`;
