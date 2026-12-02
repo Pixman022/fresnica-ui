@@ -319,7 +319,10 @@
                 currentAssetSheet.close('remove');
                 F.go('mobile-manage-assets.html', { action: 'remove', asset: asset.id, from: 'asset' });
             },
-            refresh: () => F.go('mobile-asset-details.html', { asset: id, scenario: 'ready' }),
+            refresh: (_, event) => {
+                event.stopPropagation();
+                F.go('mobile-asset-details.html', { asset: id, scenario: 'ready' });
+            },
         });
     }
     function openAddAsset() {
