@@ -415,7 +415,7 @@ await test('DS12 uses shared password prompt and returns to the original signing
     assert.equal(prompt.querySelector('#flow-auth-title').textContent, 'Enter App Passphrase');
     assert.equal(prompt.querySelector('.flow-sheet-heading [data-auth-close]'), null);
     assert.equal(prompt.querySelector('button[type="submit"]').textContent, 'Confirm and sign');
-    assert.equal(prompt.querySelector('[data-auth-close]').textContent, 'Back to review');
+    assert.equal(prompt.querySelector('[data-auth-close]').textContent, 'Back');
     assert.equal(input.type, 'password');
     assert.equal(input.value, '');
     assert.equal(doc.activeElement, input);
