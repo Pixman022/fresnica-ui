@@ -690,6 +690,43 @@ async function test(name, run) {
         }
         swap.clean();
     });
+    await test('Claimable list, details and review retain asset artwork and emphasize quantity', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=claimable');
+        const rows = [...f.w.document.querySelectorAll('.wallet-claim-row')];
+        assert.equal(rows.length, 4);
+        assert(
+            rows.every(
+                (row) => row.querySelector('.wallet-claim-asset-icon') && row.querySelector('.wallet-claim-quantity')
+            )
+        );
+        const usdc = rows[0];
+        const xlm = rows[1];
+        assert(usdc.querySelector('.wallet-claim-asset-icon svg'));
+        assert(xlm.querySelector('.wallet-claim-asset-icon .stellar-xlm-logo'));
+        const artwork = usdc.querySelector('.wallet-claim-asset-icon').innerHTML;
+        assert.equal(usdc.querySelector('.wallet-claim-quantity').textContent, f.w.FresnicaWallet.amount('25.0000000'));
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontWeight, '700');
+        assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontSize, '16px');
+        f.action('claim-detail');
+        const assertSummary = () => {
+            const summary = f.q('.wallet-claim-summary');
+            assert(summary);
+            assert.equal(summary.querySelector('.wallet-claim-asset-icon').innerHTML, artwork);
+            assert.equal(summary.querySelector('.wallet-amount small').textContent, 'USDC');
+            assert(summary.querySelector('.wallet-amount').textContent.includes(f.w.FresnicaWallet.amount('25.0000000')));
+            assert.equal(f.w.getComputedStyle(summary.querySelector('.wallet-amount')).fontSize, '30px');
+        };
+        assertSummary();
+        f.action('claim-prepare');
+        await sleep(290);
+        assertSummary();
+        assert(f.q('#wallet-market-passphrase'));
+        assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-amount').length, 1);
+        f.clean();
+    });
     await test('Claimable grouping, detail technical fields, full review, Back returns list', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?category=claimable');
         assert.equal(f.w.document.querySelectorAll('[data-wallet-action="claim-detail"]').length, 4);
