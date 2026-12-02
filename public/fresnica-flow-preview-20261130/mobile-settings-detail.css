@@ -672,18 +672,12 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     min-height: 56px;
     padding: 12px 14px;
     border-bottom: 0;
+    align-items: flex-start;
 }
 .home11-phone .fc-privacy-section .fc-row strong {
     line-height: 1.45;
 }
-.home11-phone .fc-privacy-copy {
-    padding: 0 14px 14px;
-}
-.home11-phone .fc-privacy-copy .fc-note {
-    margin: 0;
-    font-size: 12px;
+.home11-phone .fc-privacy-section .fc-row-copy small {
     line-height: 1.6;
-}
-.home11-phone .fc-privacy-copy .fc-note + .fc-note {
-    margin-top: 8px;
+    white-space: pre-line;
 }
