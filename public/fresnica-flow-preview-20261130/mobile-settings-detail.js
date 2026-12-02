@@ -276,7 +276,7 @@
             disabled = scenario() === 'privacy-unavailable';
         const section = (key, ...notes) =>
             card(
-                `<section class="fc-privacy-section">${toggle(key, t(`settings.privacy.${key}`), '', p[key], disabled)}<div class="fc-privacy-copy">${notes.map((note) => C.note(t(`settings.privacy.${note}`))).join('')}</div></section>`
+                `<section class="fc-privacy-section">${toggle(key, t(`settings.privacy.${key}`), notes.map((note) => t(`settings.privacy.${note}`)).join('\n\n'), p[key], disabled)}</section>`
             );
         return (
             section('tokenImages', 'tokenImagesInfo', 'tokenImagesNetworkInfo') +
