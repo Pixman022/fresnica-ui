@@ -92,6 +92,7 @@
     host.classList.add('flow-c');
     if (view === 'advanced') host.classList.add('fc-advanced-settings');
     if (view === 'general') host.classList.add('fc-general-settings');
+    if (view === 'about') host.classList.add('fc-about-settings');
     if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
     if (view === 'image-theme') host.classList.add('fc-image-theme');
     host.dataset.flowCopy = '';
@@ -361,7 +362,7 @@
                 `<a class="fc-button quiet" href="https://fchain.io" target="_blank" rel="noopener noreferrer">${e(t('settings.support'))} ↗</a>`;
         if (view === 'about')
             body =
-                `<div class="fc-about-mark" aria-hidden="true">F</div><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
+                `<img class="fc-about-mark" src="./fresnica-app-logo.svg" alt="" width="72" height="72" /><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
                 card(
                     C.row(t('settings.project'), 'fresnica-mobile') +
                         C.row(t('settings.currentNetwork'), window.FresnicaNetworkSheet.name(S.network()))
