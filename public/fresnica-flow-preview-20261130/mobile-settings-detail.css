@@ -643,7 +643,7 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     text-overflow: ellipsis;
 }
 
-/* Advanced settings retain the native grouping and compact settings rows. */
+/* Keep session log information and actions compact. */
 .home11-phone .fc-logs-settings > .fc-note:first-child {
     margin-top: 0;
 }
@@ -668,6 +668,7 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     min-width: 0;
 }
 
+/* Advanced settings retain the native grouping and compact settings rows. */
 .home11-phone .fc-advanced-settings .fc-row {
     min-height: 56px;
     padding: 10px 14px;
