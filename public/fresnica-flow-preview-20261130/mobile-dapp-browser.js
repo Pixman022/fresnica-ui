@@ -426,13 +426,13 @@
         const asset = 'USDC';
         if (operation === 'create-account')
             return (
-                `<h3 class="fc-operation-title">${e(t('dapps.sign.createAccount'))}</h3>` +
+                `<h3 class="fc-operation-title">${e(t('dapps.sign.createAccount'))} 1</h3>` +
                 pair('dapps.sign.destination', DESTINATION, true) +
                 pair('dapps.sign.amount', '5 XLM')
             );
         if (operation === 'path-payment-send')
             return (
-                `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))}</h3>` +
+                `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))} 1</h3>` +
                 pair('dapps.sign.destination', DESTINATION, true) +
                 pair('dapps.sign.exactSend', '20 XLM') +
                 pair('dapps.sign.minimumReceive', '4.9 USDC') +
@@ -441,7 +441,7 @@
             );
         if (operation === 'path-payment')
             return (
-                `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))}</h3>` +
+                `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))} 1</h3>` +
                 pair('dapps.sign.destination', DESTINATION, true) +
                 pair('dapps.sign.maximumSend', '20 XLM') +
                 pair('dapps.sign.exactReceive', '5 USDC') +
@@ -450,7 +450,7 @@
             );
         if (operation === 'trustline')
             return (
-                `<h3 class="fc-operation-title">${e(t('dapps.sign.addTrustline'))}</h3>` +
+                `<h3 class="fc-operation-title">${e(t('dapps.sign.addTrustline'))} 1</h3>` +
                 pair('dapps.sign.asset', asset) +
                 pair('dapps.sign.issuer', ISSUER, true) +
                 pair('dapps.sign.trustlineLimit', '1000000') +
@@ -458,14 +458,14 @@
             );
         if (operation === 'contract-transfer' || operation === 'collateral')
             return (
-                `<h3 class="fc-operation-title">${e(t(operation === 'collateral' ? 'dapps.sign.supplyCollateral' : 'dapps.sign.contractTransfer'))}</h3>` +
+                `<h3 class="fc-operation-title">${e(t(operation === 'collateral' ? 'dapps.sign.supplyCollateral' : 'dapps.sign.contractTransfer'))} 1</h3>` +
                 pair('dapps.sign.contract', CONTRACT, true) +
                 pair('dapps.sign.destination', DESTINATION, true) +
                 pair('dapps.sign.amount', '2.5') +
                 pair('dapps.sign.asset', 'USDC')
             );
         return (
-            `<h3 class="fc-operation-title">${e(t('dapps.sign.payment'))}</h3>` +
+            `<h3 class="fc-operation-title">${e(t('dapps.sign.payment'))} 1</h3>` +
             pair('dapps.sign.destination', DESTINATION, true) +
             pair('dapps.sign.amount', '2.5 XLM') +
             pair('dapps.sign.asset', 'XLM')
@@ -481,7 +481,10 @@
                 C.button('close-result', t('common.close'), 'quiet')
             );
         const invalid = request.expired || request.captured !== newContext();
-        let body = originHeader();
+        let body =
+            request.kind === 'transaction'
+                ? `<p class="fc-sign-review-origin">${e(url.origin)}</p>`
+                : originHeader();
         if (request.kind === 'message') {
             const message = params.get('message') || `Sign in to ${url.hostname}\nAccount: ${address()}\nNonce: 753901`;
             body +=
@@ -499,7 +502,7 @@
                     t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'),
                     request.operation === 'trustline' ? 'warning' : ''
                 ) +
-                `<div class="fc-card">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div><h3 class="fc-operation-title plain">${e(t('dapps.sign.operations'))} · 1</h3><div class="fc-card">${operationBody(request.operation)}</div>`;
+                `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div><section class="fc-sign-review-operation">${operationBody(request.operation)}</section>`;
             if (request.memoRequired) body += C.note(t('dapps.sign.memoRequired'), 'error');
             if (request.memoUnchecked)
                 body +=
@@ -516,8 +519,10 @@
             request.unsupported ||
             busy;
         body +=
-            C.button('sign', busy ? t('dapps.sign.signing') : t('dapps.sign.confirm'), '', disabled) +
-            C.button('reject', t('dapps.sign.reject'), 'quiet', busy);
+            request.kind === 'transaction'
+                ? `<div class="fc-sign-review-actions">${C.button('reject', t('dapps.sign.reject'), 'quiet', busy)}${C.button('sign', busy ? t('dapps.sign.signing') : tx('Continue', '继续', '繼續'), '', disabled)}</div>`
+                : C.button('sign', busy ? t('dapps.sign.signing') : t('dapps.sign.confirm'), '', disabled) +
+                  C.button('reject', t('dapps.sign.reject'), 'quiet', busy);
         return body;
     }
     function signRequest(kind) {
@@ -542,7 +547,9 @@
             };
             activeRequest = request;
             request.sheet = C.sheet({
+                className: kind === 'transaction' ? 'fc-sign-review-overlay' : '',
                 title: () => titleFor(kind),
+                showClose: kind !== 'transaction',
                 body: () => reviewBody(request),
                 onAction(action) {
                     if (action === 'reject' || action === 'close-expired' || action === 'close-result') {

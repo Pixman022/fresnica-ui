@@ -612,6 +612,26 @@ await test('DS08 context change closes obsolete connection request', () => {
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.close();
 });
+await test('DS09 native transaction review keeps complete metadata and paired actions', () => {
+    const x = connectedBrowser('?operation=payment');
+    x.click('[data-browser-action="transaction"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    assert.equal(dialog.querySelector('.fc-sign-review-origin').textContent, 'https://orbit.example');
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 7);
+    assert.equal(dialog.querySelector('.fc-sign-review-operation .fc-operation-title').textContent, 'Payment 1');
+    assert.ok(
+        dialog.querySelector('.fc-sign-review-meta').textContent.includes(x.w.FresnicaPreviewState.activeAccount().address)
+    );
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
+    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    x.click('.fc-sign-review-actions [data-c-action="reject"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
+    x.close();
+});
 await test('DS09 all supported operation schemas have specific fields', () => {
     for (const [op, label] of [
         ['create-account', 'Create account'],

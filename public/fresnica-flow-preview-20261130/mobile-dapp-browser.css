@@ -347,6 +347,55 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 .home11-phone .fc-operation-note {
     padding: 0 14px;
 }
+.home11-phone .fc-sign-review-overlay .fc-sheet-head {
+    justify-content: center;
+}
+.home11-phone .fc-sign-review-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+    text-align: center;
+}
+.home11-phone .fc-sign-review-origin {
+    margin: 4px 0 12px;
+    color: var(--native-content-secondary);
+    font-size: 13px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+.home11-phone .fc-sign-review-meta .fc-pair,
+.home11-phone .fc-sign-review-operation .fc-pair {
+    padding: 8px 0;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+.home11-phone .fc-sign-review-overlay .fc-pair strong {
+    user-select: text;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-sign-review-operation {
+    margin-top: 18px;
+    border-top: 1px solid var(--native-border);
+    padding-top: 14px;
+}
+.home11-phone .fc-sign-review-operation .fc-operation-title {
+    padding: 0 0 8px;
+    background: transparent;
+    border: 0;
+    font-size: 15px;
+}
+.home11-phone .fc-sign-review-operation .fc-operation-note {
+    padding: 0;
+}
+.home11-phone .fc-sign-review-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+.home11-phone .fc-sign-review-actions .fc-button {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-inline: 8px;
+}
 .home11-phone .fc-memo-check {
     display: flex;
     align-items: flex-start;
