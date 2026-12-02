@@ -1,0 +1,20 @@
+name: Preview format diagnostic
+on:
+  push:
+    branches:
+      - qa/format-diagnostic-20261202-w20
+permissions:
+  contents: read
+jobs:
+  format-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Show required formatting changes
+        run: |
+          npx prettier --write public/fresnica-flow-preview-20261130/mobile-markets-flow.js public/fresnica-flow-preview-20261130/mobile-flow-i18n.js public/fresnica-flow-preview-20261130/mobile-wallet-flow.css execution/test-wallet-flows.mjs
+          git diff --no-color
