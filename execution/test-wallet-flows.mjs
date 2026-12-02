@@ -129,6 +129,20 @@ async function test(name, run) {
                 f.clean();
             }
     });
+    await test('Send paying account label does not repeat the account name', async () => {
+        for (const [lang, label] of [
+            ['en', 'Paying account'],
+            ['zh', '付款账户'],
+            ['zh-TW', '付款帳戶'],
+        ]) {
+            const f = await fixture('mobile-send.html', `?lang=${lang}`);
+            const card = f.q('.wallet-account-card');
+            assert.equal(card.querySelector('small').textContent, label);
+            assert.equal(card.querySelector('strong').textContent, f.w.FresnicaWallet.accountName());
+            assert.equal(card.querySelector('code').textContent, f.w.FresnicaWallet.account().address);
+            f.clean();
+        }
+    });
     await test('Amount maximum and StrKey CRC validation', async () => {
         const f = await fixture('mobile-send.html');
         const W = f.w.FresnicaWallet;
