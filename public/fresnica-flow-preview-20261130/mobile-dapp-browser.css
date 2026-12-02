@@ -1,8 +1,15 @@
 .home11-phone.fc-browser-phone .phone-header {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
     gap: 6px;
     padding: 31px 10px 8px;
     align-items: center;
     border-bottom: 1px solid var(--native-separator);
+}
+html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
+    padding-right: max(10px, env(safe-area-inset-right)) !important;
+    padding-left: max(10px, env(safe-area-inset-left)) !important;
 }
 .home11-phone .fc-browser-identity {
     display: flex;
@@ -48,7 +55,10 @@
 .home11-phone .fc-browser-tools {
     display: flex;
     flex: none;
+    flex-wrap: nowrap;
     align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
     gap: 4px;
 }
 .home11-phone.fc-browser-phone .phone-header .fc-icon-button {

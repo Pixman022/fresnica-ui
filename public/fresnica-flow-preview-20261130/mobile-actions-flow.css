@@ -152,11 +152,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
-    gap: 9px;
+    flex-direction: row;
+    gap: 8px;
     min-width: 0;
-    min-height: 96px;
-    padding: 14px 8px;
+    min-height: 48px;
+    padding: 10px 8px;
     border: 1px solid var(--flow-border);
     border-radius: 16px;
     background: var(--flow-surface);
@@ -165,9 +165,15 @@
     cursor: pointer;
 }
 .actions-flow-quick button > svg {
-    width: 23px;
-    height: 23px;
+    flex: none;
+    width: 21px;
+    height: 21px;
     color: var(--native-primary);
+}
+.actions-flow-quick-copy {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
 }
 .actions-flow-quick strong {
     font-size: 13px;
@@ -194,8 +200,8 @@
     padding: 10px 12px;
     border: 1px solid var(--flow-border);
     border-radius: 16px;
-    background: var(--native-background);
-    color: var(--flow-content);
+    background: #111111;
+    color: #ffffff;
     font-family: inherit;
     font-size: 13px;
     cursor: pointer;
@@ -203,7 +209,7 @@
 .actions-flow-scan svg {
     width: 21px;
     height: 21px;
-    color: var(--native-primary);
+    color: currentColor;
 }
 .actions-flow-scan strong {
     font-weight: 600;

@@ -39,7 +39,7 @@
             name: 'Atlas Pools',
             url: 'https://atlas.example/pools',
             category: 'defi',
-            featured: false,
+            featured: true,
             initials: 'A',
             description: ['Browse liquidity pools and positions.', '查看流动性池与持仓。'],
             networks: ['mainnet', 'testnet'],
@@ -106,12 +106,11 @@
     function reviewWebsite(url, item) {
         let prompt;
         const body = () =>
-            `<h3 class="fc-origin-title">${e(url.origin)}</h3><div class="fc-code">${e(url.href)}</div>${C.note(t('dapps.website.reviewNotice'))}${['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario()) ? C.note(t('dapps.browser.androidUnavailable'), 'warning') : C.button('inside', t('dapps.website.openInAppShort'))}${C.button('outside', opening ? t('dapps.website.opening') : t('dapps.website.confirm'), 'quiet', opening)}${C.button('cancel', t('dapps.website.cancel'), 'quiet')}`;
+            `<h3 class="fc-origin-title">${e(url.origin)}</h3><div class="fc-code">${e(url.href)}</div>${C.note(t('dapps.website.reviewNotice'))}${['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario()) ? C.note(t('dapps.browser.androidUnavailable'), 'warning') : C.button('inside', t('dapps.website.openInAppShort'))}${C.button('outside', opening ? t('dapps.website.opening') : t('dapps.website.confirm'), 'quiet', opening)}`;
         prompt = C.sheet({
             title: () => t('dapps.website.unreviewed'),
             body: body,
             onAction(action) {
-                if (action === 'cancel') prompt.close();
                 if (action === 'inside') {
                     prompt.close('complete');
                     launchInApp(url, item, false);
@@ -143,10 +142,8 @@
             title: () => t('dapps.website.customTitle'),
             body: () =>
                 C.field('fc-website', t('dapps.website.input'), '', 'url', t('dapps.website.placeholder')) +
-                C.button('review', t('dapps.website.openInAppShort')) +
-                C.button('cancel', t('dapps.website.cancel'), 'quiet'),
+                C.button('review', t('dapps.website.openInAppShort')),
             onAction(action) {
-                if (action === 'cancel') prompt.close();
                 if (action !== 'review') return;
                 const url = validWebsite(prompt.el.querySelector('#fc-website').value);
                 if (!url) {
@@ -159,7 +156,7 @@
         });
     }
     function appRows(items, featured = false) {
-        return `<div class="${featured ? 'fc-featured-grid' : 'fc-card'}">${items.map((item) => `<button type="button" class="${featured ? 'fc-featured-app' : 'fc-row fc-dapp-row'}" data-c-action="app:${item.id}"${opening ? ' disabled' : ''}><span class="fc-app-icon ${item.id}" aria-hidden="true">${item.initials}</span><span class="fc-row-copy"><strong>${e(item.name)}</strong><small>${e(tx(...item.description))}</small>${featured ? '' : `<small>${e(new URL(item.url).hostname)}</small>`}</span>${featured ? '' : C.icon('next')}</button>`).join('')}</div>`;
+        return `<div class="${featured ? `fc-featured-grid${items.length < 3 ? ' is-short' : ''}` : 'fc-card'}">${items.map((item) => `<button type="button" class="${featured ? 'fc-featured-app' : 'fc-row fc-dapp-row'}" data-c-action="app:${item.id}"${opening ? ' disabled' : ''}><span class="fc-app-icon ${item.id}" aria-hidden="true">${item.initials}</span><span class="fc-row-copy"><strong>${e(item.name)}</strong><small>${e(tx(...item.description))}</small>${featured ? '' : `<small>${e(new URL(item.url).hostname)}</small>`}</span>${featured ? '' : C.icon('next')}</button>`).join('')}</div>`;
     }
     const recentRecords = () =>
         S.recent()
