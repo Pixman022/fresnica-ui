@@ -86,8 +86,8 @@
         const artwork = known && window.FresnicaHome?.assetArtwork(known.id);
         return `<span class="wallet-claim-asset-icon" aria-hidden="true">${artwork || esc(item.code.slice(0, 2))}</span>`;
     };
-    const claimSummary = (item) =>
-        `<div class="wallet-claim-summary">${claimIcon(item)}<div class="wallet-amount">${esc(W.amount(item.amount))} <small>${esc(item.code)}</small></div></div>`;
+    const claimSummary = (item, fullIssuer = false) =>
+        `<div class="wallet-claim-summary">${claimIcon(item)}<div class="wallet-amount">${esc(W.amount(item.amount))} <small>${esc(item.code)}</small></div><p class="wallet-note wallet-claim-issuer">${esc(item.issuer ? (fullIssuer ? item.issuer : W.short(item.issuer)) : t('claimable.nativeIssuer'))}</p></div>`;
     const claimRow = (item) =>
         `<button type="button" class="wallet-list-option wallet-claim-row${item.risk === 'SUSPECT' ? ' is-suspect' : ''}" data-wallet-action="claim-detail" data-claim="${esc(item.id)}"><span class="wallet-claim-identity">${claimIcon(item)}<span class="wallet-claim-identity-copy"><strong>${esc(item.code)}</strong><small>${esc(item.issuer ? W.short(item.issuer) : t('claimable.nativeIssuer'))}</small></span></span><span><strong class="wallet-claim-quantity">${esc(W.amount(item.amount))}</strong><small>${esc(availability(item))}</small></span></button>`;
     const claimableMarkup = () => {
@@ -382,7 +382,6 @@
             title = t('claimable.details');
             html =
                 claimSummary(item) +
-                note(item.issuer ? W.short(item.issuer) : t('claimable.nativeIssuer')) +
                 pairs([
                     [t('claimable.status'), availability(item)],
                     [t('claimable.risk'), t(`claimable.risk.${item.risk}`)],
@@ -412,9 +411,8 @@
             const item = flow.item;
             html =
                 note(t('claimable.reviewWarning')) +
-                claimSummary(item) +
+                claimSummary(item, true) +
                 pairs([
-                    ...(item.issuer ? [[t('claimable.issuer'), item.issuer, { address: true }]] : []),
                     [t('claimable.source'), W.account().address, { address: true }],
                     [t('claimable.balanceId'), item.id, { address: true }],
                     [t('claimable.fee'), '100'],
