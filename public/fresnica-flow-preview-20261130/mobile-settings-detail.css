@@ -441,15 +441,11 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     font-weight: 600;
 }
 .home11-phone .fc-about-mark {
-    display: grid;
-    place-items: center;
+    display: block;
     width: 72px;
     height: 72px;
-    border-radius: 22px;
-    background: var(--native-primary);
-    color: var(--native-on-primary);
-    font-size: 42px;
-    font-weight: 700;
+    border-radius: 16px;
+    object-fit: contain;
     margin: 28px auto 16px;
 }
 .home11-phone .fc-about-name {
@@ -463,6 +459,21 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     font-size: 14px;
     color: var(--native-content-secondary);
     margin: 0 0 28px;
+}
+
+.home11-phone .fc-about-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-about-settings .fc-row-copy {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-about-settings .fc-row-copy small {
+    min-width: 0;
+    text-align: right;
 }
 
 /* General preferences follow the compact settings home rows. */
