@@ -441,15 +441,11 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     font-weight: 600;
 }
 .home11-phone .fc-about-mark {
-    display: grid;
-    place-items: center;
+    display: block;
     width: 72px;
     height: 72px;
-    border-radius: 22px;
-    background: var(--native-primary);
-    color: var(--native-on-primary);
-    font-size: 42px;
-    font-weight: 700;
+    border-radius: 16px;
+    object-fit: contain;
     margin: 28px auto 16px;
 }
 .home11-phone .fc-about-name {
@@ -463,6 +459,21 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     font-size: 14px;
     color: var(--native-content-secondary);
     margin: 0 0 28px;
+}
+
+.home11-phone .fc-about-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-about-settings .fc-row-copy {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-about-settings .fc-row-copy small {
+    min-width: 0;
+    text-align: right;
 }
 
 /* General preferences follow the compact settings home rows. */
@@ -643,6 +654,50 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     text-overflow: ellipsis;
 }
 
+/* Keep session log information and actions compact. */
+.home11-phone .fc-logs-settings > .fc-note:first-child {
+    margin-top: 0;
+}
+.home11-phone .fc-logs-settings .fc-card .fc-row-copy {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-logs-settings .fc-card .fc-row-copy small {
+    min-width: 0;
+    text-align: right;
+}
+.home11-phone .fc-logs-settings .fc-code {
+    min-height: 120px;
+    padding: 12px;
+}
+.home11-phone .fc-logs-settings .fc-actions {
+    flex-wrap: nowrap;
+}
+.home11-phone .fc-logs-settings .fc-actions > .fc-button {
+    min-width: 0;
+}
+
+/* Keep terms metadata compact and preserve readable legal copy. */
+.home11-phone .fc-terms-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-terms-settings .fc-row-copy {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-terms-settings .fc-row-copy small {
+    min-width: 0;
+    text-align: right;
+}
+.home11-phone .fc-terms-settings > .fc-note {
+    line-height: 1.65;
+}
+
 /* Advanced settings retain the native grouping and compact settings rows. */
 .home11-phone .fc-advanced-settings .fc-row {
     min-height: 56px;
@@ -662,4 +717,35 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     min-width: 0;
     text-align: right;
     overflow-wrap: anywhere;
+}
+
+/* Keep each privacy control with its full disclosure. */
+.home11-phone .fc-privacy-settings .fc-card {
+    margin-bottom: 16px;
+}
+.home11-phone .fc-privacy-section .fc-row {
+    min-height: 56px;
+    padding: 12px 14px;
+    border-bottom: 0;
+    align-items: flex-start;
+}
+.home11-phone .fc-privacy-section .fc-row strong {
+    line-height: 1.45;
+}
+.home11-phone .fc-privacy-section .fc-row-copy small {
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+/* Keep the avatar consent sheet readable and use explicit accept or cancel actions. */
+.home11-phone .fc-avatar-consent-overlay .fc-sheet-head {
+    justify-content: center;
+}
+.home11-phone .fc-avatar-consent-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+    text-align: center;
+}
+.home11-phone .fc-avatar-consent-overlay .fc-sheet-content > .fc-note {
+    text-align: left;
+    line-height: 1.6;
 }
