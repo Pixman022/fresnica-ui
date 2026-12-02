@@ -304,7 +304,9 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
 });
 await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     const x = boot('mobile-settings-detail.html', '?view=terms');
-    assert.ok(x.text().includes('20260713'));
+    const panel = x.w.document.querySelector('.fc-terms-settings');
+    assert.ok(panel);
+    assert.equal(panel.querySelector('.fc-row-copy small').textContent, '20260713');
     assert.ok(x.text().includes('does not record acceptance'));
     assert.equal(x.w.document.querySelector('#settings-detail-content button'), null);
     x.close();
