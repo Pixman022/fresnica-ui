@@ -726,8 +726,9 @@ async function test(name, run) {
         assertSummary(f.w.FresnicaWallet.short(f.w.FresnicaWallet.issuerA));
         f.action('claim-prepare');
         await sleep(290);
-        assertSummary(f.w.FresnicaWallet.issuerA);
-        assert.equal(f.q('.wallet-sheet-body').textContent.split(f.w.FresnicaWallet.issuerA).length, 2);
+        assertSummary(f.w.FresnicaWallet.short(f.w.FresnicaWallet.issuerA));
+        assert(!f.q('.wallet-sheet-body').textContent.includes(f.w.FresnicaWallet.issuerA));
+        assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-claim-issuer').length, 1);
         assert(f.q('#wallet-market-passphrase'));
         assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-amount').length, 1);
         f.clean();
