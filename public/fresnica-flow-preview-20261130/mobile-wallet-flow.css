@@ -261,6 +261,18 @@
     gap: 4px;
     min-width: 0;
 }
+body[data-wallet-page='send'] .home11-phone .wallet-account-card > div {
+    flex: 1;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+    align-items: baseline;
+}
+body[data-wallet-page='send'] .home11-phone .wallet-account-card strong {
+    overflow-wrap: anywhere;
+}
+body[data-wallet-page='send'] .home11-phone .wallet-account-card .wallet-address {
+    grid-column: 1 / -1;
+}
 .home11-phone .wallet-account-card strong {
     font-size: 14px;
     font-weight: 600;
