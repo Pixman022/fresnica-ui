@@ -139,7 +139,7 @@
             return;
         }
         const categoryLabels = {
-            assets: tx('Your assets', '我的资产', '我的資產'),
+            assets: t('claimable.category.assets'),
             claimable: tx('Claimable balances', '待领取资产', '待領取資產'),
             pools: t('market.pools'),
             contracts: t('assets.contract.category'),
@@ -284,7 +284,9 @@
                 if (!remove) html += note(t('home.asset.removeUnavailable'));
                 if (caps.reasonKey) html += note(t(caps.reasonKey));
             }
-            return html + `<div class="wallet-stack">${button(t('balance.cache.retry'), 'refresh', 'quiet')}</div>`;
+            if (!caps.fresh)
+                html += `<div class="wallet-stack">${button(t('balance.cache.retry'), 'refresh', 'quiet')}</div>`;
+            return html;
         };
         currentAssetSheet = W.sheet({
             title: native ? t('home.asset.balanceTitle') : asset.code,
@@ -317,7 +319,10 @@
                 currentAssetSheet.close('remove');
                 F.go('mobile-manage-assets.html', { action: 'remove', asset: asset.id, from: 'asset' });
             },
-            refresh: () => F.go('mobile-asset-details.html', { asset: id, scenario: 'ready' }),
+            refresh: (_, event) => {
+                event.stopPropagation();
+                F.go('mobile-asset-details.html', { asset: id, scenario: 'ready' });
+            },
         });
     }
     function openAddAsset() {
@@ -355,11 +360,19 @@
             title: t('trustlines.add.title'),
             id: 'add-asset',
             content: '',
-            closeLabel: t('trustlines.add.cancel'),
             onClose: () => {
                 requestEpoch += 1;
             },
         });
+        const header = modal.overlay.querySelector('.wallet-sheet-header');
+        header.classList.add('wallet-add-asset-header');
+        const refreshButton = document.createElement('button');
+        refreshButton.type = 'button';
+        refreshButton.className = 'wallet-icon-button';
+        refreshButton.dataset.walletAction = 'refresh-catalog';
+        refreshButton.setAttribute('aria-label', t('preferences.refresh'));
+        refreshButton.innerHTML = icon('refresh');
+        header.querySelector('[data-wallet-dismiss]').before(refreshButton);
         const error = (key) => {
             const target = modal.body.querySelector('[data-add-error]');
             if (target) target.innerHTML = note(t(key), 'error');
@@ -396,6 +409,9 @@
             );
         };
         const updateSubmit = () => {
+            refreshButton.hidden = mode === 'manual' || !configured;
+            refreshButton.disabled =
+                !enabledSources.length || ['catalog-loading', 'catalog-cache-refreshing'].includes(catalogState);
             const submit = modal.body.querySelector('[data-wallet-action="add-selected"]');
             if (submit) submit.disabled = !canAdd();
             const load = modal.body.querySelector('[data-wallet-action="load-catalog"]');
@@ -453,9 +469,13 @@
                       ));
             updateSubmit();
         };
+        const refreshCatalog = () => {
+            catalogState = 'ready';
+            renderList();
+        };
+        refreshButton.addEventListener('click', refreshCatalog);
         const render = () => {
             modal.body.innerHTML =
-                `<div class="wallet-inline-actions">${button(t(mode === 'manual' ? 'trustlines.add.list' : 'trustlines.add.manual'), 'toggle-catalog-mode')}${button(t('trustlines.add.cancel'), 'cancel-add', 'quiet')}</div>` +
                 note(t(mode === 'manual' ? 'trustlines.add.manualDescription' : 'trustlines.add.listDescription')) +
                 (!W.capabilities().fresh ? note(t('assets.availability.refreshRequired'), 'warning') : '') +
                 (mode === 'list'
@@ -488,7 +508,7 @@
                           disabled: urlLoading,
                       })) +
                 '<div data-add-error role="alert"></div>' +
-                `<div class="wallet-stack">${button(t('trustlines.add.addAndSign'), 'add-selected', 'primary', !canAdd())}</div>`;
+                `<div class="wallet-stack wallet-add-asset-actions">${button(t(mode === 'manual' ? 'trustlines.add.list' : 'trustlines.add.manual'), 'toggle-catalog-mode')}${button(t('trustlines.add.addAndSign'), 'add-selected', 'primary', !canAdd())}</div>`;
             modal.body.querySelector('[data-directory-search]')?.addEventListener('input', (event) => {
                 query = event.target.value;
                 renderList();
@@ -527,11 +547,7 @@
                 mode = mode === 'manual' ? 'list' : 'manual';
                 render();
             },
-            'cancel-add': () => modal.close(),
-            'retry-catalog': () => {
-                catalogState = 'ready';
-                renderList();
-            },
+            'retry-catalog': refreshCatalog,
             'load-catalog': () => {
                 readManual();
                 let parsed;

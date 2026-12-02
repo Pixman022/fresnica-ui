@@ -129,6 +129,28 @@ async function test(name, run) {
                 f.clean();
             }
     });
+    await test('Send paying account label does not repeat the account name', async () => {
+        for (const [lang, label] of [
+            ['en', 'Paying account'],
+            ['zh', '付款账户'],
+            ['zh-TW', '付款帳戶'],
+        ]) {
+            const f = await fixture('mobile-send.html', `?lang=${lang}`);
+            const card = f.q('.wallet-account-card');
+            assert.equal(card.querySelector('small').textContent, label);
+            assert.equal(card.querySelector('strong').textContent, f.w.FresnicaWallet.accountName());
+            assert.equal(card.querySelector('code').textContent, f.w.FresnicaWallet.account().address);
+            const style = f.w.document.createElement('style');
+            style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+            f.w.document.head.appendChild(style);
+            assert.equal(
+                f.w.getComputedStyle(card.querySelector(':scope > div')).gridTemplateColumns,
+                'max-content minmax(0, 1fr)'
+            );
+            assert.equal(f.w.getComputedStyle(card.querySelector('code')).gridColumn, '1 / -1');
+            f.clean();
+        }
+    });
     await test('Amount maximum and StrKey CRC validation', async () => {
         const f = await fixture('mobile-send.html');
         const W = f.w.FresnicaWallet;
@@ -270,7 +292,7 @@ async function test(name, run) {
     });
     await test('Home original asset presentation, native reserve, contract validation and issuer warning', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?lang=en');
-        assert.equal(f.q('.home11-category-trigger').textContent, 'Your assets');
+        assert.equal(f.q('.home11-category-trigger').textContent, 'Assets');
         assert.equal(f.q('.phone-asset-add').textContent, 'Add');
         assert(f.q('.wallet-native-pinned .stellar-xlm-logo'));
         assert.equal(f.q('.wallet-native-amount').textContent, '546,213.0231432');
@@ -325,6 +347,43 @@ async function test(name, run) {
         assert(f.externals[0].includes('/tx/'));
         assert.equal(f.navigations.length, 0);
         f.clean();
+    });
+    await test('Shared wallet search fields place the search icon inside the input', async () => {
+        for (const [file, open, selector, clear] of [
+            ['mobile-demo-1-1.html', (f) => f.action('add-asset'), '[data-directory-search]', false],
+            ['mobile-send.html', (f) => f.action('choose-asset'), '[data-wallet-asset-search]', true],
+            [
+                'mobile-activity.html',
+                (f) => {
+                    f.action('filters');
+                    f.click('[data-filter-select="asset"]');
+                },
+                '[data-filter-search]',
+                false,
+            ],
+        ]) {
+            const f = await fixture(file);
+            open(f);
+            const input = f.q(selector);
+            assert(input, selector);
+            const search = input.closest('.wallet-search');
+            assert(search, selector);
+            const icon = search.querySelector(':scope > svg.wallet-icon');
+            assert(icon, selector);
+            const style = f.w.document.createElement('style');
+            style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+            f.w.document.head.append(style);
+            assert.equal(f.w.getComputedStyle(search).position, 'relative', selector);
+            assert.equal(f.w.getComputedStyle(icon).position, 'absolute', selector);
+            assert.equal(f.w.getComputedStyle(icon).pointerEvents, 'none', selector);
+            if (clear)
+                assert.equal(
+                    f.w.getComputedStyle(search.querySelector(':scope > .wallet-icon-button')).position,
+                    'absolute',
+                    selector
+                );
+            f.clean();
+        }
     });
     await test('Activity search field contains its icons without an account switcher', async () => {
         const f = await fixture('mobile-activity.html');
@@ -743,6 +802,41 @@ async function test(name, run) {
         assert(f.q('.wallet-result-submitted'));
         f.clean();
     });
+    await test('W07 asset catalog header and manual action layout', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?lang=zh&scenario=catalog-error');
+        f.action('add-asset');
+        const refresh = f.q('[data-wallet-action="refresh-catalog"]');
+        const close = f.q('.wallet-add-asset-header [data-wallet-dismiss]');
+        assert(refresh && close);
+        assert.equal(refresh.nextElementSibling, close);
+        assert(!refresh.hidden && !refresh.disabled);
+        assert.equal(refresh.getAttribute('aria-label'), '刷新');
+        assert(!f.q('[data-wallet-action="cancel-add"]'));
+        const actions = f.q('.wallet-add-asset-actions');
+        const manual = f.q('[data-wallet-action="toggle-catalog-mode"]');
+        const add = f.q('[data-wallet-action="add-selected"]');
+        assert.equal(actions.firstElementChild, manual);
+        assert.equal(manual.nextElementSibling, add);
+        assert.equal(manual.textContent, '手动添加');
+        assert(add.disabled);
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        assert.equal(f.w.getComputedStyle(actions).gridTemplateColumns, 'minmax(0, 1fr) minmax(0, 2fr)');
+        f.action('refresh-catalog');
+        assert(f.q('[data-add-asset="eurc"]'));
+        assert(!f.q('[data-wallet-action="add-selected"]').disabled);
+        f.action('toggle-catalog-mode');
+        assert(refresh.hidden);
+        assert.equal(f.w.getComputedStyle(refresh).display, 'none');
+        assert(f.q('#wallet-asset-code'));
+        assert.equal(f.q('[data-wallet-action="toggle-catalog-mode"]').textContent, '列表');
+        f.action('toggle-catalog-mode');
+        assert(!refresh.hidden);
+        close.click();
+        assert(!f.q('.wallet-add-asset-header'));
+        f.clean();
+    });
     await test('Add asset explicit selection then action, native sources and manual URL state', async () => {
         const f = await fixture('mobile-demo-1-1.html');
         f.action('add-asset');
@@ -796,10 +890,31 @@ async function test(name, run) {
                 f.clean();
             }
     });
+    await test('W04/W05 retry appears only when asset data needs recovery', async () => {
+        for (const asset of ['xlm', 'usdc']) {
+            const ready = await fixture('mobile-asset-details.html', `?asset=${asset}&scenario=ready`);
+            assert(ready.q('.wallet-sheet-body .wallet-amount'));
+            assert(!ready.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
+            ready.clean();
+            for (const scenario of ['stale', 'error']) {
+                const failed = await fixture('mobile-asset-details.html', `?asset=${asset}&scenario=${scenario}`);
+                assert(failed.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
+                const navigationCount = failed.navigations.length;
+                failed.click('.wallet-sheet-body [data-wallet-action="refresh"]');
+                assert.equal(failed.navigations.length, navigationCount + 1);
+                const navigation = failed.navigations.at(-1);
+                assert.equal(navigation.file, 'mobile-asset-details.html');
+                assert.equal(navigation.params.asset, asset);
+                assert.equal(navigation.params.scenario, 'ready');
+                failed.clean();
+            }
+        }
+    });
     await test('Asset missing reserve metadata and inactive states never fabricate zero', async () => {
         const f = await fixture('mobile-asset-details.html', '?asset=xlm&scenario=reserve-unavailable');
         assert(f.text().includes('has not been calculated'));
         assert(!f.q('.wallet-sheet-body').textContent.includes('12 XLM'));
+        assert(f.q('.wallet-sheet-body [data-wallet-action="refresh"]'));
         f.clean();
         const f2 = await fixture('mobile-asset-details.html', '?asset=xlm&scenario=inactive');
         assert(f2.q('.wallet-sheet-body').textContent.includes('not activated'));
@@ -875,6 +990,12 @@ async function test(name, run) {
         assert(f.q('[data-wallet-action="swap"]').disabled);
         assert(!f.q('[data-wallet-action="receive"]').disabled);
         assert(f.q('.wallet-inactive'));
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.appendChild(style);
+        for (const selector of ['.wallet-inactive > h2', '.wallet-inactive > .wallet-note']) {
+            assert.equal(f.w.getComputedStyle(f.q(selector)).textAlign, 'center');
+        }
         f.w.FresnicaPreviewState.setNetwork('testnet');
         f.action('friendbot');
         await sleep(310);
