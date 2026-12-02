@@ -710,6 +710,14 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     ];
     const x = boot('mobile-settings-detail.html', '?view=connected-dapps', { permissions });
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 2);
+    const list = x.w.document.querySelector('.fc-connected-list');
+    const rows = [...list.querySelectorAll('.fc-connected-record')];
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].querySelector('.fc-connected-origin').textContent, 'https://a.example');
+    assert.equal(rows[0].querySelector('.fc-connected-details p').textContent, 'SuperWallet');
+    assert.equal(rows[1].querySelector('.fc-connected-details p').textContent, 'Wallet 2');
+    assert.ok(rows[0].querySelector('.fc-connected-details + [data-disconnect].quiet'));
+    assert.equal(x.w.document.querySelector('.fc-connected-dapps .fc-tag'), null);
     x.click('[data-disconnect="0"]');
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
