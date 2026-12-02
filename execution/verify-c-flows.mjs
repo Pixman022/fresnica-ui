@@ -1087,7 +1087,13 @@ await test('DS24 context change during verification does not save a new node', a
 await test('DS29 failure page links only to official support site', () => {
     const x = boot('mobile-settings-detail.html', '?view=support');
     assert.ok(x.text().includes('Unable to open the official support'));
-    assert.equal(x.w.document.querySelector('#settings-detail-content a').href, 'https://fchain.io/');
+    const link = x.w.document.querySelector('#settings-detail-content .fc-card a.fc-row');
+    assert.ok(link);
+    assert.equal(link.href, 'https://fchain.io/');
+    assert.equal(link.querySelector('small').textContent, 'fchain.io');
+    assert.ok(link.querySelector('svg[aria-hidden="true"]'));
+    assert.equal(link.target, '_blank');
+    assert.equal(link.rel, 'noopener noreferrer');
     x.close();
 });
 await test('C modal content switches to native Chinese without losing an entered URL', () => {
