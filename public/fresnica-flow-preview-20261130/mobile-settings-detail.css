@@ -494,3 +494,18 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
 .home11-phone .fc-general-settings .fc-note:not(.error) {
     margin: 8px 0 16px;
 }
+
+/* Theme choices use the same row rhythm as general preferences. */
+.home11-phone .fc-theme-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-theme-settings .fc-row[aria-pressed='true'] .fc-row-copy strong {
+    color: var(--native-primary);
+}
+.home11-phone .fc-theme-settings .fc-row-copy strong {
+    line-height: 1.4;
+}
+.home11-phone .fc-theme-settings .fc-note:not(.error) {
+    margin: 12px 0 16px;
+}

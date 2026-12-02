@@ -86,10 +86,11 @@ await test('DS17 groups inline preferences and omits the retired FEX tab replace
     const x = boot('mobile-settings-detail.html', '?view=general');
     const doc = x.w.document;
     const group = doc.querySelector('.fc-general-settings .fc-card');
-    assert.ok(group.querySelector('[data-c-action="open:appearance"] .fc-row-copy small'));
-    assert.ok(group.querySelector('[data-c-action="open:language"] .fc-row-copy small'));
+    assert.ok(group.querySelector('[data-c-action="open:appearance"] small'));
+    assert.ok(group.querySelector('[data-c-action="open:language"] small'));
     const currency = group.querySelector('.fc-general-currency #fc-currency');
-    assert.deepEqual([...currency.options].map((option) => option.value), ['USD', 'EUR', 'CNY']);
+    const currencies = [...currency.options].map((option) => option.value);
+    assert.deepEqual(currencies, ['USD', 'EUR', 'CNY']);
     currency.value = 'EUR';
     currency.dispatchEvent(new x.w.Event('change', { bubbles: true }));
     assert.equal(x.w.FresnicaPreviewState.settings().currency, 'EUR');
@@ -111,14 +112,25 @@ await test('DS17 preferences persist and failure keeps previous value', () => {
 });
 await test('DS18 image mode only exists for saved palette', () => {
     const x = boot('mobile-settings-detail.html', '?view=appearance');
-    assert.equal(x.w.document.querySelector('[data-c-action="theme:image"]'), null);
+    const doc = x.w.document;
+    const panel = doc.querySelector('.fc-theme-settings');
+    assert.ok(panel);
+    assert.equal(panel.querySelectorAll('[data-c-action^="theme:"]').length, 3);
+    assert.equal(panel.querySelector('[data-c-action="theme:image"]'), null);
+    assert.equal(panel.querySelectorAll('[data-c-action^="theme:"][aria-pressed="true"]').length, 1);
+    assert.ok(panel.querySelector('[data-c-action="pick-image"]:not(.quiet)'));
     x.click('[data-c-action="theme:dark"]');
     assert.equal(x.w.FresnicaPreviewState.settings().themeMode, 'dark');
+    assert.equal(panel.querySelector('[data-c-action="theme:dark"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(panel.querySelectorAll('[data-c-action^="theme:"][aria-pressed="true"]').length, 1);
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=appearance', {
         settings: { imagePalette: { primary: '#345678' } },
     });
-    assert.ok(y.w.document.querySelector('[data-c-action="theme:image"]'));
+    assert.equal(y.w.document.querySelectorAll('[data-c-action^="theme:"]').length, 4);
+    assert.ok(y.w.document.querySelector('[data-c-action="theme:image"] small'));
+    y.click('[data-c-action="theme:image"]');
+    assert.equal(y.w.FresnicaPreviewState.settings().themeMode, 'image');
     y.close();
 });
 await test('DS19 59 language choices and English fallback retain selected locale', () => {

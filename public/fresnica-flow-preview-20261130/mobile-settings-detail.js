@@ -90,6 +90,7 @@
     ];
     host.classList.add('flow-c');
     if (view === 'general') host.classList.add('fc-general-settings');
+    if (['appearance', 'theme'].includes(view)) host.classList.add('fc-theme-settings');
     host.dataset.flowCopy = '';
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
@@ -185,7 +186,7 @@
             C.button(
                 'pick-image',
                 imageBusy ? t('networkManage.working') : t('preferences.pickImage'),
-                'quiet',
+                '',
                 imageBusy || !interactive() || scenario() === 'image-unavailable'
             ) +
             '<input id="fc-theme-image" type="file" accept="image/*" hidden>'
