@@ -284,7 +284,9 @@
                 if (!remove) html += note(t('home.asset.removeUnavailable'));
                 if (caps.reasonKey) html += note(t(caps.reasonKey));
             }
-            return html + `<div class="wallet-stack">${button(t('balance.cache.retry'), 'refresh', 'quiet')}</div>`;
+            if (!caps.fresh)
+                html += `<div class="wallet-stack">${button(t('balance.cache.retry'), 'refresh', 'quiet')}</div>`;
+            return html;
         };
         currentAssetSheet = W.sheet({
             title: native ? t('home.asset.balanceTitle') : asset.code,
