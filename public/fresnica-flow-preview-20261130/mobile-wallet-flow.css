@@ -1161,6 +1161,12 @@ html.preview-immersive .home11-phone .wallet-page-footer {
 .home11-phone .wallet-claim-summary .wallet-amount {
     margin: 0;
 }
+.home11-phone .wallet-claim-summary .wallet-claim-issuer {
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+}
 .home11-phone .wallet-claim-row.is-suspect {
     background: color-mix(in srgb, var(--native-border) 16%, transparent);
 }
