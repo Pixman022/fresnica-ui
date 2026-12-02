@@ -1,3 +1,7 @@
+/* Match the settings subpage inset, including the empty and review states. */
+.home11-phone.settings-detail-phone .settings-detail-scroll.fc-connected-dapps {
+    padding: 8px 16px 22px;
+}
 .home11-phone .fc-connected-list {
     margin-top: 8px;
 }
