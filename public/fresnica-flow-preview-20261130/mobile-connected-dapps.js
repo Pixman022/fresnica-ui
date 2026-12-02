@@ -29,14 +29,11 @@
         } catch {
             readFailed = true;
         }
-        let body =
-            C.note(t('dapps.connected.hint')) +
-            `<span class="fc-tag">${e(window.FresnicaNetworkSheet?.name(S.network()) || S.network())}</span>`;
+        let body = C.note(t('dapps.connected.hint'));
         if (scenario === 'permissions-loading')
             body += `<div class="fc-empty" role="status" aria-busy="true"><span class="fc-spinner" aria-hidden="true"></span>${e(tx('Loading permissions…', '正在加载授权…', '正在載入授權…'))}</div>`;
         else if (readFailed) body += C.note(t('dapps.connected.loadFailed'), 'error');
-        else if (!records.length)
-            body += `<div class="fc-empty">${C.icon('globe')}<div>${e(t('dapps.connected.empty'))}</div></div>`;
+        else if (!records.length) body += `<p class="fc-connected-empty">${e(t('dapps.connected.empty'))}</p>`;
         else
             body += `<div class="fc-connected-list">${records
                 .map((record, index) => {
@@ -45,7 +42,7 @@
                             x.id === record.accountId &&
                             (x.networkId === record.networkId || x.identityKind === 'classic')
                     );
-                    return `<article class="fc-connected-record"><div class="fc-connected-origin">${C.icon('globe')}<strong>${e(record.origin)}</strong></div><p>${e(account?.name ?? record.accountId)}</p><button type="button" class="fc-button quiet small" data-disconnect="${index}">${e(t('dapps.connected.disconnect'))}</button></article>`;
+                    return `<article class="fc-connected-record"><div class="fc-connected-details"><strong class="fc-connected-origin">${e(record.origin)}</strong><p>${e(account?.name ?? record.accountId)}</p></div><button type="button" class="fc-button quiet small" data-disconnect="${index}">${e(t('dapps.connected.disconnect'))}</button></article>`;
                 })
                 .join('')}</div>`;
         if (revokeFailed) body += C.note(t('dapps.connected.revokeFailed'), 'error');

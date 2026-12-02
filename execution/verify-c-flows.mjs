@@ -82,6 +82,26 @@ async function test(name, fn) {
         openWindows.clear();
     }
 }
+await test('DS16 native settings group order and direct lock action', () => {
+    const x = boot('mobile-settings.html');
+    x.w.eval(fs.readFileSync(path.join(root, 'mobile-settings-home.js'), 'utf8'));
+    const groups = [...x.w.document.querySelectorAll('.settings-home-group')];
+    assert.equal(groups.length, 4);
+    const views = groups.map((group) =>
+        [...group.querySelectorAll('[data-settings-home-view]')].map((row) => row.dataset.settingsHomeView)
+    );
+    assert.deepEqual(views, [
+        ['accounts', 'contacts'],
+        ['general', 'advanced'],
+        ['security', 'privacy', 'connected'],
+        ['terms', 'about'],
+    ]);
+    const lock = groups[2].querySelector('[data-settings-lock]');
+    assert.ok(lock);
+    assert.equal(lock.querySelector('.gallery-settings-chevron'), null);
+    assert.ok(groups[3].querySelector('[data-settings-support]'));
+    x.close();
+});
 await test('DS17 preferences persist and failure keeps previous value', () => {
     const x = boot('mobile-settings-detail.html', '?view=general');
     x.click('[data-c-action="toggle:haptics"]');
@@ -895,6 +915,14 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     ];
     const x = boot('mobile-settings-detail.html', '?view=connected-dapps', { permissions });
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 2);
+    const list = x.w.document.querySelector('.fc-connected-list');
+    const rows = [...list.querySelectorAll('.fc-connected-record')];
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].querySelector('.fc-connected-origin').textContent, 'https://a.example');
+    assert.equal(rows[0].querySelector('.fc-connected-details p').textContent, 'SuperWallet');
+    assert.equal(rows[1].querySelector('.fc-connected-details p').textContent, 'Wallet 2');
+    assert.ok(rows[0].querySelector('.fc-connected-details + [data-disconnect].quiet'));
+    assert.equal(x.w.document.querySelector('.fc-connected-dapps .fc-tag'), null);
     x.click('[data-disconnect="0"]');
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
