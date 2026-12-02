@@ -681,3 +681,16 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     line-height: 1.6;
     white-space: pre-line;
 }
+
+/* Keep the avatar consent sheet readable and use explicit accept or cancel actions. */
+.home11-phone .fc-avatar-consent-overlay .fc-sheet-head {
+    justify-content: center;
+}
+.home11-phone .fc-avatar-consent-overlay .fc-sheet-head h2 {
+    font-size: 17px;
+    text-align: center;
+}
+.home11-phone .fc-avatar-consent-overlay .fc-sheet-content > .fc-note {
+    text-align: left;
+    line-height: 1.6;
+}
