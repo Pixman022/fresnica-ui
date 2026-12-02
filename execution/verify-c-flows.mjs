@@ -82,6 +82,26 @@ async function test(name, fn) {
         openWindows.clear();
     }
 }
+await test('DS16 native settings group order and direct lock action', () => {
+    const x = boot('mobile-settings.html');
+    x.w.eval(fs.readFileSync(path.join(root, 'mobile-settings-home.js'), 'utf8'));
+    const groups = [...x.w.document.querySelectorAll('.settings-home-group')];
+    assert.equal(groups.length, 4);
+    const views = groups.map((group) =>
+        [...group.querySelectorAll('[data-settings-home-view]')].map((row) => row.dataset.settingsHomeView)
+    );
+    assert.deepEqual(views, [
+        ['accounts', 'contacts'],
+        ['general', 'advanced'],
+        ['security', 'privacy', 'connected'],
+        ['terms', 'about'],
+    ]);
+    const lock = groups[2].querySelector('[data-settings-lock]');
+    assert.ok(lock);
+    assert.equal(lock.querySelector('.gallery-settings-chevron'), null);
+    assert.ok(groups[3].querySelector('[data-settings-support]'));
+    x.close();
+});
 await test('DS17 preferences persist and failure keeps previous value', () => {
     const x = boot('mobile-settings-detail.html', '?view=general');
     x.click('[data-c-action="toggle:haptics"]');
@@ -404,6 +424,31 @@ await test('DS09 Memo gate and DS12 back clears input without signing', () => {
     assert.ok(x.w.document.querySelector('.fc-overlay'));
     x.close();
 });
+await test('DS12 uses shared password prompt and returns to the original signing review', () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="transaction"]');
+    const doc = x.w.document;
+    const review = doc.querySelector('.fc-sign-review-overlay');
+    x.click('.fc-sign-review-actions [data-c-action="sign"]');
+    const prompt = doc.querySelector('.flow-overlay');
+    const input = prompt.querySelector('#flow-auth-passphrase');
+    assert.equal(prompt.querySelector('#flow-auth-title').textContent, 'Enter App Passphrase');
+    assert.equal(prompt.querySelector('.flow-sheet-heading [data-auth-close]'), null);
+    assert.equal(prompt.querySelector('button[type="submit"]').textContent, 'Confirm and sign');
+    assert.equal(prompt.querySelector('[data-auth-close]').textContent, 'Back');
+    assert.equal(input.type, 'password');
+    assert.equal(input.value, '');
+    assert.equal(doc.activeElement, input);
+    input.value = 'temporary fixture';
+    x.click('.flow-overlay [data-auth-close]');
+    assert.equal(doc.querySelector('.flow-overlay'), null);
+    assert.equal(input.value, '');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), review);
+    assert.equal(doc.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
+    x.click('.fc-sign-review-actions [data-c-action="sign"]');
+    assert.equal(doc.querySelector('#flow-auth-passphrase').value, '');
+    x.close();
+});
 await test('DS12 signing failure stays on passphrase; changing account expires request', async () => {
     const x = connectedBrowser('?scenario=signing-failed');
     x.click('[data-browser-action="message"]');
@@ -421,6 +466,34 @@ await test('DS12 signing failure stays on passphrase; changing account expires r
     assert.ok(x.text().includes('expired'));
     x.close();
 });
+await test('DS13 review retains contract identity, privacy notice and read-only confirmation', () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="track"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    const content = dialog.querySelector('.fc-sheet-content');
+    assert.ok(content.children[0].matches('.fc-note.warning'));
+    assert.ok(content.children[0].textContent.includes('No transaction is sent or signed.'));
+    assert.ok(content.children[1].matches('.fc-sign-review-identity'));
+    assert.equal(content.children[1].querySelector('strong').textContent, 'Orbit Swap');
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    const rows = [...content.children[2].querySelectorAll('.fc-pair')];
+    assert.equal(rows.length, 3);
+    const contract = rows[0].querySelector('strong').textContent;
+    assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
+    assert.equal(rows[1].querySelector('strong').textContent, 'Stellar Mainnet');
+    assert.equal(rows[2].querySelector('strong').textContent, x.w.FresnicaPreviewState.activeAccount().address);
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="cancel"].quiet'));
+    const track = dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]');
+    assert.equal(track.textContent, 'Track this token');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
+    x.click('.fc-sign-review-actions [data-c-action="cancel"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    assert.equal(x.w.FresnicaPreviewState.trackedAssets().length, 0);
+    x.close();
+});
 await test('DS13 tracks same three-key W23 record, no duplicate', async () => {
     const x = connectedBrowser();
     x.click('[data-browser-action="track"]');
@@ -434,16 +507,38 @@ await test('DS13 tracks same three-key W23 record, no duplicate', async () => {
     assert.equal(x.w.FresnicaPreviewState.trackedAssets().length, 1);
     x.close();
 });
-await test('DS14 notification is Android-only and one request', () => {
+await test('DS14 notification is Android-only and one inline request', () => {
     const x = connectedBrowser();
     assert.equal(x.w.document.querySelector('[data-browser-action="notification"]'), null);
+    assert.equal(x.w.document.querySelector('.fc-notification-panel').hidden, true);
     x.close();
     const y = connectedBrowser('?platform=android');
+    const doc = y.w.document;
     y.click('[data-browser-action="notification"]');
-    y.click('.fc-overlay [data-c-action="allow"]');
+    const panel = doc.querySelector('.fc-notification-panel');
+    assert.equal(panel.hidden, false);
+    assert.ok(panel.previousElementSibling.matches('.phone-header'));
+    assert.ok(panel.nextElementSibling.matches('.home11-scroll'));
+    assert.equal(panel.querySelector('.fc-notification-origin').textContent, 'https://orbit.example');
+    assert.equal(doc.querySelector('.fc-overlay'), null);
+    assert.equal(doc.querySelector('[data-browser-action="notification"]').disabled, true);
+    y.click('[data-browser-action="notification-cancel"]');
+    assert.equal(panel.hidden, true);
+    assert.equal(y.w.FresnicaPreviewState.get('lastDappResult').status, 'cancelled');
+    y.click('[data-browser-action="notification"]');
+    y.click('[data-browser-action="notification-allow"]');
     assert.equal(y.w.FresnicaPreviewState.get('lastDappResult').status, 'displayed');
-    assert.equal(y.w.document.querySelector('.fc-overlay'), null);
+    assert.equal(panel.hidden, true);
+    assert.equal(doc.querySelector('[data-browser-action="notification-allow"]'), null);
     y.close();
+});
+await test('DS14 stale notification is not displayed', () => {
+    const x = connectedBrowser('?platform=android&scenario=notification-expired');
+    x.click('[data-browser-action="notification"]');
+    x.click('[data-browser-action="notification-allow"]');
+    assert.equal(x.w.FresnicaPreviewState.get('lastDappResult').status, 'expired');
+    assert.equal(x.w.document.querySelector('.fc-notification-panel').hidden, true);
+    x.close();
 });
 
 await test('DS02 unavailable sample is read-only and can clear; no fabricated catalog rows', () => {
@@ -651,6 +746,116 @@ await test('DS08 context change closes obsolete connection request', () => {
     x.w.FresnicaPreviewState.setActiveAccount('demo-2');
     assert.equal(x.w.document.querySelector('.fc-overlay'), null);
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    x.close();
+});
+await test('DS09 review retains matching app identity, complete metadata and paired actions', () => {
+    const x = connectedBrowser('?catalog=orbit&operation=payment');
+    x.click('[data-browser-action="transaction"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    const identity = dialog.querySelector('.fc-sign-review-identity');
+    assert.ok(identity.querySelector('.fc-browser-app-icon'));
+    assert.equal(identity.querySelector('strong').textContent, 'Orbit Swap');
+    assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 8);
+    assert.equal(dialog.querySelector('.fc-sign-review-operation .fc-operation-title').textContent, 'Payment 1');
+    const content = dialog.querySelector('.fc-sheet-content');
+    assert.ok(content.children[0].matches('.fc-note'));
+    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
+    const recipient = dialog.querySelector('.fc-sign-review-meta .fc-pair:first-child');
+    assert.equal(recipient.querySelector('span').textContent, 'Destination');
+    const destination = recipient.querySelector('strong').textContent;
+    assert.equal(destination, 'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C');
+    assert.ok(!dialog.querySelector('.fc-sign-review-operation').textContent.includes(destination));
+    const metadata = dialog.querySelector('.fc-sign-review-meta').textContent;
+    assert.ok(metadata.includes(x.w.FresnicaPreviewState.activeAccount().address));
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
+    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    x.click('.fc-sign-review-actions [data-c-action="reject"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
+    x.close();
+});
+await test('Signing reviews show only the matching catalog identity or the website hostname', () => {
+    for (const kind of ['transaction', 'message', 'authorization']) {
+        const x = connectedBrowser('?catalog=orbit');
+        x.click('[data-browser-action="' + kind + '"]');
+        const identity = x.w.document.querySelector('.fc-sign-review-identity');
+        assert.ok(identity.querySelector('.fc-browser-app-icon'));
+        assert.equal(identity.querySelector('strong').textContent, 'Orbit Swap');
+        assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
+        x.close();
+    }
+    const x = connectedBrowser('?catalog=atlas');
+    x.click('[data-browser-action="transaction"]');
+    const identity = x.w.document.querySelector('.fc-sign-review-identity');
+    assert.ok(identity.querySelector('svg'));
+    assert.equal(identity.querySelector('.fc-browser-app-icon'), null);
+    assert.equal(identity.querySelector('strong').textContent, 'orbit.example');
+    assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
+    x.close();
+});
+await test('DS10 message review prioritizes exact quoted payload and preserves app identity', () => {
+    const message = 'Sign in to Orbit Swap\nAccount: public address\tNonce: 753901 <test>';
+    const x = connectedBrowser('?catalog=orbit&message=' + encodeURIComponent(message));
+    x.click('[data-browser-action="message"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    const content = dialog.querySelector('.fc-sheet-content');
+    assert.ok(content.children[0].matches('.fc-note'));
+    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.equal(dialog.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
+    assert.equal(dialog.querySelector('.fc-message-payload test'), null);
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 2);
+    assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
+    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    x.click('.fc-sign-review-actions [data-c-action="sign"]');
+    assert.ok(doc.querySelector('#flow-auth-passphrase'));
+    x.click('.flow-overlay [data-auth-close]');
+    assert.equal(doc.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
+    x.click('.fc-sign-review-actions [data-c-action="reject"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    x.close();
+});
+await test('DS11 contract review emphasizes amount and retains all authorization fields', () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="authorization"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    const content = dialog.querySelector('.fc-sheet-content');
+    assert.ok(content.children[0].matches('.fc-note.warning'));
+    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 USDC');
+    assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
+    const rows = [...dialog.querySelectorAll('.fc-sign-review-meta .fc-pair')];
+    assert.equal(rows.length, 8);
+    assert.equal(rows[0].querySelector('span').textContent, 'Destination');
+    const contract = rows[3].querySelector('strong').textContent;
+    assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
+    assert.equal(rows[4].querySelector('strong').textContent, 'supply_collateral');
+    assert.equal(rows[5].querySelector('strong').textContent, '920841387055');
+    assert.equal(rows[6].querySelector('strong').textContent, '65791234');
+    const hash = rows[7].querySelector('strong').textContent;
+    assert.equal(hash, 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0');
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
+    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    x.click('.fc-sign-review-actions [data-c-action="reject"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
     x.close();
 });
 await test('DS09 all supported operation schemas have specific fields', () => {

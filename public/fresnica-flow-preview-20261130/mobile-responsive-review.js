@@ -697,7 +697,7 @@
             titleEn: 'Review a dApp transaction',
             entry: '当前网站发起受支持的交易签名或添加发行资产请求',
             entryEn: 'Allow a connection if requested, then inspect the transaction before signing.',
-            route: 'mobile-dapp-browser.html?request=transaction',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=transaction',
         },
         {
             id: 'DS10',
@@ -705,7 +705,7 @@
             titleEn: 'Review a message signature',
             entry: '网站发起受支持消息签名请求',
             entryEn: 'Allow a connection if requested, then review the quoted message to sign.',
-            route: 'mobile-dapp-browser.html?request=message',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=message',
         },
         {
             id: 'DS11',
@@ -713,15 +713,15 @@
             titleEn: 'Review contract authorization',
             entry: '网站发起可检查的独立合约授权请求',
             entryEn: 'Allow a connection if requested, then review contract authorization details.',
-            route: 'mobile-dapp-browser.html?request=authorization',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=authorization',
         },
         {
             id: 'DS12',
             title: 'dApp 签名应用密码',
             titleEn: 'Authorize a dApp signature',
-            entry: '交易、消息或合约授权审阅后点击 Sign',
-            entryEn: 'Review the dApp request first, then open its separate App Passphrase prompt.',
-            route: 'mobile-dapp-browser.html?request=transaction',
+            entry: '交易、消息或合约授权审阅后点击继续',
+            entryEn: 'Review the dApp request first, then select Continue to open the App Passphrase prompt.',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=transaction',
         },
         {
             id: 'DS13',
@@ -729,7 +729,7 @@
             titleEn: 'Confirm tracking a contract token',
             entry: '网站通过桥发起跟踪合约代币请求',
             entryEn: 'A website asks to track a contract token. Confirm, cancel or inspect an already tracked token.',
-            route: 'mobile-dapp-browser.html?request=track',
+            route: 'mobile-dapp-browser.html?catalog=orbit&request=track',
         },
         {
             id: 'DS14',

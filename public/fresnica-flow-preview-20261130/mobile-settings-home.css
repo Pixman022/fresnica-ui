@@ -3,7 +3,7 @@
     padding-top: 5px;
 }
 .home11-phone.settings-home-phone .settings-home-group {
-    margin: 0 0 20px;
+    margin: 0 0 16px;
 }
 .home11-phone.settings-home-phone .gallery-settings-destination {
     display: flex;
@@ -11,8 +11,8 @@
     gap: 11px;
     box-sizing: border-box;
     width: 100%;
-    min-height: 66px;
-    padding: 12px 13px;
+    min-height: 56px;
+    padding: 10px 13px;
     color: var(--native-content-primary);
     font-family: inherit;
     text-decoration: none;
@@ -21,6 +21,9 @@
     border: 0;
     border-bottom: 1px solid var(--native-separator);
     cursor: pointer;
+}
+.home11-phone.settings-home-phone .gallery-settings-destination:has(.gallery-row-copy small) {
+    min-height: 64px;
 }
 .home11-phone.settings-home-phone .gallery-settings-destination:last-child {
     border-bottom: 0;

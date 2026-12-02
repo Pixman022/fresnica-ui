@@ -33,8 +33,7 @@
         if (scenario === 'permissions-loading')
             body += `<div class="fc-empty" role="status" aria-busy="true"><span class="fc-spinner" aria-hidden="true"></span>${e(tx('Loading permissions…', '正在加载授权…', '正在載入授權…'))}</div>`;
         else if (readFailed) body += C.note(t('dapps.connected.loadFailed'), 'error');
-        else if (!records.length)
-            body += `<p class="fc-connected-empty">${e(t('dapps.connected.empty'))}</p>`;
+        else if (!records.length) body += `<p class="fc-connected-empty">${e(t('dapps.connected.empty'))}</p>`;
         else
             body += `<div class="fc-connected-list">${records
                 .map((record, index) => {

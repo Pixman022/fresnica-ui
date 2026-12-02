@@ -70,9 +70,7 @@
                       svg('lock') +
                       '</span><span class="gallery-row-copy"><b>' +
                       esc(t('session.lockNow')) +
-                      '</b></span>' +
-                      chevron +
-                      '</button>'
+                      '</b></span></button>'
                     : '') +
                     row('settings.security', 'security', 'security') +
                     row('settings.privacy', 'privacy', 'privacy') +
