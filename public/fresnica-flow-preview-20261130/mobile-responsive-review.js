@@ -768,7 +768,7 @@
             title: '主题选择',
             titleEn: 'Appearance and theme',
             entry: 'General → Theme',
-            entryEn: 'General → Appearance → Light, Dark, System or the controlled image palette option.',
+            entryEn: 'General → Appearance → Light, Dark, System or Image theme → select, preview, apply.',
             route: 'mobile-settings-detail.html?view=appearance',
         },
         {
