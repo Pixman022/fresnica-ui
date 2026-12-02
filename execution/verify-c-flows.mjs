@@ -296,11 +296,25 @@ await test('DS25/26 avatar consent separate, version2 saved and not repeated', (
 });
 await test('DS27 logs clear immediate; redacted log fields', () => {
     const x = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: true } });
+    const panel = x.w.document.querySelector('.fc-logs-settings');
+    assert.ok(panel);
+    assert.ok(panel.querySelector('.fc-card .fc-row-copy small'));
+    const log = panel.querySelector('.fc-code[aria-live="polite"]');
+    assert.ok(log);
+    assert.equal(log.textContent.split('\n').length, 15);
+    assert.ok(log.textContent.includes('screen=logs'));
+    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-refresh"]'));
+    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-export"]'));
     assert.ok(x.text().includes('session.started'));
     assert.ok(!x.text().includes('GA52'));
     x.click('[data-c-action="logs-clear"]');
+    assert.equal(panel.querySelector('.fc-code').textContent, '');
     assert.ok(!x.text().includes('session.started'));
     x.close();
+    const y = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: false } });
+    assert.equal(y.w.document.querySelector('.fc-code'), null);
+    assert.equal(y.w.document.querySelector('[data-c-action="logs-export"]'), null);
+    y.close();
 });
 await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     const x = boot('mobile-settings-detail.html', '?view=terms');
