@@ -203,15 +203,16 @@
             });
             const bright = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.22;
             const onColor = bright ? '#101312' : '#ffffff';
+            const previews = ['light', 'dark']
+                .map(
+                    (mode) =>
+                        `<div class="fc-image-mode"><div class="fc-image-mini is-${mode}"><strong>Fresnica</strong><div class="fc-image-mini-card"><span>XLM</span><span class="fc-image-mini-dot"></span></div><span class="fc-image-mini-action">${e(t('home.asset.send'))}</span></div><small>${e(t(`preferences.theme.${mode}`))}</small></div>`
+                )
+                .join('');
             preview =
                 `<div class="fc-image-swatch"><span style="background:${color}"></span><div><strong>${e(t('preferences.imageColor'))}</strong><small>${e(color.toUpperCase())}</small></div></div>` +
                 heading(t('preferences.imagePreview')) +
-                `<div class="fc-image-theme-previews" style="--image-accent:${color};--image-on-accent:${onColor}">${['light', 'dark']
-                    .map(
-                        (mode) =>
-                            `<div class="fc-image-mode"><div class="fc-image-mini is-${mode}"><strong>Fresnica</strong><div class="fc-image-mini-card"><span>XLM</span><span class="fc-image-mini-dot"></span></div><span class="fc-image-mini-action">${e(t('home.asset.send'))}</span></div><small>${e(t(`preferences.theme.${mode}`))}</small></div>`
-                    )
-                    .join('')}</div>`;
+                `<div class="fc-image-theme-previews" style="--image-accent:${color};--image-on-accent:${onColor}">${previews}</div>`;
         }
         const empty = `<div class="fc-image-theme-empty">${C.icon('plus')}<strong>${e(t('preferences.imageEmpty'))}</strong></div>`;
         const pickKey = color ? 'preferences.imageChooseAgain' : 'preferences.pickImage';
@@ -235,10 +236,10 @@
                     .map((option) => {
                         const current = option.code === chosen,
                             translated = ['en', 'zh', 'zh-TW'].includes(option.code);
-                        const detail = option.englishName === option.localName ? '' : option.englishName;
-                        const status = translated ? '' : e(t('language.fallback'));
-                        const selected = current ? `<span class="fc-check">${C.icon('check')}</span>` : '';
-                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong>${detail ? `<small>${e(detail)}</small>` : ''}</span><span class="fc-language-status">${status ? `<small>${status}</small>` : ''}${selected}</span></button>`;
+                        const status = t(translated ? 'language.translated' : 'language.fallback');
+                        const currentText = e(t('language.current'));
+                        const selected = current ? `<small class="fc-language-current">${currentText}</small>` : '';
+                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}<small>${e(status)}</small></span></button>`;
                     })
                     .join('')
             )

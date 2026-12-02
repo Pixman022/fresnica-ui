@@ -429,20 +429,16 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
 }
 .home11-phone .fc-language-status {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
     flex: none;
     max-width: 42%;
     text-align: right;
 }
-.home11-phone .fc-language-status .fc-check {
-    display: flex;
-    align-items: center;
-}
-.home11-phone .fc-language-status .fc-check svg {
-    width: 18px;
-    height: 18px;
+.home11-phone .fc-language-status .fc-language-current {
+    color: var(--native-primary);
+    font-weight: 600;
 }
 .home11-phone .fc-about-mark {
     display: grid;
