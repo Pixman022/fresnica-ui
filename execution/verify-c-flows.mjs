@@ -82,6 +82,22 @@ async function test(name, fn) {
         openWindows.clear();
     }
 }
+await test('DS17 groups inline preferences and omits the retired FEX tab replacement', () => {
+    const x = boot('mobile-settings-detail.html', '?view=general');
+    const doc = x.w.document;
+    const group = doc.querySelector('.fc-general-settings .fc-card');
+    assert.ok(group.querySelector('[data-c-action="open:appearance"] .fc-row-copy small'));
+    assert.ok(group.querySelector('[data-c-action="open:language"] .fc-row-copy small'));
+    const currency = group.querySelector('.fc-general-currency #fc-currency');
+    assert.deepEqual([...currency.options].map((option) => option.value), ['USD', 'EUR', 'CNY']);
+    currency.value = 'EUR';
+    currency.dispatchEvent(new x.w.Event('change', { bubbles: true }));
+    assert.equal(x.w.FresnicaPreviewState.settings().currency, 'EUR');
+    x.w.FresnicaI18n.setLocale('zh');
+    assert.equal(doc.querySelector('[data-c-action="toggle:activityFexShortcut"]'), null);
+    assert.equal(doc.querySelectorAll('.fc-general-settings [role="switch"]').length, 3);
+    x.close();
+});
 await test('DS17 preferences persist and failure keeps previous value', () => {
     const x = boot('mobile-settings-detail.html', '?view=general');
     x.click('[data-c-action="toggle:haptics"]');

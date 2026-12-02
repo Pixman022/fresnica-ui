@@ -453,3 +453,44 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     color: var(--native-content-secondary);
     margin: 0 0 28px;
 }
+
+/* General preferences follow the compact settings home rows. */
+.home11-phone .fc-general-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-general-settings [data-c-action^='open:'] .fc-row-copy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-general-settings [data-c-action^='open:'] .fc-row-copy strong {
+    flex: none;
+}
+.home11-phone .fc-general-settings [data-c-action^='open:'] .fc-row-copy small {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home11-phone .fc-general-settings .fc-general-currency {
+    justify-content: space-between;
+}
+.home11-phone .fc-general-settings .fc-general-currency select {
+    min-height: 36px;
+    max-width: 50%;
+    margin-left: auto;
+    padding: 6px 10px;
+    border: 1px solid var(--native-border);
+    border-radius: 8px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font: inherit;
+    font-size: 13px;
+}
+.home11-phone .fc-general-settings .fc-note:not(.error) {
+    margin: 8px 0 16px;
+}

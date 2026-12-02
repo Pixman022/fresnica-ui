@@ -89,6 +89,7 @@
         { code: 'zh-TW', englishName: 'Chinese (Traditional)', localName: '漢語' },
     ];
     host.classList.add('flow-c');
+    if (view === 'general') host.classList.add('fc-general-settings');
     host.dataset.flowCopy = '';
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
@@ -146,9 +147,11 @@
             `class="fc-row"${!interactive() ? ' disabled' : ''}`
         );
         return (
-            card(themeRow + C.row(t('settings.language'), option?.localName || selectedLanguage(), 'open:language')) +
-            `<label class="fc-field" for="fc-currency"><span>${e(t('settings.currency'))}</span><select id="fc-currency"${!interactive() ? ' disabled' : ''}>${['USD', 'EUR', 'CNY'].map((x) => `<option${p.currency === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` +
-            C.note(t('preferences.quoteNote')) +
+            card(
+                themeRow +
+                    C.row(t('settings.language'), option?.localName || selectedLanguage(), 'open:language') +
+                    `<label class="fc-row fc-general-currency" for="fc-currency"><strong>${e(t('settings.currency'))}</strong><select id="fc-currency"${!interactive() ? ' disabled' : ''}>${['USD', 'EUR', 'CNY'].map((x) => `<option${p.currency === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`
+            ) +
             (scenario() === 'quote-unavailable'
                 ? C.note(t('preferences.quoteUnavailable'))
                 : card(
@@ -157,16 +160,9 @@
                           `1 XLM ≈ ${p.currency === 'CNY' ? '¥ 2.13' : p.currency === 'EUR' ? '€ 0.28' : '$ 0.30'}`
                       )
                   )) +
+            C.note(t('preferences.quoteNote')) +
             card(
-                (selectedLanguage().startsWith('zh')
-                    ? toggle(
-                          'activityFexShortcut',
-                          t('settings.activityFexShortcut'),
-                          '',
-                          p.activityFexShortcut ?? true
-                      )
-                    : '') +
-                    toggle('haptics', t('settings.haptic')) +
+                toggle('haptics', t('settings.haptic')) +
                     toggle('systemSeparators', t('settings.systemSeparators'), t('preferences.separatorsNote')) +
                     toggle('reserveDisplay', t('settings.reserveDisplay'))
             )
