@@ -1110,7 +1110,8 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     gap: 4px;
     min-width: 0;
 }
-.home11-phone .wallet-claim-asset-icon {
+.home11-phone .wallet-claim-asset-icon,
+.home11-phone .wallet-order-asset-icon {
     display: grid;
     place-items: center;
     flex: none;
@@ -1122,11 +1123,13 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     font-size: 13px;
     font-weight: 600;
 }
-.home11-phone .wallet-claim-asset-icon svg {
+.home11-phone .wallet-claim-asset-icon svg,
+.home11-phone .wallet-order-asset-icon svg {
     width: 20px;
     height: 20px;
 }
-.home11-phone .wallet-claim-asset-icon .stellar-xlm-logo {
+.home11-phone .wallet-claim-asset-icon .stellar-xlm-logo,
+.home11-phone .wallet-order-asset-icon .stellar-xlm-logo {
     width: 28px;
     height: 28px;
 }
@@ -1166,6 +1169,32 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     min-width: 0;
     max-width: 100%;
     text-align: center;
+}
+.home11-phone .wallet-order-row > .wallet-order-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.home11-phone .wallet-order-icons {
+    display: flex;
+    align-items: center;
+    flex: none;
+}
+.home11-phone .wallet-order-asset-icon {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--native-surface);
+}
+.home11-phone .wallet-order-asset-icon + .wallet-order-asset-icon {
+    margin-left: -8px;
+}
+.home11-phone .wallet-order-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+.home11-phone .wallet-order-price {
+    font-variant-numeric: tabular-nums;
 }
 .home11-phone .wallet-claim-row.is-suspect {
     background: color-mix(in srgb, var(--native-border) 16%, transparent);
