@@ -643,6 +643,25 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     text-overflow: ellipsis;
 }
 
+/* Keep terms metadata compact and preserve readable legal copy. */
+.home11-phone .fc-terms-settings .fc-row {
+    min-height: 56px;
+    padding: 10px 14px;
+}
+.home11-phone .fc-terms-settings .fc-row-copy {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .fc-terms-settings .fc-row-copy small {
+    min-width: 0;
+    text-align: right;
+}
+.home11-phone .fc-terms-settings > .fc-note {
+    line-height: 1.65;
+}
+
 /* Advanced settings retain the native grouping and compact settings rows. */
 .home11-phone .fc-advanced-settings .fc-row {
     min-height: 56px;
