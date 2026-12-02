@@ -875,6 +875,12 @@ async function test(name, run) {
         assert(f.q('[data-wallet-action="swap"]').disabled);
         assert(!f.q('[data-wallet-action="receive"]').disabled);
         assert(f.q('.wallet-inactive'));
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.appendChild(style);
+        for (const selector of ['.wallet-inactive > h2', '.wallet-inactive > .wallet-note']) {
+            assert.equal(f.w.getComputedStyle(f.q(selector)).textAlign, 'center');
+        }
         f.w.FresnicaPreviewState.setNetwork('testnet');
         f.action('friendbot');
         await sleep(310);
