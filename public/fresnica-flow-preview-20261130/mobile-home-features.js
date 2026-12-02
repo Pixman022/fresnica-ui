@@ -1025,5 +1025,11 @@
         if (pullStart && event.clientY - pullStart.y > 80 && Math.abs(event.clientX - pullStart.x) < 60) retry();
         pullStart = null;
     });
-    window.FresnicaHome = { render: renderHome, setCategory, openAssetDetails, openAddAsset };
+    window.FresnicaHome = {
+        render: renderHome,
+        setCategory,
+        openAssetDetails,
+        openAddAsset,
+        assetArtwork: (id) => homeAssetIcons.get(id),
+    };
 })();
