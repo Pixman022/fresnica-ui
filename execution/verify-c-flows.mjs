@@ -288,9 +288,16 @@ await test('DS25 privacy switches retain their associated native disclosures', (
         sections.map((section) => section.querySelector('[role="switch"]').dataset.cAction),
         ['toggle:tokenImages', 'toggle:accountAvatars', 'toggle:dappLogos']
     );
-    assert.equal(sections[0].querySelectorAll('.fc-privacy-copy .fc-note').length, 2);
-    assert.equal(sections[1].querySelectorAll('.fc-privacy-copy .fc-note').length, 1);
-    assert.equal(sections[2].querySelectorAll('.fc-privacy-copy .fc-note').length, 1);
+    const t = x.w.FresnicaI18n.t;
+    assert.deepEqual(
+        sections.map((section) => section.querySelector('[role="switch"] .fc-row-copy strong + small').textContent),
+        [
+            [t('settings.privacy.tokenImagesInfo'), t('settings.privacy.tokenImagesNetworkInfo')].join('\n\n'),
+            t('settings.privacy.accountAvatarsInfo'),
+            t('settings.privacy.dappLogosInfo'),
+        ]
+    );
+    assert.equal(doc.querySelectorAll('.fc-privacy-copy').length, 0);
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=privacy&scenario=dapp-logos-unavailable');
     assert.equal(y.w.document.querySelectorAll('.fc-privacy-section').length, 2);
