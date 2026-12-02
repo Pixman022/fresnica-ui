@@ -503,7 +503,7 @@
         const invalid = request.expired || request.captured !== newContext();
         const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
         const identity = `<div class="fc-request-origin fc-sign-review-identity">${listed ? `<div class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</div>` : C.icon('globe')}<span><strong>${e(listed?.name || url.hostname)}</strong><small>${e(url.origin)}</small></span></div>`;
-        let body = identity;
+        let body;
         if (request.kind === 'message') {
             const message = params.get('message') || `Sign in to ${url.hostname}\nAccount: ${address()}\nNonce: 753901`;
             body =
@@ -512,10 +512,11 @@
                 identity +
                 `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}</div>`;
         } else if (request.kind === 'authorization') {
-            body +=
+            body =
                 C.note(t('dapps.signAuth.notice'), 'warning') +
-                publicAccount() +
-                `<div class="fc-card fc-contract-review">${pair('dapps.sign.contract', CONTRACT, true)}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.sign.destination', DESTINATION, true)}${pair('dapps.sign.amount', '2.5 USDC')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${pair('dapps.sign.hash', HASH, true)}</div>`;
+                `<section class="fc-sign-review-operation"><div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.supplyCollateral'))}</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 USDC')}">2.5 USDC</strong></div></section>` +
+                identity +
+                `<div class="fc-sign-review-meta">${pair('dapps.sign.destination', DESTINATION, true)}${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.contract', CONTRACT, true)}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${pair('dapps.sign.hash', HASH, true)}</div>`;
         } else {
             const operation = operationBody(request.operation);
             const summary =
@@ -545,11 +546,7 @@
             (request.memoUnchecked && !request.memoAcknowledged) ||
             request.unsupported ||
             busy;
-        body +=
-            request.kind !== 'authorization'
-                ? `<div class="fc-sign-review-actions">${C.button('reject', t('dapps.sign.reject'), 'quiet', busy)}${C.button('sign', busy ? t('dapps.sign.signing') : tx('Continue', '继续', '繼續'), '', disabled)}</div>`
-                : C.button('sign', busy ? t('dapps.sign.signing') : t('dapps.sign.confirm'), '', disabled) +
-                  C.button('reject', t('dapps.sign.reject'), 'quiet', busy);
+        body += `<div class="fc-sign-review-actions">${C.button('reject', t('dapps.sign.reject'), 'quiet', busy)}${C.button('sign', busy ? t('dapps.sign.signing') : tx('Continue', '继续', '繼續'), '', disabled)}</div>`;
         return body;
     }
     function signRequest(kind) {
@@ -574,9 +571,9 @@
             };
             activeRequest = request;
             request.sheet = C.sheet({
-                className: kind === 'authorization' ? '' : 'fc-sign-review-overlay',
+                className: 'fc-sign-review-overlay',
                 title: () => titleFor(kind),
-                showClose: kind === 'authorization',
+                showClose: false,
                 body: () => reviewBody(request),
                 onAction(action) {
                     if (action === 'reject' || action === 'close-expired' || action === 'close-result') {

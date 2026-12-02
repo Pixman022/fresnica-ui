@@ -496,9 +496,6 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     margin: 4px 0 0;
     user-select: text;
 }
-.home11-phone .fc-contract-review {
-    border-top: 3px solid var(--native-primary);
-}
 .home11-phone .fc-dapp-detail-overlay .fc-sheet {
     position: relative;
 }

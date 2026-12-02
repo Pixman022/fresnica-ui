@@ -732,6 +732,37 @@ await test('DS10 message review prioritizes exact quoted payload and preserves a
     assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
     x.close();
 });
+await test('DS11 contract review emphasizes amount and retains all authorization fields', () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="authorization"]');
+    const doc = x.w.document;
+    const dialog = doc.querySelector('.fc-sign-review-overlay');
+    assert.ok(dialog);
+    const content = dialog.querySelector('.fc-sheet-content');
+    assert.ok(content.children[0].matches('.fc-note.warning'));
+    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 USDC');
+    assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
+    const rows = [...dialog.querySelectorAll('.fc-sign-review-meta .fc-pair')];
+    assert.equal(rows.length, 8);
+    assert.equal(rows[0].querySelector('span').textContent, 'Destination');
+    const contract = rows[3].querySelector('strong').textContent;
+    assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
+    assert.equal(rows[4].querySelector('strong').textContent, 'supply_collateral');
+    assert.equal(rows[5].querySelector('strong').textContent, '920841387055');
+    assert.equal(rows[6].querySelector('strong').textContent, '65791234');
+    const hash = rows[7].querySelector('strong').textContent;
+    assert.equal(hash, 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0');
+    assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
+    assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
+    assert.equal(dialog.querySelector('[data-c-close]'), null);
+    x.click('.fc-sign-review-actions [data-c-action="reject"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
+    x.close();
+});
 await test('DS09 all supported operation schemas have specific fields', () => {
     for (const [op, label] of [
         ['create-account', 'Create account'],
