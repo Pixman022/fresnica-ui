@@ -190,7 +190,8 @@ await test('DS19 59 language choices and English fallback retain selected locale
     assert.equal(english.querySelector('.fc-language-current').textContent, 'Current');
     assert.ok(english.querySelector('.fc-language-status').textContent.includes('Fresnica translation available'));
     const afrikaans = doc.querySelector('[data-c-action="language:af"]');
-    assert.ok(afrikaans.querySelector('.fc-language-status small').textContent.includes('English fallback'));
+    assert.equal(afrikaans.querySelector('.fc-language-status small'), null);
+    assert.equal(doc.querySelectorAll('.fc-language-status small:not(.fc-language-current)').length, 3);
     x.click('[data-c-action="language:af"]');
     assert.equal(x.w.FresnicaI18n.chosenLocale(), 'af');
     assert.equal(x.w.FresnicaI18n.locale(), 'en');
