@@ -570,6 +570,38 @@
     height: 20px;
     accent-color: var(--native-primary);
 }
+.home11-phone .wallet-toggle input.wallet-activity-switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 28px;
+    margin: 0;
+    border: 0;
+    border-radius: 20px;
+    background: var(--native-border);
+    cursor: pointer;
+}
+.home11-phone .wallet-activity-switch::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+}
+.home11-phone .wallet-toggle input.wallet-activity-switch:checked {
+    background: var(--native-primary);
+}
+.home11-phone .wallet-activity-switch:checked::after {
+    transform: translateX(16px);
+}
+.home11-phone .wallet-activity-switch:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
 .home11-phone .wallet-empty {
     text-align: center;
     padding: 35px 10px;
@@ -945,7 +977,7 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     font-weight: 600;
 }
 .home11-phone .wallet-detail-status[data-status='submitted'] {
-    color: var(--Fresnica-success-color, var(--native-primary));
+    color: var(--native-content-secondary);
 }
 .home11-phone .wallet-detail-status[data-status='rejected'] {
     color: var(--Fresnica-error-color, #b42318);
@@ -958,6 +990,36 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.home11-phone .wallet-detail-party {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    font: inherit;
+    text-align: right;
+    cursor: pointer;
+}
+.home11-phone .wallet-detail-party span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone .wallet-detail-party svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .wallet-detail-party:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
 }
 .home11-phone .wallet-detail-hero h2 {
     font-size: 16px;
