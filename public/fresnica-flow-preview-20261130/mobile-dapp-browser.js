@@ -489,7 +489,7 @@
                 pair('dapps.sign.amount', '2.5') +
                 pair('dapps.sign.asset', 'USDC')
             );
-        return `<div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.payment'))} 1</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 XLM')}">2.5 XLM</strong><span class="fc-sign-payment-label">${e(t('dapps.sign.destination'))}</span><strong class="fc-sign-payment-address fc-mono">${e(DESTINATION)}</strong></div>`;
+        return null;
     }
     function reviewBody(request) {
         const pair = (key, value, mono = false) => C.pair(t(key), value, mono);
@@ -516,14 +516,19 @@
                 publicAccount() +
                 `<div class="fc-card fc-contract-review">${pair('dapps.sign.contract', CONTRACT, true)}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.sign.destination', DESTINATION, true)}${pair('dapps.sign.amount', '2.5 USDC')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${pair('dapps.sign.hash', HASH, true)}</div>`;
         } else {
+            const operation = operationBody(request.operation);
+            const summary =
+                operation ??
+                `<div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.payment'))} 1</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 XLM')}">2.5 XLM</strong></div>`;
+            const recipient = operation === null ? pair('dapps.sign.destination', DESTINATION, true) : '';
             body =
                 C.note(
                     t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'),
                     request.operation === 'trustline' ? 'warning' : ''
                 ) +
-                `<section class="fc-sign-review-operation">${operationBody(request.operation)}</section>` +
+                `<section class="fc-sign-review-operation">${summary}</section>` +
                 identity +
-                `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div>`;
+                `<div class="fc-sign-review-meta">${recipient}${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div>`;
             if (request.memoRequired) body += C.note(t('dapps.sign.memoRequired'), 'error');
             if (request.memoUnchecked)
                 body +=

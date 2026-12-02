@@ -663,7 +663,7 @@ await test('DS09 review retains matching app identity, complete metadata and pai
     assert.ok(identity.querySelector('.fc-browser-app-icon'));
     assert.equal(identity.querySelector('strong').textContent, 'Orbit Swap');
     assert.equal(identity.querySelector('small').textContent, 'https://orbit.example');
-    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 7);
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 8);
     assert.equal(dialog.querySelector('.fc-sign-review-operation .fc-operation-title').textContent, 'Payment 1');
     const content = dialog.querySelector('.fc-sheet-content');
     assert.ok(content.children[0].matches('.fc-note'));
@@ -671,10 +671,10 @@ await test('DS09 review retains matching app identity, complete metadata and pai
     assert.ok(content.children[2].matches('.fc-sign-review-identity'));
     assert.ok(content.children[3].matches('.fc-sign-review-meta'));
     assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
-    assert.equal(
-        dialog.querySelector('.fc-sign-payment-address').textContent,
-        'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C'
-    );
+    const recipient = dialog.querySelector('.fc-sign-review-meta .fc-pair:first-child');
+    assert.equal(recipient.querySelector('span').textContent, 'Destination');
+    assert.equal(recipient.querySelector('strong').textContent, 'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C');
+    assert.ok(!dialog.querySelector('.fc-sign-review-operation').textContent.includes(recipient.querySelector('strong').textContent));
     const metadata = dialog.querySelector('.fc-sign-review-meta').textContent;
     assert.ok(metadata.includes(x.w.FresnicaPreviewState.activeAccount().address));
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));

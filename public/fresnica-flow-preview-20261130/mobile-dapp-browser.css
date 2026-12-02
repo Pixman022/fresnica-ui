@@ -433,18 +433,6 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     font-weight: 650;
     line-height: 1.3;
 }
-.home11-phone .fc-sign-payment-label {
-    margin-top: 6px;
-    color: var(--native-content-secondary);
-    font-size: 12px;
-}
-.home11-phone .fc-sign-payment-address {
-    max-width: 100%;
-    font-weight: 500;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    user-select: text;
-}
 .home11-phone .fc-sign-review-operation .fc-operation-title {
     padding: 0 0 8px;
     background: transparent;
