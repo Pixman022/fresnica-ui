@@ -732,6 +732,10 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     opacity: 0.42;
     cursor: default;
 }
+.home11-phone .wallet-inactive > h2,
+.home11-phone .wallet-inactive > .wallet-note {
+    text-align: center;
+}
 .home11-phone .wallet-inactive h2 {
     font-size: 18px;
     line-height: 24px;
