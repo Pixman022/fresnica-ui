@@ -166,7 +166,7 @@
         const tool = (action, glyph, disabled = false) =>
             `<button type="button" class="fc-icon-button" data-browser-action="${action}" aria-label="${e(t('dapps.browser.' + action))}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}</button>`;
         const identity = `<div class="fc-browser-identity">${listed ? `<span class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</span>` : ''}<div class="fc-browser-heading"><strong title="${e(siteTitle)}">${e(siteTitle)}</strong>${siteTitle !== url.origin ? `<small title="${e(url.origin)}">${e(url.origin)}</small>` : ''}</div></div>`;
-        header.innerHTML = `${identity}<div class="fc-browser-tools">${tool('back', 'back', position === 0)}${tool('forward', 'next', position >= history.length - 1)}${tool('reload', 'reload')}</div><button type="button" class="fc-icon-button fc-browser-network-tool" data-browser-action="menu" aria-label="${e(t('dapps.browser.connection') + ' · ' + network())}"><span class="fc-browser-network-dot${S.network() === 'testnet' ? ' is-testnet' : ''}" aria-hidden="true"></span>${C.icon('more')}</button>${tool('close', 'close')}`;
+        header.innerHTML = `${identity}<div class="fc-browser-tools">${tool('back', 'back', position === 0)}${tool('forward', 'next', position >= history.length - 1)}${tool('reload', 'reload')}<button type="button" class="fc-icon-button fc-browser-network-tool" data-browser-action="menu" aria-label="${e(t('dapps.browser.connection') + ' · ' + network())}"><span class="fc-browser-network-dot${S.network() === 'testnet' ? ' is-testnet' : ''}" aria-hidden="true"></span>${C.icon('more')}</button>${tool('close', 'close')}</div>`;
         const connected = readAccess && !!account();
         const websiteTitle = catalog && new URL(catalog.url).origin === url.origin ? catalog.name : url.hostname;
         host.innerHTML = `<section class="fc-website"><div class="fc-website-masthead"><span class="fc-website-logo">${e(websiteTitle[0].toUpperCase())}</span><strong>${e(websiteTitle)}</strong><span class="fc-tag">${e(network())}</span></div><div class="fc-website-hero"><span class="fc-website-eyebrow">STELLAR</span><h2>${e(tx('Your assets. More possibilities.', '你的资产，更多可能。', '你的資產，更多可能。'))}</h2><p>${e(tx('Explore swaps, payments and contract assets.', '探索兑换、支付与合约资产。', '探索兌換、付款與合約資產。'))}</p></div><div class="fc-site-connection"><span class="fc-health-dot ${connected ? 'healthy' : ''}"></span><span>${e(t(connected ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'))}</span></div>${connected ? `<p class="fc-site-address fc-mono">${e(address())}</p>` : C.button('connect', tx('Connect wallet', '连接钱包', '連接錢包')).replace('data-c-action', 'data-browser-action')}<div class="fc-site-actions">${siteAction('transaction', 'arrow', tx('Transfer assets', '转移资产', '轉移資產'), tx('Review a Stellar payment', '审阅 Stellar 付款', '審閱 Stellar 付款'))}${siteAction('message', 'shield', tx('Verify ownership', '验证账户所有权', '驗證帳戶所有權'), tx('Sign a message to sign in', '签署登录消息', '簽署登入訊息'))}${siteAction('authorization', 'document', tx('Authorize collateral', '授权抵押', '授權抵押'), tx('Review a contract action', '审阅合约操作', '審閱合約操作'))}${siteAction('track', 'plus', tx('Track a contract token', '跟踪合约代币', '追蹤合約代幣'), tx('Add to your wallet’s read-only list', '加入钱包只读列表', '加入錢包唯讀清單'))}${isAndroid ? siteAction('notification', 'info', tx('Payment notification', '付款通知', '付款通知'), tx('Show one system notification', '显示一条系统通知', '顯示一則系統通知')) : ''}</div>${result ? `<p class="fc-site-result" role="status">${e(result)}</p>` : ''}${uncertainRecovery()}<a href="#" data-browser-action="site-next" class="fc-site-link">${e(tx('Explore project information', '了解项目详情', '了解專案詳情'))} ${C.icon('arrow')}</a></section>`;
@@ -261,6 +261,7 @@
             C.button('share', t('dapps.browser.shareOrigin'), 'quiet');
         activeMenu = C.sheet({
             className: 'fc-browser-menu-overlay',
+            showClose: false,
             title: () => t(readAccess ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'),
             body: menuBody,
             onAction(action) {
@@ -328,38 +329,26 @@
         if (activeMenu) activeMenu.el.style.top = `${header.offsetTop + header.offsetHeight}px`;
     }
     function selectAccount() {
-        let prompt;
-        const items = browserAccounts();
-        const accountRow = (item) => {
-            const selected = item.id === account()?.id;
-            const label = item.name || item.address;
-            const kind = t(
-                item.type === 'watch-only' || item.canSign === false
-                    ? 'accounts.add.watchOnly.title'
-                    : 'accounts.select.kind.classic'
-            );
-            return `<button type="button" class="fc-row fc-browser-account-row" role="radio" aria-checked="${selected}" aria-label="${e(label + ', ' + kind)}" data-c-action="account:${e(item.id)}"><span class="fc-browser-account-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7"/><path d="M16 14h.01"/></svg></span><span class="fc-row-copy"><strong>${e(label)}</strong><small>${e(kind)}</small><small class="fc-browser-account-address" title="${e(item.address)}">${e(item.address)}</small></span>${selected ? `<span class="fc-browser-account-current">${e(t('accounts.select.current'))}</span>` : ''}</button>`;
-        };
-        prompt = C.sheet({
-            title: () => t('accounts.select.title'),
-            body: () =>
-                `<p class="fc-browser-account-count">${e(t(items.length === 1 ? 'settings.accountCount.one' : 'settings.accountCount.other', { count: items.length }))}</p><div class="fc-card fc-browser-account-list" role="radiogroup" aria-label="${e(t('accounts.select.title'))}">${items.map(accountRow).join('')}</div>`,
-            onAction(action) {
-                if (!action.startsWith('account:')) return;
-                if (action.slice(8) === account()?.id) {
-                    prompt.close('complete');
-                    return;
-                }
-                if (scenario() === 'account-switch-failed' || !S.setActiveAccount(action.slice(8))) {
+        const previous = account()?.id;
+        const picker = window.FresnicaAccounts.openPicker({
+            opener: header.querySelector('[data-browser-action="menu"]'),
+            accounts: browserAccounts,
+            onAdd: false,
+            selectAccount(id) {
+                if (id === previous) return true;
+                if (scenario() === 'account-switch-failed' || !S.setActiveAccount(id)) {
                     error = t('dapps.browser.switchFailed');
                     readAccess = false;
-                    prompt.close('failed');
+                    picker.close();
                     render();
-                    return;
+                    return false;
                 }
+                return true;
+            },
+            onSelect(picked) {
+                if (picked?.id === previous) return;
                 context = F.contextKey();
                 invalidate('account');
-                prompt.close('complete');
             },
         });
     }

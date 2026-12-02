@@ -1,8 +1,15 @@
 .home11-phone.fc-browser-phone .phone-header {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
     gap: 6px;
     padding: 31px 10px 8px;
     align-items: center;
     border-bottom: 1px solid var(--native-separator);
+}
+html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
+    padding-right: max(10px, env(safe-area-inset-right)) !important;
+    padding-left: max(10px, env(safe-area-inset-left)) !important;
 }
 .home11-phone .fc-browser-identity {
     display: flex;
@@ -48,7 +55,10 @@
 .home11-phone .fc-browser-tools {
     display: flex;
     flex: none;
+    flex-wrap: nowrap;
     align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
     gap: 4px;
 }
 .home11-phone.fc-browser-phone .phone-header .fc-icon-button {
@@ -296,39 +306,6 @@
 .home11-phone .fc-browser-menu-overlay .fc-button {
     margin-top: 8px;
     min-height: 44px;
-}
-.home11-phone .fc-browser-account-count {
-    color: var(--native-content-secondary);
-    font-size: 12px;
-    margin: 0 0 12px;
-}
-.home11-phone .fc-browser-account-row[aria-checked='true'] {
-    background: var(--native-background);
-}
-.home11-phone .fc-browser-account-avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: var(--native-primary-container, var(--Fresnica-primary-color-bg));
-    color: var(--native-primary);
-}
-.home11-phone .fc-browser-account-avatar svg {
-    width: 19px;
-    height: 19px;
-}
-.home11-phone .fc-browser-account-address {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.home11-phone .fc-browser-account-current {
-    flex: none;
-    color: var(--native-primary);
-    font-size: 12px;
-    font-weight: 600;
 }
 .home11-phone .fc-connect-hero {
     text-align: center;

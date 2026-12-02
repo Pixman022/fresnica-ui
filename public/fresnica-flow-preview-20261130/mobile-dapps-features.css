@@ -366,11 +366,24 @@
     border-color: var(--native-primary);
 }
 .home11-phone .fc-featured-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    padding-bottom: 2px;
+}
+.home11-phone .fc-featured-grid::-webkit-scrollbar {
+    display: none;
+}
+.home11-phone .fc-featured-grid.is-short .fc-featured-app {
+    flex: 1;
 }
 .home11-phone .fc-featured-app {
+    flex: 0 0 calc(40% - 8px);
+    min-width: 0;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -384,13 +397,17 @@
     font: inherit;
     cursor: pointer;
 }
+.home11-phone .fc-featured-app .fc-row-copy {
+    width: 100%;
+    overflow-wrap: anywhere;
+}
 .home11-phone .fc-featured-app strong {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 650;
     line-height: 1.4;
 }
 .home11-phone .fc-featured-app small {
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.5;
     margin-top: 4px;
     color: var(--native-content-secondary);

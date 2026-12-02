@@ -45,6 +45,8 @@ function boot(file, params = '', initial = {}) {
               : file === 'mobile-dapp-browser.html'
                 ? 'mobile-dapp-browser.js'
                 : null;
+    if (file === 'mobile-dapp-browser.html')
+        w.eval(fs.readFileSync(path.join(root, 'mobile-accounts-flow.js'), 'utf8'));
     if (module) w.eval(fs.readFileSync(path.join(root, module), 'utf8'));
     if (file === 'mobile-settings-detail.html')
         w.eval(fs.readFileSync(path.join(root, 'mobile-connected-dapps.js'), 'utf8'));
@@ -221,16 +223,22 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     assert(!doc.querySelector('[data-c-action="tab:recent"]'));
     const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
     assert.deepEqual(headings, ['Recommended', 'Recent', 'All dApps']);
+    const featured = doc.querySelector('.fc-featured-grid');
+    assert.equal(featured.querySelectorAll('.fc-featured-app').length, 3);
+    assert(!featured.classList.contains('is-short'));
     const recent = [...doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]')];
     assert.equal(recent.length, 5);
     assert.equal(recent[0].querySelector('strong').textContent, 'Orbit Swap');
     assert.equal(recent[1].querySelector('strong').textContent, 'Nova Payments');
     const css = fs.readFileSync(path.join(root, 'mobile-dapps-features.css'), 'utf8');
+    assert.match(css, /\.fc-featured-grid\s*\{[^}]*overflow-x: auto/);
+    assert.match(css, /\.fc-featured-app\s*\{[^}]*flex: 0 0 calc\(40% - 8px\)/);
     assert.match(css, /\.fc-recent-strip\s*\{[^}]*overflow-x: auto/);
     assert.match(css, /\.fc-recent-app\s*\{[^}]*flex: 0 0 calc\(25% - 6px\)/);
     assert.match(css, /\.fc-recent-app\s*\{[^}]*min-width: 0/);
     x.click('[data-c-action="category:payments"]');
     assert.equal(doc.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
+    assert.equal(doc.querySelectorAll('.fc-featured-grid.is-short .fc-featured-app').length, 1);
     assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
     const input = doc.querySelector('#fc-search');
     input.value = 'no-such-app';
@@ -261,10 +269,14 @@ await test('DS04 website entry and review copy in all three locales', () => {
         x.click('[data-c-open-url]');
         const doc = x.w.document;
         assert.equal(doc.querySelector('.fc-overlay [data-c-action="review"]').textContent.trim(), label);
+        assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
+        assert(doc.querySelector('.fc-overlay [data-c-close]'));
         doc.querySelector('#fc-website').value = 'https://public.example/path';
         x.click('.fc-overlay [data-c-action="review"]');
         assert.equal(doc.querySelector('.fc-overlay .fc-sheet-head h2').textContent, title);
         assert.equal(doc.querySelector('.fc-overlay [data-c-action="inside"]').textContent.trim(), label);
+        assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
+        assert(doc.querySelector('.fc-overlay [data-c-close]'));
         assert.ok(x.text().includes(notice));
         assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
         assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
@@ -472,6 +484,9 @@ await test('DS05 native browser header owns every tool and shows current catalog
         [...header.querySelectorAll('[data-browser-action]')].map((node) => node.dataset.browserAction),
         ['back', 'forward', 'reload', 'menu', 'close']
     );
+    assert.equal(header.querySelector('.fc-browser-tools').children.length, 5);
+    assert.equal(header.querySelector('.fc-browser-tools').lastElementChild.dataset.browserAction, 'close');
+    assert.equal(header.firstElementChild.className, 'fc-browser-identity');
     assert.equal(header.querySelector('.fc-browser-heading strong').textContent, 'Orbit Swap');
     assert.equal(header.querySelector('.fc-browser-heading small').textContent, 'https://orbit.example');
     assert(header.querySelector('.fc-browser-app-icon'));
@@ -508,27 +523,55 @@ await test('DS05 browser history is functional and origin change clears one-docu
     assert.ok(x.text().includes('https://atlas.example'));
     x.close();
 });
-await test('DS06 connection menu and account picker distinguish disconnected and selected states', () => {
+await test('DS06 connection menu has no close icon and reuses the Home account picker', async () => {
     const x = boot('mobile-dapp-browser.html', '?catalog=orbit');
     const doc = x.w.document;
     x.click('[data-browser-action="menu"]');
     const menu = doc.querySelector('.fc-browser-menu-overlay');
     assert.ok(menu);
     assert.ok(menu.textContent.includes('https://orbit.example'));
+    assert.equal(menu.querySelector('[data-c-close]'), null);
     assert.equal(menu.querySelector('[data-c-action="disconnect"]'), null);
     assert.ok(menu.querySelector('[data-c-action="accounts"]'));
+    x.click('.fc-browser-menu-overlay');
+    assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
+    x.click('[data-browser-action="menu"]');
     x.click('[data-browser-action="menu"]');
     assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
     x.click('[data-browser-action="menu"]');
     x.click('.fc-overlay [data-c-action="accounts"]');
     assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
-    assert.equal(doc.querySelectorAll('.fc-browser-account-row').length, 2);
-    assert.equal(doc.querySelector('[data-c-action="account:demo-1"]').getAttribute('aria-checked'), 'true');
-    assert.equal(doc.querySelector('[data-c-action="account:demo-2"]').getAttribute('aria-checked'), 'false');
-    x.click('[data-c-action="account:demo-2"]');
+    assert.ok(doc.querySelector('.accounts-picker-sheet'));
+    assert.equal(doc.querySelector('[data-picker-add]'), null);
+    assert.equal(doc.querySelectorAll('[data-pick-account]').length, 2);
+    assert.equal(doc.querySelector('[data-pick-account="demo-1"]').getAttribute('aria-checked'), 'true');
+    assert.equal(doc.querySelector('[data-pick-account="demo-2"]').getAttribute('aria-checked'), 'false');
+    x.click('[data-pick-account="demo-2"]');
+    await sleep();
     assert.equal(x.w.FresnicaPreviewState.activeAccount().id, 'demo-2');
-    assert.equal(doc.querySelector('.fc-overlay'), null);
+    assert.equal(doc.querySelector('.accounts-picker-overlay'), null);
     assert.ok(x.text().includes('Wallet not connected'));
+    x.close();
+});
+await test('DS06 account picker retains a current connection when choosing the same account', async () => {
+    const x = connectedBrowser('?catalog=orbit');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="accounts"]');
+    x.click('[data-pick-account="demo-1"]');
+    await sleep();
+    x.click('[data-browser-action="menu"]');
+    assert.ok(x.w.document.querySelector('[data-c-action="disconnect"]'));
+    x.close();
+});
+await test('DS06 account switching retains the existing failure fixture', async () => {
+    const x = boot('mobile-dapp-browser.html', '?catalog=orbit&scenario=account-switch-failed');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-overlay [data-c-action="accounts"]');
+    x.click('[data-pick-account="demo-2"]');
+    await sleep();
+    assert.equal(x.w.FresnicaPreviewState.activeAccount().id, 'demo-1');
+    assert.equal(x.w.document.querySelector('.accounts-picker-overlay'), null);
+    assert.equal(x.w.document.querySelector('[data-browser-action="menu"]'), null);
     x.close();
 });
 await test('DS06 disconnect affects only current origin/account/network grant', () => {
