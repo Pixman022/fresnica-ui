@@ -778,6 +778,23 @@ async function test(name, run) {
         assert(!f.q('.wallet-overlay'));
         f.clean();
     });
+    await test('SDEX list presents account name first, asset icons and decimal prices', async () => {
+        const f = await fixture('mobile-markets.html', '?lang=zh');
+        const account = f.q('.wallet-account-card > div');
+        assert.equal(account.firstElementChild.textContent, f.w.FresnicaWallet.accountName());
+        assert.equal(account.children[1].textContent, f.w.FresnicaWallet.networkLabel());
+        const row = f.q('[data-offer="31742051"]');
+        assert.equal(row.querySelectorAll('.wallet-order-asset-icon svg').length, 2);
+        assert(row.querySelector('.wallet-order-asset-icon .stellar-xlm-logo'));
+        assert.equal(row.querySelector('.wallet-order-price').textContent, '1 USDC = 6.6666667 XLM');
+        assert(!row.textContent.includes('66666667/10000000'));
+        assert(!row.textContent.includes('31742051'));
+        assert.equal(f.q('[data-offer="31742052"] .wallet-order-price').textContent, '1 AQUA = 0.001 USDC');
+        f.click('[data-offer="31742051"]');
+        assert(f.q('.wallet-sheet-body').textContent.includes('31742051'));
+        assert(f.q('.wallet-sheet-body').textContent.includes('66666667/10000000'));
+        f.clean();
+    });
     await test('SDEX create picker stack, exact review, inline auth and result', async () => {
         const f = await fixture('mobile-markets.html');
         f.action('offer-create');
