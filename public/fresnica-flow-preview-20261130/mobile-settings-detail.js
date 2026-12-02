@@ -237,10 +237,10 @@
                     .map((option) => {
                         const current = option.code === chosen,
                             translated = ['en', 'zh', 'zh-TW'].includes(option.code);
-                        const status = t(translated ? 'language.translated' : 'language.fallback');
+                        const status = translated ? `<small>${e(t('language.translated'))}</small>` : '';
                         const currentText = e(t('language.current'));
                         const selected = current ? `<small class="fc-language-current">${currentText}</small>` : '';
-                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}<small>${e(status)}</small></span></button>`;
+                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}${status}</span></button>`;
                     })
                     .join('')
             )
