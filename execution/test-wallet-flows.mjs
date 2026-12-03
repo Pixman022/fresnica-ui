@@ -710,7 +710,10 @@ async function test(name, run) {
         assert(!sent.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
         assert.equal(swapped.querySelector('.wallet-activity-copy small').textContent.split(' · ')[0], 'XLM → USDC');
         const amounts = [...swapped.querySelectorAll('.wallet-activity-amount')];
-        assert.deepEqual(amounts.map((node) => node.textContent), ['−150 XLM', '+22.5 USDC']);
+        assert.deepEqual(
+            amounts.map((node) => node.textContent),
+            ['−150 XLM', '+22.5 USDC']
+        );
         for (const row of [received, sent, swapped]) {
             assert.equal(row.querySelector('.wallet-activity-status').textContent, '成功');
             assert.equal(row.querySelector('.wallet-activity-status').dataset.status, 'submitted');

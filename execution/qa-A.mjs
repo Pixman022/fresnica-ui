@@ -344,7 +344,7 @@ async function test(name, fn) {
         assert.equal(e.S.session().locked, true);
         e.close();
     });
-    await test('W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete', async () => {
+    await test('W46/47/48 contacts direct editor, name/memo validation, persistence and delete sheet', async () => {
         const e = env('contacts');
         assert.equal(e.doc.querySelectorAll('[data-edit-contact]').length, 2);
         assert(e.doc.querySelector('.secondary-header-end [data-contact-command="add"] svg'));
@@ -358,6 +358,12 @@ async function test(name, fn) {
             assert.equal(Boolean(tag), Boolean(contact.memo));
         }
         e.click('[data-contact-command="add"]');
+        assert(!e.doc.querySelector('.contacts-editor-avatar'));
+        assert(!e.doc.querySelector('[data-contact-command="share"]'));
+        assert(!e.doc.querySelector('[data-contact-command="cancel"]'));
+        assert(e.doc.querySelector('.contacts-address-entry textarea#contact-address'));
+        assert(e.doc.querySelector('.contacts-address-entry [data-contact-command="scan"] svg'));
+        assert(!e.doc.querySelector('#contact-memo'));
         e.input('#contact-address', e.w.FresnicaAccountUI.publicAddress(50));
         e.click('[data-contact-command="save"]');
         assert(e.doc.querySelector('[role="alert"]'));
@@ -376,10 +382,21 @@ async function test(name, fn) {
         assert.equal(createdRow.querySelector('.contacts-name-line .contacts-memo-tag').textContent, 'ID: 123');
         e.click('[data-edit-contact="' + created.id + '"]');
         assert(e.doc.querySelector('#contact-name'));
+        assert(e.doc.querySelector('.contacts-editor-avatar'));
+        assert.equal(e.doc.querySelector('#contact-address').value, created.address);
+        assert(e.doc.querySelector('.secondary-header-end [data-contact-command="share"] svg'));
+        e.click('[data-contact-command="share"]');
+        assert(e.doc.querySelector('.contacts-inline-share textarea').value.includes(created.address));
+        e.click('[data-contact-command="close-share"]');
         e.click('[data-contact-command="ask-delete"]');
-        assert(e.doc.querySelector('.contacts-inline-confirm'));
+        const confirmation = e.doc.querySelector('.contacts-delete-overlay [role="dialog"]');
+        assert(confirmation);
+        assert(confirmation.textContent.includes(created.name));
+        assert.equal(confirmation.querySelectorAll('button').length, 2);
+        assert(!confirmation.querySelector('button[data-contact-dismiss]'));
         e.click('[data-contact-command="keep"]');
-        assert(!e.doc.querySelector('.contacts-inline-confirm'));
+        assert(!e.doc.querySelector('.contacts-delete-overlay'));
+        assert.equal(e.S.contacts().length, 3);
         e.click('[data-contact-command="ask-delete"]');
         e.click('[data-contact-command="delete"]');
         await wait();

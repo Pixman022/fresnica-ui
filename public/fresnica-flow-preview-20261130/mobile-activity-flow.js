@@ -892,8 +892,7 @@
         filterSheet.body.innerHTML =
             (name === 'asset'
                 ? `<div class="wallet-search">${W.icon('search')}<input data-filter-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/></div>`
-                : '') +
-            '<div data-filter-choices></div>';
+                : '') + '<div data-filter-choices></div>';
         const render = () => {
             const query = filterSheet.body.querySelector('[data-filter-search]')?.value.toLowerCase() || '';
             const choices = options.filter(([, text]) => text.toLowerCase().includes(query));
@@ -1001,13 +1000,20 @@
         `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
-        issuer ? issuerText(issuer) : issuer === '' ? t('activity.detail.nativeAsset') : W.tx('Not recorded', '未记录', '未記錄'),
+        issuer
+            ? issuerText(issuer)
+            : issuer === ''
+              ? t('activity.detail.nativeAsset')
+              : W.tx('Not recorded', '未记录', '未記錄'),
         { html: !!issuer },
     ];
     const recordAsset = (record, sent = false) => {
         const code = sent ? record.sentCode || record.sent?.split(' ')[1] : record.code;
-        const history = record.family === 'swaps' ? W.get('swap-history', []).find((item) => item.id === record.id) : null;
-        const identity = sent ? record.sentIssuer ?? history?.sourceIssuer : record.issuer ?? history?.destinationIssuer;
+        const history =
+            record.family === 'swaps' ? W.get('swap-history', []).find((item) => item.id === record.id) : null;
+        const identity = sent
+            ? (record.sentIssuer ?? history?.sourceIssuer)
+            : (record.issuer ?? history?.destinationIssuer);
         return { code, issuer: identity };
     };
     const heroAmount = (record) => {

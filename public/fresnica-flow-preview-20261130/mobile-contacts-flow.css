@@ -645,7 +645,108 @@
     line-height: 1.55;
     margin: 12px 0;
 }
-.home11-phone.contacts-flow-phone .contacts-inline-confirm,
+.home11-phone.contacts-flow-phone .contacts-editor-avatar {
+    display: grid;
+    justify-items: center;
+    margin: 12px 0 20px;
+}
+.home11-phone.contacts-flow-phone .contacts-editor-avatar .contacts-avatar {
+    width: 58px;
+    height: 58px;
+    font-size: 20px;
+}
+.home11-phone.contacts-flow-phone .contacts-address-entry {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+    background: var(--native-surface);
+    padding: 4px 8px;
+}
+.home11-phone.contacts-flow-phone .contacts-address-entry:focus-within {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
+.home11-phone.contacts-flow-phone .contacts-address-entry textarea {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 7px 3px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    resize: none;
+}
+.home11-phone.contacts-flow-phone .contacts-address-entry button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    cursor: pointer;
+}
+.home11-phone.contacts-flow-phone .contacts-address-entry button svg,
+.home11-phone.contacts-flow-phone .contacts-delete-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.contacts-flow-phone .contacts-editor-actions [data-contact-command='ask-delete'] {
+    color: var(--Fresnica-error-color, #b42318);
+    border: 0;
+    background: transparent;
+}
+.home11-phone.contacts-flow-phone .contacts-delete-overlay .contacts-shared-heading {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+.home11-phone.contacts-flow-phone .contacts-delete-overlay .contacts-shared-heading::before {
+    content: '';
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--native-separator);
+    margin: -12px 0 8px;
+}
+.home11-phone.contacts-flow-phone .contacts-delete-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--Fresnica-error-color, #b42318);
+    background: color-mix(in srgb, currentColor 10%, var(--native-surface));
+}
+.home11-phone.contacts-flow-phone .contacts-delete-message {
+    text-align: center;
+}
+.home11-phone.contacts-flow-phone .contacts-delete-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.home11-phone.contacts-flow-phone .contacts-delete-actions [data-contact-command='delete'] {
+    background: var(--Fresnica-error-color, #b42318);
+    color: #fff;
+}
 .home11-phone.contacts-flow-phone .contacts-inline-share {
     border: 1px solid var(--native-border);
     border-radius: 14px;
@@ -653,7 +754,6 @@
     margin: 18px 0;
     background: var(--native-surface);
 }
-.home11-phone.contacts-flow-phone .contacts-inline-confirm h3,
 .home11-phone.contacts-flow-phone .contacts-inline-share h3 {
     font-size: 16px;
     margin: 0;
