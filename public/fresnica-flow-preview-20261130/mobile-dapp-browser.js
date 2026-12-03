@@ -253,20 +253,28 @@
             activeMenu.close();
             return;
         }
-        const menuBody = () =>
-            `<p class="fc-browser-menu-value">${e(url.origin)}</p><p class="fc-browser-menu-value">${e(t('dapps.permission.network'))}: ${e(network())}</p>` +
-            (readAccess
-                ? `<p class="fc-browser-menu-value fc-mono">${e(address())}</p>` +
-                  C.button('disconnect', t('dapps.browser.disconnect'), 'quiet', busy)
-                : '') +
-            (browserAccounts().some((x) => x.id !== account()?.id)
-                ? C.button('accounts', t('dapps.browser.switchAccount'), 'quiet', busy)
-                : '') +
-            C.button('network', t('dapps.browser.switchNetwork'), 'quiet', busy) +
-            (catalog && new URL(catalog.url).origin === url.origin
-                ? C.button('about', t('dapps.browser.about'), 'quiet')
-                : '') +
-            C.button('share', t('dapps.browser.shareOrigin'), 'quiet');
+        const menuRow = (action, glyph, label, detail = '', disabled = false) =>
+            `<button type="button" class="fc-browser-menu-row" data-c-action="${action}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}<span class="fc-row-copy"><strong>${e(label)}</strong>${detail}</span>${C.icon('next')}</button>`;
+        const menuBody = () => {
+            const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
+            const name = listed?.name || url.hostname;
+            const current = account();
+            const canSwitch = browserAccounts().some((item) => item.id !== current?.id);
+            const shortAddress = address().slice(0, 7) + '…' + address().slice(-7);
+            const accountDetail = readAccess
+                ? `<small class="fc-mono" title="${e(address())}">${e(shortAddress)}</small>`
+                : '';
+            const accountRow = canSwitch
+                ? menuRow('accounts', 'wallet', current?.name || t('dapps.browser.switchAccount'), accountDetail, busy)
+                : `<div class="fc-browser-menu-row">${C.icon('wallet')}<span class="fc-row-copy"><strong>${e(current?.name || t('dapps.browser.switchAccount'))}</strong>${accountDetail}</span></div>`;
+            return (
+                `<div class="fc-browser-menu-identity"><span class="fc-browser-app-icon" aria-hidden="true">${e(name[0].toUpperCase())}</span><span class="fc-row-copy"><strong>${e(name)}</strong><small>${e(url.origin)}</small></span></div>` +
+                `<div class="fc-browser-menu-state"><span class="fc-health-dot${readAccess ? ' healthy' : ''}"></span>${e(tx(readAccess ? 'Connected' : 'Not connected', readAccess ? '已连接' : '未连接', readAccess ? '已連線' : '未連線'))}</div>` +
+                `<div class="fc-card fc-browser-menu-group">${accountRow}${menuRow('network', 'globe', network(), '', busy)}</div>` +
+                `<div class="fc-card fc-browser-menu-group">${listed ? menuRow('about', 'info', t('dapps.browser.about')) : ''}${menuRow('share', 'share', t('dapps.browser.shareOrigin'))}</div>` +
+                (readAccess ? C.button('disconnect', t('dapps.browser.disconnect'), 'danger fc-browser-disconnect', busy) : '')
+            );
+        };
         activeMenu = C.sheet({
             className: 'fc-browser-menu-overlay',
             showClose: false,

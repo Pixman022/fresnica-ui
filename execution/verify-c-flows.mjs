@@ -876,6 +876,9 @@ await test('DS06 connection menu has no close icon and reuses the Home account p
     assert.equal(menu.querySelector('[data-c-close]'), null);
     assert.equal(menu.querySelector('[data-c-action="disconnect"]'), null);
     assert.ok(menu.querySelector('[data-c-action="accounts"]'));
+    assert.equal(menu.querySelectorAll('.fc-browser-menu-group').length, 2);
+    assert.equal(menu.querySelector('.fc-browser-menu-identity strong').textContent, 'Orbit Swap');
+    assert(!menu.querySelector('.fc-browser-menu-row .fc-mono'));
     x.click('.fc-browser-menu-overlay');
     assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
     x.click('[data-browser-action="menu"]');
@@ -904,6 +907,10 @@ await test('DS06 account picker retains a current connection when choosing the s
     await sleep();
     x.click('[data-browser-action="menu"]');
     assert.ok(x.w.document.querySelector('[data-c-action="disconnect"]'));
+    const fullAddress = x.w.FresnicaPreviewState.activeAccount().address;
+    const shortAddress = x.w.document.querySelector('.fc-browser-menu-row .fc-mono');
+    assert.equal(shortAddress.title, fullAddress);
+    assert.equal(shortAddress.textContent, fullAddress.slice(0, 7) + '…' + fullAddress.slice(-7));
     x.close();
 });
 await test('DS06 account switching retains the existing failure fixture', async () => {

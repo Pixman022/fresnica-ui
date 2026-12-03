@@ -20,7 +20,12 @@
     const appAvatar = (origin, initial) => {
         const hostname = new URL(origin).hostname.replace(/^www\./, '');
         const tone =
-            { 'orbit.example': 'primary', 'nova.example': 'orange', 'atlas.example': 'purple', 'tools.example': 'blue' }[hostname] ||
+            {
+                'orbit.example': 'primary',
+                'nova.example': 'orange',
+                'atlas.example': 'purple',
+                'tools.example': 'blue',
+            }[hostname] ||
             ['blue', 'purple', 'orange'][Array.from(hostname).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 3];
         return `<span class="actions-flow-avatar" data-avatar-tone="${tone}" aria-hidden="true">${e(initial || hostname.slice(0, 2).toUpperCase())}</span>`;
     };

@@ -161,7 +161,9 @@
                         if (prompt.el.isConnected && input) input.value = value;
                     } catch {
                         if (prompt.el.isConnected)
-                            prompt.error(() => tx('Paste the address manually.', '请手动粘贴网址。', '請手動貼上網址。'));
+                            prompt.error(() =>
+                                tx('Paste the address manually.', '请手动粘贴网址。', '請手動貼上網址。')
+                            );
                     }
                     return;
                 }
@@ -221,7 +223,10 @@
                     `<button type="button" class="fc-recent-app" data-c-action="saved:${index}" aria-label="${e(item.url)}"><span class="fc-app-icon">${e(savedName(item).slice(0, 2).toUpperCase())}</span><strong>${e(savedName(item))}</strong></button>`
             )
             .join('');
-        return heading + `<div class="fc-recent-strip fc-my-apps">${cards}<button type="button" class="fc-recent-app" data-c-action="add-app"><span class="fc-app-icon fc-add-app-icon">${C.icon('plus')}</span><strong>${e(tx('Add', '添加', '新增'))}</strong></button></div>`;
+        return (
+            heading +
+            `<div class="fc-recent-strip fc-my-apps">${cards}<button type="button" class="fc-recent-app" data-c-action="add-app"><span class="fc-app-icon fc-add-app-icon">${C.icon('plus')}</span><strong>${e(tx('Add', '添加', '新增'))}</strong></button></div>`
+        );
     }
     function addSavedApp() {
         const networkId = S.network();
@@ -284,7 +289,12 @@
                     const item = savedApps()[Number(index)];
                     if (!item) return;
                     const items = S.get('my-dapps', []);
-                    if (!S.set('my-dapps', items.filter((row) => row.networkId !== networkId || row.url !== item.url)))
+                    if (
+                        !S.set(
+                            'my-dapps',
+                            items.filter((row) => row.networkId !== networkId || row.url !== item.url)
+                        )
+                    )
                         prompt.error(saveError);
                     else prompt.update(title, body);
                 }

@@ -334,6 +334,78 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     margin-top: 8px;
     min-height: 44px;
 }
+.home11-phone .fc-browser-menu-overlay .fc-sheet-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    margin: 0;
+}
+.home11-phone .fc-browser-menu-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 4px 0 8px;
+}
+.home11-phone .fc-browser-menu-identity .fc-browser-app-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+}
+.home11-phone .fc-browser-menu-identity .fc-row-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-browser-menu-state {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    margin: 0 0 12px;
+}
+.home11-phone .fc-browser-menu-group {
+    margin-bottom: 10px;
+}
+.home11-phone .fc-browser-menu-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-bottom: 1px solid var(--native-separator);
+    padding: 10px;
+    background: transparent;
+    color: var(--native-content-primary);
+    font: inherit;
+    text-align: left;
+}
+.home11-phone button.fc-browser-menu-row {
+    cursor: pointer;
+}
+.home11-phone .fc-browser-menu-row:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.home11-phone .fc-browser-menu-row:last-child {
+    border-bottom: 0;
+}
+.home11-phone .fc-browser-menu-row > svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--native-content-secondary);
+}
+.home11-phone .fc-browser-menu-row .fc-row-copy {
+    flex: 1;
+    min-width: 0;
+}
+.home11-phone .fc-browser-menu-overlay .fc-browser-disconnect {
+    border: 0;
+}
 .home11-phone .fc-dapp-connect-overlay .fc-sheet-head {
     align-items: center;
     padding-left: 36px;
