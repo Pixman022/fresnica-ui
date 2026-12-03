@@ -848,7 +848,7 @@
             'dapps.connected.summary': 'Manage website account access',
             'dapps.connected.title': 'Connected dApps',
             'dapps.connected.hint':
-                'Connections shown for this network only. Disconnecting a website revokes its account access, including any open session. Transactions always require separate approval.',
+                'Only connections on this network are shown. Disconnecting revokes website account access. Transactions still require separate approval.',
             'dapps.connected.empty': 'No websites have persistent access on this network.',
             'dapps.connected.disconnect': 'Disconnect',
             'dapps.connected.loadFailed': 'Unable to load website permissions. Try reopening Settings.',
@@ -2525,7 +2525,7 @@
             'dapps.connected.summary': '管理网站账户访问权限',
             'dapps.connected.title': '已连接的 dApp',
             'dapps.connected.hint':
-                '仅显示当前网络的连接。断开连接会撤销此网站的账户访问权限，包括正在打开的会话。交易签名仍需单独确认。',
+                '仅显示当前网络的连接。断开连接将撤销网站的账户访问权限，交易仍需单独授权。',
             'dapps.connected.empty': '当前网络没有持久授权的网站。',
             'dapps.connected.disconnect': '断开连接',
             'dapps.connected.loadFailed': '无法加载网站授权，请重新打开设置。',
@@ -4129,7 +4129,7 @@
             'dapps.connected.summary': '管理網站帳戶存取權限',
             'dapps.connected.title': '已連接的 dApp',
             'dapps.connected.hint':
-                '僅顯示目前網路的連線。中斷連線會撤銷此網站的帳戶存取權限，包括正在開啟的工作階段。交易簽名仍須單獨確認。',
+                '僅顯示目前網路的連線。中斷連線將撤銷網站的帳戶存取權限，交易仍須單獨授權。',
             'dapps.connected.empty': '目前網路沒有持續授權的網站。',
             'dapps.connected.disconnect': '中斷連線',
             'dapps.connected.loadFailed': '無法載入網站授權，請重新開啟設定。',
