@@ -16,7 +16,6 @@
         mode: 'strict_send',
         slippage: '50',
         path: 'direct',
-        settings: false,
         quote: null,
         error: '',
         busy: false,
@@ -25,6 +24,7 @@
         recordId: '',
     };
     let auth = null;
+    let settingsSheet = null;
     let checking = false;
     let quoteEpoch = 0;
     const rate = () => {
@@ -35,6 +35,7 @@
     const unresolved = () =>
         W.get('swap-history', []).some((item) => ['uncertain', 'submitting'].includes(item.status));
     const clearQuote = () => {
+        settingsSheet?.close();
         quoteEpoch += 1;
         draft.quote = null;
         draft.path = 'direct';
@@ -64,7 +65,83 @@
         if (!history.length) return '';
         return `<h2 class="wallet-section-title">${esc(t('swap.history.title'))}</h2>${history.map((item) => `<div class="wallet-card">${W.pair(t(`swap.history.state.${item.status}`), `${item.pay} ${item.source} → ${item.receive} ${item.destination}`)}${W.pair(t('swap.history.hash'), item.hash, { address: true })}${item.status === 'confirmed' ? W.pair(t('swap.history.ledger'), item.ledger || '58420319') : ''}${item.status === 'rejected' ? W.pair(t('swap.result.code'), item.code || 'tx_failed') : ''}</div>`).join('')}${unresolved() ? button(t(checking ? 'swap.history.checking' : 'swap.history.check'), 'check-history', 'secondary', checking) : ''}`;
     };
+    const assetIcon = (asset) =>
+        `<span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span>`;
+    const issuer = (asset) => {
+        if (!asset.issuer) return '';
+        return `<code class="wallet-address wallet-send-issuer" title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</code>`;
+    };
+    function amountCard(asset, paying) {
+        const label = paying ? W.tx('Pay', '支付', '支付') : W.tx('Receive', '接收', '接收');
+        const id = paying ? 'wallet-swap-pay' : 'wallet-swap-receive';
+        const action = paying ? 'choose-source' : 'choose-destination';
+        const value = paying ? draft.pay : draft.receive;
+        return (
+            `<section class="wallet-swap-amount-card"><label for="${id}">${esc(label)}</label><div class="wallet-swap-amount-line"><input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(value)}"/><button type="button" class="wallet-swap-asset-control" data-wallet-action="${action}" aria-label="${esc(label + ' · ' + asset.code)}">${assetIcon(asset)}<strong>${esc(asset.code)}</strong>${W.icon('down')}</button></div>${issuer(asset)}` +
+            (paying
+                ? `<div class="wallet-swap-available"><span>${esc(t('swap.form.spendable'))} ${esc(W.amount(asset.available))} ${esc(asset.code)}</span><button type="button" class="wallet-home-text-action" data-wallet-action="max">${esc(t('swap.form.max'))}</button></div>`
+                : '') +
+            '</section>'
+        );
+    }
+    const headerAction = (label, action, icon, disabled = false) =>
+        `<button type="button" class="wallet-icon-button" data-wallet-action="${action}" aria-label="${esc(label)}" title="${esc(label)}"${disabled ? ' disabled' : ''}>${W.icon(icon)}</button>`;
+    function openSettings() {
+        if (!draft.quote || draft.busy || draft.step !== 'form') return;
+        const source = W.asset(draft.source);
+        const destination = W.asset(draft.destination);
+        const middle = intermediate();
+        const presets = ['10', '50', '100'];
+        const custom = !presets.includes(draft.slippage);
+        const route = (value, assets) => {
+            const label = assets.map((asset) => asset.code).join(' → ');
+            const nodes = assets
+                .map(
+                    (asset) =>
+                        `<span class="wallet-swap-route-asset">${assetIcon(asset)}<strong>${esc(asset.code)}</strong>${issuer(asset)}</span>`
+                )
+                .join(W.icon('chevron'));
+            return `<label class="wallet-swap-route"><input type="radio" name="swap-route" value="${value}" aria-label="${esc(label)}"${draft.path === value ? ' checked' : ''}/><span class="wallet-swap-route-assets">${nodes}</span></label>`;
+        };
+        const options = [
+            ['10', '0.1%'],
+            ['50', '0.5%'],
+            ['100', '1%'],
+            ['custom', W.tx('Custom', '自定义', '自訂')],
+        ]
+            .map(
+                ([value, label]) =>
+                    `<button type="button" class="wallet-chip" data-swap-slippage="${value}" aria-pressed="${custom ? value === 'custom' : draft.slippage === value}">${esc(label)}</button>`
+            )
+            .join('');
+        const customLabel = W.tx('Custom slippage (%)', '自定义滑点（%）', '自訂滑點（%）');
+        const customHint = W.tx('0–10%, up to 2 decimals.', '0–10%，最多两位小数。', '0–10%，最多兩位小數。');
+        const customField = field('wallet-swap-slippage', customLabel, String(Number(draft.slippage) / 100), {
+            inputmode: 'decimal',
+            hint: customHint,
+        });
+        const sheet = W.sheet({
+            title: t('swap.settings.title'),
+            id: 'swap-settings',
+            content: `<section class="wallet-swap-settings"><h3>${esc(W.tx('Slippage tolerance', '滑点容差', '滑點容差'))}</h3><div class="wallet-chips">${options}</div><div data-swap-custom${custom ? '' : ' hidden'}>${customField}</div><h3>${esc(W.tx('Swap route', '兑换路径', '兌換路徑'))}</h3><div id="wallet-swap-path" class="wallet-card">${route('direct', [source, destination])}${middle ? route('intermediate', [source, middle, destination]) : ''}</div><p class="wallet-note wallet-note-error" role="alert" data-swap-settings-error></p>${button(W.tx('Confirm', '确定', '確定'), 'settings-done', 'primary')}</section>`,
+            onClose() {
+                settingsSheet = null;
+            },
+        });
+        settingsSheet = sheet;
+        sheet.body.addEventListener('click', (event) => {
+            const option = event.target.closest('[data-swap-slippage]');
+            if (!option) return;
+            sheet.body.querySelectorAll('[data-swap-slippage]').forEach((node) => {
+                node.setAttribute('aria-pressed', String(node === option));
+            });
+            const isCustom = option.dataset.swapSlippage === 'custom';
+            sheet.body.querySelector('[data-swap-custom]').hidden = !isCustom;
+            if (isCustom) sheet.body.querySelector('#wallet-swap-slippage').focus();
+        });
+    }
     function render() {
+        settingsSheet?.close();
         const caps = W.capabilities();
         const source = W.asset(draft.source);
         const destination = W.asset(draft.destination);
@@ -104,43 +181,23 @@
         } else if (['error', 'offline-empty', 'unavailable'].includes(W.scenario())) {
             content = note(t('swap.error.general'), 'error') + button(t('swap.preview.retryAssets'), 'retry');
         } else if (draft.step === 'form') {
+            right = `<div class="wallet-swap-header-actions">${headerAction(t('swap.settings.open'), 'settings', 'filter', !draft.quote || draft.busy)}${headerAction(t('swap.history.title'), 'history', 'history')}</div>`;
             content =
-                W.accountCard({ label: t('swap.preview.account') }) +
-                W.assetButton('choose-source', t('swap.preview.source'), source) +
-                field('wallet-swap-pay', t('swap.form.payAmount'), draft.pay, {
-                    inputmode: 'decimal',
-                    placeholder: '0.00',
-                }) +
-                `<div class="wallet-swap-available"><span>${esc(t('swap.form.spendable'))}: ${W.amount(source.available)} ${esc(source.code)}</span><button type="button" class="wallet-home-text-action" data-wallet-action="max">${esc(t('swap.form.max'))}</button></div><div class="wallet-swap-direction"><button type="button" class="wallet-icon-button" data-wallet-action="switch" aria-label="${esc(t('swap.form.switchAssets'))}">${W.icon('swap')}</button></div>` +
-                W.assetButton('choose-destination', t('swap.preview.destination'), destination) +
-                field('wallet-swap-receive', t('swap.form.receiveAmount'), draft.receive, {
-                    inputmode: 'decimal',
-                    placeholder: '0.00',
-                });
+                W.accountCard({ label: t('swap.preview.account'), shortAddress: true }) +
+                amountCard(source, true) +
+                `<div class="wallet-swap-direction"><button type="button" class="wallet-icon-button" data-wallet-action="switch" aria-label="${esc(t('swap.form.switchAssets'))}">${W.icon('swap')}</button></div>` +
+                amountCard(destination, false);
             if (!caps.fresh) content += note(t('assets.availability.refreshRequired'), 'warning');
             if (draft.quote) {
+                const exchangeRate = W.amount(Number(draft.quote.receive) / Number(draft.quote.pay));
                 content +=
                     '<div data-wallet-quote>' +
                     pairs([
-                        [t('swap.preview.sourceAmount'), `${draft.quote.pay} ${source.code}`],
-                        [t('swap.preview.destinationAmount'), `${draft.quote.receive} ${destination.code}`],
+                        [W.tx('Rate', '汇率', '匯率'), `1 ${source.code} ≈ ${exchangeRate} ${destination.code}`],
+                        [W.tx('Slippage', '滑点', '滑點'), `${Number(draft.slippage) / 100}%`],
                         [t('swap.preview.quotedUntil'), new Date(draft.quote.expires).toLocaleTimeString()],
                     ]) +
-                    '</div>' +
-                    button(t('swap.settings.open'), 'settings', 'quiet');
-                if (draft.settings)
-                    content += `<section class="wallet-swap-settings"><h2 class="wallet-section-title">${esc(t('swap.settings.title'))}</h2><div class="wallet-chips">${[
-                        ['10', '0.1%'],
-                        ['50', '0.5%'],
-                        ['100', '1%'],
-                    ]
-                        .map(
-                            ([value, label]) =>
-                                `<button type="button" class="wallet-chip" data-wallet-action="slippage" data-value="${value}" aria-pressed="${draft.slippage === value}">${label}</button>`
-                        )
-                        .join(
-                            ''
-                        )}</div>${field('wallet-swap-slippage', t('swap.settings.customSlippage'), draft.slippage, { inputmode: 'numeric', hint: t('swap.settings.slippageBpsHint') })}${W.select('wallet-swap-path', t('swap.preview.routes'), draft.path, [['direct', `${source.code} → ${destination.code}`], ...(intermediate() ? [['intermediate', `${source.code} → ${intermediate().code} → ${destination.code}`]] : [])])}${button(t('swap.settings.done'), 'settings-done')}</section>`;
+                    '</div>';
                 footer =
                     button(t('swap.preview.review'), 'review', 'primary', draft.busy || !caps.canSwap) +
                     button(t('swap.preview.requote'), 'quote', 'quiet', draft.busy);
@@ -152,7 +209,7 @@
                     draft.busy || !caps.canSwap
                 );
             if (draft.error) content += note(draft.error, 'error');
-            content += historyMarkup();
+            if (unresolved()) content += note(t('swap.error.pending'), 'warning');
         } else if (draft.step === 'review') {
             title = t('swap.preview.exactReview');
             back = 'home';
@@ -235,18 +292,12 @@
             }
             syncQuoteButton();
         });
-        root.querySelector('#wallet-swap-slippage')?.addEventListener('input', (event) => {
-            draft.slippage = event.target.value;
-        });
-        root.querySelector('#wallet-swap-path')?.addEventListener('change', (event) => {
-            draft.path = event.target.value;
-        });
         if (draft.step === 'review') W.bindSlide(root, authorize);
     }
     const syncQuoteButton = () => {
         root.querySelector('[data-wallet-quote]')?.remove();
-        root.querySelector('[data-wallet-action="settings"]')?.remove();
-        root.querySelector('.wallet-swap-settings')?.remove();
+        const settings = root.querySelector('[data-wallet-action="settings"]');
+        if (settings) settings.disabled = true;
         const footer = root.querySelector('.wallet-page-footer');
         if (footer)
             footer.innerHTML = button(t('swap.preview.getQuotes'), 'quote', 'primary', !W.capabilities().canSwap);
@@ -466,16 +517,26 @@
             render();
         },
         quote,
-        settings: () => {
-            draft.settings = !draft.settings;
-            render();
-        },
+        settings: openSettings,
         'settings-done': () => {
-            draft.settings = false;
-            render();
-        },
-        slippage: (node) => {
-            draft.slippage = node.dataset.value;
+            if (!settingsSheet || !draft.quote) return;
+            const body = settingsSheet.body;
+            let value = body.querySelector('[data-swap-slippage][aria-pressed="true"]').dataset.swapSlippage;
+            if (value === 'custom') {
+                const raw = body.querySelector('#wallet-swap-slippage').value.trim();
+                if (!/^\d+(?:\.\d{1,2})?$/.test(raw) || Number(raw) > 10) {
+                    body.querySelector('[data-swap-settings-error]').textContent = W.tx(
+                        'Enter 0–10%, up to 2 decimals.',
+                        '请输入 0–10% 的滑点，最多两位小数。',
+                        '請輸入 0–10% 的滑點，最多兩位小數。'
+                    );
+                    return;
+                }
+                value = String(Math.round(Number(raw) * 100));
+            }
+            draft.slippage = value;
+            draft.path = body.querySelector('input[name="swap-route"]:checked').value;
+            settingsSheet.close();
             render();
         },
         review: () => {
@@ -498,7 +559,6 @@
                 return;
             }
             draft.step = 'review';
-            draft.settings = false;
             draft.error = '';
             render();
         },

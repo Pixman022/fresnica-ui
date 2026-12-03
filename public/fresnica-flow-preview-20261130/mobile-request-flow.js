@@ -378,9 +378,10 @@
     function recognizedMarkup(intent, heading = t('request.ingress.accepted.title')) {
         const asset = intent.asset.kind === 'native' ? { kind: 'native', code: 'XLM', issuer: '' } : intent.asset;
         const amount = intent.amount || t('request.ingress.accepted.openAmount');
-        const issuer = asset.issuer
-            ? `<code class="wallet-address wallet-claim-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>`
-            : '';
+        let issuer = '';
+        if (asset.issuer) {
+            issuer = `<code class="wallet-address wallet-claim-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>`;
+        }
         const extras = [];
         if (intent.memo) {
             extras.push([t('request.memo'), `${t('request.memo.type.' + intent.memo.type)} · ${intent.memo.value}`]);
@@ -401,8 +402,10 @@
         return `<div class="request-scan-controls"><button type="button" class="request-scan-control" data-request-action="torch" aria-label="${e(torchLabel)}" aria-pressed="${torch}"><span>${W.icon('torch')}</span><small>${e(tx('Torch', '手电筒', '手電筒'))}</small></button><button type="button" class="request-scan-control" data-request-action="photo" aria-label="${e(t('request.ingress.scan.photo'))}"${photoBusy ? ' disabled' : ''}><span>${W.icon('photo')}</span><small>${e(tx('Photos', '相册', '相簿'))}</small></button></div>`;
     }
     function ingressMarkup() {
-        if (result)
-            return `<div class="request-result">${result.status === 'accepted' ? recognizedMarkup(result.intent) : parseFailure(result)}</div>`;
+        if (result) {
+            const content = result.status === 'accepted' ? recognizedMarkup(result.intent) : parseFailure(result);
+            return `<div class="request-result">${content}</div>`;
+        }
         if (platformError)
             return `<div class="request-result"><h2>${e(t('request.ingress.platformError.title'))}</h2>${note(t('request.ingress.platformError.' + platformError), 'error')}${view === 'scan' ? button(t('request.ingress.retry'), 'retry') + button(t('request.ingress.scan.photo'), 'photo', 'quiet', photoBusy) : ''}</div>`;
         if (view === 'paste')
@@ -416,24 +419,22 @@
     }
     function render() {
         linkSheet?.close();
-        const title =
-            view === 'form'
-                ? t('request.title')
-                : view === 'external'
-                  ? t('request.deepLink.title')
-                  : result?.status === 'accepted'
-                    ? tx('Payment request', '付款请求', '付款請求')
-                    : view === 'scan'
-                      ? t('request.ingress.scan')
-                      : t('request.ingress.title.paste');
-        const right =
-            view === 'form'
-                ? `<div class="request-header-actions"><button type="button" class="wallet-icon-button" data-request-action="paste" aria-label="${e(t('request.ingress.paste'))}" title="${e(t('request.ingress.paste'))}">${W.icon('paste')}</button><button type="button" class="wallet-icon-button" data-request-action="scan" aria-label="${e(t('request.ingress.scan'))}" title="${e(t('request.ingress.scan'))}">${W.icon('scan')}</button></div>`
-                : view === 'paste' && (result || platformError)
-                  ? ingressIcon(tx('Paste again', '重新粘贴', '重新貼上'), 'retry', 'paste', busy)
-                  : view === 'scan' && result
-                    ? ingressIcon(tx('Scan again', '重新扫描', '重新掃描'), 'retry', 'scan', busy)
-                    : '';
+        let title = t('request.title');
+        let right = '';
+        if (view === 'form') {
+            right = `<div class="request-header-actions"><button type="button" class="wallet-icon-button" data-request-action="paste" aria-label="${e(t('request.ingress.paste'))}" title="${e(t('request.ingress.paste'))}">${W.icon('paste')}</button><button type="button" class="wallet-icon-button" data-request-action="scan" aria-label="${e(t('request.ingress.scan'))}" title="${e(t('request.ingress.scan'))}">${W.icon('scan')}</button></div>`;
+        } else if (view === 'external') {
+            title = t('request.deepLink.title');
+        } else {
+            if (result?.status === 'accepted') title = tx('Payment request', '付款请求', '付款請求');
+            else if (view === 'scan') title = t('request.ingress.scan');
+            else title = t('request.ingress.title.paste');
+            if (view === 'paste' && (result || platformError)) {
+                right = ingressIcon(tx('Paste again', '重新粘贴', '重新貼上'), 'retry', 'paste', busy);
+            } else if (view === 'scan' && result) {
+                right = ingressIcon(tx('Scan again', '重新扫描', '重新掃描'), 'retry', 'scan', busy);
+            }
+        }
         const content = view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup();
         let footer = '';
         if (view === 'form' && receiveEligible()) {

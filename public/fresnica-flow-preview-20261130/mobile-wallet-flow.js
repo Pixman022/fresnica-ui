@@ -173,10 +173,8 @@
             '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 10h3M15 14h3"/>',
         scan: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10"/>',
         scanFrame: '<path d="M3 7V3h4m10 0h4v4m0 10v4h-4m-10 0H3v-4"/>',
-        torch:
-            '<path d="M18 6H6m1-4h10a1 1 0 0 1 1 1v5l-4 4v8a2 2 0 0 1-4 0v-8L6 8V3a1 1 0 0 1 1-1Z"/><path d="M12 12v2"/>',
-        photo:
-            '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 6-6 4 4 4-5 4 5"/>',
+        torch: '<path d="M6 2h12v6l-4 4v10h-4V12L6 8ZM6 6h12M12 13v2"/>',
+        photo: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h.01M3 17l6-6 4 4 4-5 4 5"/>',
         info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
         clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
         history: '<path d="M3 12a9 9 0 1 1 9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M3 21v-5h5M12 7v5l3 2"/>',
