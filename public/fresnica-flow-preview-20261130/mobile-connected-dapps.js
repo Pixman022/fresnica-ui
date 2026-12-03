@@ -47,7 +47,8 @@
         else
             body += `<div class="fc-connected-list">${records
                 .map((record, index) => {
-                    const initials = record.origin.replace(/^https?:\/\//i, '').split('.')[0].slice(0, 2).toUpperCase();
+                    const hostname = record.origin.replace(/^https?:\/\//i, '').split('.')[0];
+                    const initials = hostname.slice(0, 2).toUpperCase();
                     const duplicate = records.some((item) => item !== record && item.origin === record.origin);
                     const account = duplicate ? S.accounts().find((item) => item.id === record.accountId) : null;
                     const address = duplicate ? account?.address || record.accountId : '';
