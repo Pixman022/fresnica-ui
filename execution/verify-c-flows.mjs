@@ -1337,7 +1337,7 @@ await test('DS29 failure page links only to official support site', () => {
     const link = x.w.document.querySelector('#settings-detail-content .fc-settings-empty a.fc-support-open');
     assert.ok(link);
     assert.equal(link.href, 'https://fchain.io/');
-    assert.equal(link.textContent, 'Open website');
+    assert.equal(link.textContent, 'Open again');
     assert.ok(x.text().includes('fchain.io'));
     assert.ok(link.querySelector('svg[aria-hidden="true"]'));
     assert.equal(link.target, '_blank');
