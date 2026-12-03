@@ -1491,3 +1491,94 @@ html[data-demo-theme='dark'] .preview-fullscreen-toggle {
     color: #e8efeb;
     border-color: var(--native-border, #303934);
 }
+
+/* The review controls are siblings of the mock phone, never app content. */
+.review-example-tools {
+    box-sizing: border-box;
+    max-width: 100%;
+    width: min(100%, 24rem);
+    min-width: 0;
+    display: grid;
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid #394540;
+    border-radius: 12px;
+    background: #19211e;
+    color: #f4f7f5;
+    font:
+        13px/1.4 system-ui,
+        sans-serif;
+    text-align: start;
+}
+.review-example-title {
+    overflow-wrap: anywhere;
+}
+.review-example-links,
+.review-example-langs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.review-example-tools :is(a, button) {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    max-width: 100%;
+    padding: 4px 10px;
+    border: 1px solid #52635a;
+    border-radius: 8px;
+    background: transparent;
+    color: #ebf2ed;
+    font: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.review-example-tools :is([aria-current='page'], [aria-pressed='true']) {
+    color: #12251b;
+    background: #d7eedf;
+    border-color: #d7eedf;
+}
+.review-example-tools :is(a, button):focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+html.preview-immersive .review-example-tools {
+    display: none;
+}
+@media (min-width: 1080px) {
+    html:not(.preview-immersive) .home11-display:has(> .review-example-tools) {
+        display: grid;
+        grid-template-columns: minmax(0, 390px) minmax(12rem, 16rem);
+        align-content: center;
+        align-items: start;
+        justify-content: center;
+        gap: 24px;
+    }
+    .home11-display > .review-example-tools {
+        grid-area: 1 / 2;
+    }
+    .home11-display:has(> .review-example-tools) > .home11-phone {
+        grid-area: 1 / 1;
+        justify-self: center;
+    }
+}
+@media (max-width: 760px) {
+    .home11-display > .review-example-tools {
+        margin-top: 38px;
+    }
+    .review-example-links {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 4px;
+    }
+    .review-example-links a {
+        flex: 0 0 auto;
+    }
+}
+@media print {
+    .review-example-tools {
+        display: none;
+    }
+}

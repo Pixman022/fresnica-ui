@@ -260,7 +260,14 @@
         if (['light', 'dark', 'system'].includes(theme)) state.saveSettings({ themeMode: theme });
         document.addEventListener('click', (event) => {
             const anchor = event.target.closest('a[href]');
-            if (!anchor || event.defaultPrevented || event.metaKey || event.ctrlKey || anchor.target === '_blank')
+            if (
+                !anchor ||
+                anchor.closest('[data-review-controls]') ||
+                event.defaultPrevented ||
+                event.metaKey ||
+                event.ctrlKey ||
+                anchor.target === '_blank'
+            )
                 return;
             let url;
             try {

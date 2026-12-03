@@ -27,7 +27,9 @@
                   accountId: 'demo-1',
                   networkId,
               }))
-            : null;
+            : params.get('review') === 'empty'
+              ? []
+              : null;
     const permissions = () => reviewRecords ?? S.permissions();
     let disconnectPrompt = null;
     function render() {

@@ -250,6 +250,8 @@ def group_for(aid):
 def stringify(value):return '; '.join(str(v) for v in value) if isinstance(value,list) else str(value or '')
 
 def english_label(label,route):
+ if route.endswith('&review=empty'):return 'Empty list'
+ if route.endswith('&review=connected'):return 'Connected apps'
  if label=='待备份优先进入恢复备份':return 'Pending backup opens recovery first'
  if not re.search(r'[\u3400-\u9fff]',label):return label
  values=parse_qs(urlsplit(route).query)
