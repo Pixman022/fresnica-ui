@@ -216,6 +216,8 @@ await test('DS20 logs hidden before developer; DS21 enable auth then disable ver
     assert.equal(panel.querySelector('[data-c-action="open:about"]'), null);
     assert.equal(panel.querySelectorAll('.fc-card').length, 3);
     assert.equal(panel.querySelector('[data-c-action="toggle:developerMode"]').getAttribute('role'), 'switch');
+    assert.equal(panel.querySelector('[data-c-action="toggle:developerMode"] small'), null);
+    assert.ok(panel.textContent.includes('—'));
     assert.equal(x.w.document.querySelector('[data-c-action="open:logs"]'), null);
     x.click('[data-c-action="toggle:developerMode"]');
     const dialog = x.w.document.querySelector('.fc-developer-confirm-overlay');
@@ -228,9 +230,15 @@ await test('DS20 logs hidden before developer; DS21 enable auth then disable ver
     x.click('.fc-overlay [data-c-action="confirm"]');
     assert.ok(x.w.document.querySelector('#flow-auth-passphrase'));
     assert.equal(x.w.document.querySelector('#flow-auth-title').textContent, 'Enter App Passphrase');
-    assert.equal(x.w.document.querySelector('.flow-sheet-heading [data-auth-close]'), null);
-    assert.equal(x.w.document.querySelector('.flow-form-actions [data-auth-close]').textContent, 'Back');
-    x.click('.flow-form-actions [data-auth-close]');
+    assert.ok(x.w.document.querySelector('.flow-sheet-heading [data-auth-close]'));
+    assert.equal(x.w.document.querySelector('.flow-form-actions [data-auth-close]'), null);
+    assert.equal(x.w.document.querySelector('.flow-overlay .flow-copy'), null);
+    assert.equal(x.w.document.querySelector('.flow-overlay .flow-label'), null);
+    assert.ok(x.w.document.querySelector('.flow-auth-toggle'));
+    x.click('.flow-auth-toggle');
+    assert.equal(x.w.document.querySelector('#flow-auth-passphrase').type, 'text');
+    x.click('.flow-sheet-heading [data-auth-close]');
+    assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
     assert.ok(x.w.document.querySelector('.fc-developer-confirm-overlay'));
     assert.equal(x.w.FresnicaPreviewState.settings().developerMode, false);
     x.click('.fc-overlay [data-c-action="confirm"]');
