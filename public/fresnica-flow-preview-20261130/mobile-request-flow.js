@@ -288,7 +288,7 @@
                 asset: chosen(),
                 amount: draft.fixed ? draft.amount : undefined,
                 memo: draft.memoType === 'none' ? undefined : { type: draft.memoType, value: draft.memo },
-                message: draft.message,
+                message: draft.memoType === 'none' ? undefined : draft.message,
             });
         } catch (error) {
             validation = t(
@@ -311,12 +311,14 @@
         if (!receiveEligible()) return note(t('request.error.account'), 'error');
         generate();
         const asset = chosen();
-        const issuer = asset?.issuer
-            ? `<small title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</small>`
-            : '';
+        const issuer = asset?.issuer ? `<small title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</small>` : '';
         const amountField = draft.fixed
             ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div>${asset?.issuer ? `<code class="wallet-address wallet-send-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>` : ''}</div><small>${e(t('request.amount.hint'))}</small></div>`
             : '';
+        const messageField =
+            draft.memoType === 'none'
+                ? ''
+                : `<label class="wallet-field" for="request-message"><span>${e(tx('Message (optional)', '留言（选填）', '留言（選填）'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label>`;
         return (
             W.accountCard({ label: tx('Receiving account', '收款账户', '收款帳戶'), shortAddress: true }) +
             `<label class="wallet-field"><span>${e(t('request.asset'))}</span><div class="request-asset-control"><span class="wallet-asset-selector wallet-send-asset" aria-hidden="true"><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon">${W.assetArtwork(asset) || e(asset?.code.slice(0, 2) || '')}</span><span><strong>${e(asset?.code || '—')}</strong>${issuer}</span></span>${W.icon('down')}</span><select id="request-asset">${assets()
@@ -338,7 +340,8 @@
                 : W.field('request-memo', t('request.memo.input.' + draft.memoType), draft.memo, {
                       placeholder: t('request.memo.placeholder.' + draft.memoType),
                   })) +
-            `<label class="wallet-field" for="request-message"><span>${e(tx('Message (optional)', '留言（选填）', '留言（選填）'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label><div id="request-preview">${previewMarkup()}</div>`
+            messageField +
+            `<div id="request-preview">${previewMarkup()}</div>`
         );
     }
     const details = (intent) =>
@@ -601,6 +604,7 @@
         if (event.target.id === 'request-memo-type') {
             draft.memoType = event.target.value;
             draft.memo = '';
+            if (draft.memoType === 'none') draft.message = '';
             render();
         }
     });
