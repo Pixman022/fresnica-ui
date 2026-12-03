@@ -391,7 +391,13 @@
             `<div class="request-recognized"><span class="request-recognized-symbol">${W.icon('check')}</span><h2>${e(heading)}</h2></div><div class="wallet-claim-summary request-payment-summary"><div class="request-payment-amount"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || e(asset.code.slice(0, 2))}</span><div class="wallet-amount">${e(amount)} <small>${e(asset.code)}</small></div></div>${issuer}</div>` +
             `<details class="wallet-card request-destination"><summary class="wallet-pair"><span>${e(tx('Receiving address', '收款地址', '收款地址'))}</span><strong class="wallet-address">${e(W.short(intent.destination))}</strong>${W.icon('down')}</summary><code class="wallet-address request-destination-full">${e(intent.destination)}</code></details>` +
             (extras.length ? W.pairs(extras) : '') +
-            note(tx('Review and authorize the payment separately.', '发送仍需单独审阅和授权。', '傳送仍需另外審閱和授權。')) +
+            note(
+                tx(
+                    'Review and authorize the payment separately.',
+                    '发送仍需单独审阅和授权。',
+                    '傳送仍需另外審閱和授權。'
+                )
+            ) +
             (continueError ? note(continueError, 'error') : '')
         );
     }
