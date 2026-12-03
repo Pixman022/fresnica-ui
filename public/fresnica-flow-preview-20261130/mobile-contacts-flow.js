@@ -303,8 +303,7 @@
             timer = null,
             session = 0,
             error = '';
-        const send = options.purpose === 'send';
-        const modal = sheet(t(send ? 'contacts.scan.open' : 'contacts.scan.title'), {
+        const modal = sheet(t('contacts.scan.open'), {
             opener: options.opener,
             onClose: (reason) => {
                 active = false;
@@ -314,29 +313,26 @@
             },
         });
         scanner = modal;
-        if (send) modal.host.classList.add('contacts-send-scanner');
+        modal.host.classList.add('contacts-send-scanner');
+        if (options.purpose !== 'send') modal.host.classList.add('contacts-contact-scanner');
         function render() {
             if (!active) return;
             const torchLabel = t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn');
             modal.body.innerHTML =
-                (send ? '' : note(t('contacts.scan.purpose'))) +
-                (status === 'granted'
+                status === 'granted'
                     ? '<div class="contacts-scanner-frame" role="img" aria-label="' +
-                      esc(t(send ? 'contacts.scan.open' : 'contacts.scan.title')) +
+                      esc(t('contacts.scan.open')) +
                       '">' +
-                      svg(send ? 'scanFrame' : 'scan') +
+                      svg('scanFrame') +
                       '</div>' +
-                      (send
-                          ? `<button type="button" class="contacts-send-torch" data-contact-command="torch" aria-pressed="${torch}" aria-label="${esc(torchLabel)}">${svg('torch')}</button>`
-                          : button(torchLabel, 'torch', true))
+                      `<button type="button" class="contacts-send-torch" data-contact-command="torch" aria-pressed="${torch}" aria-label="${esc(torchLabel)}">${svg('torch')}</button>`
                     : '<div class="contacts-scan-status" role="status">' +
                       esc(error || t(status === 'checking' ? 'contacts.scan.checking' : 'contacts.scan.permission')) +
                       '</div>' +
                       (status !== 'checking'
                           ? button(t('activity.retry'), 'retry', true) +
                             (status === 'blocked' ? button(t('contacts.scan.settings'), 'settings', true) : '')
-                          : '')) +
-                (send ? '' : button(t('common.cancel'), 'cancel', true));
+                          : '');
         }
         function check(retry = false) {
             const current = ++session;
@@ -378,8 +374,7 @@
         }
         modal.body.addEventListener('click', (event) => {
             const action = event.target.closest('[data-contact-command]')?.dataset.contactCommand;
-            if (action === 'cancel') modal.close();
-            else if (action === 'torch') {
+            if (action === 'torch') {
                 torch = !torch;
                 render();
             } else if (action === 'retry' || action === 'settings') check(true);
@@ -520,7 +515,9 @@
                 '<div class="contacts-editor-actions">' +
                 button(t('contacts.save'), 'save', false, busy || deleting || !!scan) +
                 (options.contactId
-                    ? (options.shareControl ? '' : button(t('contacts.share'), 'share', true, busy || deleting || !!scan)) +
+                    ? (options.shareControl
+                          ? ''
+                          : button(t('contacts.share'), 'share', true, busy || deleting || !!scan)) +
                       button(t('contacts.delete'), 'ask-delete', true, busy || deleting || !!scan)
                     : '') +
                 '</div>' +

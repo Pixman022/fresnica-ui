@@ -408,7 +408,12 @@ async function test(name, fn) {
         e.click('[data-contact-command="add"]');
         e.input('#contact-name', 'Draft stays');
         e.click('[data-contact-command="scan"]');
-        await wait(1450);
+        await wait(300);
+        assert(e.doc.querySelector('.contacts-contact-scanner .contacts-scanner-frame svg'));
+        assert(!e.doc.querySelector('.contacts-contact-scanner [data-contact-command="cancel"]'));
+        e.click('.contacts-send-torch');
+        assert.equal(e.doc.querySelector('.contacts-send-torch').getAttribute('aria-pressed'), 'true');
+        await wait(1150);
         assert.equal(e.doc.querySelector('#contact-name').value, 'Draft stays');
         assert.equal(e.doc.querySelector('#contact-memo-type').value, 'id');
         assert(e.doc.querySelector('#contact-address').value.startsWith('G'));

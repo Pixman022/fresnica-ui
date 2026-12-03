@@ -1467,10 +1467,18 @@ async function test(name, run) {
         f.w.FresnicaWallet.participant(address, { editable: false, memoType: 'id', memo: '99' });
         assert(f.q('.wallet-sheet-body').textContent.includes('99'));
         assert(f.q('.wallet-sheet-header').textContent.includes('Saved address'));
+        assert(f.q('.wallet-participant-menu .wallet-address-block').textContent === address);
+        assert(f.q('.wallet-participant-menu-actions [data-wallet-action="copy"] svg'));
+        assert(f.q('.wallet-participant-menu-actions [data-wallet-action="share"] svg'));
+        assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         assert(!f.q('[data-wallet-action="edit"]'));
         f.action('share');
         await sleep();
         assert(f.q('[data-participant-error] [role="alert"]'));
+        f.click('.wallet-sheet-header [data-wallet-dismiss]');
+        f.w.FresnicaWallet.participant(address);
+        assert(f.q('.wallet-participant-menu [data-wallet-action="edit"] svg'));
+        assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         f.clean();
     });
     await test('Home fiat toggle is mainnet-only, reserve preference independent', async () => {

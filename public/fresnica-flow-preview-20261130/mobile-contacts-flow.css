@@ -941,6 +941,26 @@
     height: 100%;
     stroke-width: 0.45;
 }
+.home11-phone.contacts-flow-phone .contacts-contact-scanner .contacts-scanner-frame {
+    position: relative;
+    background: #202124;
+    border-radius: 16px;
+    overflow: hidden;
+}
+.home11-phone.contacts-flow-phone .contacts-contact-scanner .contacts-scanner-frame svg {
+    width: 82%;
+    height: 82%;
+    stroke: #fff;
+}
+.home11-phone.contacts-flow-phone .contacts-contact-scanner .contacts-scanner-frame::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 15%;
+    width: 70%;
+    height: 2px;
+    background: var(--native-primary);
+}
 .home11-phone.contacts-flow-phone .contacts-send-torch {
     display: grid;
     place-items: center;

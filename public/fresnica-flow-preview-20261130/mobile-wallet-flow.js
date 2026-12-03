@@ -159,6 +159,8 @@
         down: '<path d="m6 9 6 6 6-6"/>',
         plus: '<path d="M5 12h14M12 5v14"/>',
         copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+        share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 13.5 6.6 4M15.3 6.5l-6.6 4"/>',
+        userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 8h6m-3-3v6"/><circle cx="9" cy="7" r="4"/>',
         paste: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6m4-18h2a2 2 0 0 1 2 2v6m-6 6h8m-3-3 3 3-3 3"/>',
         refresh:
             '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/>',
@@ -481,9 +483,22 @@
         const person = identity(address, memoType, memo);
         const failed = ['storage-error', 'contact-error'].includes(scenario());
         const key = F.contextKey();
+        const actionButton = (label, action, symbol, primary = false, disabled = false) =>
+            `<button type="button" class="wallet-button wallet-button-${primary ? 'primary' : 'secondary'}" data-wallet-action="${action}"${disabled ? ' disabled' : ''}>${icon(symbol)}<span>${esc(label)}</span></button>`;
+        const copy = actionButton(tx('Copy', '复制', '複製'), 'copy', 'copy');
+        const share = actionButton(tx('Share', '分享', '分享'), 'share', 'share');
+        const edit = editable
+            ? actionButton(
+                  t(person.found ? 'contacts.edit' : 'contacts.add'),
+                  'edit',
+                  person.found ? 'contacts' : 'userPlus',
+                  true,
+                  failed
+              )
+            : '';
         const modal = sheet({
-            title: person.name || t('contacts.actionsHint'),
-            content: `${person.label ? note(person.label) : ''}<code class="wallet-address wallet-address-block">${esc(address)}</code>${memo ? pairs([[t('send.form.memo'), `${t(`send.memo.type.${memoType}`)}: ${memo}`]]) : ''}${note(t('contacts.local'))}<div class="wallet-stack">${button(t('contacts.copy'), 'copy')}${button(t('contacts.share'), 'share')}${editable ? button(t(person.found ? 'contacts.edit' : 'contacts.add'), 'edit', 'primary', failed) : ''}${button(t('common.cancel'), 'cancel')}</div><div data-participant-error>${failed ? note(t('contacts.error.storage'), 'error') : ''}</div>`,
+            title: person.name || tx('Account address', '账户地址', '帳戶地址'),
+            content: `<div class="wallet-participant-menu"><div class="wallet-participant-menu-identity"><span class="wallet-participant-menu-icon">${icon('wallet')}</span>${person.label ? note(person.label) : ''}<code class="wallet-address wallet-address-block">${esc(address)}</code></div>${memo ? pairs([[t('send.form.memo'), `${t(`send.memo.type.${memoType}`)}: ${memo}`]]) : ''}<div class="wallet-participant-menu-actions">${copy}${share}</div>${edit}<div data-participant-error>${failed ? note(t('contacts.error.storage'), 'error') : ''}</div></div>`,
         });
         const error = () => {
             if (modal.overlay.isConnected)
@@ -548,7 +563,6 @@
                     onClose: () => {},
                 });
             },
-            cancel: () => modal.close(),
         });
         return modal;
     };
