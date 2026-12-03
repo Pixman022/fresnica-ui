@@ -194,7 +194,7 @@
             return;
         }
         const caps = W.capabilities();
-        let html = W.accountCard({ nameFirst: true, shortAddress: true });
+        let html = W.accountCard({ nameFirst: true, shortAddress: true, hideLabel: true });
         let footer = '';
         let right = '';
         if (!caps.classic) html += note(t('trustlines.unsupported.message'));
