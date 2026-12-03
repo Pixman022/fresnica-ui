@@ -139,7 +139,9 @@ async function test(name, run) {
             const card = f.q('.wallet-account-card');
             assert.equal(card.querySelector('small').textContent, label);
             assert.equal(card.querySelector('strong').textContent, f.w.FresnicaWallet.accountName());
-            assert.equal(card.querySelector('code').textContent, f.w.FresnicaWallet.account().address);
+            const address = f.w.FresnicaWallet.account().address;
+            assert.equal(card.querySelector('code').textContent, f.w.FresnicaWallet.short(address));
+            assert.equal(card.querySelector('code').title, address);
             const style = f.w.document.createElement('style');
             style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
             f.w.document.head.appendChild(style);
@@ -165,6 +167,26 @@ async function test(name, run) {
             !f.w.FresnicaPreviewState.accounts().some((account) => [W.issuerA, W.issuerB].includes(account.address))
         );
         assert(!W.validAddress(W.issuerB.slice(0, -1) + 'A'));
+        f.clean();
+    });
+    await test('Send amount panel uses existing token icon, exact available amount and abbreviated account address', async () => {
+        const f = await fixture('mobile-send.html', '?lang=zh');
+        assert(f.q('.wallet-send-asset .stellar-xlm-logo'));
+        const box = f.q('.wallet-send-amount-box');
+        assert(box.querySelector('#wallet-send-amount'));
+        assert(box.querySelector('.wallet-send-available'));
+        assert.equal(f.q('[data-wallet-action="send-max"]').textContent, '全部');
+        const available = f.w.FresnicaWallet.asset('xlm').available;
+        f.action('send-max');
+        assert.equal(f.q('#wallet-send-amount').value, available);
+        f.action('choose-asset');
+        f.click('[data-wallet-pick="usdc"]');
+        assert(f.q('.wallet-send-asset .lucide-circle-dollar-sign'));
+        assert.equal(f.q('#wallet-send-amount').value, '');
+        f.action('send-max');
+        assert.equal(f.q('#wallet-send-amount').value, f.w.FresnicaWallet.asset('usdc').available);
+        f.action('to-recipient');
+        assert(f.q('#wallet-send-destination'));
         f.clean();
     });
     await test('Send amount validation, contact Memo reset, independent auth cancel and submitted result', async () => {
@@ -324,6 +346,30 @@ async function test(name, run) {
         f.input('#wallet-contract-id', f.w.FresnicaWallet.contractId);
         f.action('track-contract');
         assert.equal(f.w.FresnicaPreviewState.trackedAssets().length, 1);
+        f.clean();
+    });
+    await test('Tracked contract shows shortened ID, refresh and full-address removal menu', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=contracts&lang=zh');
+        const id = f.w.FresnicaWallet.contractId;
+        const track = f.q('.wallet-contract-track');
+        assert(track.querySelector('#wallet-contract-id'));
+        assert(track.querySelector('[data-wallet-action="track-contract"]'));
+        f.input('#wallet-contract-id', id);
+        f.action('track-contract');
+        assert(f.q('.wallet-contract-record').textContent.includes(f.w.FresnicaWallet.short(id)));
+        assert(!f.q('.wallet-contract-record').textContent.includes(id));
+        assert(!f.q('.wallet-contract-record [data-wallet-action="remove-contract"]'));
+        assert(f.q('[data-wallet-action="refresh-contract"] svg'));
+        f.action('refresh-contract');
+        await sleep(310);
+        assert(f.q('.wallet-contract-record').textContent.includes('fUSD'));
+        assert(f.q('.wallet-contract-balance').textContent.includes('125'));
+        f.action('contract-more');
+        assert(f.q('.wallet-sheet-body').textContent.includes(id));
+        f.action('remove-contract');
+        assert.equal(f.w.FresnicaPreviewState.trackedAssets().length, 0);
+        assert(!f.q('.wallet-contract-record'));
+        assert(!f.q('.wallet-overlay'));
         f.clean();
     });
     await test('Swap quote invalidation, explicit review, independent auth, result and Explorer', async () => {
