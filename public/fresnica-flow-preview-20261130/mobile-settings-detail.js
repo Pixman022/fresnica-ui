@@ -251,12 +251,9 @@
                 [...locales]
                     .sort((a, b) => a.englishName.localeCompare(b.englishName))
                     .map((option) => {
-                        const current = option.code === chosen,
-                            translated = ['en', 'zh', 'zh-TW'].includes(option.code);
-                        const status = translated ? `<small>${e(t('language.translated'))}</small>` : '';
-                        const currentText = e(t('language.current'));
-                        const selected = current ? `<small class="fc-language-current">${currentText}</small>` : '';
-                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}${status}</span></button>`;
+                        const current = option.code === chosen;
+                        const selected = current ? '<span class="fc-check fc-language-current" aria-hidden="true">✓</span>' : '';
+                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}</span></button>`;
                     })
                     .join('')
             )
