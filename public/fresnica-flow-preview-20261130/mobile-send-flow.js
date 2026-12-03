@@ -60,6 +60,8 @@
     };
     const participant = (editable) =>
         W.participant(draft.destination, { editable, memoType: draft.memoType, memo: draft.memo });
+    const reviewParty = (label, name, address, action) =>
+        `<button type="button" class="wallet-pair wallet-send-review-party" data-wallet-action="${esc(action)}" data-editable="false"><span>${esc(label)}</span><strong>${name ? `<b>${esc(name)}</b>` : ''}<code class="wallet-address" title="${esc(address)}">${esc(W.short(address))}</code></strong>${W.icon('chevron')}</button>`;
     function render() {
         const asset = selected();
         const caps = W.capabilities();
@@ -134,29 +136,30 @@
         } else if (draft.step === 'review') {
             title = t('send.step.summary');
             back = 'back-recipient';
+            const from = tx('From', '付款方', '付款方');
+            const to = tx('To', '收款方', '收款方');
+            const issuer = asset.issuer || '';
+            const source = W.account()?.address;
+            const recipient = W.identity(draft.destination, draft.memoType, draft.memo);
             content =
-                `<p class="wallet-note">${esc(W.scenario() === 'create-account' ? tx('CREATE ACCOUNT', '创建账户', '建立帳戶') : tx('SEND', '发送', '傳送'))}</p><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${asset.issuer ? `<code class="wallet-address">${esc(asset.issuer)}</code>` : ''}` +
-                W.participantCard(
-                    draft.destination,
-                    tx('To', '收款方', '收款方'),
-                    'review-participant',
-                    false,
-                    draft.memoType,
-                    draft.memo
-                ) +
+                `<div class="wallet-claim-summary wallet-send-review-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${issuer ? `<code class="wallet-address wallet-claim-issuer" title="${esc(issuer)}">${esc(W.short(issuer))}</code>` : ''}</div>` +
+                `<div class="wallet-card wallet-send-review-parties">${reviewParty(from, W.accountName(), source, 'review-source')}${reviewParty(to, recipient.name, draft.destination, 'review-participant')}</div>` +
                 pairs([
-                    [tx('Operation', '操作', '操作'), W.scenario() === 'create-account' ? 'CreateAccount' : 'Payment'],
-                    [tx('From', '付款方', '付款方'), W.account()?.address, { address: true }],
-                    [tx('To', '收款方', '收款方'), draft.destination, { address: true }],
                     [
                         tx('Memo', '备注', '備註'),
                         draft.memoType === 'none'
                             ? t('send.memo.type.none')
                             : `${t(`send.memo.type.${draft.memoType}`)} · ${draft.memo}`,
                     ],
-                    [tx('Fee', '费用', '費用'), '100 stroops'],
-                    [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
+                    [tx('Fee', '手续费', '手續費'), '0.00001 XLM'],
                 ]) +
+                `<details class="wallet-market-review-details wallet-send-review-details"><summary class="wallet-market-group"><span>${esc(tx('Transaction details', '交易详情', '交易詳情'))}</span>${W.icon('down')}</summary>${pairs([
+                    [tx('Operation', '操作', '操作'), W.scenario() === 'create-account' ? 'CreateAccount' : 'Payment'],
+                    [from, source, { address: true }],
+                    [to, draft.destination, { address: true }],
+                    ...(issuer ? [[tx('Issuer', '发行方', '發行方'), issuer, { address: true }]] : []),
+                    [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
+                ])}</details>` +
                 (draft.error ? note(draft.error, 'error') : '');
             footer = W.slider(t('send.authorization.slideToAuthorize'), draft.busy);
         } else if (draft.step === 'result') {
@@ -356,6 +359,7 @@
                 render();
             }, 250);
         },
+        'review-source': () => W.participant(W.account().address, { editable: false }),
         'review-participant': () => participant(false),
         'result-participant': () => participant(true),
     });
