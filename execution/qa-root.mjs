@@ -208,6 +208,12 @@ await test('Request QR encodes public value and over-capacity output retains usa
             address = a.w.FresnicaPreviewState.activeAccount().address;
         assert(R.qr(address, 'address').includes('<svg'));
         assert(R.qr(address, 'address').includes('role="img"'));
+        const memoType = a.w.document.querySelector('#request-memo-type');
+        memoType.value = 'text';
+        memoType.dispatchEvent(new a.w.Event('change', { bubbles: true }));
+        const memo = a.w.document.querySelector('#request-memo');
+        memo.value = 'Lunch';
+        memo.dispatchEvent(new a.w.Event('input', { bubbles: true }));
         const input = a.w.document.querySelector('#request-message');
         input.value = '😀'.repeat(300);
         input.dispatchEvent(new a.w.Event('input', { bubbles: true }));
@@ -251,6 +257,17 @@ await test('W32 request layout preserves asset identity, exact amount, link and 
         assert.equal(d.querySelector('.wallet-account-card small').textContent, '收款账户');
         assert.equal(d.querySelector('.wallet-account-card strong').textContent, W.accountName());
         assert.equal(d.querySelector('.wallet-account-card code').textContent, W.short(W.account().address));
+        const style = d.createElement('style');
+        style.textContent =
+            fs.readFileSync(path.join(root, 'mobile-wallet-flow.css'), 'utf8') +
+            fs.readFileSync(path.join(root, 'mobile-request-flow.css'), 'utf8');
+        d.head.append(style);
+        assert.equal(
+            a.w.getComputedStyle(d.querySelector('.wallet-account-card > div')).gridTemplateColumns,
+            'max-content minmax(0, 1fr)'
+        );
+        assert.equal(a.w.getComputedStyle(d.querySelector('.wallet-account-card code')).gridColumn, '1 / -1');
+        assert(!d.querySelector('#request-message'));
         assert(d.querySelector('.request-header-actions [data-request-action="paste"]'));
         assert(d.querySelector('.request-header-actions [data-request-action="scan"]'));
         assert(!d.querySelector('.request-import'));
@@ -277,6 +294,32 @@ await test('W32 request layout preserves asset identity, exact amount, link and 
         d.querySelector('[data-request-action="share"]').click();
         await delay(2);
         assert.equal(a.w.__shared.text, uri.textContent);
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W32 hides and removes the public message when Memo is None', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const d = a.w.document;
+        const set = (selector, value, type) => {
+            const control = d.querySelector(selector);
+            control.value = value;
+            control.dispatchEvent(new a.w.Event(type, { bubbles: true }));
+        };
+        assert(!d.querySelector('#request-message'));
+        set('#request-memo-type', 'text', 'change');
+        assert(d.querySelector('#request-message'));
+        set('#request-memo', 'Lunch', 'input');
+        set('#request-message', 'Public context', 'input');
+        assert(d.querySelector('.request-uri').textContent.includes('msg='));
+        set('#request-memo-type', 'none', 'change');
+        assert(!d.querySelector('#request-message'));
+        assert(!d.querySelector('#request-memo'));
+        assert(!d.querySelector('.request-uri').textContent.includes('msg='));
+        set('#request-memo-type', 'text', 'change');
+        assert.equal(d.querySelector('#request-message').value, '');
         assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
     } finally {
         a.close();
