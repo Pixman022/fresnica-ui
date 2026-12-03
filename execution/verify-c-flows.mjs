@@ -45,8 +45,10 @@ function boot(file, params = '', initial = {}) {
               : file === 'mobile-dapp-browser.html'
                 ? 'mobile-dapp-browser.js'
                 : null;
-    if (file === 'mobile-dapp-browser.html')
+    if (file === 'mobile-dapp-browser.html') {
         w.eval(fs.readFileSync(path.join(root, 'mobile-accounts-flow.js'), 'utf8'));
+        w.eval(fs.readFileSync(path.join(root, 'mobile-wallet-flow.js'), 'utf8'));
+    }
     if (module) w.eval(fs.readFileSync(path.join(root, module), 'utf8'));
     if (file === 'mobile-settings-detail.html')
         w.eval(fs.readFileSync(path.join(root, 'mobile-connected-dapps.js'), 'utf8'));
