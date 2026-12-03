@@ -175,9 +175,11 @@
         scanFrame: '<path d="M3 7V3h4m10 0h4v4m0 10v4h-4m-10 0H3v-4"/>',
         torch:
             '<path d="M18 6H6m1-4h10a1 1 0 0 1 1 1v5l-4 4v8a2 2 0 0 1-4 0v-8L6 8V3a1 1 0 0 1 1-1Z"/><path d="M12 12v2"/>',
-        photo: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 6-6 4 4 4-5 4 5"/>',
+        photo:
+            '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 6-6 4 4 4-5 4 5"/>',
         info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
         clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+        history: '<path d="M3 12a9 9 0 1 1 9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M3 21v-5h5M12 7v5l3 2"/>',
         ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
         coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.38 18.1M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/>',
     };
