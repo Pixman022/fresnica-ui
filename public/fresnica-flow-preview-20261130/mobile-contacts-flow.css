@@ -694,6 +694,35 @@
     fill: none;
     stroke-linecap: round;
 }
+.home11-phone.contacts-flow-phone .contacts-recipient-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--native-separator);
+    margin: 0 0 12px;
+}
+.home11-phone.contacts-flow-phone .contacts-recipient-tabs > button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--native-content-secondary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.home11-phone.contacts-flow-phone .contacts-recipient-tabs > button[aria-selected='true'] {
+    border-bottom-color: var(--native-primary);
+    color: var(--native-primary);
+}
+.home11-phone.contacts-flow-phone .contacts-recipient-tabs > button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
+.home11-phone.contacts-flow-phone #recipient-tab-panel {
+    margin-top: 12px;
+}
 .home11-phone.contacts-flow-phone .contacts-recipient-list {
     border: 1px solid var(--native-separator);
     border-radius: 14px;
