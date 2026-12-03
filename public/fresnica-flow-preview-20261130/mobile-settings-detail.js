@@ -266,18 +266,12 @@
         return (
             card(C.row(t('settings.network'), t('settings.networkDetail'), 'open:network')) +
             heading(t('settings.releaseInformation')) +
-            card(C.row(t('settings.version'), S.get('appVersion', null) || t('settings.unavailable'))) +
+            card(C.row(t('settings.version'), S.get('appVersion', null) || '—')) +
             heading(t('settings.debug')) +
             card(
                 scenario() === 'network-readonly'
                     ? C.row(t('settings.developerMode'), t('settings.controlsUnavailable'))
-                    : toggle(
-                          'developerMode',
-                          t('settings.developerMode'),
-                          t(p.developerMode ? 'networkManage.developerOn' : 'networkManage.developerOff'),
-                          p.developerMode,
-                          false
-                      ) +
+                    : toggle('developerMode', t('settings.developerMode'), '', p.developerMode, false) +
                           (p.developerMode
                               ? C.row(t('preferences.sessionId'), S.get('sessionId', 'flow-session-20261130')) +
                                 C.row(t('settings.sessionLogs'), '', 'open:logs')
