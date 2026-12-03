@@ -210,6 +210,17 @@ async function test(name, run) {
             { id: 'exchange', name: 'Exchange', address, memoType: 'id', memo: '001234', networkId: 'testnet' },
         ]);
         f.action('contacts');
+        const searchField = f.q('.contacts-shared-sheet .contacts-search');
+        assert(searchField.querySelector('svg'));
+        assert(searchField.querySelector('[data-recipient-search]'));
+        assert(!f.q('.contacts-shared-sheet [data-contact-command="cancel"]'));
+        const close = f.q('.contacts-shared-heading button[data-contact-dismiss]');
+        assert(close.querySelector('svg'));
+        f.click('.contacts-shared-heading button[data-contact-dismiss]');
+        assert(!f.q('[data-recipient-results]'));
+        assert.equal(f.q('#wallet-send-amount'), null);
+        assert(f.q('#wallet-send-destination'));
+        f.action('contacts');
         const contact = f.q('[data-recipient="contact:exchange"]');
         assert.equal(contact.querySelector('small').textContent, f.w.FresnicaWallet.short(address));
         assert.equal(contact.querySelector('small').title, address);
