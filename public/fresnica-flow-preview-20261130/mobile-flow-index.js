@@ -1929,8 +1929,8 @@
             group: 'dapps',
             title: 'dApps 目录首页',
             titleEn: 'dApp catalog',
-            entry: '底部 dApps 标签；默认 Home 分段',
-            entryEn: 'dApps → browse the catalog, search or choose a category.',
+            entry: '底部 dApps 标签；我的应用 → 管理进入已连接的 dApp',
+            entryEn: 'dApps → browse the catalog; My apps → Manage opens Connected dApps.',
             kind: 'state',
             route: 'mobile-dapps.html',
             examples: [
@@ -2350,8 +2350,8 @@
             group: 'dapps',
             title: '已连接的 dApp',
             titleEn: 'Connected dApps',
-            entry: 'Settings > Connected dApps',
-            entryEn: 'Settings → Connected dApps → revoke a specific website/account/network grant.',
+            entry: '设置 → 已连接的 dApp；或 dApps → 我的应用 → 管理',
+            entryEn: 'Settings → Connected dApps or dApps → My apps → Manage; revoke a specific grant.',
             kind: 'state',
             route: 'mobile-settings-detail.html?view=connected-dapps',
             examples: [
