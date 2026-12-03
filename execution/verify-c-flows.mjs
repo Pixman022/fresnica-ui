@@ -102,6 +102,8 @@ await test('DS16 native settings group order and direct lock action', () => {
     assert.ok(lock);
     assert.equal(lock.querySelector('.gallery-settings-chevron'), null);
     assert.ok(groups[3].querySelector('[data-settings-support]'));
+    assert.equal(groups[2].querySelector('[data-settings-home-view="connected"] small'), null);
+    assert.equal(x.w.document.querySelector('.gallery-settings-footnote'), null);
     x.close();
 });
 await test('DS17 groups inline preferences and omits the retired FEX tab replacement', () => {
@@ -113,6 +115,8 @@ await test('DS17 groups inline preferences and omits the retired FEX tab replace
     const currency = group.querySelector('.fc-general-currency #fc-currency');
     const currencies = [...currency.options].map((option) => option.value);
     assert.deepEqual(currencies, ['USD', 'EUR', 'CNY']);
+    assert.equal(group.querySelector('.fc-pair strong').textContent, '1 XLM ≈ $ 0.30');
+    assert.equal(doc.querySelectorAll('.fc-general-settings .fc-card').length, 2);
     currency.value = 'EUR';
     currency.dispatchEvent(new x.w.Event('change', { bubbles: true }));
     assert.equal(x.w.FresnicaPreviewState.settings().currency, 'EUR');
@@ -300,6 +304,7 @@ await test('DS23 sheet add offers Use now and changes only after confirmation', 
     x.click('.fc-overlay:last-child [data-c-action="add"]');
     await sleep();
     assert.ok(x.text().includes('Node added. Use it now?'));
+    assert.equal(x.w.FresnicaI18n.t('networkSwitch.addEndpoint'), x.w.FresnicaI18n.t('networkManage.add'));
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
     x.click('.fc-overlay:last-child [data-c-action="use"]');
     await sleep();
@@ -359,6 +364,7 @@ await test('DS25 privacy switches retain their associated native disclosures', (
             t('settings.privacy.dappLogosInfo'),
         ]
     );
+    assert.equal(sections[1].querySelector('.fc-row-copy small').textContent.split('\n\n').length, 3);
     assert.equal(doc.querySelectorAll('.fc-privacy-copy').length, 0);
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=privacy&scenario=dapp-logos-unavailable');
@@ -372,8 +378,8 @@ await test('DS25/26 avatar consent separate, version2 saved and not repeated', (
     assert.ok(dialog);
     assert.equal(dialog.querySelector('[data-c-close]'), null);
     assert.equal(dialog.querySelectorAll('.fc-sheet-content > .fc-note').length, 2);
-    assert.ok(dialog.querySelector('[data-c-action="accept"]'));
-    assert.ok(dialog.querySelector('[data-c-action="cancel"]'));
+    assert.equal(dialog.querySelector('.fc-actions [data-c-action="accept"]').textContent, 'Enable avatars');
+    assert.ok(dialog.querySelector('.fc-actions [data-c-action="cancel"]'));
     assert.ok(dialog.textContent.includes('horizon.stellarcn.org'));
     x.click('.fc-overlay [data-c-action="cancel"]');
     assert.equal(x.w.FresnicaPreviewState.settings().accountAvatars, false);
@@ -399,7 +405,10 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     assert.ok(refresh);
     assert.equal(refresh.getAttribute('aria-label'), 'Refresh');
     assert.equal(panel.querySelector('[data-c-action="logs-refresh"]'), null);
-    assert.ok(panel.querySelector('[data-c-action="logs-export"]'));
+    assert.equal(panel.querySelector('.fc-logs-actions [data-c-action="logs-export"]').textContent, 'Export logs');
+    assert.ok(panel.querySelector('.fc-logs-actions [data-c-action="logs-export"] svg'));
+    assert.equal(panel.querySelector('.fc-logs-actions [data-c-action="logs-clear"].danger').textContent, 'Clear logs');
+    assert.ok(panel.querySelector('.fc-logs-actions [data-c-action="logs-clear"] svg'));
     x.click('.secondary-header-end [data-c-action="logs-refresh"]');
     assert.equal(panel.querySelector('.fc-code').textContent.split('\n').length, 15);
     assert.ok(x.text().includes('session.started'));
@@ -414,7 +423,7 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     assert.equal(y.w.document.querySelector('[data-c-action="logs-refresh"]'), null);
     y.close();
 });
-await test('DS28 pending terms do not accept; DS30 About exact project', () => {
+await test('DS28 pending terms do not accept; DS30 About version', () => {
     const x = boot('mobile-settings-detail.html', '?view=terms');
     const panel = x.w.document.querySelector('.fc-terms-settings');
     assert.ok(panel);
@@ -442,10 +451,16 @@ await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     assert.ok(logo);
     assert.equal(logo.getAttribute('src'), './fresnica-app-logo.svg');
     assert.ok(fs.existsSync(path.join(root, 'fresnica-app-logo.svg')));
-    assert.equal(about.querySelectorAll('.fc-card .fc-row-copy small').length, 2);
-    assert.ok(y.text().includes('fresnica-mobile'));
+    assert.equal(about.querySelectorAll('.fc-card .fc-row-copy small').length, 1);
+    assert.equal(about.querySelector('.fc-card .fc-row-copy small').textContent, '—');
+    assert.ok(!about.textContent.includes('fresnica-mobile'));
+    assert.ok(!about.textContent.includes('Current network'));
+    assert.ok(about.textContent.includes('App version'));
     assert.ok(y.text().includes('Stellar wallet'));
     y.close();
+    const versioned = boot('mobile-settings-detail.html', '?view=about', { appVersion: '1.2.3' });
+    assert.equal(versioned.w.document.querySelector('.fc-about-settings .fc-row-copy small').textContent, '1.2.3');
+    versioned.close();
 });
 await test('DS02 directory separates popular apps, saved apps and recent history', () => {
     const x = boot('mobile-dapps.html', '', {
@@ -614,10 +629,18 @@ await test('DS08 connects using native layout and dismisses without a grant', ()
     const doc = x.w.document;
     const dialog = doc.querySelector('.fc-dapp-connect-overlay');
     assert.ok(dialog);
+    const fullAddress = x.w.FresnicaPreviewState.activeAccount().address;
+    const addressDetails = dialog.querySelector('details.fc-connect-address');
+    assert(addressDetails);
+    assert.equal(addressDetails.open, false);
     assert.equal(
-        dialog.querySelector('.fc-connect-address').textContent,
-        x.w.FresnicaPreviewState.activeAccount().address
+        addressDetails.querySelector('summary span').textContent,
+        fullAddress.slice(0, 7) + '…' + fullAddress.slice(-7)
     );
+    assert.equal(addressDetails.querySelector('code').textContent, fullAddress);
+    addressDetails.querySelector('summary').click();
+    assert.equal(addressDetails.open, true);
+    assert.ok(dialog.querySelector('.fc-connect-hint').textContent.includes('revoked in Connected dApps'));
     assert.equal(dialog.querySelector('.fc-connect-origin').textContent, 'https://orbit.example');
     assert(dialog.querySelector('.fc-connect-account .fc-connect-address'));
     assert.equal(
@@ -771,7 +794,7 @@ await test('DS13 review retains contract identity, privacy notice and read-only 
     assert.equal(rows[2].querySelector('strong').textContent, 'Stellar Mainnet');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="cancel"].quiet'));
     const track = dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]');
-    assert.equal(track.textContent, 'Track this token');
+    assert.equal(track.textContent, 'Track token');
     assert.equal(dialog.querySelector('[data-c-close]'), null);
     assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
     x.click('.fc-sign-review-actions [data-c-action="cancel"]');
@@ -1253,6 +1276,14 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     assert.ok(rows[0].querySelector('.fc-connected-details + [data-disconnect].quiet'));
     assert.equal(x.w.document.querySelector('.fc-connected-dapps .fc-tag'), null);
     x.click('[data-disconnect="0"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 3);
+    const prompt = x.w.document.querySelector('.fc-disconnect-confirm-overlay');
+    assert.ok(prompt.textContent.includes('https://a.example'));
+    assert.ok(prompt.textContent.includes('GA52TU…C6ZD'));
+    x.click('.fc-disconnect-confirm-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 3);
+    x.click('[data-disconnect="0"]');
+    x.click('.fc-disconnect-confirm-overlay [data-c-action="confirm"]');
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
     assert.equal(list.isConnected, false);
@@ -1263,6 +1294,7 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=connected&scenario=connected-revoke-failed', { permissions });
     y.click('[data-disconnect="0"]');
+    y.click('.fc-disconnect-confirm-overlay [data-c-action="confirm"]');
     assert.equal(y.w.FresnicaPreviewState.permissions().length, 3);
     assert.ok(y.text().includes('Could not disconnect'));
     y.close();
@@ -1278,6 +1310,8 @@ await test('DS15 review grants are isolated from normal permissions', () => {
     }
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.click('[data-disconnect="0"]');
+    assert.equal(doc.querySelectorAll('.fc-connected-record').length, 3);
+    x.click('.fc-disconnect-confirm-overlay [data-c-action="confirm"]');
     assert.equal(doc.querySelectorAll('.fc-connected-record').length, 2);
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.close();
@@ -1337,7 +1371,7 @@ await test('DS29 failure page links only to official support site', () => {
     const link = x.w.document.querySelector('#settings-detail-content .fc-settings-empty a.fc-support-open');
     assert.ok(link);
     assert.equal(link.href, 'https://fchain.io/');
-    assert.equal(link.textContent, 'Open website');
+    assert.equal(link.textContent, 'Open again');
     assert.ok(x.text().includes('fchain.io'));
     assert.ok(link.querySelector('svg[aria-hidden="true"]'));
     assert.equal(link.target, '_blank');

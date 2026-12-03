@@ -173,16 +173,15 @@
             card(
                 themeRow +
                     C.row(t('settings.language'), option?.localName || selectedLanguage(), 'open:language') +
-                    `<label class="fc-row fc-general-currency" for="fc-currency"><strong>${e(t('settings.currency'))}</strong><select id="fc-currency"${!interactive() ? ' disabled' : ''}>${['USD', 'EUR', 'CNY'].map((x) => `<option${p.currency === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`
+                    `<label class="fc-row fc-general-currency" for="fc-currency"><strong>${e(t('settings.currency'))}</strong><select id="fc-currency"${!interactive() ? ' disabled' : ''}>${['USD', 'EUR', 'CNY'].map((x) => `<option${p.currency === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` +
+                    (scenario() === 'quote-unavailable'
+                        ? ''
+                        : C.pair(
+                              t('preferences.estimate'),
+                              `1 XLM ≈ ${p.currency === 'CNY' ? '¥ 2.13' : p.currency === 'EUR' ? '€ 0.28' : '$ 0.30'}`
+                          ))
             ) +
-            (scenario() === 'quote-unavailable'
-                ? C.note(t('preferences.quoteUnavailable'))
-                : card(
-                      C.pair(
-                          t('preferences.estimate'),
-                          `1 XLM ≈ ${p.currency === 'CNY' ? '¥ 2.13' : p.currency === 'EUR' ? '€ 0.28' : '$ 0.30'}`
-                      )
-                  )) +
+            (scenario() === 'quote-unavailable' ? C.note(t('preferences.quoteUnavailable')) : '') +
             C.note(t('preferences.quoteNote')) +
             card(
                 toggle('haptics', t('settings.haptic')) +
@@ -307,8 +306,7 @@
             (logsFailed || scenario() === 'logs-read-failed'
                 ? C.note(t('preferences.logsError'), 'error')
                 : `<pre class="fc-code" aria-live="polite">${e(safe)}</pre>`) +
-            C.button('logs-export', exportLabel, 'quiet', logsBusy) +
-            C.button('logs-clear', t('preferences.clear'), 'quiet', logsBusy)
+            `<div class="fc-actions fc-logs-actions">${C.button('logs-export', exportLabel, 'quiet', logsBusy).replace('>', `>${C.icon('download')}`)}${C.button('logs-clear', t('preferences.clear'), 'danger', logsBusy).replace('>', `>${C.icon('trash')}`)}</div>`
         );
     }
     function settingsEmpty(icon, label, detail, action = '') {
@@ -378,10 +376,7 @@
         if (view === 'about')
             body =
                 `<img class="fc-about-mark" src="./fresnica-app-logo.svg" alt="" width="72" height="72" /><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
-                card(
-                    C.row(t('settings.project'), 'fresnica-mobile') +
-                        C.row(t('settings.currentNetwork'), window.FresnicaNetworkSheet.name(S.network()))
-                );
+                card(C.row(t('settings.version'), S.get('appVersion', null) || '—'));
         host.innerHTML = body + (error ? C.note(error, 'error') : '');
     }
     function avatarConsent() {
@@ -393,8 +388,7 @@
             body: () =>
                 C.note(t('settings.privacy.accountAvatarsInfo')) +
                 C.note(t('settings.privacy.avatarConsentDetail')) +
-                C.button('accept', t('settings.privacy.avatarConsentAccept')) +
-                C.button('cancel', t('settings.privacy.avatarConsentCancel'), 'quiet'),
+                `<div class="fc-actions">${C.button('cancel', t('settings.privacy.avatarConsentCancel'), 'quiet')}${C.button('accept', t('settings.privacy.avatarConsentAccept'))}</div>`,
             onAction(action) {
                 if (action === 'cancel') prompt.close();
                 if (action === 'accept' && save({ accountAvatars: true, avatarConsentVersion: 2 }, true))
