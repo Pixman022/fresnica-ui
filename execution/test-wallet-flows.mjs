@@ -1658,6 +1658,21 @@ async function test(name, run) {
         assert(xlm.querySelector('.stellar-xlm-logo'));
         assert(!xlm.querySelector('small'));
         const usdc = f.q('.wallet-swap-source-row[data-asset="usdc"]');
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const row of [xlm, usdc]) {
+            const identity = row.querySelector('.wallet-swap-source-identity');
+            const layout = f.w.getComputedStyle(identity);
+            assert.equal(layout.display, 'flex');
+            assert.equal(layout.flexWrap, 'nowrap');
+            assert.equal(layout.alignItems, 'center');
+            assert.equal(f.w.getComputedStyle(identity.firstElementChild).flexShrink, '0');
+            assert.equal(f.w.getComputedStyle(identity.querySelector('strong')).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(identity.lastElementChild).display, 'grid');
+            assert.equal(f.w.getComputedStyle(row.querySelector('.wallet-swap-source-balance')).display, 'flex');
+        }
+        assert.equal(f.w.getComputedStyle(usdc.querySelector('small')).whiteSpace, 'nowrap');
         const asset = W.asset('usdc');
         assert(usdc.querySelector('.lucide-circle-dollar-sign'));
         assert.equal(usdc.querySelector('small').textContent, W.short(asset.issuer));
