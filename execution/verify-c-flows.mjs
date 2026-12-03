@@ -102,6 +102,8 @@ await test('DS16 native settings group order and direct lock action', () => {
     assert.ok(lock);
     assert.equal(lock.querySelector('.gallery-settings-chevron'), null);
     assert.ok(groups[3].querySelector('[data-settings-support]'));
+    assert.equal(groups[2].querySelector('[data-settings-home-view="connected"] small'), null);
+    assert.equal(x.w.document.querySelector('.gallery-settings-footnote'), null);
     x.close();
 });
 await test('DS17 groups inline preferences and omits the retired FEX tab replacement', () => {
@@ -113,6 +115,8 @@ await test('DS17 groups inline preferences and omits the retired FEX tab replace
     const currency = group.querySelector('.fc-general-currency #fc-currency');
     const currencies = [...currency.options].map((option) => option.value);
     assert.deepEqual(currencies, ['USD', 'EUR', 'CNY']);
+    assert.equal(group.querySelector('.fc-pair strong').textContent, '1 XLM ≈ $0.30');
+    assert.equal(doc.querySelectorAll('.fc-general-settings .fc-card').length, 2);
     currency.value = 'EUR';
     currency.dispatchEvent(new x.w.Event('change', { bubbles: true }));
     assert.equal(x.w.FresnicaPreviewState.settings().currency, 'EUR');
