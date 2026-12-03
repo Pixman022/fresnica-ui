@@ -108,6 +108,7 @@
         const overlay = document.createElement('div');
         overlay.className = 'flow-overlay';
         overlay.dataset.flowCopy = '';
+        if (options.showPasswordToggle) overlay.classList.add('flow-auth-reveal');
         const inputLabel = options.inputLabel || i18n.t('session.passphrase');
         const description = options.compact
             ? ''
@@ -118,7 +119,10 @@
         const cancel = options.compact
             ? ''
             : `<button class="flow-button" type="button" data-auth-close>${esc(options.cancelLabel || i18n.tx('Cancel', '取消'))}</button>`;
-        overlay.innerHTML = `<section class="flow-sheet" role="dialog" aria-modal="true" aria-labelledby="flow-auth-title"><span class="flow-sheet-handle" aria-hidden="true"></span><div class="flow-sheet-heading"><h2 id="flow-auth-title">${esc(options.title || i18n.t('passphrase.prompt.title'))}</h2>${options.showClose === false ? '' : `<button type="button" class="flow-icon-button" data-auth-close aria-label="${esc(i18n.tx('Close', '关闭'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`}</div>${description}<form data-auth-form>${label}<input id="flow-auth-passphrase" class="flow-input" aria-label="${esc(inputLabel)}" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="512" placeholder="${esc(i18n.t('trustlines.authorization.appPassphrasePlaceholder'))}" aria-describedby="flow-auth-error" required /><p id="flow-auth-error" class="flow-error" role="alert"></p><div class="flow-form-actions"><button class="flow-button flow-button-primary" type="submit">${esc(options.confirmLabel || i18n.tx('Confirm', '确认'))}</button>${cancel}</div></form></section>`;
+        const passwordToggle = options.showPasswordToggle
+            ? `<button class="flow-icon-button flow-auth-toggle" type="button" aria-pressed="false" aria-label="${esc(i18n.tx('Show password', '显示密码', '顯示密碼'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7C4.1 7.55 7.85 5 12 5s7.9 2.55 9.94 6.65a1 1 0 0 1 0 .7C19.9 16.45 16.15 19 12 19s-7.9-2.55-9.94-6.65Z"/><circle cx="12" cy="12" r="3"/><path class="flow-auth-eye-slash" d="m3 3 18 18"/></svg></button>`
+            : '';
+        overlay.innerHTML = `<section class="flow-sheet" role="dialog" aria-modal="true" aria-labelledby="flow-auth-title"><span class="flow-sheet-handle" aria-hidden="true"></span><div class="flow-sheet-heading"><h2 id="flow-auth-title">${esc(options.title || i18n.t('passphrase.prompt.title'))}</h2>${options.showClose === false ? '' : `<button type="button" class="flow-icon-button" data-auth-close aria-label="${esc(i18n.tx('Close', '关闭'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`}</div>${description}<form data-auth-form>${label}${passwordToggle ? '<div class="flow-auth-input-wrap">' : ''}<input id="flow-auth-passphrase" class="flow-input" aria-label="${esc(inputLabel)}" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="512" placeholder="${esc(i18n.t('trustlines.authorization.appPassphrasePlaceholder'))}" aria-describedby="flow-auth-error" required />${passwordToggle}${passwordToggle ? '</div>' : ''}<p id="flow-auth-error" class="flow-error" role="alert"></p><div class="flow-form-actions"><button class="flow-button flow-button-primary" type="submit">${esc(options.confirmLabel || i18n.tx('Confirm', '确认'))}</button>${cancel}</div></form></section>`;
         phone.append(overlay);
         const input = overlay.querySelector('input'),
             error = overlay.querySelector('.flow-error'),
@@ -126,6 +130,15 @@
         const controller = new AbortController();
         let closed = false,
             busy = false;
+        const toggle = form.querySelector('.flow-auth-toggle');
+        const reveal = (shown) => {
+            input.type = shown ? 'text' : 'password';
+            toggle?.setAttribute('aria-pressed', String(shown));
+        };
+        toggle?.addEventListener('click', () => {
+            reveal(input.type === 'password');
+            input.focus();
+        });
         const submit = form.querySelector('button[type="submit"]');
         input.required = !quick();
         submit.disabled = !quick();
@@ -168,6 +181,7 @@
             }
             if (['wrong-passphrase', 'auth-error'].includes(scenario())) {
                 error.textContent = options.failureMessage || i18n.t('accounts.add.import.invalidPassphrase');
+                reveal(false);
                 input.value = '';
                 submit.disabled = !quick();
                 input.setAttribute('aria-invalid', 'true');
@@ -175,6 +189,7 @@
                 return;
             }
             busy = true;
+            reveal(false);
             input.value = '';
             error.textContent = '';
             input.removeAttribute('aria-invalid');

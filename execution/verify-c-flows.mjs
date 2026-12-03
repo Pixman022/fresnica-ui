@@ -416,7 +416,7 @@ await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     assert.ok(y.text().includes('Stellar wallet'));
     y.close();
 });
-await test('DS02 single directory page keeps horizontal Recent between Recommended and All dApps', () => {
+await test('DS02 directory separates popular apps, saved apps and recent history', () => {
     const x = boot('mobile-dapps.html', '', {
         recent: [
             { origin: 'https://orbit.example', url: 'https://orbit.example/swap', networkId: 'mainnet', openedAt: 2 },
@@ -431,9 +431,18 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     assert(!doc.querySelector('.fc-dapps [role="tablist"]'));
     assert(!doc.querySelector('[data-c-action="tab:recent"]'));
     const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
-    assert.deepEqual(headings, ['Recommended', 'Recent', 'All dApps']);
+    assert.deepEqual(headings, ['Popular apps', 'My apps', 'Recent']);
+    assert(doc.querySelector('[data-c-open-connections]'));
+    assert(!doc.querySelector('.fc-dapps .fc-dapp-row'));
     const featured = doc.querySelector('.fc-featured-grid');
-    assert.equal(featured.querySelectorAll('.fc-featured-app').length, 3);
+    assert.equal(featured.querySelectorAll('.fc-featured-app').length, 4);
+    x.click('[data-c-action="more-apps"]');
+    assert.equal(doc.querySelectorAll('.fc-overlay .fc-dapp-row').length, 4);
+    const moreSearch = doc.querySelector('#fc-more-search');
+    moreSearch.value = 'atlas';
+    moreSearch.dispatchEvent(new x.w.Event('input', { bubbles: true }));
+    assert.equal(doc.querySelectorAll('.fc-overlay .fc-dapp-row:not([hidden])').length, 1);
+    x.click('.fc-overlay [data-c-close]');
     assert(!featured.classList.contains('is-short'));
     const recent = [...doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]')];
     assert.equal(recent.length, 5);
@@ -448,19 +457,37 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     x.click('[data-c-action="category:payments"]');
     assert.equal(doc.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
     assert.equal(doc.querySelectorAll('.fc-featured-grid.is-short .fc-featured-app').length, 1);
-    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 5);
     const input = doc.querySelector('#fc-search');
     input.value = 'no-such-app';
     input.dispatchEvent(new x.w.Event('input', { bubbles: true }));
     assert.equal(doc.querySelectorAll('[data-c-action^="app:"]').length, 0);
-    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 5);
     x.click('.fc-recent-strip [data-c-action="recent:0"]');
     assert.ok(doc.querySelector('.fc-overlay'));
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.close();
+    const saved = boot('mobile-dapps.html');
+    const savedDoc = saved.w.document;
+    saved.click('[data-c-action="add-app"]');
+    savedDoc.querySelector('#fc-saved-url').value = 'https://custom.example/app';
+    saved.click('.fc-overlay [data-c-action="save-app"]');
+    assert.equal(savedDoc.querySelectorAll('.fc-my-apps [data-c-action^="saved:"]').length, 1);
+    const state = saved.w.FresnicaPreviewState;
+    assert.equal(state.get('my-dapps')[0].url, 'https://custom.example/app');
+    assert.equal(state.recent().length, 0);
+    assert.equal(state.permissions().length, 0);
+    saved.click('.fc-my-apps [data-c-action="saved:0"]');
+    assert.ok(saved.text().includes('Unverified website'));
+    saved.click('.fc-overlay [data-c-close]');
+    saved.click('[data-c-action="manage-apps"]');
+    saved.click('.fc-overlay [data-c-action="remove-app:0"]');
+    assert.equal(state.get('my-dapps').length, 0);
+    assert.equal(state.permissions().length, 0);
+    saved.close();
     const empty = boot('mobile-dapps.html');
     assert.ok(empty.text().includes('No websites opened'));
-    assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip button').length, 0);
+    assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 0);
     empty.close();
 });
 await test('DS04 website entry and review copy in all three locales', () => {
@@ -480,6 +507,7 @@ await test('DS04 website entry and review copy in all three locales', () => {
         assert.equal(doc.querySelector('.fc-overlay [data-c-action="review"]').textContent.trim(), label);
         assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
         assert(doc.querySelector('.fc-overlay [data-c-close]'));
+        assert(doc.querySelector('.fc-website-entry [data-c-action="paste-url"] svg'));
         doc.querySelector('#fc-website').value = 'https://public.example/path';
         x.click('.fc-overlay [data-c-action="review"]');
         assert.equal(doc.querySelector('.fc-overlay .fc-sheet-head h2').textContent, title);
@@ -487,6 +515,7 @@ await test('DS04 website entry and review copy in all three locales', () => {
         assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
         assert(doc.querySelector('.fc-overlay [data-c-close]'));
         assert.ok(x.text().includes(notice));
+        assert.equal(doc.querySelector('.fc-website-review-url').textContent, 'https://public.example/path');
         assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
         assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
         x.close();
@@ -516,13 +545,21 @@ await test('DS03 delete and clear current network only', () => {
             { origin: 'https://b.example', url: 'https://b.example/', networkId: 'testnet', openedAt: 3 },
         ],
     });
+    const savedApps = [{ origin: 'https://a.example', url: 'https://a.example/', networkId: 'mainnet' }];
+    x.w.FresnicaPreviewState.set('my-dapps', savedApps);
+    const permissionsBefore = JSON.stringify(x.w.FresnicaPreviewState.permissions());
     x.click('[data-c-action="manage-recent"]');
+    assert(x.w.document.querySelector('.fc-recent-row .fc-app-icon'));
     x.click('.fc-overlay [data-c-action="remove:0"]');
-    assert.equal(x.w.document.querySelectorAll('.fc-recent-strip button').length, 1);
+    assert.equal(x.w.document.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 1);
     assert(!x.w.FresnicaPreviewState.recent().some((item) => item.origin === 'https://a.example'));
     x.click('.fc-overlay [data-c-action="clear-recent"]');
+    assert.equal(x.w.document.querySelectorAll('.fc-history-confirm-actions button').length, 2);
+    assert(!x.w.document.querySelector('.fc-overlay [data-c-close]'));
     x.click('.fc-overlay [data-c-action="clear"]');
     assert.equal(x.w.FresnicaPreviewState.recent().length, 1);
+    assert.equal(JSON.stringify(x.w.FresnicaPreviewState.get('my-dapps')), JSON.stringify(savedApps));
+    assert.equal(JSON.stringify(x.w.FresnicaPreviewState.permissions()), permissionsBefore);
     assert.equal(x.w.FresnicaPreviewState.recent()[0].networkId, 'testnet');
     x.close();
 });
@@ -537,6 +574,11 @@ await test('DS08 connects using native layout and dismisses without a grant', ()
         x.w.FresnicaPreviewState.activeAccount().address
     );
     assert.equal(dialog.querySelector('.fc-connect-origin').textContent, 'https://orbit.example');
+    assert(dialog.querySelector('.fc-connect-account .fc-connect-address'));
+    assert.equal(
+        dialog.querySelector('.fc-connect-account .fc-row-copy strong').textContent,
+        x.w.FresnicaPreviewState.activeAccount().name
+    );
     assert.equal(dialog.querySelectorAll('.fc-connect-network .fc-pair').length, 1);
     assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="once"].quiet'));
     assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="always"]:not(.quiet)'));
@@ -574,7 +616,7 @@ await test('DS09/10/11 distinct reviews; DS12 passphrase follows review and is n
         x.click(`[data-browser-action="${kind}"]`);
         assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
         if (kind === 'transaction') {
-            assert.ok(x.text().includes('100 stroops'));
+            assert.ok(x.text().includes('0.00001 XLM'));
             assert.ok(x.text().includes('Sequence'));
         }
         if (kind === 'message') {
@@ -622,13 +664,20 @@ await test('DS12 uses shared password prompt and returns to the original signing
     const prompt = doc.querySelector('.flow-overlay');
     const input = prompt.querySelector('#flow-auth-passphrase');
     assert.equal(prompt.querySelector('#flow-auth-title').textContent, 'Enter App Passphrase');
-    assert.equal(prompt.querySelector('.flow-sheet-heading [data-auth-close]'), null);
+    assert(prompt.querySelector('.flow-sheet-heading [data-auth-close]'));
     assert.equal(prompt.querySelector('button[type="submit"]').textContent, 'Confirm and sign');
-    assert.equal(prompt.querySelector('[data-auth-close]').textContent, 'Back');
+    assert.equal(prompt.querySelector('.flow-form-actions [data-auth-close]'), null);
+    assert(!prompt.querySelector('.flow-label'));
+    assert(!prompt.querySelector('.flow-copy'));
     assert.equal(input.type, 'password');
     assert.equal(input.value, '');
     assert.equal(doc.activeElement, input);
     input.value = 'temporary fixture';
+    x.click('.flow-auth-toggle');
+    assert.equal(input.type, 'text');
+    assert.equal(prompt.querySelector('.flow-auth-toggle').getAttribute('aria-pressed'), 'true');
+    x.click('.flow-auth-toggle');
+    assert.equal(input.type, 'password');
     x.click('.flow-overlay [data-auth-close]');
     assert.equal(doc.querySelector('.flow-overlay'), null);
     assert.equal(input.value, '');
@@ -662,17 +711,19 @@ await test('DS13 review retains contract identity, privacy notice and read-only 
     const dialog = doc.querySelector('.fc-sign-review-overlay');
     assert.ok(dialog);
     const content = dialog.querySelector('.fc-sheet-content');
-    assert.ok(content.children[0].matches('.fc-note.warning'));
-    assert.ok(content.children[0].textContent.includes('No transaction is sent or signed.'));
-    assert.ok(content.children[1].matches('.fc-sign-review-identity'));
-    assert.equal(content.children[1].querySelector('strong').textContent, 'Orbit Swap');
-    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
-    const rows = [...content.children[2].querySelectorAll('.fc-pair')];
+    assert.ok(content.children[0].matches('.fc-review-message-identity'));
+    assert.equal(content.children[0].querySelector('strong').textContent, 'Orbit Swap');
+    assert.ok(content.children[1].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[2].matches('.fc-note.warning'));
+    assert.ok(content.children[2].textContent.includes('No transaction is sent or signed.'));
+    const rows = [...content.children[1].querySelectorAll('.fc-pair')];
     assert.equal(rows.length, 3);
-    const contract = rows[0].querySelector('strong').textContent;
+    const contract = rows[0].querySelector('code').textContent;
     assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
-    assert.equal(rows[1].querySelector('strong').textContent, 'Stellar Mainnet');
-    assert.equal(rows[2].querySelector('strong').textContent, x.w.FresnicaPreviewState.activeAccount().address);
+    assert.equal(rows[0].querySelector('summary span').textContent, contract.slice(0, 7) + '…' + contract.slice(-7));
+    assert(!rows[0].querySelector('details').open);
+    assert.equal(rows[1].querySelector('code').textContent, x.w.FresnicaPreviewState.activeAccount().address);
+    assert.equal(rows[2].querySelector('strong').textContent, 'Stellar Mainnet');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="cancel"].quiet'));
     const track = dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]');
     assert.equal(track.textContent, 'Track this token');
@@ -709,6 +760,9 @@ await test('DS14 notification is Android-only and one inline request', () => {
     assert.ok(panel.previousElementSibling.matches('.phone-header'));
     assert.ok(panel.nextElementSibling.matches('.home11-scroll'));
     assert.equal(panel.querySelector('.fc-notification-origin').textContent, 'https://orbit.example');
+    assert(panel.querySelector('.fc-notification-icon svg'));
+    assert.equal(panel.querySelector('.fc-notification-identity small').textContent, 'orbit.example');
+    assert.equal(panel.querySelector('[data-browser-action="notification-allow"]').textContent, 'Allow once');
     assert.equal(doc.querySelector('.fc-overlay'), null);
     assert.equal(doc.querySelector('[data-browser-action="notification"]').disabled, true);
     y.click('[data-browser-action="notification-cancel"]');
@@ -839,6 +893,9 @@ await test('DS06 connection menu has no close icon and reuses the Home account p
     assert.equal(menu.querySelector('[data-c-close]'), null);
     assert.equal(menu.querySelector('[data-c-action="disconnect"]'), null);
     assert.ok(menu.querySelector('[data-c-action="accounts"]'));
+    assert.equal(menu.querySelectorAll('.fc-browser-menu-group').length, 2);
+    assert.equal(menu.querySelector('.fc-browser-menu-identity strong').textContent, 'Orbit Swap');
+    assert(!menu.querySelector('.fc-browser-menu-row .fc-mono'));
     x.click('.fc-browser-menu-overlay');
     assert.equal(doc.querySelector('.fc-browser-menu-overlay'), null);
     x.click('[data-browser-action="menu"]');
@@ -867,6 +924,10 @@ await test('DS06 account picker retains a current connection when choosing the s
     await sleep();
     x.click('[data-browser-action="menu"]');
     assert.ok(x.w.document.querySelector('[data-c-action="disconnect"]'));
+    const fullAddress = x.w.FresnicaPreviewState.activeAccount().address;
+    const shortAddress = x.w.document.querySelector('.fc-browser-menu-row .fc-mono');
+    assert.equal(shortAddress.title, fullAddress);
+    assert.equal(shortAddress.textContent, fullAddress.slice(0, 7) + '…' + fullAddress.slice(-7));
     x.close();
 });
 await test('DS06 account switching retains the existing failure fixture', async () => {
@@ -901,7 +962,10 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     assert.ok(x.text().includes('not an endorsement'));
     const detail = x.w.document.querySelector('.fc-dapp-detail-overlay');
     assert.ok(detail);
-    assert.equal(detail.querySelector('.fc-sheet-head h2').textContent, 'Orbit Swap');
+    assert.equal(detail.querySelector('.fc-sheet-head h2').textContent, 'App details');
+    assert.equal(detail.querySelector('.fc-detail-identity strong').textContent, 'Orbit Swap');
+    assert(detail.querySelector('.fc-sheet-head [data-c-action="refresh"] + [data-c-close]'));
+    assert.equal(detail.querySelectorAll('.fc-detail-group .fc-pair').length, 2);
     assert.ok(detail.querySelector('.fc-detail-icon'));
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
     assert.equal(detail.querySelector('a'), null);
@@ -950,15 +1014,25 @@ await test('DS09 review retains matching app identity, complete metadata and pai
     assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 8);
     assert.equal(dialog.querySelector('.fc-sign-review-operation .fc-operation-title').textContent, 'Payment 1');
     const content = dialog.querySelector('.fc-sheet-content');
-    assert.ok(content.children[0].matches('.fc-note'));
-    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
-    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
-    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[0].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[1].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[3].matches('.fc-note'));
     assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
-    const recipient = dialog.querySelector('.fc-sign-review-meta .fc-pair:first-child');
+    assert(dialog.querySelector('.fc-review-asset-icon'));
+    assert(!dialog.querySelector('.fc-review-asset-issuer'));
+    const recipient = dialog.querySelectorAll('.fc-sign-review-meta > .fc-pair')[1];
     assert.equal(recipient.querySelector('span').textContent, 'Destination');
-    const destination = recipient.querySelector('strong').textContent;
+    const destination = recipient.querySelector('code').textContent;
     assert.equal(destination, 'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C');
+    assert.equal(
+        recipient.querySelector('summary span').textContent,
+        destination.slice(0, 7) + '…' + destination.slice(-7)
+    );
+    assert(!recipient.querySelector('details').open);
+    assert(!dialog.querySelector('.fc-review-technical').open);
+    assert.equal(dialog.querySelectorAll('.fc-review-technical .fc-pair').length, 3);
+    assert(dialog.querySelector('.fc-sign-review-meta').textContent.includes('0.00001 XLM'));
     assert.ok(!dialog.querySelector('.fc-sign-review-operation').textContent.includes(destination));
     const metadata = dialog.querySelector('.fc-sign-review-meta').textContent;
     assert.ok(metadata.includes(x.w.FresnicaPreviewState.activeAccount().address));
@@ -997,11 +1071,15 @@ await test('DS10 message review prioritizes exact quoted payload and preserves a
     const dialog = doc.querySelector('.fc-sign-review-overlay');
     assert.ok(dialog);
     const content = dialog.querySelector('.fc-sheet-content');
-    assert.ok(content.children[0].matches('.fc-note'));
+    assert.ok(content.children[0].matches('.fc-review-message-identity'));
     assert.ok(content.children[1].matches('.fc-sign-review-operation'));
-    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
-    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[3].matches('.fc-note'));
     assert.equal(dialog.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
+    assert.equal(
+        dialog.querySelector('.fc-review-address code').textContent,
+        x.w.FresnicaPreviewState.activeAccount().address
+    );
     assert.equal(dialog.querySelector('.fc-message-payload test'), null);
     assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 2);
     assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
@@ -1023,20 +1101,24 @@ await test('DS11 contract review emphasizes amount and retains all authorization
     const dialog = doc.querySelector('.fc-sign-review-overlay');
     assert.ok(dialog);
     const content = dialog.querySelector('.fc-sheet-content');
-    assert.ok(content.children[0].matches('.fc-note.warning'));
-    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
-    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
-    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[0].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[1].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[3].matches('.fc-note.warning'));
     assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 USDC');
+    assert(dialog.querySelector('.fc-review-asset-icon'));
     assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
     const rows = [...dialog.querySelectorAll('.fc-sign-review-meta .fc-pair')];
     assert.equal(rows.length, 8);
-    assert.equal(rows[0].querySelector('span').textContent, 'Destination');
-    const contract = rows[3].querySelector('strong').textContent;
+    assert.equal(rows[1].querySelector('span').textContent, 'Destination');
+    assert.equal(rows[0].querySelector('code').textContent, x.w.FresnicaPreviewState.activeAccount().address);
+    assert.equal(rows[3].querySelector('strong').textContent, 'supply_collateral');
+    assert.equal(rows[4].querySelector('strong').textContent, '920841387055');
+    assert.equal(rows[5].querySelector('strong').textContent, '65791234');
+    const contract = rows[6].querySelector('code').textContent;
     assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
-    assert.equal(rows[4].querySelector('strong').textContent, 'supply_collateral');
-    assert.equal(rows[5].querySelector('strong').textContent, '920841387055');
-    assert.equal(rows[6].querySelector('strong').textContent, '65791234');
+    assert.equal(dialog.querySelector('.fc-review-asset-issuer').title, contract);
+    assert(!dialog.querySelector('.fc-review-technical').open);
     const hash = rows[7].querySelector('strong').textContent;
     assert.equal(hash, 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
@@ -1059,6 +1141,11 @@ await test('DS09 all supported operation schemas have specific fields', () => {
         const x = connectedBrowser('?operation=' + op);
         x.click('[data-browser-action="transaction"]');
         assert.ok(x.w.document.querySelector('.fc-overlay').textContent.includes(label), op);
+        if (op === 'path-payment' || op === 'path-payment-send') {
+            const issuer = x.w.document.querySelector('.fc-review-asset-issuer');
+            assert.equal(issuer.title, 'GBHWA4MCSOSLLRWX5D4QUGZMHVHF64EBSKR3JROW474ASGRLHRGV4VA6');
+            assert(issuer.previousElementSibling.textContent.includes('USDC'));
+        }
         x.close();
     }
 });
@@ -1205,10 +1292,7 @@ await test('C modal content switches to native Chinese without losing an entered
     x.w.document.querySelector('#fc-website').value = 'https://public.example/keep';
     x.w.FresnicaI18n.setLocale('zh');
     assert.equal(x.w.document.querySelector('#fc-website').value, 'https://public.example/keep');
-    assert.equal(
-        x.w.document.querySelector('.fc-sheet-head h2').textContent,
-        x.w.FresnicaI18n.t('dapps.website.customTitle')
-    );
+    assert.equal(x.w.document.querySelector('.fc-sheet-head h2').textContent, '打开网站');
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=privacy');
     y.click('[data-c-action="toggle:accountAvatars"]');

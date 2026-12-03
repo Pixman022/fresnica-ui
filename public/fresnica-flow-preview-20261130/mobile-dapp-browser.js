@@ -48,6 +48,7 @@
             networks: ['mainnet', 'testnet'],
         },
         nova: { id: 'nova', name: 'Nova Payments', url: 'https://nova.example/pay', networks: ['mainnet'] },
+        tools: { id: 'tools', name: 'Stellar Tools', url: 'https://tools.example/stellar', networks: ['mainnet'] },
     };
     const selectedCatalog = directoryFixtures[params.get('catalog')];
     const catalog =
@@ -163,7 +164,7 @@
         const notificationPending = !!url && !error && !invalidated && activeRequest?.kind === 'notification';
         notificationPanel.hidden = !notificationPending;
         notificationPanel.innerHTML = notificationPending
-            ? `<h2 id="fc-notification-heading">${e(t('dapps.notification.title'))}</h2><p class="fc-notification-origin">${e(url.origin)}</p><div class="fc-sign-review-actions">${C.button('notification-cancel', t('common.cancel'), 'quiet').replace('data-c-action', 'data-browser-action')}${C.button('notification-allow', t('dapps.notification.allow')).replace('data-c-action', 'data-browser-action')}</div>`
+            ? `<div class="fc-notification-identity"><span class="fc-notification-icon">${C.icon('bell')}</span><div class="fc-row-copy"><h2 id="fc-notification-heading">${e(tx('Notification request', '系统通知请求', '系統通知請求'))}</h2><small>${e(catalog && new URL(catalog.url).origin === url.origin ? catalog.name : url.hostname)}</small></div></div><p class="fc-notification-question">${e(t('dapps.notification.title'))}</p><p class="fc-notification-origin">${e(url.origin)}</p><div class="fc-sign-review-actions">${C.button('notification-cancel', t('common.cancel'), 'quiet').replace('data-c-action', 'data-browser-action')}${C.button('notification-allow', t('dapps.permission.allowOnce')).replace('data-c-action', 'data-browser-action')}</div>`
             : '';
         if (!url || error || invalidated) {
             header.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="close" aria-label="${e(t('common.back'))}">${C.icon('back')}</button><h1 class="secondary-title">${e(t('nav.dapps'))}</h1>`;
@@ -200,8 +201,11 @@
             className: 'fc-dapp-connect-overlay',
             title: () => t('dapps.permission.connectTitle'),
             label: t('dapps.permission.reject'),
-            body: () =>
-                `<div class="fc-connect-hero"><p class="fc-connect-address">${e(address())}</p><span class="fc-website-logo" aria-hidden="true">${e(url.hostname[0].toUpperCase())}</span><h3>${e(url.hostname)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-network">${C.pair(t('dapps.permission.network'), network())}</div><div class="fc-connect-hint">${C.note(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`,
+            body: () => {
+                const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
+                const name = listed?.name || url.hostname;
+                return `<div class="fc-connect-hero"><span class="fc-website-logo" aria-hidden="true">${e(name[0].toUpperCase())}</span><h3>${e(name)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-network"><div class="fc-connect-account"><small>${e(tx('Account to connect', '连接账户', '連接帳戶'))}</small><div class="fc-connect-account-row"><span class="fc-connect-account-icon">${C.icon('wallet')}</span><span class="fc-row-copy"><strong>${e(account()?.name || '')}</strong><p class="fc-connect-address fc-mono">${e(address())}</p></span></div></div>${C.pair(t('dapps.permission.network'), network())}</div><div class="fc-connect-hint">${C.note(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`;
+            },
             onAction(action) {
                 if (!['once', 'always'].includes(action)) return;
                 if (captured !== newContext() || document.hidden) {
@@ -252,20 +256,30 @@
             activeMenu.close();
             return;
         }
-        const menuBody = () =>
-            `<p class="fc-browser-menu-value">${e(url.origin)}</p><p class="fc-browser-menu-value">${e(t('dapps.permission.network'))}: ${e(network())}</p>` +
-            (readAccess
-                ? `<p class="fc-browser-menu-value fc-mono">${e(address())}</p>` +
-                  C.button('disconnect', t('dapps.browser.disconnect'), 'quiet', busy)
-                : '') +
-            (browserAccounts().some((x) => x.id !== account()?.id)
-                ? C.button('accounts', t('dapps.browser.switchAccount'), 'quiet', busy)
-                : '') +
-            C.button('network', t('dapps.browser.switchNetwork'), 'quiet', busy) +
-            (catalog && new URL(catalog.url).origin === url.origin
-                ? C.button('about', t('dapps.browser.about'), 'quiet')
-                : '') +
-            C.button('share', t('dapps.browser.shareOrigin'), 'quiet');
+        const menuRow = (action, glyph, label, detail = '', disabled = false) =>
+            `<button type="button" class="fc-browser-menu-row" data-c-action="${action}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}<span class="fc-row-copy"><strong>${e(label)}</strong>${detail}</span>${C.icon('next')}</button>`;
+        const menuBody = () => {
+            const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
+            const name = listed?.name || url.hostname;
+            const current = account();
+            const canSwitch = browserAccounts().some((item) => item.id !== current?.id);
+            const shortAddress = address().slice(0, 7) + '…' + address().slice(-7);
+            const accountDetail = readAccess
+                ? `<small class="fc-mono" title="${e(address())}">${e(shortAddress)}</small>`
+                : '';
+            const accountRow = canSwitch
+                ? menuRow('accounts', 'wallet', current?.name || t('dapps.browser.switchAccount'), accountDetail, busy)
+                : `<div class="fc-browser-menu-row">${C.icon('wallet')}<span class="fc-row-copy"><strong>${e(current?.name || t('dapps.browser.switchAccount'))}</strong>${accountDetail}</span></div>`;
+            return (
+                `<div class="fc-browser-menu-identity"><span class="fc-browser-app-icon" aria-hidden="true">${e(name[0].toUpperCase())}</span><span class="fc-row-copy"><strong>${e(name)}</strong><small>${e(url.origin)}</small></span></div>` +
+                `<div class="fc-browser-menu-state"><span class="fc-health-dot${readAccess ? ' healthy' : ''}"></span>${e(tx(readAccess ? 'Connected' : 'Not connected', readAccess ? '已连接' : '未连接', readAccess ? '已連線' : '未連線'))}</div>` +
+                `<div class="fc-card fc-browser-menu-group">${accountRow}${menuRow('network', 'globe', network(), '', busy)}</div>` +
+                `<div class="fc-card fc-browser-menu-group">${listed ? menuRow('about', 'info', t('dapps.browser.about')) : ''}${menuRow('share', 'share', t('dapps.browser.shareOrigin'))}</div>` +
+                (readAccess
+                    ? C.button('disconnect', t('dapps.browser.disconnect'), 'danger fc-browser-disconnect', busy)
+                    : '')
+            );
+        };
         activeMenu = C.sheet({
             className: 'fc-browser-menu-overlay',
             showClose: false,
@@ -373,15 +387,11 @@
                   : scenario() === 'details-cached'
                     ? 'cached'
                     : 'ready';
+        const detailsTitle = () => tx('App details', '应用详情', '應用詳情');
         const body = () => {
-            const intro =
-                `<span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span>` +
-                (online
-                    ? `<button type="button" class="fc-icon-button fc-detail-refresh" data-c-action="refresh" aria-label="${e(t('dapps.details.retry'))}"${state === 'loading' ? ' disabled aria-busy="true"' : ''}>${C.icon('reload')}</button>`
-                    : '') +
-                C.note(t('dapps.details.untrusted')) +
-                `<p class="fc-detail-origin">${e(url.origin)}</p><p class="fc-detail-value">${e(t('dapps.permission.network'))}: ${e(network())}</p>`;
-            const share = C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
+            const intro = `<div class="fc-detail-identity"><span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span><strong>${e(catalog.name)}</strong><p class="fc-detail-origin">${e(url.origin)}</p></div>`;
+            const trustNotice = C.note(t('dapps.details.untrusted'));
+            const share = trustNotice + C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
             const fallback = C.note(
                 tx(
                     'Stellar asset tools and public project information.',
@@ -415,14 +425,15 @@
                         '探索公開的 Stellar 資產、流動性與付款，並逐次審閱錢包請求。'
                     )
                 ) +
-                `<p class="fc-detail-value">${e(t('dapps.details.developer'))}: ${e(catalog.name + ' contributors')}</p>` +
+                `<div class="fc-card fc-detail-group">${C.pair(t('dapps.details.developer'), catalog.name + ' contributors')}${C.pair(t('dapps.details.networks'), catalog.networks.map(N.name).join(' / '))}</div>` +
+                '<div class="fc-card fc-detail-links">' +
                 links
                     .map(
                         ([key, link]) =>
                             `<div class="fc-detail-link"><h3>${e(t(key))}</h3><p class="fc-detail-origin">${e(link)}</p></div>`
                     )
                     .join('') +
-                `<p class="fc-detail-value">${e(t('dapps.details.networks'))}: ${e(catalog.networks.map(N.name).join(' / '))}</p>` +
+                '</div>' +
                 (website !== url.origin
                     ? C.note(t('dapps.details.launchUrlChanged'), 'warning') + C.note(catalog.url)
                     : '') +
@@ -431,15 +442,19 @@
         };
         const prompt = C.sheet({
             className: 'fc-dapp-detail-overlay',
-            title: () => catalog.name,
+            title: detailsTitle,
+            headerAction: () =>
+                online
+                    ? `<button type="button" class="fc-icon-button fc-detail-refresh" data-c-action="refresh" aria-label="${e(t('dapps.details.retry'))}"${state === 'loading' ? ' disabled aria-busy="true"' : ''}>${C.icon('reload')}</button>`
+                    : '',
             body,
             onAction(action) {
                 if (action === 'refresh') {
                     state = 'loading';
-                    prompt.update(catalog.name, body());
+                    prompt.update(detailsTitle, body);
                     setTimeout(() => {
                         state = 'ready';
-                        prompt.update(catalog.name, body());
+                        prompt.update(detailsTitle, body);
                     }, 350);
                 }
                 if (action === 'share-details') {
@@ -455,30 +470,38 @@
             },
         });
     }
+    const reviewShort = (value) => (value.length > 18 ? value.slice(0, 7) + '…' + value.slice(-7) : value);
+    function reviewAddress(key, value, name = '') {
+        return `<div class="fc-pair fc-review-address-row"><span>${e(t(key))}</span><details class="fc-review-address"><summary>${name ? `<b>${e(name)}</b>` : ''}<span>${e(reviewShort(value))}</span>${C.icon('next')}</summary><code>${e(value)}</code></details></div>`;
+    }
+    function reviewAmount(label, amount, code, issuer = '', contract = '') {
+        const art = contract ? '' : window.FresnicaWallet?.assetArtwork({ code, issuer });
+        const identity = contract || issuer;
+        return `<div class="fc-sign-payment-summary"><span class="fc-review-asset-icon" aria-hidden="true">${art || e(code.slice(0, 2))}</span><strong class="fc-sign-payment-amount" aria-label="${e(label + ': ' + amount + ' ' + code)}">${e(amount)} ${e(code)}</strong>${identity ? `<small class="fc-review-asset-issuer" title="${e(identity)}">${contract ? e(t('dapps.sign.contract')) + ': ' : ''}${e(reviewShort(identity))}</small>` : ''}<h3 class="fc-operation-title">${e(label)}</h3></div>`;
+    }
     function operationBody(operation) {
         const pair = (key, value, mono = false) => C.pair(t(key), value, mono);
         const asset = 'USDC';
         if (operation === 'create-account')
             return (
-                `<h3 class="fc-operation-title">${e(t('dapps.sign.createAccount'))} 1</h3>` +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.amount', '5 XLM')
+                reviewAmount(t('dapps.sign.createAccount') + ' 1', '5', 'XLM') +
+                reviewAddress('dapps.sign.destination', DESTINATION)
             );
         if (operation === 'path-payment-send')
             return (
                 `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))} 1</h3>` +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.exactSend', '20 XLM') +
-                pair('dapps.sign.minimumReceive', '4.9 USDC') +
+                reviewAmount(t('dapps.sign.exactSend'), '20', 'XLM') +
+                reviewAmount(t('dapps.sign.minimumReceive'), '4.9', 'USDC', ISSUER) +
+                reviewAddress('dapps.sign.destination', DESTINATION) +
                 pair('dapps.sign.issuer', ISSUER, true) +
                 pair('dapps.sign.intermediateAssets', 'XLM → USDC')
             );
         if (operation === 'path-payment')
             return (
                 `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))} 1</h3>` +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.maximumSend', '20 XLM') +
-                pair('dapps.sign.exactReceive', '5 USDC') +
+                reviewAmount(t('dapps.sign.maximumSend'), '20', 'XLM') +
+                reviewAmount(t('dapps.sign.exactReceive'), '5', 'USDC', ISSUER) +
+                reviewAddress('dapps.sign.destination', DESTINATION) +
                 pair('dapps.sign.issuer', ISSUER, true) +
                 pair('dapps.sign.intermediateAssets', 'XLM → USDC')
             );
@@ -493,9 +516,9 @@
         if (operation === 'contract-transfer' || operation === 'collateral')
             return (
                 `<h3 class="fc-operation-title">${e(t(operation === 'collateral' ? 'dapps.sign.supplyCollateral' : 'dapps.sign.contractTransfer'))} 1</h3>` +
+                reviewAmount(t('dapps.sign.amount'), '2.5', 'USDC', '', CONTRACT) +
                 pair('dapps.sign.contract', CONTRACT, true) +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.amount', '2.5') +
+                reviewAddress('dapps.sign.destination', DESTINATION) +
                 pair('dapps.sign.asset', 'USDC')
             );
         return null;
@@ -519,30 +542,28 @@
         if (request.kind === 'message') {
             const message = params.get('message') || `Sign in to ${url.hostname}\nAccount: ${address()}\nNonce: 753901`;
             body =
-                C.note(t('dapps.signMessage.notice')) +
+                `<div class="fc-review-message-identity">${identity}</div>` +
                 `<section class="fc-sign-review-operation"><h3 class="fc-operation-title">${e(t('dapps.signMessage.payload'))}</h3><pre class="fc-message-payload">${e(JSON.stringify(message))}</pre></section>` +
-                identity +
-                `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}</div>`;
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${pair('dapps.permission.network', network())}</div>` +
+                C.note(t('dapps.signMessage.notice'));
         } else if (request.kind === 'authorization') {
             body =
-                C.note(t('dapps.signAuth.notice'), 'warning') +
-                `<section class="fc-sign-review-operation"><div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.supplyCollateral'))}</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 USDC')}">2.5 USDC</strong></div></section>` +
+                `<section class="fc-sign-review-operation">${reviewAmount(t('dapps.sign.supplyCollateral'), '2.5', 'USDC', '', CONTRACT)}</section>` +
                 identity +
-                `<div class="fc-sign-review-meta">${pair('dapps.sign.destination', DESTINATION, true)}${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.contract', CONTRACT, true)}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${pair('dapps.sign.hash', HASH, true)}</div>`;
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.permission.network', network())}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
+                C.note(t('dapps.signAuth.notice'), 'warning');
         } else {
             const operation = operationBody(request.operation);
-            const summary =
-                operation ??
-                `<div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.payment'))} 1</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 XLM')}">2.5 XLM</strong></div>`;
-            const recipient = operation === null ? pair('dapps.sign.destination', DESTINATION, true) : '';
+            const summary = operation ?? reviewAmount(t('dapps.sign.payment') + ' 1', '2.5', 'XLM');
+            const recipient = operation === null ? reviewAddress('dapps.sign.destination', DESTINATION) : '';
             body =
+                `<section class="fc-sign-review-operation">${summary}</section>` +
+                identity +
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${recipient}${pair('dapps.permission.network', network())}${pair('dapps.sign.fee', '0.00001 XLM')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}<details class="fc-review-technical"><summary>${e(tx('Transaction details', '交易详情', '交易詳情'))}${C.icon('next')}</summary>${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
                 C.note(
                     t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'),
                     request.operation === 'trustline' ? 'warning' : ''
-                ) +
-                `<section class="fc-sign-review-operation">${summary}</section>` +
-                identity +
-                `<div class="fc-sign-review-meta">${recipient}${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div>`;
+                );
             if (request.memoRequired) body += C.note(t('dapps.sign.memoRequired'), 'error');
             if (request.memoUnchecked)
                 body +=
@@ -607,11 +628,10 @@
                     const reviewRevision = request.reviewRevision;
                     authorization = F.requestPassphrase({
                         title: tx('Enter App Passphrase', '输入应用密码', '輸入應用程式密碼'),
-                        description: t('dapps.sign.passphraseRequired'),
+                        compact: true,
+                        showPasswordToggle: true,
                         inputLabel: t('dapps.sign.passphrase'),
                         confirmLabel: t('passphrase.prompt.sign'),
-                        showClose: false,
-                        cancelLabel: t('dapps.sign.backToReview'),
                         busyLabel: t('dapps.sign.signing'),
                         failureMessage: t('dapps.sign.retryError'),
                         contextKey: F.contextKey(),
@@ -747,12 +767,12 @@
             activeRequest = request;
             prompt = C.sheet({
                 className: 'fc-sign-review-overlay',
-                title: () => t('dapps.contract.title'),
+                title: () => tx('Track contract token', '跟踪合约代币', '追蹤合約代幣'),
                 showClose: false,
                 body: () =>
+                    `<div class="fc-review-message-identity">${reviewIdentity()}</div>` +
+                    `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('assets.contract.id', CONTRACT)}${reviewAddress('dapps.sign.source', address(), account()?.name)}${C.pair(t('dapps.permission.network'), network())}</div>` +
                     C.note(t('assets.contract.privacy'), 'warning') +
-                    reviewIdentity() +
-                    `<div class="fc-sign-review-meta">${C.pair(t('assets.contract.id'), CONTRACT, true)}${C.pair(t('dapps.permission.network'), network())}${C.pair(t('dapps.sign.source'), address(), true)}</div>` +
                     `<div class="fc-sign-review-actions">${C.button('cancel', t('common.cancel'), 'quiet')}${C.button('track', t('dapps.contract.confirm'))}</div>`,
                 onAction(action) {
                     if (action === 'cancel') {

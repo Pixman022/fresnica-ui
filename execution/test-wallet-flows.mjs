@@ -1555,7 +1555,7 @@ async function test(name, run) {
         assert(!f.w.FresnicaWallet.capabilities().canSend);
         f.clean();
     });
-    await test('Actions suggestions reveal a third card and scan is a separate horizontal action', async () => {
+    await test('Actions suggestions share the four-column Recent layout and scan remains separate', async () => {
         const recent = [
             { origin: 'https://orbit.example', url: 'https://orbit.example/swap', networkId: 'mainnet', openedAt: 2 },
             { origin: 'https://nova.example', url: 'https://nova.example/pay', networkId: 'mainnet', openedAt: 1 },
@@ -1563,10 +1563,10 @@ async function test(name, run) {
         const f = await fixture('mobile-demo-1-1.html', '?lang=zh&panel=actions', { recent }, { hostScripts: true });
         const suggestions = f.q('.actions-flow-suggestions');
         assert(suggestions);
-        assert.equal(suggestions.querySelectorAll('button').length, 3);
-        assert(!suggestions.classList.contains('is-short'));
+        assert.equal(suggestions.querySelectorAll('button').length, 4);
+        assert(!suggestions.querySelector('small'));
         const tones = [...suggestions.querySelectorAll('[data-avatar-tone]')].map((node) => node.dataset.avatarTone);
-        assert.equal(new Set(tones).size, 3);
+        assert.equal(new Set(tones).size, 4);
         assert.equal(suggestions.closest('section').nextElementSibling, f.q('.actions-flow-recent').closest('section'));
         for (const action of ['swap', 'activity']) {
             assert(f.q(`[data-actions-action="${action}"] > svg + .actions-flow-quick-copy > strong`));
@@ -1574,8 +1574,7 @@ async function test(name, run) {
         assert(!f.q('.actions-flow-quick [data-actions-action="scan"]'));
         assert(f.q('.actions-flow-scan[data-actions-action="scan"] svg'));
         const style = fs.readFileSync(path.join(base, 'mobile-actions-flow.css'), 'utf8');
-        assert(style.includes('flex: 0 0 calc(40% - 8px)'));
-        assert(style.includes('overflow-x: auto'));
+        assert.match(style, /\.actions-flow-suggestions\s*\{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
         assert.match(style, /\.actions-flow-quick button\s*\{[^}]*flex-direction: row/);
         assert.match(style, /\.actions-flow-scan\s*\{[^}]*background: #111111/);
         f.click('[data-actions-action="suggestion:2"]');
@@ -1593,7 +1592,7 @@ async function test(name, run) {
             { network: 'testnet' },
             { hostScripts: true }
         );
-        assert.equal(testnet.q('.actions-flow-suggestions.is-short').querySelectorAll('button').length, 2);
+        assert.equal(testnet.q('.actions-flow-suggestions').querySelectorAll('button').length, 2);
         testnet.clean();
     });
     await test('W36 source selection displays exact spendable amounts, asset identity and history action', async () => {
