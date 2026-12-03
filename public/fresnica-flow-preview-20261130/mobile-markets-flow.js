@@ -246,6 +246,7 @@
         modal.overlay.querySelector('h2').textContent = title;
         const close = modal.overlay.querySelector('[data-wallet-dismiss][aria-label]');
         const isClaim = flow?.kind.startsWith('claim-');
+        modal.overlay.classList.toggle('wallet-market-result-page', flow?.kind === 'market-result');
         modal.overlay.querySelector('.wallet-sheet-header').classList.toggle('wallet-claim-header', isClaim && full);
         close.setAttribute('aria-label', t(isClaim && full ? 'common.back' : 'common.close'));
         close.innerHTML = W.icon(isClaim && full ? 'back' : 'close');
@@ -591,10 +592,12 @@
             footer = W.slider(t('market.confirm'), !F.quick() || flow.busy || !canSign());
         } else if (flow.kind === 'market-result') {
             title = t('market.result');
-            html =
-                W.result('market', flow.outcome) +
-                (flow.outcome === 'uncertain' ? button(t('market.check'), 'market-check', 'secondary', flow.busy) : '');
-            footer = button(t('common.close'), 'market-close');
+            html = W.result('market', flow.outcome);
+            footer =
+                (flow.outcome === 'uncertain'
+                    ? `<div class="wallet-market-result-check">${button(t('market.check'), 'market-check', 'secondary', flow.busy)}</div>`
+                    : '') +
+                button(t('claimable.done'), 'market-close', flow.outcome === 'submitted' ? 'primary' : 'secondary', flow.busy);
         }
         if (flow.busy && !flow.kind.includes('preparing'))
             html = '<div class="wallet-loading" role="status"></div>' + html;
