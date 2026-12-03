@@ -707,6 +707,19 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+.home11-phone.contacts-flow-phone .settings-detail-scroll:has(> .contacts-page-editor) {
+    display: flex;
+    flex-direction: column;
+}
+.home11-phone.contacts-flow-phone .contacts-page-editor {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+.home11-phone.contacts-flow-phone .contacts-page-editor > .contacts-editor-actions {
+    margin-top: auto;
+    padding-top: 16px;
+}
 .home11-phone.contacts-flow-phone .contacts-editor-actions [data-contact-command='ask-delete'] {
     color: var(--Fresnica-error-color, #b42318);
     border: 0;
