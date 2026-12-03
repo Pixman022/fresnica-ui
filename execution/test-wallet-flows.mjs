@@ -678,7 +678,7 @@ async function test(name, run) {
         assert.equal(record.destinationIssuer, W.asset('usdc').issuer);
         f.clean();
     });
-    await test('W41 unconfirmed and failed swap results retain estimated amounts without balance-change signs', async () => {
+    await test('W41 unsigned amounts for unconfirmed and failed swaps', async () => {
         for (const scenario of ['uncertain', 'rejected']) {
             const f = await fixture('mobile-swap.html', `?asset=usdc&scenario=${scenario}`);
             f.input('#wallet-swap-pay', '25');
