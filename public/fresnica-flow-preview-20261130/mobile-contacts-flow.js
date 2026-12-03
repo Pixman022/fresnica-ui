@@ -22,6 +22,8 @@
         torch: '<path d="M18 6H6m1-4h10a1 1 0 0 1 1 1v5l-4 4v8a2 2 0 0 1-4 0v-8L6 8V3a1 1 0 0 1 1-1Z"/><path d="M12 12v2"/>',
         chevron: '<path d="m9 18 6-6-6-6"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
+        share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 13.5 6.6 4M15.3 6.5l-6.6 4"/>',
+        trash: '<path d="M3 6h18M19 6v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6m3 0V3h8v3M10 10v7m4-7v7"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths[name] + '</svg>';
     const list = () =>
@@ -301,8 +303,7 @@
             timer = null,
             session = 0,
             error = '';
-        const send = options.purpose === 'send';
-        const modal = sheet(t(send ? 'contacts.scan.open' : 'contacts.scan.title'), {
+        const modal = sheet(t('contacts.scan.open'), {
             opener: options.opener,
             onClose: (reason) => {
                 active = false;
@@ -312,29 +313,26 @@
             },
         });
         scanner = modal;
-        if (send) modal.host.classList.add('contacts-send-scanner');
+        modal.host.classList.add('contacts-send-scanner');
+        if (options.purpose !== 'send') modal.host.classList.add('contacts-contact-scanner');
         function render() {
             if (!active) return;
             const torchLabel = t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn');
             modal.body.innerHTML =
-                (send ? '' : note(t('contacts.scan.purpose'))) +
-                (status === 'granted'
+                status === 'granted'
                     ? '<div class="contacts-scanner-frame" role="img" aria-label="' +
-                      esc(t(send ? 'contacts.scan.open' : 'contacts.scan.title')) +
+                      esc(t('contacts.scan.open')) +
                       '">' +
-                      svg(send ? 'scanFrame' : 'scan') +
+                      svg('scanFrame') +
                       '</div>' +
-                      (send
-                          ? `<button type="button" class="contacts-send-torch" data-contact-command="torch" aria-pressed="${torch}" aria-label="${esc(torchLabel)}">${svg('torch')}</button>`
-                          : button(torchLabel, 'torch', true))
+                      `<button type="button" class="contacts-send-torch" data-contact-command="torch" aria-pressed="${torch}" aria-label="${esc(torchLabel)}">${svg('torch')}</button>`
                     : '<div class="contacts-scan-status" role="status">' +
                       esc(error || t(status === 'checking' ? 'contacts.scan.checking' : 'contacts.scan.permission')) +
                       '</div>' +
                       (status !== 'checking'
                           ? button(t('activity.retry'), 'retry', true) +
                             (status === 'blocked' ? button(t('contacts.scan.settings'), 'settings', true) : '')
-                          : '')) +
-                (send ? '' : button(t('common.cancel'), 'cancel', true));
+                          : '');
         }
         function check(retry = false) {
             const current = ++session;
@@ -376,8 +374,7 @@
         }
         modal.body.addEventListener('click', (event) => {
             const action = event.target.closest('[data-contact-command]')?.dataset.contactCommand;
-            if (action === 'cancel') modal.close();
-            else if (action === 'torch') {
+            if (action === 'torch') {
                 torch = !torch;
                 render();
             } else if (action === 'retry' || action === 'settings') check(true);
@@ -399,16 +396,24 @@
             sharing = false,
             active = true,
             scan = null,
+            deleteDialog = null,
             owner = 0;
         const close = (reason = 'cancelled') => {
             if (!active || (busy && reason === 'cancelled')) return;
             active = false;
             owner += 1;
             scan?.close();
+            deleteDialog?.close('expired');
             options.onClose?.(reason);
         };
         const api = {
             close,
+            share: () => {
+                if (!initial || busy || deleting || scan) return;
+                sharing = !sharing;
+                error = '';
+                render();
+            },
             get busy() {
                 return busy;
             },
@@ -441,8 +446,27 @@
             extra +
             (busy || deleting ? ' disabled' : '') +
             '></div>';
+        const addressField = () => {
+            const disabled = busy || deleting || !!scan ? ' disabled' : '';
+            const scanLabel = esc(t('contacts.scan.open'));
+            const label = esc(t('contacts.address'));
+            return `<div class="contacts-field"><label for="contact-address">${label}</label><div class="contacts-address-entry"><textarea id="contact-address" data-contact-field="address" rows="2" autocomplete="off" spellcheck="false"${busy || deleting ? ' disabled' : ''}>${esc(draft.address)}</textarea><button type="button" data-contact-command="scan" aria-label="${scanLabel}" title="${scanLabel}"${disabled}>${svg('scan')}</button></div></div>`;
+        };
+        function renderDelete() {
+            if (!deleteDialog?.active) return;
+            const name = initial?.name || draft.name;
+            const prompt = tx(`Delete ${name}?`, `确定删除 ${name}？`, `確定刪除 ${name}？`);
+            deleteDialog.body.innerHTML =
+                `<div class="contacts-delete-message">${note(prompt)}</div>` +
+                errorBox(error) +
+                '<div class="contacts-delete-actions">' +
+                button(t('common.cancel'), 'keep', true, busy) +
+                button(t('contacts.delete'), 'delete', false, busy) +
+                '</div>';
+        }
         function render() {
             if (!active) return;
+            if (options.shareControl) options.shareControl.disabled = busy || deleting || !!scan;
             const uri = initial
                 ? 'web+stellar:pay?destination=' +
                   encodeURIComponent(initial.address) +
@@ -454,12 +478,10 @@
                       : '')
                 : '';
             container.innerHTML =
-                note(t('contacts.local')) +
+                (initial ? '<div class="contacts-editor-avatar">' + avatar(initial.name) + '</div>' : '') +
                 '<div class="contacts-field-group">' +
                 field('name', t('contacts.name'), ' maxlength="30"') +
-                field('address', t('contacts.address')) +
-                button(t('contacts.scan.open'), 'scan', true, busy || deleting) +
-                note(t('contacts.classicOnly')) +
+                addressField() +
                 '<div class="contacts-field"><label for="contact-memo-type">' +
                 esc(t('contacts.memo')) +
                 '</label><select id="contact-memo-type" data-contact-field="memoType"' +
@@ -489,26 +511,16 @@
                       ) + note(t('send.memo.hint.' + draft.memoType))
                     : '') +
                 '</div>' +
-                errorBox(error) +
+                errorBox(deleting ? '' : error) +
                 '<div class="contacts-editor-actions">' +
                 button(t('contacts.save'), 'save', false, busy || deleting || !!scan) +
-                button(t('common.cancel'), 'cancel', true, busy) +
                 (options.contactId
-                    ? button(t('contacts.share'), 'share', true, busy || deleting || !!scan) +
-                      (!deleting ? button(t('contacts.delete'), 'ask-delete', true, busy || !!scan) : '')
+                    ? (options.shareControl
+                          ? ''
+                          : button(t('contacts.share'), 'share', true, busy || deleting || !!scan)) +
+                      button(t('contacts.delete'), 'ask-delete', true, busy || deleting || !!scan)
                     : '') +
                 '</div>' +
-                (deleting
-                    ? '<div class="contacts-inline-confirm" role="group" aria-label="' +
-                      esc(t('contacts.deleteConfirm')) +
-                      '"><h3>' +
-                      esc(t('contacts.deleteConfirm')) +
-                      '</h3>' +
-                      note(t('contacts.deleteDetail')) +
-                      button(t('contacts.keep'), 'keep', true, busy) +
-                      button(t('contacts.delete'), 'delete', false, busy) +
-                      '</div>'
-                    : '') +
                 (sharing
                     ? '<div class="contacts-inline-share"><h3>' +
                       esc(t('contacts.share')) +
@@ -521,6 +533,7 @@
                       button(t('common.close'), 'close-share', true) +
                       '</div>'
                     : '');
+            renderDelete();
         }
         async function save(remove = false) {
             if (!active || busy || scan) return;
@@ -608,19 +621,37 @@
             else if (action === 'delete') save(true);
             else if (action === 'cancel') close();
             else if (action === 'ask-delete') {
+                if (deleting || busy) return;
                 deleting = true;
                 sharing = false;
                 error = '';
+                deleteDialog = sheet(t('contacts.delete'), {
+                    onClose: () => {
+                        deleteDialog = null;
+                        deleting = false;
+                        if (active) render();
+                    },
+                });
+                deleteDialog.host.classList.add('contacts-delete-overlay');
+                deleteDialog.host.querySelector('.contacts-shared-heading > button').remove();
+                deleteDialog.title.insertAdjacentHTML(
+                    'beforebegin',
+                    '<span class="contacts-delete-icon" aria-hidden="true">' + svg('trash') + '</span>'
+                );
+                deleteDialog.setGuard(() => !busy);
+                deleteDialog.body.addEventListener('click', (event) => {
+                    const control = event.target.closest('[data-contact-command]');
+                    if (!control || control.disabled) return;
+                    if (control.dataset.contactCommand === 'keep') {
+                        error = '';
+                        deleteDialog.close();
+                        container.querySelector('[data-contact-command="ask-delete"]')?.focus();
+                    } else if (control.dataset.contactCommand === 'delete') save(true);
+                });
                 render();
-            } else if (action === 'keep') {
-                deleting = false;
-                error = '';
-                render();
-            } else if (action === 'share') {
-                sharing = true;
-                error = '';
-                render();
-            } else if (action === 'close-share') {
+                deleteDialog.body.querySelector('[data-contact-command="keep"]')?.focus();
+            } else if (action === 'share') api.share();
+            else if (action === 'close-share') {
                 sharing = false;
                 render();
             } else if (action === 'copy-share') {
@@ -695,7 +726,8 @@
     phone.dataset.flowCopy = '';
     const content = phone.querySelector('#settings-detail-content'),
         heading = phone.querySelector('#settings-detail-title'),
-        back = phone.querySelector('.secondary-back');
+        back = phone.querySelector('.secondary-back'),
+        headerEnd = phone.querySelector('.secondary-header-end');
     let searching = '',
         storageErrorDismissed = false;
     function showList() {
@@ -705,7 +737,8 @@
         back.href = './mobile-settings.html';
         back.hidden = false;
         back.setAttribute('aria-label', t('common.back'));
-        phone.querySelector('.secondary-header-end').replaceChildren();
+        headerEnd.removeAttribute('aria-hidden');
+        headerEnd.innerHTML = `<button type="button" class="contacts-header-add" data-contact-command="add" aria-label="${esc(t('contacts.add'))}" title="${esc(t('contacts.add'))}">${svg('plus')}</button>`;
         content.innerHTML =
             '<div class="contacts-search" role="search">' +
             svg('search') +
@@ -715,9 +748,7 @@
             esc(t('contacts.search')) +
             '" value="' +
             esc(searching) +
-            '"></div><div data-contacts-list></div>' +
-            button(t('contacts.add'), 'add') +
-            note(t('contacts.local'));
+            '"></div><div data-contacts-list></div>';
         renderList();
     }
     function renderList() {
@@ -750,21 +781,26 @@
                 const title =
                     current === letter ? '' : '<h2 class="contacts-section-heading">' + esc(current) + '</h2>';
                 letter = current;
+                const address = person.address;
+                const shortened = address.length > 20 ? address.slice(0, 7) + '…' + address.slice(-7) : address;
+                const memo = person.memo ? t('send.memo.type.' + person.memoType) + ': ' + person.memo : '';
                 return (
                     title +
                     '<button type="button" class="contacts-list-row" data-edit-contact="' +
                     esc(person.id) +
                     '">' +
                     avatar(person.name) +
-                    '<span class="contacts-item-copy"><b>' +
+                    '<span class="contacts-item-copy"><span class="contacts-name-line"><b>' +
                     esc(person.name) +
-                    '</b><small>' +
-                    esc(person.address) +
-                    '</small>' +
-                    (person.memo
-                        ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
+                    '</b>' +
+                    (memo
+                        ? '<small class="contacts-memo-tag" title="' + esc(memo) + '">' + esc(memo) + '</small>'
                         : '') +
-                    '</span><span class="contacts-list-chevron">' +
+                    '</span><small class="contacts-address-short" title="' +
+                    esc(address) +
+                    '">' +
+                    esc(shortened) +
+                    '</small></span><span class="contacts-list-chevron">' +
                     svg('chevron') +
                     '</span></button>'
                 );
@@ -775,9 +811,24 @@
         heading.textContent = t(id ? 'contacts.edit' : 'contacts.add');
         document.title = 'Fresnica — ' + heading.textContent;
         back.href = './mobile-settings-detail.html?view=contacts';
+        headerEnd.replaceChildren();
+        headerEnd.setAttribute('aria-hidden', 'true');
+        if (id && list().some((person) => person.id === id)) {
+            headerEnd.removeAttribute('aria-hidden');
+            const label = esc(t('contacts.share'));
+            headerEnd.innerHTML = `<button type="button" class="contacts-header-add" data-contact-command="share" aria-label="${label}" title="${label}">${svg('share')}</button>`;
+        }
         content.innerHTML = '<div class="contacts-page-editor"></div>';
-        pageEditor = createEditor(content.firstElementChild, { contactId: id, onClose: showList });
+        pageEditor = createEditor(content.firstElementChild, {
+            contactId: id,
+            shareControl: headerEnd.querySelector('[data-contact-command="share"]'),
+            onClose: showList,
+        });
     }
+    headerEnd.addEventListener('click', (event) => {
+        if (event.target.closest('[data-contact-command="add"]') && !pageEditor) showEditor();
+        else if (event.target.closest('[data-contact-command="share"]') && pageEditor) pageEditor.share();
+    });
     content.addEventListener('input', (event) => {
         if (event.target.matches('[data-contact-search]')) {
             searching = event.target.value;

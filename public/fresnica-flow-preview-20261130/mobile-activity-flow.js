@@ -570,6 +570,8 @@
         ].map((record, index) => ({
             hash: W.recordHash,
             operationId: String(249102570114920449n + BigInt(index)),
+            issuer: W.baseAssets.find((item) => item.code === record.code)?.issuer,
+            sentIssuer: W.baseAssets.find((item) => item.code === record.sent?.split(' ')[1])?.issuer,
             ...record,
         }));
     };
@@ -712,6 +714,38 @@
             )
             .join('');
     };
+    function activityRow(record) {
+        const swap = record.family === 'swaps';
+        const [sentAmount, sentCode] = String(record.sent || '').split(' ');
+        const sent = record.sentAmount || sentAmount;
+        const sentAsset = record.sentCode || sentCode;
+        const asset = swap && sentAsset ? `${sentAsset} → ${record.code}` : record.code || record.type;
+        const timeOptions = { hour: '2-digit', minute: '2-digit' };
+        const time = new Date(record.time).toLocaleTimeString(F.locale(), timeOptions);
+        let status = 'uncertain';
+        if (record.status === 'submitted') status = 'submitted';
+        else if (record.status === 'rejected') status = 'rejected';
+        const labels = {
+            submitted: W.tx('Success', '成功', '成功'),
+            rejected: W.tx('Failed', '失败', '失敗'),
+            uncertain: W.tx('Processing', '处理中', '處理中'),
+        };
+        const amount = (value, sign, code = '') => {
+            if (value === '' || value === undefined || value === null) return '—';
+            const positive = sign === '+' && status === 'submitted';
+            const suffix = code ? ' ' + code : '';
+            return `<span class="wallet-activity-amount${positive ? ' is-positive' : ''}">${sign}${esc(W.amount(value))}${esc(suffix)}</span>`;
+        };
+        const sign = record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : '';
+        const amounts = swap
+            ? amount(sent, '−', sentAsset) + amount(record.amount, '+', record.code)
+            : amount(record.amount, sign);
+        let icon = 'wallet';
+        if (swap) icon = 'swap';
+        else if (record.direction === 'incoming') icon = 'receive';
+        else if (record.direction === 'outgoing') icon = 'send';
+        return `<button type="button" class="wallet-activity-row" data-wallet-action="operation" data-tx="${esc(record.id)}"><span class="wallet-activity-icon">${W.icon(icon)}</span><span class="wallet-activity-copy"><strong>${esc(recordTitle(record))}</strong><small>${esc(asset)} · ${esc(time)}</small></span><span class="wallet-activity-value">${amounts}<small class="wallet-activity-status" data-status="${status}">${esc(labels[status])}</small></span></button>`;
+    }
     const renderRows = () => {
         const box = root.querySelector('[data-wallet-activity-records]');
         if (!box) return;
@@ -734,7 +768,7 @@
             [...groups]
                 .map(
                     ([date, items]) =>
-                        `<h2 class="wallet-activity-date">${esc(date)}</h2><div class="wallet-activity-list">${items.map((record) => `<button type="button" class="wallet-activity-row" data-wallet-action="operation" data-tx="${esc(record.id)}"><span class="wallet-activity-icon">${W.icon(record.family === 'swaps' ? 'swap' : record.direction === 'incoming' ? 'receive' : record.direction === 'outgoing' ? 'send' : 'wallet')}</span><span class="wallet-activity-copy"><strong>${esc(recordTitle(record))}</strong><small>${esc(record.code || record.type)} · ${esc(new Date(record.time).toLocaleTimeString(F.locale() === 'en' ? 'en-US' : 'zh-CN', { hour: '2-digit', minute: '2-digit' }))}</small>${record.status === 'rejected' ? `<small class="wallet-failed">${esc(t('activity.entry.failed'))}</small>` : ''}${record.status === 'uncertain' ? `<small>${esc(t('swap.result.uncertain'))}</small>` : ''}</span><strong class="wallet-activity-value${record.direction === 'incoming' && record.status !== 'rejected' ? ' is-positive' : ''}">${record.amount !== '' ? `${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)}<small>${esc(record.code)}</small>` : '—'}</strong></button>`).join('')}</div>`
+                        `<h2 class="wallet-activity-date">${esc(date)}</h2><div class="wallet-activity-list">${items.map(activityRow).join('')}</div>`
                 )
                 .join('') +
             (loaded < records().length
@@ -795,6 +829,7 @@
         `<div class="wallet-field"><label for="wallet-activity-filter-minQuantity">${esc(t('activity.filters.amount'))}</label><div class="wallet-activity-amount-range">${['minQuantity', 'maxQuantity'].map((key) => `<div class="wallet-activity-amount-control"><span class="wallet-activity-amount-symbol" aria-hidden="true">${key === 'minQuantity' ? '≥' : '≤'}</span><input id="wallet-activity-filter-${key}" data-filter-quantity="${key}" type="text" inputmode="decimal" autocomplete="off" value="${esc(draft[key])}" aria-label="${esc(t(key === 'minQuantity' ? 'activity.filters.at-least' : 'activity.filters.at-most'))}" placeholder="${esc(amountPlaceholder(key))}"/></div>`).join('')}</div></div>`;
     const renderFilters = () => {
         filterSheet.overlay.querySelector('h2').textContent = t('activity.filters.title');
+        filterSheet.overlay.querySelector('[data-activity-filter-back]').hidden = true;
         const assets = [
             ...new Set(
                 records()
@@ -807,9 +842,7 @@
             filterSelect('type', t('activity.filters.type'), t(`activity.filter.${draft.type}`)) +
             `<h3 class="wallet-section-title">${esc(t('activity.filters.direction'))}</h3><div class="wallet-chips">${['incoming', 'outgoing'].map((value) => `<button type="button" class="wallet-chip" data-filter-direction="${value}" aria-pressed="${draft.direction === value}">${esc(t(`activity.filters.${value}`))}</button>`).join('')}</div>` +
             filterSelect('asset', t('activity.filters.asset'), draft.asset || t('activity.filters.allAssets')) +
-            note(t('activity.filters.loadedAssets')) +
             renderAmountFilter() +
-            note(t('activity.filters.amountHint')) +
             [
                 ['hideDust', 'activity.filters.hideDust'],
                 ['showHidden', 'activity.visibility.showMarked'],
@@ -821,7 +854,6 @@
                 )
                 .join('') +
             note(t('activity.filters.dustHint')) +
-            note(t('activity.filters.hiddenHint')) +
             button(
                 t(hiddenOpen ? 'activity.visibility.closeAssetControls' : 'activity.visibility.manageAssets'),
                 'manage-hidden',
@@ -842,6 +874,7 @@
     const chooseFilter = (name) => {
         const label = t(`activity.filters.${name}`);
         filterSheet.overlay.querySelector('h2').textContent = label;
+        filterSheet.overlay.querySelector('[data-activity-filter-back]').hidden = false;
         const options =
             name === 'type'
                 ? filterTypes.map((key) => [key, t(`activity.filter.${key}`)])
@@ -859,9 +892,7 @@
         filterSheet.body.innerHTML =
             (name === 'asset'
                 ? `<div class="wallet-search">${W.icon('search')}<input data-filter-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/></div>`
-                : '') +
-            '<div data-filter-choices></div>' +
-            button(t('common.cancel'), 'return-filters', 'quiet');
+                : '') + '<div data-filter-choices></div>';
         const render = () => {
             const query = filterSheet.body.querySelector('[data-filter-search]')?.value.toLowerCase() || '';
             const choices = options.filter(([, text]) => text.toLowerCase().includes(query));
@@ -890,6 +921,13 @@
             },
         });
         const modal = filterSheet;
+        const header = modal.overlay.querySelector('.wallet-sheet-header');
+        header.classList.add('wallet-activity-filter-header');
+        header.insertAdjacentHTML(
+            'afterbegin',
+            `<button type="button" class="wallet-icon-button" data-activity-filter-back hidden aria-label="${esc(t('common.back'))}">${W.icon('back')}</button>`
+        );
+        header.querySelector('[data-activity-filter-back]').addEventListener('click', renderFilters);
         modal.body.addEventListener('click', (event) => {
             const select = event.target.closest('[data-filter-select]');
             if (select) return chooseFilter(select.dataset.filterSelect);
@@ -930,7 +968,6 @@
                     : draft.hiddenAssets.filter((value) => value !== target.dataset.filterHidden);
         });
         W.bindActions(modal.body, {
-            'return-filters': renderFilters,
             'manage-hidden': () => {
                 hiddenOpen = !hiddenOpen;
                 renderFilters();
@@ -959,13 +996,36 @@
         });
         renderFilters();
     };
+    const issuerText = (issuer) =>
+        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
         issuer
-            ? `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`
-            : t('activity.detail.nativeAsset'),
+            ? issuerText(issuer)
+            : issuer === ''
+              ? t('activity.detail.nativeAsset')
+              : W.tx('Not recorded', '未记录', '未記錄'),
         { html: !!issuer },
     ];
+    const recordAsset = (record, sent = false) => {
+        const code = sent ? record.sentCode || record.sent?.split(' ')[1] : record.code;
+        const history =
+            record.family === 'swaps' ? W.get('swap-history', []).find((item) => item.id === record.id) : null;
+        const identity = sent
+            ? (record.sentIssuer ?? history?.sourceIssuer)
+            : (record.issuer ?? history?.destinationIssuer);
+        return { code, issuer: identity };
+    };
+    const heroAmount = (record) => {
+        if (record.amount === '') return '';
+        const asset = recordAsset(record);
+        const icon = W.assetArtwork(asset) || esc((record.code || '').slice(0, 2));
+        const direction = record.direction;
+        const tone = direction === 'incoming' ? ' is-positive' : direction === 'outgoing' ? ' is-negative' : '';
+        const sign = direction === 'incoming' ? '+' : direction === 'outgoing' ? '−' : '';
+        const identity = asset.issuer ? issuerText(asset.issuer) : '';
+        return `<span class="wallet-detail-asset-icon wallet-claim-asset-icon" aria-hidden="true">${icon}</span><div class="wallet-amount${tone}">${sign}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>${identity}`;
+    };
     const compactTransferPairs = (record) => {
         const labels = participantLabels(record);
         if (labels[0] !== 'activity.detail.participant.sender') return [];
@@ -983,7 +1043,7 @@
     const specializedPairs = (record) => {
         const participants = compactTransferPairs(record);
         if (record.status === 'rejected') return participants.length ? pairs(participants) : '';
-        const asset = W.asset(record.code);
+        const asset = recordAsset(record);
         const items = [];
         let explanation = '';
         if (record.family === 'accounts' && !record.detailKind)
@@ -995,7 +1055,7 @@
                     t('activity.detail.actualSent'),
                     record.sent || `${record.sentAmount || '100'} ${record.sentCode || 'XLM'}`,
                 ],
-                issuerPair('activity.detail.sourceIssuer', W.asset(record.sentCode || 'XLM')?.issuer),
+                issuerPair('activity.detail.sourceIssuer', recordAsset(record, true).issuer),
                 [t('activity.detail.actualReceived'), record.received || `${record.amount} ${record.code}`],
                 issuerPair('activity.detail.destinationIssuer', asset?.issuer)
             );
@@ -1191,7 +1251,7 @@
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
             const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
-            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.amount !== '' ? `<div class="wallet-amount${record.direction === 'incoming' ? ' is-positive' : record.direction === 'outgoing' ? ' is-negative' : ''}">${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>` : ''}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
+            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${heroAmount(record)}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
             if (!caps.fresh)

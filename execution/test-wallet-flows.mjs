@@ -698,6 +698,51 @@ async function test(name, run) {
         assert(f.q('[data-wallet-action="clear-search"]').hidden);
         f.clean();
     });
+    await test('W43 activity lists signed amounts and neutral success status without issuer addresses', async () => {
+        const f = await fixture('mobile-activity.html', '?lang=zh');
+        const W = f.w.FresnicaWallet;
+        const received = f.q('[data-tx="received-usdc"]');
+        const sent = f.q('[data-tx="sent-xlm"]');
+        const swapped = f.q('[data-tx="swapped-xlm"]');
+        assert.equal(received.querySelector('.wallet-activity-amount').textContent, '+250');
+        assert(received.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
+        assert.equal(sent.querySelector('.wallet-activity-amount').textContent, '−45');
+        assert(!sent.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
+        assert.equal(swapped.querySelector('.wallet-activity-copy small').textContent.split(' · ')[0], 'XLM → USDC');
+        const amounts = [...swapped.querySelectorAll('.wallet-activity-amount')];
+        assert.deepEqual(
+            amounts.map((node) => node.textContent),
+            ['−150 XLM', '+22.5 USDC']
+        );
+        for (const row of [received, sent, swapped]) {
+            assert.equal(row.querySelector('.wallet-activity-status').textContent, '成功');
+            assert.equal(row.querySelector('.wallet-activity-status').dataset.status, 'submitted');
+            assert(!row.textContent.includes(W.issuerA));
+            assert(!row.textContent.includes(W.short(W.issuerA)));
+        }
+        f.clean();
+    });
+    await test('W44 filter choices return using the header and preserve uncommitted selection', async () => {
+        const f = await fixture('mobile-activity.html', '?lang=zh');
+        f.action('filters');
+        assert(f.q('[data-activity-filter-back]').hidden);
+        f.input('[data-filter-quantity="minQuantity"]', '45');
+        f.click('[data-filter-select="type"]');
+        assert(!f.q('[data-activity-filter-back]').hidden);
+        assert(!f.q('[data-wallet-action="return-filters"]'));
+        assert.equal(f.w.document.querySelectorAll('[data-filter-choice]').length, 9);
+        f.click('[data-activity-filter-back]');
+        assert(f.q('[data-activity-filter-back]').hidden);
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '45');
+        f.click('[data-filter-select="asset"]');
+        assert(f.q('[data-filter-search]'));
+        f.click('[data-activity-filter-back]');
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '45');
+        f.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
+        f.action('filters');
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '');
+        f.clean();
+    });
     await test('Activity load older uses the borderless quiet button in normal and filtered lists', async () => {
         const f = await fixture('mobile-activity.html');
         const button = () => f.q('[data-wallet-action="load-older"]');
@@ -952,13 +997,21 @@ async function test(name, run) {
                 assert.equal(badge.textContent, label);
                 const amount = f.q('.wallet-detail-hero .wallet-amount');
                 if (status === 'rejected') assert(!amount);
-                else assert.equal(amount.nextElementSibling, badge);
+                else {
+                    assert(f.q('.wallet-detail-asset-icon'));
+                    assert.equal(amount.parentElement, badge.parentElement);
+                    if (status === 'submitted') {
+                        assert.equal(amount.nextElementSibling.className, 'wallet-detail-issuer');
+                        assert.equal(amount.nextElementSibling.nextElementSibling, badge);
+                    } else assert.equal(amount.nextElementSibling, badge);
+                }
                 if (status === 'submitted') {
                     const issuer = f.q('.wallet-detail-issuer');
                     const address = f.w.FresnicaWallet.issuerA;
                     assert.equal(issuer.title, address);
                     assert.equal(issuer.textContent, `${address.slice(0, 6)}…${address.slice(-6)}`);
                     assert(!issuer.closest('.wallet-pair-address'));
+                    assert(f.q('.wallet-detail-hero .lucide-circle-dollar-sign'));
                     const style = f.w.document.createElement('style');
                     style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
                     f.w.document.head.append(style);
@@ -1414,10 +1467,21 @@ async function test(name, run) {
         f.w.FresnicaWallet.participant(address, { editable: false, memoType: 'id', memo: '99' });
         assert(f.q('.wallet-sheet-body').textContent.includes('99'));
         assert(f.q('.wallet-sheet-header').textContent.includes('Saved address'));
+        assert.equal(f.q('.wallet-participant-menu-copy .wallet-address-block').textContent, address);
+        assert(f.q('.wallet-participant-menu-identity > .wallet-participant-menu-icon'));
+        assert.equal(f.q('.wallet-participant-menu-copy strong').textContent, 'Saved address');
+        assert(f.q('.wallet-participant-menu-copy small').textContent.includes('99'));
+        assert(f.q('.wallet-participant-menu-actions [data-wallet-action="copy"] svg'));
+        assert(f.q('.wallet-participant-menu-actions [data-wallet-action="share"] svg'));
+        assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         assert(!f.q('[data-wallet-action="edit"]'));
         f.action('share');
         await sleep();
         assert(f.q('[data-participant-error] [role="alert"]'));
+        f.click('.wallet-sheet-header [data-wallet-dismiss]');
+        f.w.FresnicaWallet.participant(address);
+        assert(f.q('.wallet-participant-menu [data-wallet-action="edit"] svg'));
+        assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         f.clean();
     });
     await test('Home fiat toggle is mainnet-only, reserve preference independent', async () => {

@@ -521,6 +521,8 @@
                                 status: draft.outcome,
                                 amount: draft.quote.receive,
                                 code: W.asset(draft.destination).code,
+                                issuer: item.destinationIssuer,
+                                sentIssuer: item.sourceIssuer,
                                 sent: `${draft.quote.pay} ${W.asset(draft.source).code}`,
                                 sentAmount: draft.quote.pay,
                                 sentCode: W.asset(draft.source).code,

@@ -261,6 +261,7 @@
                         status: draft.outcome,
                         amount: draft.amount,
                         code: selected().code,
+                        issuer: selected().issuer,
                         direction: 'outgoing',
                         source: W.account().address,
                         destination: draft.destination,
