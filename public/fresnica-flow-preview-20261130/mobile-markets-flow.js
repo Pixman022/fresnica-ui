@@ -531,7 +531,12 @@
                     field('wallet-order-amount', t('market.amount'), flow.amount, { inputmode: 'decimal' }) +
                     field('wallet-order-price', t('market.price'), flow.price, { inputmode: 'decimal' }) +
                     note(t('market.offerWarning'));
-                footer = button(t('market.create'), 'offer-prepare', 'primary', !canSign() || flow.busy || !flow.counter);
+                footer = button(
+                    t('market.create'),
+                    'offer-prepare',
+                    'primary',
+                    !canSign() || flow.busy || !flow.counter
+                );
             }
         } else if (flow.kind === 'pool') {
             title = t('market.poolDetails');
