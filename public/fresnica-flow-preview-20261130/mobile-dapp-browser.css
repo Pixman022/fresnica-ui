@@ -457,6 +457,45 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     border: 1px solid var(--native-border);
     border-radius: 12px;
 }
+.home11-phone .fc-connect-account {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-connect-account > small {
+    color: var(--native-content-secondary);
+    font-size: 12px;
+}
+.home11-phone .fc-connect-account-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    min-width: 0;
+}
+.home11-phone .fc-connect-account-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--native-primary-container, var(--Fresnica-primary-color-bg));
+    color: var(--native-primary);
+}
+.home11-phone .fc-connect-account-icon svg {
+    width: 22px;
+    height: 22px;
+}
+.home11-phone .fc-connect-account-row .fc-row-copy {
+    min-width: 0;
+    flex: 1;
+}
+.home11-phone .fc-connect-account-row .fc-connect-address {
+    margin: 4px 0 0;
+    color: var(--native-content-secondary);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
 .home11-phone .fc-connect-hint {
     text-align: center;
 }
@@ -622,7 +661,6 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 .home11-phone .fc-dapp-detail-overlay .fc-sheet-head {
     min-height: 44px;
     align-items: center;
-    padding-left: 42px;
 }
 .home11-phone .fc-dapp-detail-overlay .fc-sheet-head h2 {
     flex: 1;
@@ -631,22 +669,40 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     font-size: 17px;
     overflow-wrap: anywhere;
 }
-.home11-phone .fc-dapp-detail-overlay:has(.fc-detail-refresh) .fc-sheet-head h2 {
-    margin-right: 44px;
+.home11-phone .fc-detail-identity {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    text-align: center;
+}
+.home11-phone .fc-detail-identity strong {
+    font-size: 18px;
+    font-weight: 650;
+}
+.home11-phone .fc-detail-identity .fc-detail-origin {
+    margin: 0;
+    color: var(--native-content-secondary);
 }
 .home11-phone .fc-dapp-detail-overlay .fc-detail-icon {
-    position: absolute;
-    top: 26px;
-    left: 16px;
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    font-size: 16px;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    font-size: 26px;
 }
-.home11-phone .fc-detail-refresh {
-    position: absolute;
-    top: 20px;
-    right: 52px;
+.home11-phone .fc-dapp-detail-overlay .fc-sheet-head .fc-detail-refresh {
+    margin-right: 0;
+}
+.home11-phone .fc-detail-group {
+    margin-bottom: 12px;
+}
+.home11-phone .fc-detail-links .fc-detail-link {
+    margin: 0;
+    padding: 12px;
+    border-bottom: 1px solid var(--native-separator);
+}
+.home11-phone .fc-detail-links .fc-detail-link:last-child {
+    border-bottom: 0;
 }
 .home11-phone .fc-detail-refresh:disabled {
     opacity: 0.35;

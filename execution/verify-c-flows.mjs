@@ -574,6 +574,11 @@ await test('DS08 connects using native layout and dismisses without a grant', ()
         x.w.FresnicaPreviewState.activeAccount().address
     );
     assert.equal(dialog.querySelector('.fc-connect-origin').textContent, 'https://orbit.example');
+    assert(dialog.querySelector('.fc-connect-account .fc-connect-address'));
+    assert.equal(
+        dialog.querySelector('.fc-connect-account .fc-row-copy strong').textContent,
+        x.w.FresnicaPreviewState.activeAccount().name
+    );
     assert.equal(dialog.querySelectorAll('.fc-connect-network .fc-pair').length, 1);
     assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="once"].quiet'));
     assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="always"]:not(.quiet)'));
@@ -945,7 +950,10 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     assert.ok(x.text().includes('not an endorsement'));
     const detail = x.w.document.querySelector('.fc-dapp-detail-overlay');
     assert.ok(detail);
-    assert.equal(detail.querySelector('.fc-sheet-head h2').textContent, 'Orbit Swap');
+    assert.equal(detail.querySelector('.fc-sheet-head h2').textContent, 'App details');
+    assert.equal(detail.querySelector('.fc-detail-identity strong').textContent, 'Orbit Swap');
+    assert(detail.querySelector('.fc-sheet-head [data-c-action="refresh"] + [data-c-close]'));
+    assert.equal(detail.querySelectorAll('.fc-detail-group .fc-pair').length, 2);
     assert.ok(detail.querySelector('.fc-detail-icon'));
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
     assert.equal(detail.querySelector('a'), null);

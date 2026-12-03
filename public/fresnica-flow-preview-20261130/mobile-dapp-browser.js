@@ -201,8 +201,11 @@
             className: 'fc-dapp-connect-overlay',
             title: () => t('dapps.permission.connectTitle'),
             label: t('dapps.permission.reject'),
-            body: () =>
-                `<div class="fc-connect-hero"><p class="fc-connect-address">${e(address())}</p><span class="fc-website-logo" aria-hidden="true">${e(url.hostname[0].toUpperCase())}</span><h3>${e(url.hostname)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-network">${C.pair(t('dapps.permission.network'), network())}</div><div class="fc-connect-hint">${C.note(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`,
+            body: () => {
+                const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
+                const name = listed?.name || url.hostname;
+                return `<div class="fc-connect-hero"><span class="fc-website-logo" aria-hidden="true">${e(name[0].toUpperCase())}</span><h3>${e(name)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-network"><div class="fc-connect-account"><small>${e(tx('Account to connect', '连接账户', '連接帳戶'))}</small><div class="fc-connect-account-row"><span class="fc-connect-account-icon">${C.icon('wallet')}</span><span class="fc-row-copy"><strong>${e(account()?.name || '')}</strong><p class="fc-connect-address fc-mono">${e(address())}</p></span></div></div>${C.pair(t('dapps.permission.network'), network())}</div><div class="fc-connect-hint">${C.note(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`;
+            },
             onAction(action) {
                 if (!['once', 'always'].includes(action)) return;
                 if (captured !== newContext() || document.hidden) {
@@ -382,15 +385,11 @@
                   : scenario() === 'details-cached'
                     ? 'cached'
                     : 'ready';
+        const detailsTitle = () => tx('App details', '应用详情', '應用詳情');
         const body = () => {
-            const intro =
-                `<span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span>` +
-                (online
-                    ? `<button type="button" class="fc-icon-button fc-detail-refresh" data-c-action="refresh" aria-label="${e(t('dapps.details.retry'))}"${state === 'loading' ? ' disabled aria-busy="true"' : ''}>${C.icon('reload')}</button>`
-                    : '') +
-                C.note(t('dapps.details.untrusted')) +
-                `<p class="fc-detail-origin">${e(url.origin)}</p><p class="fc-detail-value">${e(t('dapps.permission.network'))}: ${e(network())}</p>`;
-            const share = C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
+            const intro = `<div class="fc-detail-identity"><span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span><strong>${e(catalog.name)}</strong><p class="fc-detail-origin">${e(url.origin)}</p></div>`;
+            const trustNotice = C.note(t('dapps.details.untrusted'));
+            const share = trustNotice + C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
             const fallback = C.note(
                 tx(
                     'Stellar asset tools and public project information.',
@@ -424,14 +423,15 @@
                         '探索公開的 Stellar 資產、流動性與付款，並逐次審閱錢包請求。'
                     )
                 ) +
-                `<p class="fc-detail-value">${e(t('dapps.details.developer'))}: ${e(catalog.name + ' contributors')}</p>` +
+                `<div class="fc-card fc-detail-group">${C.pair(t('dapps.details.developer'), catalog.name + ' contributors')}${C.pair(t('dapps.details.networks'), catalog.networks.map(N.name).join(' / '))}</div>` +
+                '<div class="fc-card fc-detail-links">' +
                 links
                     .map(
                         ([key, link]) =>
                             `<div class="fc-detail-link"><h3>${e(t(key))}</h3><p class="fc-detail-origin">${e(link)}</p></div>`
                     )
                     .join('') +
-                `<p class="fc-detail-value">${e(t('dapps.details.networks'))}: ${e(catalog.networks.map(N.name).join(' / '))}</p>` +
+                '</div>' +
                 (website !== url.origin
                     ? C.note(t('dapps.details.launchUrlChanged'), 'warning') + C.note(catalog.url)
                     : '') +
@@ -440,15 +440,19 @@
         };
         const prompt = C.sheet({
             className: 'fc-dapp-detail-overlay',
-            title: () => catalog.name,
+            title: detailsTitle,
+            headerAction: () =>
+                online
+                    ? `<button type="button" class="fc-icon-button fc-detail-refresh" data-c-action="refresh" aria-label="${e(t('dapps.details.retry'))}"${state === 'loading' ? ' disabled aria-busy="true"' : ''}>${C.icon('reload')}</button>`
+                    : '',
             body,
             onAction(action) {
                 if (action === 'refresh') {
                     state = 'loading';
-                    prompt.update(catalog.name, body());
+                    prompt.update(detailsTitle, body);
                     setTimeout(() => {
                         state = 'ready';
-                        prompt.update(catalog.name, body());
+                        prompt.update(detailsTitle, body);
                     }, 350);
                 }
                 if (action === 'share-details') {
