@@ -118,3 +118,6 @@ console.log(
     })
 );
 dom.window.close();
+
+// Exercise the same directory records against the real sample control implementation.
+await import('./qa-review-tabs.mjs');

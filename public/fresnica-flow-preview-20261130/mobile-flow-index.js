@@ -2375,6 +2375,16 @@
                     labelEn: 'connected-revoke-failed',
                     route: 'mobile-settings-detail.html?view=connected-dapps&scenario=connected-revoke-failed',
                 },
+                {
+                    label: '空列表',
+                    labelEn: 'Empty list',
+                    route: 'mobile-settings-detail.html?view=connected-dapps&review=empty',
+                },
+                {
+                    label: '已连接应用',
+                    labelEn: 'Connected apps',
+                    route: 'mobile-settings-detail.html?view=connected-dapps&review=connected',
+                },
             ],
             prerequisite: '先在 dApp 网站连接请求选择 Always allow。',
             prerequisiteEn: '',
@@ -2902,14 +2912,22 @@
     ];
     if (!groups.some((item) => item.id === group)) group = 'all';
     const groupName = (item) => local(item.en, item.zh, item.tw);
-    const routeUrl = (route) => {
+    const routeUrl = (route, audit) => {
         const target = new URL(route, location.href);
-        target.searchParams.set('lang', I.chosenLocale());
+        if (!target.searchParams.has('lang')) target.searchParams.set('lang', I.chosenLocale());
+        if (audit) target.searchParams.set('audit', audit);
         target.searchParams.set('theme', theme);
         target.searchParams.set('quick', params.get('quick') === '0' ? '0' : '1');
         return target.href;
     };
     const labels = {
+        默认流程: ['Default', '默认'],
+        '默认/空列表': ['Current permissions', '当前授权'],
+        简体中文: ['Simplified Chinese', '简体中文'],
+        繁体中文: ['Traditional Chinese', '繁体中文'],
+        'FEX 固定手动浏览器': ['Manual FEX browser', 'FEX 手动浏览器'],
+        '首次网络确认（无返回按钮）': ['First network confirmation', '首次网络确认'],
+
         'wrong-passphrase': ['Wrong passphrase', '口令错误'],
         'save-error': ['Save failure', '保存失败'],
         'invalid-material': ['Invalid recovery material', '恢复材料无效'],
@@ -2959,6 +2977,9 @@
         labels[item.label]
             ? local(labels[item.label][0], labels[item.label][1])
             : String(I.locale() === 'en' ? item.labelEn || item.label : item.label).replace(/[_-]/g, ' ');
+    // Reuse the generated coverage data on real examples. Do not boot the directory UI there.
+    window.FresnicaFlowScenes = Object.freeze({ records, sceneLabel });
+    if (!document.querySelector('#flow-records')) return;
     function syncUrl() {
         const url = new URL(location.href);
         if (group === 'all') url.searchParams.delete('group');
@@ -3064,7 +3085,7 @@
                     ? '<a class="flow-entry-open" data-flow-route="' +
                       esc(row.id) +
                       '" href="' +
-                      esc(routeUrl(row.route)) +
+                      esc(routeUrl(row.route, row.id)) +
                       '">' +
                       esc(text('open')) +
                       '<span aria-hidden="true">↗</span></a><small>' +
@@ -3080,7 +3101,12 @@
                       ')</span></summary><div class="flow-scenario-chips">' +
                       examples
                           .map(
-                              (item) => '<a href="' + esc(routeUrl(item.route)) + '">' + esc(sceneLabel(item)) + '</a>'
+                              (item) =>
+                                  '<a href="' +
+                                  esc(routeUrl(item.route, row.id)) +
+                                  '">' +
+                                  esc(sceneLabel(item)) +
+                                  '</a>'
                           )
                           .join('') +
                       '</div>' +

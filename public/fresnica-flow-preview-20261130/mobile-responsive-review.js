@@ -950,12 +950,13 @@
             return null;
         }
     };
-    if (selectedId && entries.some((entry) => entry.id === selectedId))
+    if (!query.has('route') && selectedId && entries.some((entry) => entry.id === selectedId))
         route = entries.find((entry) => entry.id === selectedId).route;
     route = safeRoute(route) || hosts[0][3];
     const hostFile = () => route.split('?')[0].split('#')[0];
     function fullUrl() {
         const url = new URL(route, location.href);
+        if (selectedId) url.searchParams.set('audit', selectedId);
         url.searchParams.set('lang', I.chosenLocale());
         url.searchParams.set('theme', theme);
         url.searchParams.set('quick', new URLSearchParams(location.search).get('quick') === '0' ? '0' : '1');
@@ -1067,6 +1068,14 @@
             const current = safeRoute(view.location.href);
             if (current) {
                 const url = new URL(current, location.href);
+                if (route !== current) {
+                    route = current;
+                    const audit = url.searchParams.get('audit') || '';
+                    if (audit !== selectedId) {
+                        selectedId = entries.some((entry) => entry.id === audit) ? audit : '';
+                        renderControls();
+                    } else saveUrl();
+                }
                 document.querySelector('#review-open-page').href = url.href;
                 document.querySelector('#review-current-route').textContent = text('actual') + ': ' + current;
             }
@@ -1100,6 +1109,13 @@
         });
         saveUrl();
         scheduleMeasure();
+    }
+    function preserveDisplayedRoute() {
+        try {
+            route = safeRoute(frame.contentWindow.location.href) || route;
+        } catch {
+            // Keep the last known local route if a document is still loading.
+        }
     }
     function load() {
         observer?.disconnect();
@@ -1142,13 +1158,17 @@
         .forEach((button) => button.addEventListener('click', () => I.setLocale(button.dataset.reviewLanguage)));
     document.querySelectorAll('button[data-review-theme]').forEach((button) =>
         button.addEventListener('click', () => {
+            preserveDisplayedRoute();
             theme = button.dataset.reviewTheme;
             S.saveSettings({ themeMode: theme });
             load();
         })
     );
     document.querySelector('#review-measure').addEventListener('click', measure);
-    window.addEventListener('fresnica-flow-20261130:language-change', load);
+    window.addEventListener('fresnica-flow-20261130:language-change', () => {
+        preserveDisplayedRoute();
+        load();
+    });
     // Start with the existing gallery shell; users can switch it manually inside the frame.
     try {
         sessionStorage.setItem('fresnica-flow-20261130:immersive', '0');
