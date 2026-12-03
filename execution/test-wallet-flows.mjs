@@ -572,6 +572,8 @@ async function test(name, run) {
     });
     await test('Swap quote invalidation, explicit review, independent auth, result and Explorer', async () => {
         const f = await fixture('mobile-swap.html');
+        assert(!f.q('.wallet-account-card strong'));
+        assert(f.q('.wallet-account-card code').title);
         f.input('#wallet-swap-pay', '100');
         f.action('quote');
         await sleep(280);
@@ -586,6 +588,8 @@ async function test(name, run) {
         f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
         await sleep(50);
         assert(f.q('.wallet-result-swap.wallet-result-submitted'));
+        assert(!f.q('.wallet-account-card strong'));
+        assert(f.q('.wallet-account-card code').title);
         assert(f.q('.wallet-swap-result-summary .stellar-xlm-logo'));
         const W = f.w.FresnicaWallet;
         assert.equal(f.q('.wallet-swap-result-summary .wallet-send-issuer').title, W.asset('usdc').issuer);
@@ -609,6 +613,8 @@ async function test(name, run) {
         const W = f.w.FresnicaWallet;
         const initial = W.get('swap-history', [])[0];
         assert.equal(f.q('.wallet-page-header h1').textContent, '兑换历史');
+        assert(!f.q('.wallet-account-card strong'));
+        assert(f.q('.wallet-account-card code').title);
         assert(f.q('.wallet-page-header [data-wallet-action="check-history"] svg'));
         const record = f.q('.wallet-swap-history-record');
         assert(!record.open);
