@@ -349,15 +349,6 @@
             `<div id="request-validation">${validation ? note(validation, 'error') : ''}</div>`
         );
     }
-    const details = (intent) =>
-        W.pairs([
-            [t('request.ingress.accepted.destination'), intent.destination, { address: true }],
-            [
-                t('request.ingress.accepted.asset'),
-                intent.asset.kind === 'native' ? 'XLM' : intent.asset.code + ' · ' + W.short(intent.asset.issuer),
-            ],
-            [t('request.ingress.accepted.amount'), intent.amount || t('request.ingress.accepted.openAmount')],
-        ]);
     function parseFailure(parsed) {
         if (parsed.status === 'unsupported')
             return `<h2>${e(t('request.ingress.unsupported.title'))}</h2>${note(t('request.ingress.unsupported.body'))}`;
@@ -377,25 +368,26 @@
         if (!reason && !sendEligible()) reason = 'account-ineligible';
         if (['invalid', 'unsupported', 'network-mismatch', 'no-account', 'account-ineligible'].includes(F.scenario()))
             reason = F.scenario();
-        if (reason)
+        if (reason) {
+            result = null;
             return `<div class="request-result"><h2>${e(t('request.deepLink.blocked.title'))}</h2>${note(t('request.deepLink.blocked.' + reason), 'error')}</div>`;
+        }
         result = parsed;
-        return `<div class="request-result"><h2>${e(t('request.deepLink.ready.title'))}</h2>${note(t('request.deepLink.ready.body'))}${details(parsed.intent)}${continueError ? note(continueError, 'error') : ''}${button(t('request.continueToSend'), 'continue', 'primary', busy)}</div>`;
+        return `<div class="request-result">${recognizedMarkup(parsed.intent, t('request.deepLink.ready.title'))}</div>`;
     }
-    function recognizedMarkup(intent) {
+    function recognizedMarkup(intent, heading = t('request.ingress.accepted.title')) {
         const asset = intent.asset.kind === 'native' ? { kind: 'native', code: 'XLM', issuer: '' } : intent.asset;
         const amount = intent.amount || t('request.ingress.accepted.openAmount');
         const issuer = asset.issuer
             ? `<code class="wallet-address wallet-claim-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>`
             : '';
-        const extras = [
-            ...(intent.memo
-                ? [[t('request.memo'), `${t('request.memo.type.' + intent.memo.type)} · ${intent.memo.value}`]]
-                : []),
-            ...(intent.message ? [[tx('Message', '留言', '留言'), intent.message]] : []),
-        ];
+        const extras = [];
+        if (intent.memo) {
+            extras.push([t('request.memo'), `${t('request.memo.type.' + intent.memo.type)} · ${intent.memo.value}`]);
+        }
+        if (intent.message) extras.push([tx('Message', '留言', '留言'), intent.message]);
         return (
-            `<div class="request-recognized"><span class="request-recognized-symbol">${W.icon('check')}</span><h2>${e(t('request.ingress.accepted.title'))}</h2></div><div class="wallet-claim-summary request-payment-summary"><div class="request-payment-amount"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || e(asset.code.slice(0, 2))}</span><div class="wallet-amount">${e(amount)} <small>${e(asset.code)}</small></div></div>${issuer}</div>` +
+            `<div class="request-recognized"><span class="request-recognized-symbol">${W.icon('check')}</span><h2>${e(heading)}</h2></div><div class="wallet-claim-summary request-payment-summary"><div class="request-payment-amount"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || e(asset.code.slice(0, 2))}</span><div class="wallet-amount">${e(amount)} <small>${e(asset.code)}</small></div></div>${issuer}</div>` +
             `<details class="wallet-card request-destination"><summary class="wallet-pair"><span>${e(tx('Receiving address', '收款地址', '收款地址'))}</span><strong class="wallet-address">${e(W.short(intent.destination))}</strong>${W.icon('down')}</summary><code class="wallet-address request-destination-full">${e(intent.destination)}</code></details>` +
             (extras.length ? W.pairs(extras) : '') +
             note(tx('Review and authorize the payment separately.', '发送仍需单独审阅和授权。', '傳送仍需另外審閱和授權。')) +
@@ -442,18 +434,14 @@
                   : view === 'scan' && result
                     ? ingressIcon(tx('Scan again', '重新扫描', '重新掃描'), 'retry', 'scan', busy)
                     : '';
-        const footer =
-            view === 'form' && receiveEligible()
-                ? button(tx('Confirm', '确定', '確定'), 'confirm', 'primary')
-                : ['paste', 'scan'].includes(view) && result?.status === 'accepted'
-                  ? button(tx('Continue to payment', '继续付款', '繼續付款'), 'continue', 'primary', busy)
-                  : '';
-        W.renderPage(
-            title,
-            view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup(),
-            footer,
-            { back: 'request-back', right }
-        );
+        const content = view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup();
+        let footer = '';
+        if (view === 'form' && receiveEligible()) {
+            footer = button(tx('Confirm', '确定', '確定'), 'confirm', 'primary');
+        } else if (view !== 'form' && result?.status === 'accepted') {
+            footer = button(tx('Continue to payment', '继续付款', '繼續付款'), 'continue', 'primary', busy);
+        }
+        W.renderPage(title, content, footer, { back: 'request-back', right });
         root.dataset.requestView = view;
         root.querySelector('[data-wallet-action="request-back"]')?.setAttribute(
             'aria-label',
