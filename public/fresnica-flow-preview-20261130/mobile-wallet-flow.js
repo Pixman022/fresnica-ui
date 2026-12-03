@@ -188,9 +188,10 @@
         `<div class="wallet-field"><label for="${esc(id)}">${esc(label)}</label><select id="${esc(id)}" name="${esc(id)}">${options.map(([v, text]) => `<option value="${esc(v)}"${String(value) === String(v) ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select></div>`;
     const accountCard = (options = {}) => {
         const a = account();
-        return a
-            ? `<div class="wallet-account-card">${icon('wallet')}<div><small>${esc(options.label || networkLabel())}</small><strong>${esc(accountName(a))}</strong><code class="wallet-address">${esc(a.address)}</code></div></div>`
-            : note(t('nav.emptyNetworkMessage'));
+        if (!a) return note(t('nav.emptyNetworkMessage'));
+        const label = `<small>${esc(options.label || networkLabel())}</small>`;
+        const name = `<strong>${esc(accountName(a))}</strong>`;
+        return `<div class="wallet-account-card">${icon('wallet')}<div>${options.nameFirst ? name + label : label + name}<code class="wallet-address">${esc(a.address)}</code></div></div>`;
     };
     const phone = () => document.querySelector('.home11-phone');
     let activeSheet = null;

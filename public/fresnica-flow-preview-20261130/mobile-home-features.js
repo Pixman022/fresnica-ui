@@ -165,7 +165,7 @@
                 content += window.FresnicaMarkets?.claimableMarkup() || note(t('claimable.empty'));
             if (category === 'pools') content += window.FresnicaMarkets?.poolsMarkup() || note(t('market.empty'));
         }
-        list.innerHTML = `<div class="phone-list-header wallet-home-list-header"><button type="button" class="home11-category-trigger" data-wallet-action="category" aria-haspopup="dialog"><span>${esc(categoryLabels[category] || categoryLabels.assets)}</span>${icon('down')}</button><div class="home11-asset-header-actions">${category === 'assets' ? `<button type="button" class="phone-asset-add" data-wallet-action="add-asset" aria-label="${esc(t('trustlines.add.title'))}"${caps.canManageAssets ? '' : ' disabled'}>${icon('plus')}${esc(tx('Add', '添加', '新增'))}</button>` : ''}</div></div>${category === 'assets' && caps.classic && caps.active && !['loading', 'error', 'offline-empty'].includes(W.scenario()) ? nativeRow() : ''}${caps.reasonKey && !caps.canSend && caps.active ? note(t(caps.reasonKey)) : ''}<div class="wallet-home-category" data-wallet-category="${category}">${content}</div>`;
+        list.innerHTML = `<div class="phone-list-header wallet-home-list-header"><button type="button" class="home11-category-trigger" data-wallet-action="category" aria-haspopup="dialog"><span>${esc(categoryLabels[category] || categoryLabels.assets)}</span>${icon('down')}</button><div class="home11-asset-header-actions">${category === 'assets' ? `<button type="button" class="phone-asset-add" data-wallet-action="add-asset" aria-label="${esc(t('trustlines.add.title'))}"${caps.canManageAssets ? '' : ' disabled'}>${icon('plus')}${esc(tx('Add', '添加', '新增'))}</button>` : category === 'pools' && caps.active && caps.classic ? `<button type="button" class="wallet-icon-button" data-wallet-action="market-refresh" aria-label="${esc(t('market.refresh'))}" title="${esc(t('market.refresh'))}">${icon('refresh')}</button>` : ''}</div></div>${category === 'assets' && caps.classic && caps.active && !['loading', 'error', 'offline-empty'].includes(W.scenario()) ? nativeRow() : ''}${caps.reasonKey && !caps.canSend && caps.active ? note(t(caps.reasonKey)) : ''}<div class="wallet-home-category" data-wallet-category="${category}">${content}</div>`;
         root.querySelector('#wallet-contract-id')?.addEventListener('input', (event) => {
             const track = root.querySelector('[data-wallet-action="track-contract"]');
             if (track) track.disabled = !F.quick() && !/^C[A-Z2-7]{55}$/.test(event.target.value.trim());
@@ -1025,5 +1025,11 @@
         if (pullStart && event.clientY - pullStart.y > 80 && Math.abs(event.clientX - pullStart.x) < 60) retry();
         pullStart = null;
     });
-    window.FresnicaHome = { render: renderHome, setCategory, openAssetDetails, openAddAsset };
+    window.FresnicaHome = {
+        render: renderHome,
+        setCategory,
+        openAssetDetails,
+        openAddAsset,
+        assetArtwork: (id) => homeAssetIcons.get(id),
+    };
 })();
