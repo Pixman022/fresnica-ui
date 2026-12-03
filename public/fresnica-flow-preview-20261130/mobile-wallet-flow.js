@@ -170,6 +170,7 @@
         check: '<path d="m20 6-11 11-5-5"/>',
         scan: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10"/>',
         info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     };
     const icon = (name) =>
         `<svg class="wallet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.wallet}</svg>`;
@@ -382,6 +383,17 @@
                           availableWeight: '0',
                           requiredWeight: '1',
                       });
+        if (family === 'market') {
+            const symbol = status === 'submitted' ? 'check' : status === 'uncertain' ? 'clock' : 'close';
+            const details = ['submitted', 'uncertain', 'rejected'].includes(status)
+                ? `<details class="wallet-market-review-details"><summary class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${icon('down')}</summary>${pairs([
+                      [t('market.hash'), recordHash, { address: true }],
+                      ...(status === 'submitted' ? [[t('send.result.ledger'), '58420319']] : []),
+                      ...(status === 'rejected' ? [[t('send.result.code'), 'tx_failed']] : []),
+                  ])}</details>`
+                : '';
+            return `<div class="wallet-result wallet-result-market wallet-result-${status}"><span class="wallet-result-symbol">${icon(symbol)}</span><h2>${esc(t(key))}</h2>${description ? note(description) : ''}</div>${details}${extra}`;
+        }
         return `<div class="wallet-result wallet-result-${status}"><span class="wallet-result-symbol">${icon(status === 'submitted' ? 'check' : status === 'uncertain' ? 'info' : 'close')}</span><h2>${esc(t(key))}</h2>${description ? note(description) : ''}</div>${['submitted', 'uncertain', 'rejected'].includes(status) ? pairs([[t(family === 'swap' ? 'swap.history.hash' : family === 'claimable' ? 'claimable.hash' : family === 'market' ? 'market.hash' : 'send.result.hash'), recordHash, { address: true }], ...(status === 'submitted' ? [[t('send.result.ledger'), '58420319']] : []), ...(status === 'rejected' ? [[t('send.result.code'), 'tx_failed']] : [])]) : ''}${extra}`;
     };
     const bindActions = (root, handlers) =>
