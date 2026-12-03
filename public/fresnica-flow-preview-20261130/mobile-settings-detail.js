@@ -378,10 +378,7 @@
         if (view === 'about')
             body =
                 `<img class="fc-about-mark" src="./fresnica-app-logo.svg" alt="" width="72" height="72" /><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
-                card(
-                    C.row(t('settings.project'), 'fresnica-mobile') +
-                        C.row(t('settings.currentNetwork'), window.FresnicaNetworkSheet.name(S.network()))
-                );
+                card(C.row(t('settings.version'), S.get('appVersion', null) || '—'));
         host.innerHTML = body + (error ? C.note(error, 'error') : '');
     }
     function avatarConsent() {
