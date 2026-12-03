@@ -195,7 +195,7 @@
             (options.tabs
                 ? '<div id="recipient-tab-panel" role="tabpanel" aria-labelledby="recipient-tab-contacts" data-recipient-results></div>'
                 : '<div data-recipient-results></div>') +
-            button(t('common.cancel'), 'cancel', true);
+            (options.tabs ? '' : button(t('common.cancel'), 'cancel', true));
         function results() {
             const matches = (rows) =>
                 rows.filter((person) =>
