@@ -276,7 +276,6 @@
         } else if (draft.step === 'form') {
             right = `<div class="wallet-swap-header-actions">${headerAction(t('swap.settings.open'), 'settings', 'filter', !draft.quote || draft.busy)}${headerAction(t('swap.history.title'), 'history', 'history')}</div>`;
             content =
-                W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
                 amountCard(source, true) +
                 `<div class="wallet-swap-direction"><button type="button" class="wallet-icon-button" data-wallet-action="switch" aria-label="${esc(t('swap.form.switchAssets'))}">${W.icon('swap')}</button></div>` +
                 amountCard(destination, false);
