@@ -159,6 +159,7 @@
         down: '<path d="m6 9 6 6 6-6"/>',
         plus: '<path d="M5 12h14M12 5v14"/>',
         copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+        paste: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6m4-18h2a2 2 0 0 1 2 2v6m-6 6h8m-3-3 3 3-3 3"/>',
         refresh:
             '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/>',
         send: '<path d="M7 7h10v10M7 17 17 7"/>',
@@ -168,8 +169,27 @@
         search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
         check: '<path d="m20 6-11 11-5-5"/>',
+        contacts:
+            '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 10h3M15 14h3"/>',
         scan: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10"/>',
+        scanFrame: '<path d="M3 7V3h4m10 0h4v4m0 10v4h-4m-10 0H3v-4"/>',
+        torch: '<path d="M6 2h12v6l-4 4v10h-4V12L6 8ZM6 6h12M12 13v2"/>',
+        photo: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h.01M3 17l6-6 4 4 4-5 4 5"/>',
         info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+        history: '<path d="M3 12a9 9 0 1 1 9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M3 21v-5h5M12 7v5l3 2"/>',
+        ellipsis: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+        coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.38 18.1M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/>',
+    };
+    // Reuse the original Home artwork in flows that do not mount the asset rows.
+    const walletArtwork = {
+        xlm: '<svg class="stellar-xlm-logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="2449.41" height="2033.372" viewBox="0 0 2449.41 2033.372" ><path d="M2103.7,266.085,1808.771,413.514l-1424.2,711.73A815.412,815.412,0,0,1,489.895,603.3c73.575-125.778,179.364-230.514,306.887-303.835a862.609,862.609,0,0,1,842.653-8.568l168.812-84.39,25.184-12.608C1678.783,83.77,1496.119,17.739,1305.619,3.1A1053.3,1053.3,0,0,0,753.966,110.95C583.732,196.113,440.814,325.8,341,485.669a1002.469,1002.469,0,0,0-152.6,531.189q0,38.832,3.006,77.375a182.071,182.071,0,0,1-23.636,104.561,186.985,186.985,0,0,1-78.751,74.184L0,1317.511v207.722l262.082-131.059,84.873-42.5,83.63-41.789,1501.4-750.569L2100.7,475.027,2449.41,300.654V93.034ZM2449.41,508.572,515.873,1474.49l-168.71,84.492L0,1732.542v207.519l344.779-172.34,294.932-147.429L2065.36,907.549a832.228,832.228,0,0,1,7.25,109.4,820.369,820.369,0,0,1-112.531,413.755c-73.652,125.929-179.582,230.771-307.294,304.118a862.621,862.621,0,0,1-843.537,7.68l-10.363,5.389L615.876,1839.4c154.609,110.122,337.243,176.172,527.712,190.844a1053.177,1053.177,0,0,0,551.6-107.705c170.236-85.1,313.175-214.722,413.028-374.54a1002.454,1002.454,0,0,0,152.794-531.049c0-26.131-1.04-52.261-3.011-78.087a182.182,182.182,0,0,1,23.612-104.538,187.037,187.037,0,0,1,78.673-74.211l89.122-44.534Z" transform="translate(0 0.003)" fill="currentColor" fill-rule="evenodd" ></path></svg>',
+        usdc: '<svg class="lucide lucide-circle-dollar-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="10"></circle><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 18V6"></path></svg>',
+        aqua: '<svg class="lucide lucide-waves-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"></path><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"></path><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"></path></svg>',
+    };
+    const assetArtwork = (item) => {
+        const known = baseAssets.find((asset) => asset.code === item?.code && asset.issuer === item?.issuer);
+        return known ? window.FresnicaHome?.assetArtwork(known.id) || walletArtwork[known.id] : '';
     };
     const icon = (name) =>
         `<svg class="wallet-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.wallet}</svg>`;
@@ -191,7 +211,7 @@
         if (!a) return note(t('nav.emptyNetworkMessage'));
         const label = `<small>${esc(options.label || networkLabel())}</small>`;
         const name = `<strong>${esc(accountName(a))}</strong>`;
-        return `<div class="wallet-account-card">${icon('wallet')}<div>${options.nameFirst ? name + label : label + name}<code class="wallet-address">${esc(a.address)}</code></div></div>`;
+        return `<div class="wallet-account-card">${icon('wallet')}<div>${options.nameFirst ? name + label : label + name}<code class="wallet-address"${options.shortAddress ? ` title="${esc(a.address)}"` : ''}>${esc(options.shortAddress ? short(a.address) : a.address)}</code></div></div>`;
     };
     const phone = () => document.querySelector('.home11-phone');
     let activeSheet = null;
@@ -382,6 +402,21 @@
                           availableWeight: '0',
                           requiredWeight: '1',
                       });
+        if (family === 'market' || family === 'send') {
+            const symbol = status === 'submitted' ? 'check' : status === 'uncertain' ? 'clock' : 'close';
+            const details = ['submitted', 'uncertain', 'rejected'].includes(status)
+                ? `<details class="wallet-market-review-details"><summary class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${icon('down')}</summary>${pairs(
+                      [
+                          [t(family === 'send' ? 'send.result.hash' : 'market.hash'), recordHash, { address: true }],
+                          ...(status === 'submitted' ? [[t('send.result.ledger'), '58420319']] : []),
+                          ...(status === 'rejected' ? [[t('send.result.code'), 'tx_failed']] : []),
+                      ]
+                  )}</details>`
+                : '';
+            const advice = family === 'send' && status === 'submitted' ? '' : description;
+            const body = `<div class="wallet-result wallet-result-${family} wallet-result-${status}"><span class="wallet-result-symbol">${icon(symbol)}</span><h2>${esc(t(key))}</h2>${advice ? note(advice) : ''}</div>`;
+            return family === 'send' ? body + extra + details : body + details + extra;
+        }
         return `<div class="wallet-result wallet-result-${status}"><span class="wallet-result-symbol">${icon(status === 'submitted' ? 'check' : status === 'uncertain' ? 'info' : 'close')}</span><h2>${esc(t(key))}</h2>${description ? note(description) : ''}</div>${['submitted', 'uncertain', 'rejected'].includes(status) ? pairs([[t(family === 'swap' ? 'swap.history.hash' : family === 'claimable' ? 'claimable.hash' : family === 'market' ? 'market.hash' : 'send.result.hash'), recordHash, { address: true }], ...(status === 'submitted' ? [[t('send.result.ledger'), '58420319']] : []), ...(status === 'rejected' ? [[t('send.result.code'), 'tx_failed']] : [])]) : ''}${extra}`;
     };
     const bindActions = (root, handlers) =>
@@ -517,9 +552,17 @@
         });
         return modal;
     };
-    const participantCard = (address, label, action, editable = true, memoType = 'none', memo = '') => {
+    const participantCard = (
+        address,
+        label,
+        action,
+        editable = true,
+        memoType = 'none',
+        memo = '',
+        shortAddress = false
+    ) => {
         const person = identity(address, memoType, memo);
-        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address">${esc(address)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
+        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address"${shortAddress ? ` title="${esc(address)}"` : ''}>${esc(shortAddress ? short(address) : address)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
     };
     const accountParam = query.get('account');
     // Management account parameters identify the viewed record, not the active wallet.
@@ -572,6 +615,7 @@
         header,
         renderPage,
         assetButton,
+        assetArtwork,
         openAssetPicker,
         slider,
         bindSlide,
@@ -579,6 +623,7 @@
         result,
         bindActions,
         watch,
+        identity,
         participant,
         participantCard,
     });

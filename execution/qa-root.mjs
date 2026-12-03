@@ -208,17 +208,160 @@ await test('Request QR encodes public value and over-capacity output retains usa
             address = a.w.FresnicaPreviewState.activeAccount().address;
         assert(R.qr(address, 'address').includes('<svg'));
         assert(R.qr(address, 'address').includes('role="img"'));
+        const memoType = a.w.document.querySelector('#request-memo-type');
+        memoType.value = 'text';
+        memoType.dispatchEvent(new a.w.Event('change', { bubbles: true }));
+        const memo = a.w.document.querySelector('#request-memo');
+        memo.value = 'Lunch';
+        memo.dispatchEvent(new a.w.Event('input', { bubbles: true }));
         const input = a.w.document.querySelector('#request-message');
         input.value = '😀'.repeat(300);
         input.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        assert(!a.w.document.querySelector('.request-uri'));
+        a.w.document.querySelector('[data-request-action="confirm"]').click();
         assert(a.w.document.querySelector('.request-uri'));
         assert(a.w.document.querySelector('[data-request-action="copy"]'));
         assert(
             a.w.document
-                .querySelector('#request-preview')
+                .querySelector('.request-link-content')
                 .textContent.includes(a.w.FresnicaFlow.t('request.qr.tooLong'))
         );
-        assert.equal(a.w.document.querySelector('#request-preview svg'), null);
+        assert.equal(a.w.document.querySelector('.request-link-content .request-qr'), null);
+    } finally {
+        a.close();
+    }
+});
+await test('W31 receive identity and full address remain copyable', async () => {
+    const a = await app('mobile-receive.html?lang=zh');
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        const address = W.account().address;
+        assert.equal(d.querySelector('.request-receive-identity strong').textContent, W.accountName());
+        assert.equal(d.querySelector('.request-network').textContent, W.networkLabel());
+        assert.equal(d.querySelector('.request-address code').textContent, address);
+        assert(d.querySelector('.request-address [data-request-copy-address] svg'));
+        assert(d.querySelector('.request-qr').getAttribute('aria-label').includes(address));
+        d.querySelector('[data-request-copy-address]').click();
+        await delay(2);
+        assert.equal(a.w.__copied, address);
+        assert(d.querySelector('[data-request-create]'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W32 request layout preserves asset identity, exact amount, link and import actions', async () => {
+    const a = await app('mobile-request.html?lang=zh');
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        assert.equal(d.querySelector('.wallet-account-card small').textContent, '收款账户');
+        assert.equal(d.querySelector('.wallet-account-card strong').textContent, W.accountName());
+        assert.equal(d.querySelector('.wallet-account-card code').textContent, W.short(W.account().address));
+        const style = d.createElement('style');
+        style.textContent =
+            fs.readFileSync(path.join(root, 'mobile-wallet-flow.css'), 'utf8') +
+            fs.readFileSync(path.join(root, 'mobile-request-flow.css'), 'utf8');
+        d.head.append(style);
+        assert.equal(
+            a.w.getComputedStyle(d.querySelector('.wallet-account-card > div')).gridTemplateColumns,
+            'max-content minmax(0, 1fr)'
+        );
+        assert.equal(a.w.getComputedStyle(d.querySelector('.wallet-account-card code')).gridColumn, '1 / -1');
+        assert(!d.querySelector('#request-message'));
+        assert(d.querySelector('.request-header-actions [data-request-action="paste"]'));
+        assert(d.querySelector('.request-header-actions [data-request-action="scan"]'));
+        assert(!d.querySelector('.request-import'));
+        assert(d.querySelector('.request-asset-control .stellar-xlm-logo'));
+        assert(!d.querySelector('#request-amount'));
+        const select = d.querySelector('#request-asset');
+        select.value = 'usdc';
+        select.dispatchEvent(new a.w.Event('change', { bubbles: true }));
+        const asset = W.asset('usdc');
+        assert(d.querySelector('.request-asset-control .lucide-circle-dollar-sign'));
+        assert.equal(d.querySelector('.wallet-send-asset-identity small').textContent, W.short(asset.issuer));
+        d.querySelector('[data-request-action="fixed-amount"]').click();
+        assert.equal(d.querySelector('.request-fixed-amount .wallet-send-issuer').textContent, W.short(asset.issuer));
+        const amount = d.querySelector('#request-amount');
+        amount.value = '25';
+        amount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        assert(!d.querySelector('.request-uri'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="confirm"]'));
+        d.querySelector('[data-request-action="confirm"]').click();
+        assert(d.querySelector('#wallet-sheet-title-request-link'));
+        const uri = d.querySelector('.request-uri');
+        assert.equal(uri.title, uri.textContent);
+        assert(uri.textContent.includes('amount=25'));
+        assert(d.querySelector('.wallet-sheet .request-qr'));
+        d.querySelector('[data-request-action="copy"]').click();
+        await delay(2);
+        assert.equal(a.w.__copied, uri.textContent);
+        d.querySelector('[data-request-action="share"]').click();
+        await delay(2);
+        assert.equal(a.w.__shared.text, uri.textContent);
+        d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
+        assert(!d.querySelector('.request-uri'));
+        assert.equal(d.querySelector('#request-amount').value, '25');
+        assert.equal(d.querySelector('#request-asset').value, 'usdc');
+        const updatedAmount = d.querySelector('#request-amount');
+        updatedAmount.value = '30';
+        updatedAmount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        d.querySelector('[data-request-action="confirm"]').click();
+        assert(d.querySelector('.request-uri').textContent.includes('amount=30'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W32 hides and removes the public message when Memo is None', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const d = a.w.document;
+        const set = (selector, value, type) => {
+            const control = d.querySelector(selector);
+            control.value = value;
+            control.dispatchEvent(new a.w.Event(type, { bubbles: true }));
+        };
+        assert(!d.querySelector('#request-message'));
+        set('#request-memo-type', 'text', 'change');
+        assert(d.querySelector('#request-message'));
+        set('#request-memo', 'Lunch', 'input');
+        set('#request-message', 'Public context', 'input');
+        d.querySelector('[data-request-action="confirm"]').click();
+        assert(d.querySelector('.request-uri').textContent.includes('msg='));
+        d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
+        set('#request-memo-type', 'none', 'change');
+        assert(!d.querySelector('#request-message'));
+        assert(!d.querySelector('#request-memo'));
+        d.querySelector('[data-request-action="confirm"]').click();
+        assert(!d.querySelector('.request-uri').textContent.includes('msg='));
+        d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
+        set('#request-memo-type', 'text', 'change');
+        assert.equal(d.querySelector('#request-message').value, '');
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W32 invalid values cannot open the link sheet and context changes retire old links', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const d = a.w.document;
+        const confirm = () => d.querySelector('[data-request-action="confirm"]').click();
+        d.querySelector('[data-request-action="fixed-amount"]').click();
+        confirm();
+        assert(!d.querySelector('#wallet-sheet-title-request-link'));
+        assert(d.querySelector('#request-validation [role="alert"]'));
+        const amount = d.querySelector('#request-amount');
+        amount.value = '25';
+        amount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        confirm();
+        assert(d.querySelector('#wallet-sheet-title-request-link'));
+        a.w.FresnicaPreviewState.setNetwork('testnet');
+        assert(!d.querySelector('#wallet-sheet-title-request-link'));
+        assert(!d.querySelector('.request-uri'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
     } finally {
         a.close();
     }
@@ -234,6 +377,7 @@ await test('Request draft survives scan close; same-context copy and share work'
         d.querySelector('[data-request-action="scan"]').click();
         d.querySelector('[data-wallet-action="request-back"]').click();
         assert.equal(d.querySelector('#request-amount').value, '25.1234567');
+        d.querySelector('[data-request-action="confirm"]').click();
         d.querySelector('[data-request-action="copy"]').click();
         await delay(2);
         assert(a.w.__copied.includes('amount=25.1234567'));
@@ -258,6 +402,132 @@ await test('Paste outcomes and current-account eligibility are explicit', async 
         } finally {
             a.close();
         }
+    }
+});
+await test('W33 recognized payment displays exact asset, amount, address and optional fields', async () => {
+    const source = await app('mobile-request.html');
+    let uri, asset, address;
+    try {
+        const W = source.w.FresnicaWallet;
+        asset = W.asset('usdc');
+        address = W.account().address;
+        uri = source.w.FresnicaRequest.build({
+            destination: address,
+            networkId: 'mainnet',
+            asset,
+            amount: '25.1234567',
+            memo: { type: 'text', value: 'Lunch' },
+            message: 'Public context',
+        });
+    } finally {
+        source.close();
+    }
+    const a = await app('mobile-request.html?view=paste&lang=zh', { clipboard: uri });
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        await delay(2);
+        assert(d.querySelector('.request-recognized-symbol svg'));
+        assert(d.querySelector('.request-payment-summary .lucide-circle-dollar-sign'));
+        assert(d.querySelector('.request-payment-summary .wallet-amount').textContent.includes('25.1234567'));
+        const issuer = d.querySelector('.request-payment-summary .wallet-claim-issuer');
+        assert.equal(issuer.textContent, W.short(asset.issuer));
+        assert.equal(issuer.title, asset.issuer);
+        const destination = d.querySelector('.request-destination');
+        assert(!destination.open);
+        assert.equal(destination.querySelector('summary strong').textContent, W.short(address));
+        assert.equal(destination.querySelector('.request-destination-full').textContent, address);
+        destination.querySelector('summary').click();
+        assert(destination.open);
+        assert(d.querySelector('.request-result').textContent.includes('Lunch'));
+        assert(d.querySelector('.request-result').textContent.includes('Public context'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="continue"]'));
+        assert(d.querySelector('.wallet-page-header [data-request-action="retry"]'));
+        assert(!d.querySelector('.wallet-page-scroll [data-request-action="retry"]'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W34 scanner retains torch, photos and uses the same recognized request layout', async () => {
+    const a = await app('mobile-request.html?view=scan&from=actions&lang=zh');
+    try {
+        const d = a.w.document;
+        await delay(330);
+        assert(d.querySelector('.request-scanner > svg'));
+        assert(!d.querySelector('.request-scanner i'));
+        const torch = d.querySelector('[data-request-action="torch"]');
+        assert.equal(torch.getAttribute('aria-pressed'), 'false');
+        torch.click();
+        assert.equal(d.querySelector('[data-request-action="torch"]').getAttribute('aria-pressed'), 'true');
+        assert(d.querySelector('.request-scanner.is-lit'));
+        assert(d.querySelector('.request-scan-control[data-request-action="photo"] svg'));
+        d.querySelector('[data-fixture-scan="payment"]').click();
+        assert(d.querySelector('.request-recognized-symbol svg'));
+        assert(d.querySelector('.request-payment-summary .stellar-xlm-logo'));
+        assert(!d.querySelector('.request-payment-summary .wallet-claim-issuer'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="continue"]'));
+        assert(d.querySelector('.wallet-page-header [data-request-action="retry"]'));
+        d.querySelector('.wallet-page-header [data-request-action="retry"]').click();
+        await delay(330);
+        d.querySelector('[data-fixture-scan="address"]').click();
+        assert(d.querySelector('.request-payment-summary').textContent.includes('未固定'));
+        assert(!d.querySelector('.request-payment-summary .wallet-claim-issuer'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+    const denied = await app('mobile-request.html?view=scan&scenario=camera-denied');
+    try {
+        await delay(330);
+        const d = denied.w.document;
+        assert(d.querySelector('.request-result').textContent.includes('Camera permission needed'));
+        assert(d.querySelector('[data-request-action="retry"]'));
+        assert(d.querySelector('[data-request-action="photo"]'));
+        assert(!d.querySelector('[data-request-action="continue"]'));
+    } finally {
+        denied.close();
+    }
+});
+await test('W35 external request uses recognized layout and a separate Continue action', async () => {
+    const source = await app('mobile-request.html');
+    let uri, asset, address;
+    try {
+        const W = source.w.FresnicaWallet;
+        asset = W.asset('usdc');
+        address = W.account().address;
+        uri = source.w.FresnicaRequest.build({
+            destination: address,
+            networkId: 'mainnet',
+            asset,
+            amount: '25.5',
+            memo: { type: 'id', value: '20261130' },
+            message: 'Lunch',
+        });
+    } finally {
+        source.close();
+    }
+    const a = await app('mobile-request.html?view=external&lang=zh&uri=' + encodeURIComponent(uri));
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        assert.equal(d.querySelector('.request-recognized h2').textContent, '付款请求已就绪');
+        assert(d.querySelector('.request-payment-summary .lucide-circle-dollar-sign'));
+        assert(d.querySelector('.request-payment-summary .wallet-amount').textContent.includes('25.5'));
+        assert.equal(
+            d.querySelector('.request-payment-summary .wallet-claim-issuer').textContent,
+            W.short(asset.issuer)
+        );
+        assert.equal(d.querySelector('.request-destination summary strong').textContent, W.short(address));
+        assert(!d.querySelector('.request-destination').open);
+        assert.equal(d.querySelector('.request-destination-full').textContent, address);
+        assert(d.querySelector('.request-result').textContent.includes('20261130'));
+        assert(d.querySelector('.request-result').textContent.includes('Lunch'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="continue"]'));
+        assert(!d.querySelector('[data-request-action="retry"]'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
     }
 });
 await test('All external-link blocked states do not offer Continue', async () => {

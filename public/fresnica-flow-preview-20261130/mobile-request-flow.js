@@ -188,7 +188,7 @@
         receiveSheet = W.sheet({
             title: t('receive.title'),
             id: 'receive',
-            content: `<p class="request-network">${e(W.networkLabel())}</p>${qr(account.address, t('receive.qr.accessibility', { address: account.address }))}<button type="button" class="request-address" data-request-copy-address aria-label="${e(t('request.addressAccessibility', { address: account.address }))}">${e(account.address)} ${W.icon('copy')}</button><p class="flow-error" role="alert" data-receive-error></p><button type="button" class="wallet-button wallet-button-primary" data-request-create>${e(t('receive.createRequestLink'))}</button>`,
+            content: `<div class="request-receive-identity"><strong>${e(W.accountName(account))}</strong><p class="request-network">${e(W.networkLabel())}</p></div>${qr(account.address, t('receive.qr.accessibility', { address: account.address }))}<div class="request-address"><code class="wallet-address">${e(account.address)}</code><button type="button" class="wallet-icon-button" data-request-copy-address title="${e(t('request.copy'))}" aria-label="${e(t('request.copy'))}">${W.icon('copy')}</button></div><p class="flow-error" role="alert" data-receive-error></p><button type="button" class="wallet-button wallet-button-primary" data-request-create>${e(t('receive.createRequestLink'))}</button>`,
             onClose(reason) {
                 controller.abort();
                 receiveSheet = null;
@@ -250,7 +250,8 @@
         suspended = false;
     let uri = '',
         validation = '',
-        lastCode = '';
+        lastCode = '',
+        linkSheet = null;
     const assetWarning = () => ['request-assets-failed', 'asset-read-failed'].includes(F.scenario());
     const assets = () =>
         assetWarning()
@@ -288,7 +289,7 @@
                 asset: chosen(),
                 amount: draft.fixed ? draft.amount : undefined,
                 memo: draft.memoType === 'none' ? undefined : { type: draft.memoType, value: draft.memo },
-                message: draft.message,
+                message: draft.memoType === 'none' ? undefined : draft.message,
             });
         } catch (error) {
             validation = t(
@@ -299,29 +300,40 @@
             );
         }
     }
-    function previewMarkup() {
-        return (
-            (validation ? note(validation, 'error') : '') +
-            (uri
-                ? `<div class="request-link-card"><h2>${e(t('request.uri'))}</h2><code class="request-uri">${e(uri)}</code><div class="request-buttons">${button(t('request.copy'), 'copy', 'primary')}${button(t('request.share'), 'share')}</div>${qr(uri, t('request.qr.accessibility', { address: S.activeAccount().address, uri }))}<p data-request-status role="status" class="wallet-note"></p></div>`
-                : '')
-        );
+    function openRequestLink() {
+        refreshValidation();
+        if (!uri || S.session().locked) return;
+        linkSheet = W.sheet({
+            title: t('request.uri'),
+            id: 'request-link',
+            content: `<div class="request-link-content">${qr(uri, t('request.qr.accessibility', { address: S.activeAccount().address, uri }))}<code class="request-uri" title="${e(uri)}">${e(uri)}</code><div class="request-buttons">${button(t('request.copy'), 'copy', 'primary')}${button(t('request.share'), 'share')}</div><p data-request-status role="status" class="wallet-note"></p></div>`,
+            onClose() {
+                linkSheet = null;
+            },
+        });
     }
     function formMarkup() {
         if (!receiveEligible()) return note(t('request.error.account'), 'error');
         generate();
-        const account = S.activeAccount(),
-            asset = chosen();
+        const asset = chosen();
+        const issuer = asset?.issuer ? `<small title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</small>` : '';
+        const amountField = draft.fixed
+            ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div>${asset?.issuer ? `<code class="wallet-address wallet-send-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>` : ''}</div><small>${e(t('request.amount.hint'))}</small></div>`
+            : '';
+        const messageField =
+            draft.memoType === 'none'
+                ? ''
+                : `<label class="wallet-field" for="request-message"><span>${e(tx('Message (optional)', '留言（选填）', '留言（選填）'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label>`;
         return (
-            W.accountCard({ label: t('request.receiveTo', { label: account.name || t('request.accountFallback') }) }) +
-            `<label class="wallet-field"><span>${e(t('request.asset'))}</span><select id="request-asset">${assets()
+            W.accountCard({ label: tx('Receiving account', '收款账户', '收款帳戶'), shortAddress: true }) +
+            `<label class="wallet-field"><span>${e(t('request.asset'))}</span><div class="request-asset-control"><span class="wallet-asset-selector wallet-send-asset" aria-hidden="true"><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon">${W.assetArtwork(asset) || e(asset?.code.slice(0, 2) || '')}</span><span><strong>${e(asset?.code || '—')}</strong>${issuer}</span></span>${W.icon('down')}</span><select id="request-asset">${assets()
                 .map(
                     (item) =>
                         `<option value="${e(item.id)}"${item.id === asset?.id ? ' selected' : ''}>${e(item.kind === 'native' ? 'XLM' : item.code + ' · ' + W.short(item.issuer))}</option>`
                 )
-                .join('')}</select></label>` +
+                .join('')}</select></div></label>` +
             (assetWarning() ? note(t('request.asset.warning'), 'warning') : '') +
-            `<fieldset class="request-fieldset"><legend>${e(t('request.amount'))}</legend><div class="request-segments"><button type="button" data-request-action="open-amount" aria-pressed="${!draft.fixed}">${e(t('request.amount.open'))}</button><button type="button" data-request-action="fixed-amount" aria-pressed="${draft.fixed}">${e(t('request.amount.fixed'))}</button></div>${draft.fixed ? W.field('request-amount', t('request.amount.input'), draft.amount, { inputmode: 'decimal', placeholder: '0', hint: t('request.amount.hint') }) : ''}</fieldset>` +
+            `<fieldset class="request-fieldset"><legend>${e(t('request.amount'))}</legend><div class="request-segments"><button type="button" data-request-action="open-amount" aria-pressed="${!draft.fixed}">${e(tx('No fixed amount', '不限金额', '不限金額'))}</button><button type="button" data-request-action="fixed-amount" aria-pressed="${draft.fixed}">${e(t('request.amount.fixed'))}</button></div>${amountField}</fieldset>` +
             W.select(
                 'request-memo-type',
                 t('request.memo'),
@@ -333,18 +345,10 @@
                 : W.field('request-memo', t('request.memo.input.' + draft.memoType), draft.memo, {
                       placeholder: t('request.memo.placeholder.' + draft.memoType),
                   })) +
-            `<label class="wallet-field" for="request-message"><span>${e(t('request.message'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label><div id="request-preview">${previewMarkup()}</div><section class="request-import"><h2>${e(t('request.ingress.section'))}</h2>${note(t('request.ingress.helper'))}<div class="request-buttons">${button(t('request.ingress.paste'), 'paste')}${button(t('request.ingress.scan'), 'scan')}</div></section>`
+            messageField +
+            `<div id="request-validation">${validation ? note(validation, 'error') : ''}</div>`
         );
     }
-    const details = (intent) =>
-        W.pairs([
-            [t('request.ingress.accepted.destination'), intent.destination, { address: true }],
-            [
-                t('request.ingress.accepted.asset'),
-                intent.asset.kind === 'native' ? 'XLM' : intent.asset.code + ' · ' + W.short(intent.asset.issuer),
-            ],
-            [t('request.ingress.accepted.amount'), intent.amount || t('request.ingress.accepted.openAmount')],
-        ]);
     function parseFailure(parsed) {
         if (parsed.status === 'unsupported')
             return `<h2>${e(t('request.ingress.unsupported.title'))}</h2>${note(t('request.ingress.unsupported.body'))}`;
@@ -364,38 +368,87 @@
         if (!reason && !sendEligible()) reason = 'account-ineligible';
         if (['invalid', 'unsupported', 'network-mismatch', 'no-account', 'account-ineligible'].includes(F.scenario()))
             reason = F.scenario();
-        if (reason)
+        if (reason) {
+            result = null;
             return `<div class="request-result"><h2>${e(t('request.deepLink.blocked.title'))}</h2>${note(t('request.deepLink.blocked.' + reason), 'error')}</div>`;
+        }
         result = parsed;
-        return `<div class="request-result"><h2>${e(t('request.deepLink.ready.title'))}</h2>${note(t('request.deepLink.ready.body'))}${details(parsed.intent)}${continueError ? note(continueError, 'error') : ''}${button(t('request.continueToSend'), 'continue', 'primary', busy)}</div>`;
+        return `<div class="request-result">${recognizedMarkup(parsed.intent, t('request.deepLink.ready.title'))}</div>`;
+    }
+    function recognizedMarkup(intent, heading = t('request.ingress.accepted.title')) {
+        const asset = intent.asset.kind === 'native' ? { kind: 'native', code: 'XLM', issuer: '' } : intent.asset;
+        const amount = intent.amount || t('request.ingress.accepted.openAmount');
+        let issuer = '';
+        if (asset.issuer) {
+            issuer = `<code class="wallet-address wallet-claim-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>`;
+        }
+        const extras = [];
+        if (intent.memo) {
+            extras.push([t('request.memo'), `${t('request.memo.type.' + intent.memo.type)} · ${intent.memo.value}`]);
+        }
+        if (intent.message) extras.push([tx('Message', '留言', '留言'), intent.message]);
+        return (
+            `<div class="request-recognized"><span class="request-recognized-symbol">${W.icon('check')}</span><h2>${e(heading)}</h2></div><div class="wallet-claim-summary request-payment-summary"><div class="request-payment-amount"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || e(asset.code.slice(0, 2))}</span><div class="wallet-amount">${e(amount)} <small>${e(asset.code)}</small></div></div>${issuer}</div>` +
+            `<details class="wallet-card request-destination"><summary class="wallet-pair"><span>${e(tx('Receiving address', '收款地址', '收款地址'))}</span><strong class="wallet-address">${e(W.short(intent.destination))}</strong>${W.icon('down')}</summary><code class="wallet-address request-destination-full">${e(intent.destination)}</code></details>` +
+            (extras.length ? W.pairs(extras) : '') +
+            note(
+                tx(
+                    'Review and authorize the payment separately.',
+                    '发送仍需单独审阅和授权。',
+                    '傳送仍需另外審閱和授權。'
+                )
+            ) +
+            (continueError ? note(continueError, 'error') : '')
+        );
+    }
+    const ingressIcon = (label, action, icon, disabled = false) =>
+        `<button type="button" class="wallet-icon-button" data-request-action="${e(action)}" aria-label="${e(label)}" title="${e(label)}"${disabled ? ' disabled' : ''}>${W.icon(icon)}</button>`;
+    function scannerControls() {
+        const torchLabel = t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn');
+        return `<div class="request-scan-controls"><button type="button" class="request-scan-control" data-request-action="torch" aria-label="${e(torchLabel)}" aria-pressed="${torch}"><span>${W.icon('torch')}</span><small>${e(tx('Torch', '手电筒', '手電筒'))}</small></button><button type="button" class="request-scan-control" data-request-action="photo" aria-label="${e(t('request.ingress.scan.photo'))}"${photoBusy ? ' disabled' : ''}><span>${W.icon('photo')}</span><small>${e(tx('Photos', '相册', '相簿'))}</small></button></div>`;
     }
     function ingressMarkup() {
         if (result) {
-            return `<div class="request-result">${result.status === 'accepted' ? `<h2>${e(t('request.ingress.accepted.title'))}</h2>${note(t('request.ingress.accepted.body', { carrier: t('request.ingress.carrier.' + view) }))}${details(result.intent)}${continueError ? note(continueError, 'error') : ''}${button(t('request.continueToSend'), 'continue', 'primary', busy)}` : parseFailure(result)}${button(t('request.ingress.retry'), 'retry', 'quiet', busy)}</div>`;
+            const content = result.status === 'accepted' ? recognizedMarkup(result.intent) : parseFailure(result);
+            return `<div class="request-result">${content}</div>`;
         }
         if (platformError)
-            return `<div class="request-result"><h2>${e(t('request.ingress.platformError.title'))}</h2>${note(t('request.ingress.platformError.' + platformError), 'error')}${button(t('request.ingress.retry'), 'retry')}${view === 'scan' ? button(t('request.ingress.scan.photo'), 'photo', 'quiet', photoBusy) : ''}</div>`;
+            return `<div class="request-result"><h2>${e(t('request.ingress.platformError.title'))}</h2>${note(t('request.ingress.platformError.' + platformError), 'error')}${view === 'scan' ? button(t('request.ingress.retry'), 'retry') + button(t('request.ingress.scan.photo'), 'photo', 'quiet', photoBusy) : ''}</div>`;
         if (view === 'paste')
             return `<div class="request-result" role="status">${note(t('request.ingress.paste.loading'))}</div>`;
         const photo = button(t('request.ingress.scan.photo'), 'photo', 'secondary', photoBusy);
         if (permission === 'checking')
-            return `<div class="request-result" role="status"><h2>${e(t('request.ingress.permission.checking'))}</h2>${note(t(generalScan ? 'actions.scanPurpose' : 'request.ingress.scan.purpose'))}${photo}</div>`;
+            return `<div class="request-result" role="status"><h2>${e(t('request.ingress.permission.checking'))}</h2>${photo}</div>`;
         if (permission === 'granted')
-            return `${note(t(generalScan ? 'actions.scanPurpose' : 'request.ingress.scan.purpose'))}<div class="request-scanner${torch ? ' is-lit' : ''}" role="img" aria-label="${e(t('request.ingress.scan.camera'))}"><span></span><i></i></div><div class="request-buttons">${button(t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn'), 'torch')}${photo}</div>`;
+            return `<div class="request-scanner${torch ? ' is-lit' : ''}" role="img" aria-label="${e(t('request.ingress.scan.camera'))}">${W.icon('scanFrame')}</div>${scannerControls()}`;
         return `<div class="request-result"><h2>${e(t('request.ingress.permission.' + permission + '.title'))}</h2>${note(t('request.ingress.permission.' + permission + '.body'))}${['denied', 'blocked', 'error'].includes(permission) ? button(t('request.ingress.retry'), 'retry') : ''}${photo}${permission === 'blocked' ? button(t('request.ingress.permission.settings'), 'settings', 'quiet') : ''}</div>`;
     }
     function render() {
-        const title =
-            view === 'form'
-                ? t('request.title')
-                : view === 'external'
-                  ? t('request.deepLink.title')
-                  : generalScan
-                    ? t('actions.scan')
-                    : t('request.ingress.title.' + view);
-        W.renderPage(title, view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup(), '', {
-            back: 'request-back',
-        });
+        linkSheet?.close();
+        let title = t('request.title');
+        let right = '';
+        if (view === 'form') {
+            right = `<div class="request-header-actions"><button type="button" class="wallet-icon-button" data-request-action="paste" aria-label="${e(t('request.ingress.paste'))}" title="${e(t('request.ingress.paste'))}">${W.icon('paste')}</button><button type="button" class="wallet-icon-button" data-request-action="scan" aria-label="${e(t('request.ingress.scan'))}" title="${e(t('request.ingress.scan'))}">${W.icon('scan')}</button></div>`;
+        } else if (view === 'external') {
+            title = t('request.deepLink.title');
+        } else {
+            if (result?.status === 'accepted') title = tx('Payment request', '付款请求', '付款請求');
+            else if (view === 'scan') title = t('request.ingress.scan');
+            else title = t('request.ingress.title.paste');
+            if (view === 'paste' && (result || platformError)) {
+                right = ingressIcon(tx('Paste again', '重新粘贴', '重新貼上'), 'retry', 'paste', busy);
+            } else if (view === 'scan' && result) {
+                right = ingressIcon(tx('Scan again', '重新扫描', '重新掃描'), 'retry', 'scan', busy);
+            }
+        }
+        const content = view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup();
+        let footer = '';
+        if (view === 'form' && receiveEligible()) {
+            footer = button(tx('Confirm', '确定', '確定'), 'confirm', 'primary');
+        } else if (view !== 'form' && result?.status === 'accepted') {
+            footer = button(tx('Continue to payment', '继续付款', '繼續付款'), 'continue', 'primary', busy);
+        }
+        W.renderPage(title, content, footer, { back: 'request-back', right });
         root.dataset.requestView = view;
         root.querySelector('[data-wallet-action="request-back"]')?.setAttribute(
             'aria-label',
@@ -403,10 +456,11 @@
         );
         renderFixtureControls();
     }
-    function refreshPreview() {
+    function refreshValidation() {
+        linkSheet?.close();
         generate();
-        const target = root.querySelector('#request-preview');
-        if (target) target.innerHTML = previewMarkup();
+        const target = root.querySelector('#request-validation');
+        if (target) target.innerHTML = validation ? note(validation, 'error') : '';
     }
     async function readClipboard() {
         const token = ++epoch,
@@ -579,17 +633,19 @@
         ];
         if (field) {
             draft[field] = event.target.value;
-            refreshPreview();
+            refreshValidation();
         }
     });
     root.addEventListener('change', (event) => {
         if (event.target.id === 'request-asset') {
             draft.assetId = event.target.value;
-            refreshPreview();
+            render();
+            root.querySelector('#request-asset')?.focus();
         }
         if (event.target.id === 'request-memo-type') {
             draft.memoType = event.target.value;
             draft.memo = '';
+            if (draft.memoType === 'none') draft.message = '';
             render();
         }
     });
@@ -627,7 +683,8 @@
             render();
         }
         if (action === 'continue') continueToSend();
-        if (['copy', 'share'].includes(action) && uri) {
+        if (action === 'confirm' && view === 'form') openRequestLink();
+        if (['copy', 'share'].includes(action) && uri && linkSheet?.body.contains(target)) {
             const captured = context,
                 currentUri = uri;
             target.disabled = true;
@@ -668,6 +725,7 @@
         );
     });
     window.addEventListener('fresnica-flow-20261130:state', () => {
+        if (S.session().locked) linkSheet?.close('expired');
         if (context === F.contextKey()) return;
         epoch++;
         context = F.contextKey();
@@ -693,6 +751,7 @@
     });
     window.addEventListener('fresnica-flow-20261130:language-change', render);
     window.addEventListener('pagehide', () => {
+        linkSheet?.close('expired');
         epoch++;
         draft.memo = '';
         draft.message = '';

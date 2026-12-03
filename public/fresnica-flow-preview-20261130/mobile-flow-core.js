@@ -108,7 +108,17 @@
         const overlay = document.createElement('div');
         overlay.className = 'flow-overlay';
         overlay.dataset.flowCopy = '';
-        overlay.innerHTML = `<section class="flow-sheet" role="dialog" aria-modal="true" aria-labelledby="flow-auth-title"><span class="flow-sheet-handle" aria-hidden="true"></span><div class="flow-sheet-heading"><h2 id="flow-auth-title">${esc(options.title || i18n.t('passphrase.prompt.title'))}</h2>${options.showClose === false ? '' : `<button type="button" class="flow-icon-button" data-auth-close aria-label="${esc(i18n.tx('Close', '关闭'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`}</div><p class="flow-copy">${esc(options.description || i18n.t('signature.passphraseRequired'))}</p><form data-auth-form><label class="flow-label" for="flow-auth-passphrase">${esc(options.inputLabel || i18n.t('session.passphrase'))}</label><input id="flow-auth-passphrase" class="flow-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="512" placeholder="${esc(i18n.t('trustlines.authorization.appPassphrasePlaceholder'))}" aria-describedby="flow-auth-error" required /><p id="flow-auth-error" class="flow-error" role="alert"></p><div class="flow-form-actions"><button class="flow-button flow-button-primary" type="submit">${esc(options.confirmLabel || i18n.tx('Confirm', '确认'))}</button><button class="flow-button" type="button" data-auth-close>${esc(options.cancelLabel || i18n.tx('Cancel', '取消'))}</button></div></form></section>`;
+        const inputLabel = options.inputLabel || i18n.t('session.passphrase');
+        const description = options.compact
+            ? ''
+            : `<p class="flow-copy">${esc(options.description || i18n.t('signature.passphraseRequired'))}</p>`;
+        const label = options.compact
+            ? ''
+            : `<label class="flow-label" for="flow-auth-passphrase">${esc(inputLabel)}</label>`;
+        const cancel = options.compact
+            ? ''
+            : `<button class="flow-button" type="button" data-auth-close>${esc(options.cancelLabel || i18n.tx('Cancel', '取消'))}</button>`;
+        overlay.innerHTML = `<section class="flow-sheet" role="dialog" aria-modal="true" aria-labelledby="flow-auth-title"><span class="flow-sheet-handle" aria-hidden="true"></span><div class="flow-sheet-heading"><h2 id="flow-auth-title">${esc(options.title || i18n.t('passphrase.prompt.title'))}</h2>${options.showClose === false ? '' : `<button type="button" class="flow-icon-button" data-auth-close aria-label="${esc(i18n.tx('Close', '关闭'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`}</div>${description}<form data-auth-form>${label}<input id="flow-auth-passphrase" class="flow-input" aria-label="${esc(inputLabel)}" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="512" placeholder="${esc(i18n.t('trustlines.authorization.appPassphrasePlaceholder'))}" aria-describedby="flow-auth-error" required /><p id="flow-auth-error" class="flow-error" role="alert"></p><div class="flow-form-actions"><button class="flow-button flow-button-primary" type="submit">${esc(options.confirmLabel || i18n.tx('Confirm', '确认'))}</button>${cancel}</div></form></section>`;
         phone.append(overlay);
         const input = overlay.querySelector('input'),
             error = overlay.querySelector('.flow-error'),

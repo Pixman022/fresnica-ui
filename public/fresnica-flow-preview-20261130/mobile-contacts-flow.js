@@ -18,6 +18,8 @@
         close: '<path d="m6 6 12 12M6 18 18 6"/>',
         search: '<circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/>',
         scan: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M8 12h8"/>',
+        scanFrame: '<path d="M3 7V3h4m10 0h4v4m0 10v4h-4m-10 0H3v-4"/>',
+        torch: '<path d="M18 6H6m1-4h10a1 1 0 0 1 1 1v5l-4 4v8a2 2 0 0 1-4 0v-8L6 8V3a1 1 0 0 1 1-1Z"/><path d="M12 12v2"/>',
         chevron: '<path d="m9 18 6-6-6-6"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
     };
@@ -147,7 +149,8 @@
     function openPicker(options = {}) {
         picker?.close('expired');
         let search = '',
-            pickerError = '';
+            pickerError = '',
+            activeTab = 'contacts';
         const modal = sheet(t('contacts.choose'), { opener: options.opener, onClose: options.onClose });
         picker = modal;
         const own = () =>
@@ -170,22 +173,31 @@
             avatar(person.name) +
             '<span><b>' +
             esc(person.name) +
-            '</b><small>' +
+            '</b><small title="' +
             esc(person.address) +
+            '">' +
+            esc(options.formatAddress ? options.formatAddress(person.address) : person.address) +
             '</small>' +
             (person.memo
                 ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
                 : '') +
             '</span></button>';
+        const tabs = options.tabs
+            ? `<div class="contacts-recipient-tabs" role="tablist" aria-label="${esc(t('contacts.choose'))}"><button type="button" id="recipient-tab-contacts" role="tab" aria-selected="true" aria-controls="recipient-tab-panel" data-recipient-tab="contacts">${esc(t('settings.addressBook'))}</button><button type="button" id="recipient-tab-accounts" role="tab" aria-selected="false" aria-controls="recipient-tab-panel" tabindex="-1" data-recipient-tab="accounts">${esc(t('settings.accounts'))}</button></div>`
+            : '';
         modal.body.innerHTML =
+            tabs +
             '<div class="contacts-search">' +
             svg('search') +
             '<input type="search" data-recipient-search autocomplete="off" aria-label="' +
             esc(t('contacts.search')) +
             '" placeholder="' +
             esc(t('contacts.search')) +
-            '"></div><div data-recipient-results></div>' +
-            button(t('common.cancel'), 'cancel', true);
+            '"></div>' +
+            (options.tabs
+                ? '<div id="recipient-tab-panel" role="tabpanel" aria-labelledby="recipient-tab-contacts" data-recipient-results></div>'
+                : '<div data-recipient-results></div>') +
+            (options.tabs ? '' : button(t('common.cancel'), 'cancel', true));
         function results() {
             const matches = (rows) =>
                 rows.filter((person) =>
@@ -195,7 +207,22 @@
                 );
             const contacts = matches(people()),
                 accounts = matches(own());
-            modal.body.querySelector('[data-recipient-results]').innerHTML =
+            const panel = modal.body.querySelector('[data-recipient-results]');
+            if (options.tabs) {
+                const showingContacts = activeTab === 'contacts';
+                const rows = showingContacts ? contacts : accounts;
+                const error = showingContacts ? pickerError || (failed ? t('contacts.error.storage') : '') : '';
+                panel.setAttribute('aria-labelledby', 'recipient-tab-' + activeTab);
+                panel.innerHTML =
+                    errorBox(error) +
+                    (rows.length
+                        ? '<div class="contacts-recipient-list">' + rows.map(item).join('') + '</div>'
+                        : error
+                          ? ''
+                          : note(t('contacts.noMatches')));
+                return;
+            }
+            panel.innerHTML =
                 errorBox(pickerError || (failed ? t('contacts.error.storage') : '')) +
                 '<h3 class="contacts-section-heading">' +
                 esc(t('settings.addressBook')) +
@@ -208,6 +235,32 @@
                 '</div>' +
                 (!failed && !contacts.length && !accounts.length ? note(t('contacts.noMatches')) : '');
         }
+        function selectTab(tab) {
+            if (activeTab === tab) return;
+            activeTab = tab;
+            pickerError = '';
+            modal.body.querySelectorAll('[data-recipient-tab]').forEach((control) => {
+                const selected = control.dataset.recipientTab === tab;
+                control.setAttribute('aria-selected', String(selected));
+                control.tabIndex = selected ? 0 : -1;
+            });
+            results();
+        }
+        modal.body.addEventListener('keydown', (event) => {
+            const tab = event.target.closest('[data-recipient-tab]');
+            if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const next =
+                event.key === 'Home'
+                    ? 'contacts'
+                    : event.key === 'End'
+                      ? 'accounts'
+                      : activeTab === 'contacts'
+                        ? 'accounts'
+                        : 'contacts';
+            selectTab(next);
+            modal.body.querySelector('[data-recipient-tab="' + next + '"]')?.focus();
+        });
         modal.body.addEventListener('input', (event) => {
             if (event.target.matches('[data-recipient-search]')) {
                 search = event.target.value;
@@ -217,6 +270,11 @@
         modal.body.addEventListener('click', (event) => {
             if (event.target.closest('[data-contact-command="cancel"]')) {
                 modal.close();
+                return;
+            }
+            const tab = event.target.closest('[data-recipient-tab]');
+            if (tab && modal.active) {
+                selectTab(tab.dataset.recipientTab);
                 return;
             }
             const picked = event.target.closest('[data-recipient]');
@@ -243,7 +301,8 @@
             timer = null,
             session = 0,
             error = '';
-        const modal = sheet(t('contacts.scan.title'), {
+        const send = options.purpose === 'send';
+        const modal = sheet(t(send ? 'contacts.scan.open' : 'contacts.scan.title'), {
             opener: options.opener,
             onClose: (reason) => {
                 active = false;
@@ -253,17 +312,21 @@
             },
         });
         scanner = modal;
+        if (send) modal.host.classList.add('contacts-send-scanner');
         function render() {
             if (!active) return;
+            const torchLabel = t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn');
             modal.body.innerHTML =
-                note(t('contacts.scan.purpose')) +
+                (send ? '' : note(t('contacts.scan.purpose'))) +
                 (status === 'granted'
                     ? '<div class="contacts-scanner-frame" role="img" aria-label="' +
-                      esc(t('contacts.scan.title')) +
+                      esc(t(send ? 'contacts.scan.open' : 'contacts.scan.title')) +
                       '">' +
-                      svg('scan') +
+                      svg(send ? 'scanFrame' : 'scan') +
                       '</div>' +
-                      button(t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn'), 'torch', true)
+                      (send
+                          ? `<button type="button" class="contacts-send-torch" data-contact-command="torch" aria-pressed="${torch}" aria-label="${esc(torchLabel)}">${svg('torch')}</button>`
+                          : button(torchLabel, 'torch', true))
                     : '<div class="contacts-scan-status" role="status">' +
                       esc(error || t(status === 'checking' ? 'contacts.scan.checking' : 'contacts.scan.permission')) +
                       '</div>' +
@@ -271,7 +334,7 @@
                           ? button(t('activity.retry'), 'retry', true) +
                             (status === 'blocked' ? button(t('contacts.scan.settings'), 'settings', true) : '')
                           : '')) +
-                button(t('common.cancel'), 'cancel', true);
+                (send ? '' : button(t('common.cancel'), 'cancel', true));
         }
         function check(retry = false) {
             const current = ++session;
