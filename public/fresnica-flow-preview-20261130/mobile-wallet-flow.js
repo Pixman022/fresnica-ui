@@ -498,7 +498,7 @@
             : '';
         const modal = sheet({
             title: person.name || tx('Account address', '账户地址', '帳戶地址'),
-            content: `<div class="wallet-participant-menu"><div class="wallet-participant-menu-identity"><span class="wallet-participant-menu-icon">${icon('wallet')}</span>${person.label ? note(person.label) : ''}<code class="wallet-address wallet-address-block">${esc(address)}</code></div>${memo ? pairs([[t('send.form.memo'), `${t(`send.memo.type.${memoType}`)}: ${memo}`]]) : ''}<div class="wallet-participant-menu-actions">${copy}${share}</div>${edit}<div data-participant-error>${failed ? note(t('contacts.error.storage'), 'error') : ''}</div></div>`,
+            content: `<div class="wallet-participant-menu"><div class="wallet-participant-menu-identity"><span class="wallet-participant-menu-icon">${icon('wallet')}</span><div class="wallet-participant-menu-copy">${person.name ? `<strong>${esc(person.name)}</strong>` : ''}${person.label ? note(person.label) : ''}${memo ? `<small>${esc(t(`send.memo.type.${memoType}`))}: ${esc(memo)}</small>` : ''}<code class="wallet-address wallet-address-block">${esc(address)}</code></div></div><div class="wallet-participant-menu-actions">${copy}${share}</div>${edit}<div data-participant-error>${failed ? note(t('contacts.error.storage'), 'error') : ''}</div></div>`,
         });
         const error = () => {
             if (modal.overlay.isConnected)

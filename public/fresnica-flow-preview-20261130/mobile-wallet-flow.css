@@ -193,17 +193,29 @@
     gap: 12px;
 }
 .home11-phone .wallet-participant-menu-identity {
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
     min-width: 0;
+}
+.home11-phone .wallet-participant-menu-copy {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    overflow-wrap: anywhere;
+}
+.home11-phone .wallet-participant-menu-copy small {
+    color: var(--native-content-secondary);
+    font-size: 11px;
 }
 .home11-phone .wallet-participant-menu-icon {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--native-primary) 12%, var(--native-surface));
     color: var(--native-primary);
@@ -217,7 +229,7 @@
 }
 .home11-phone .wallet-participant-menu-identity .wallet-address-block {
     margin: 0;
-    padding: 4px;
+    padding: 0;
     border: 0;
     background: transparent;
     max-width: 100%;
