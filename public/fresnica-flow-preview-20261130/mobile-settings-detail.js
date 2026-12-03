@@ -173,16 +173,15 @@
             card(
                 themeRow +
                     C.row(t('settings.language'), option?.localName || selectedLanguage(), 'open:language') +
-                    `<label class="fc-row fc-general-currency" for="fc-currency"><strong>${e(t('settings.currency'))}</strong><select id="fc-currency"${!interactive() ? ' disabled' : ''}>${['USD', 'EUR', 'CNY'].map((x) => `<option${p.currency === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`
+                    `<label class="fc-row fc-general-currency" for="fc-currency"><strong>${e(t('settings.currency'))}</strong><select id="fc-currency"${!interactive() ? ' disabled' : ''}>${['USD', 'EUR', 'CNY'].map((x) => `<option${p.currency === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` +
+                    (scenario() === 'quote-unavailable'
+                        ? ''
+                        : C.pair(
+                              t('preferences.estimate'),
+                              `1 XLM ≈ ${p.currency === 'CNY' ? '¥ 2.13' : p.currency === 'EUR' ? '€ 0.28' : '$ 0.30'}`
+                          ))
             ) +
-            (scenario() === 'quote-unavailable'
-                ? C.note(t('preferences.quoteUnavailable'))
-                : card(
-                      C.pair(
-                          t('preferences.estimate'),
-                          `1 XLM ≈ ${p.currency === 'CNY' ? '¥ 2.13' : p.currency === 'EUR' ? '€ 0.28' : '$ 0.30'}`
-                      )
-                  )) +
+            (scenario() === 'quote-unavailable' ? C.note(t('preferences.quoteUnavailable')) : '') +
             C.note(t('preferences.quoteNote')) +
             card(
                 toggle('haptics', t('settings.haptic')) +
