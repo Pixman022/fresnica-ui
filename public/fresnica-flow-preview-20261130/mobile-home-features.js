@@ -922,7 +922,13 @@
                 title: t('claimable.technicalDetails'),
                 content:
                     pairs([[t('assets.contract.id'), item.contractId, { address: true }]]) +
-                    button(t('assets.contract.remove'), 'remove-contract', 'quiet', false, `data-contract="${esc(item.contractId)}"`),
+                    button(
+                        t('assets.contract.remove'),
+                        'remove-contract',
+                        'quiet',
+                        false,
+                        `data-contract="${esc(item.contractId)}"`
+                    ),
             });
         },
         'remove-contract': (node) => {
