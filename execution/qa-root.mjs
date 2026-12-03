@@ -404,6 +404,91 @@ await test('Paste outcomes and current-account eligibility are explicit', async 
         }
     }
 });
+await test('W33 recognized payment displays exact asset, amount, address and optional fields', async () => {
+    const source = await app('mobile-request.html');
+    let uri, asset, address;
+    try {
+        const W = source.w.FresnicaWallet;
+        asset = W.asset('usdc');
+        address = W.account().address;
+        uri = source.w.FresnicaRequest.build({
+            destination: address,
+            networkId: 'mainnet',
+            asset,
+            amount: '25.1234567',
+            memo: { type: 'text', value: 'Lunch' },
+            message: 'Public context',
+        });
+    } finally {
+        source.close();
+    }
+    const a = await app('mobile-request.html?view=paste&lang=zh', { clipboard: uri });
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        await delay(2);
+        assert(d.querySelector('.request-recognized-symbol svg'));
+        assert(d.querySelector('.request-payment-summary .lucide-circle-dollar-sign'));
+        assert(d.querySelector('.request-payment-summary .wallet-amount').textContent.includes('25.1234567'));
+        const issuer = d.querySelector('.request-payment-summary .wallet-claim-issuer');
+        assert.equal(issuer.textContent, W.short(asset.issuer));
+        assert.equal(issuer.title, asset.issuer);
+        const destination = d.querySelector('.request-destination');
+        assert(!destination.open);
+        assert.equal(destination.querySelector('summary strong').textContent, W.short(address));
+        assert.equal(destination.querySelector('.request-destination-full').textContent, address);
+        destination.querySelector('summary').click();
+        assert(destination.open);
+        assert(d.querySelector('.request-result').textContent.includes('Lunch'));
+        assert(d.querySelector('.request-result').textContent.includes('Public context'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="continue"]'));
+        assert(d.querySelector('.wallet-page-header [data-request-action="retry"]'));
+        assert(!d.querySelector('.wallet-page-scroll [data-request-action="retry"]'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W34 scanner retains torch, photos and uses the same recognized request layout', async () => {
+    const a = await app('mobile-request.html?view=scan&from=actions&lang=zh');
+    try {
+        const d = a.w.document;
+        await delay(330);
+        assert(d.querySelector('.request-scanner > svg'));
+        assert(!d.querySelector('.request-scanner i'));
+        const torch = d.querySelector('[data-request-action="torch"]');
+        assert.equal(torch.getAttribute('aria-pressed'), 'false');
+        torch.click();
+        assert.equal(d.querySelector('[data-request-action="torch"]').getAttribute('aria-pressed'), 'true');
+        assert(d.querySelector('.request-scanner.is-lit'));
+        assert(d.querySelector('.request-scan-control[data-request-action="photo"] svg'));
+        d.querySelector('[data-fixture-scan="payment"]').click();
+        assert(d.querySelector('.request-recognized-symbol svg'));
+        assert(d.querySelector('.request-payment-summary .stellar-xlm-logo'));
+        assert(!d.querySelector('.request-payment-summary .wallet-claim-issuer'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="continue"]'));
+        assert(d.querySelector('.wallet-page-header [data-request-action="retry"]'));
+        d.querySelector('.wallet-page-header [data-request-action="retry"]').click();
+        await delay(330);
+        d.querySelector('[data-fixture-scan="address"]').click();
+        assert(d.querySelector('.request-payment-summary').textContent.includes('未固定'));
+        assert(!d.querySelector('.request-payment-summary .wallet-claim-issuer'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+    const denied = await app('mobile-request.html?view=scan&scenario=camera-denied');
+    try {
+        await delay(330);
+        const d = denied.w.document;
+        assert(d.querySelector('.request-result').textContent.includes('Camera permission needed'));
+        assert(d.querySelector('[data-request-action="retry"]'));
+        assert(d.querySelector('[data-request-action="photo"]'));
+        assert(!d.querySelector('[data-request-action="continue"]'));
+    } finally {
+        denied.close();
+    }
+});
 await test('All external-link blocked states do not offer Continue', async () => {
     for (const scenario of ['invalid', 'unsupported', 'network-mismatch', 'no-account', 'account-ineligible']) {
         const a = await app('mobile-request.html?view=external&scenario=' + scenario);
