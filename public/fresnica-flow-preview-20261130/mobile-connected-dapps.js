@@ -29,6 +29,7 @@
               }))
             : null;
     const permissions = () => reviewRecords ?? S.permissions();
+    let disconnectPrompt = null;
     function render() {
         title.textContent = t('dapps.connected.title');
         const scenario = F.scenario();
@@ -66,25 +67,47 @@
         const records = permissions().filter((x) => x.networkId === S.network()),
             record = records[Number(target.dataset.disconnect)];
         if (!record) return;
-        revokeFailed = false;
-        if (['connected-revoke-failed', 'permission-revoke-failed'].includes(F.scenario())) revokeFailed = true;
-        else if (reviewRecords) reviewRecords.splice(reviewRecords.indexOf(record), 1);
-        else {
-            const remaining = S.permissions().filter(
-                (x) =>
-                    !(
-                        x.origin === record.origin &&
-                        x.accountId === record.accountId &&
-                        x.networkId === record.networkId
+        const matches = (item) =>
+            item.origin === record.origin && item.accountId === record.accountId && item.networkId === record.networkId;
+        const account = S.accounts().find((item) => item.id === record.accountId);
+        const address = account?.address || record.accountId;
+        const short = address.length > 14 ? address.slice(0, 6) + '…' + address.slice(-4) : address;
+        disconnectPrompt?.close();
+        disconnectPrompt = C.sheet({
+            title: () => tx('Disconnect this dApp?', '断开连接？', '中斷連線？'),
+            className: 'fc-disconnect-confirm-overlay',
+            showClose: false,
+            body: () =>
+                `<div class="fc-card">${C.row(tx('Website', '网站', '網站'), record.origin)}${C.row(tx('Account', '账户', '帳戶'), short)}</div>` +
+                C.note(
+                    tx(
+                        'This revokes account access for this website, including any open session.',
+                        '这将撤销此网站的账户访问权限，包括正在打开的会话。',
+                        '這將撤銷此網站的帳戶存取權限，包括正在開啟的工作階段。'
                     )
-            );
-            if (!S.savePermissions(remaining)) revokeFailed = true;
-        }
-        render();
+                ) +
+                `<div class="fc-actions">${C.button('cancel', t('common.cancel'), 'quiet')}${C.button('confirm', t('dapps.connected.disconnect'), 'danger')}</div>`,
+            onAction(action, sheet) {
+                if (action === 'cancel') sheet.close();
+                if (action !== 'confirm') return;
+                const current = permissions().find(matches);
+                sheet.close();
+                if (S.network() !== record.networkId || !current) return;
+                revokeFailed = false;
+                if (['connected-revoke-failed', 'permission-revoke-failed'].includes(F.scenario())) revokeFailed = true;
+                else if (reviewRecords) reviewRecords.splice(reviewRecords.indexOf(current), 1);
+                else if (!S.savePermissions(S.permissions().filter((item) => !matches(item)))) revokeFailed = true;
+                render();
+            },
+            onClose() {
+                disconnectPrompt = null;
+            },
+        });
     });
     window.addEventListener('fresnica-flow-20261130:language-change', render);
     window.addEventListener('fresnica-flow-20261130:state', (event) => {
         if (S.network() !== networkId) {
+            disconnectPrompt?.close();
             networkId = S.network();
             revokeFailed = false;
         }
