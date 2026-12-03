@@ -62,6 +62,12 @@
         W.participant(draft.destination, { editable, memoType: draft.memoType, memo: draft.memo });
     const reviewParty = (label, name, address, action) =>
         `<button type="button" class="wallet-pair wallet-send-review-party" data-wallet-action="${esc(action)}" data-editable="false"><span>${esc(label)}</span><strong>${name ? `<b>${esc(name)}</b>` : ''}<code class="wallet-address" title="${esc(address)}">${esc(W.short(address))}</code></strong>${W.icon('chevron')}</button>`;
+    const amountIssuer = (asset) =>
+        asset.issuer
+            ? `<code class="wallet-address wallet-claim-issuer wallet-send-issuer" title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</code>`
+            : '';
+    const amountSummary = (asset, step) =>
+        `<div class="wallet-claim-summary wallet-send-${step}-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${amountIssuer(asset)}</div>`;
     function render() {
         const asset = selected();
         const caps = W.capabilities();
@@ -87,7 +93,7 @@
             content =
                 W.accountCard({ label: t('send.form.from'), shortAddress: true }) +
                 `<div class="wallet-field"><label>${esc(t('send.form.asset'))}</label><button type="button" class="wallet-asset-selector wallet-send-asset" data-wallet-action="choose-asset"${W.assets().length < 2 ? ' disabled' : ''}><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><span><strong>${esc(asset.code)}</strong>${asset.issuer ? `<small title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</small>` : ''}</span></span>${W.icon('down')}</button></div>` +
-                `<div class="wallet-field"><label for="wallet-send-amount">${esc(t('send.form.amount'))}</label><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="wallet-send-amount" name="wallet-send-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}"/><strong>${esc(asset.code)}</strong></div><div class="wallet-send-available"><small>${esc(t('assets.availability.available'))}</small><strong>${esc(W.amount(asset.available))} ${esc(asset.code)}</strong>${button(t('send.form.max'), 'send-max', 'quiet', !caps.canSend || !asset.authorized || !W.validAmount(asset.available))}</div></div><small>${esc(t('send.form.amountHint'))}</small></div>`;
+                `<div class="wallet-field"><label for="wallet-send-amount">${esc(t('send.form.amount'))}</label><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="wallet-send-amount" name="wallet-send-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}"/><strong>${esc(asset.code)}</strong></div>${amountIssuer(asset)}<div class="wallet-send-available"><small>${esc(t('assets.availability.available'))}</small><strong>${esc(W.amount(asset.available))} ${esc(asset.code)}</strong>${button(t('send.form.max'), 'send-max', 'quiet', !caps.canSend || !asset.authorized || !W.validAmount(asset.available))}</div></div><small>${esc(t('send.form.amountHint'))}</small></div>`;
             if (!caps.fresh) content += note(t('assets.availability.refreshRequired'), 'warning');
             if (draft.message)
                 content += `<h2 class="wallet-section-title">${esc(t('send.request.context'))}</h2>${note(draft.message)}${note(t('send.request.untrusted'))}`;
@@ -102,7 +108,7 @@
             title = t('send.step.recipient');
             back = 'back-details';
             content =
-                `<div class="wallet-claim-summary wallet-send-recipient-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div></div>` +
+                amountSummary(asset, 'recipient') +
                 `<div class="wallet-field"><label for="wallet-send-destination">${esc(t('send.step.recipient'))}</label><div class="wallet-send-recipient-entry"><input id="wallet-send-destination" name="wallet-send-destination" type="text" value="${esc(draft.destination)}" autocomplete="off" maxlength="56" placeholder="${esc(t('send.form.destinationPlaceholder'))}"/><button type="button" class="wallet-icon-button" data-wallet-action="contacts" aria-label="${esc(t('contacts.choose'))}" title="${esc(t('contacts.choose'))}">${W.icon('contacts')}</button><button type="button" class="wallet-icon-button" data-wallet-action="scan" aria-label="${esc(t('contacts.scan.title'))}" title="${esc(t('contacts.scan.title'))}">${W.icon('scan')}</button></div></div>` +
                 W.select(
                     'wallet-send-memo-type',
@@ -149,7 +155,7 @@
                 [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
             ]);
             content =
-                `<div class="wallet-claim-summary wallet-send-review-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${issuer ? `<code class="wallet-address wallet-claim-issuer" title="${esc(issuer)}">${esc(W.short(issuer))}</code>` : ''}</div>` +
+                amountSummary(asset, 'review') +
                 `<div class="wallet-card wallet-send-review-parties">${reviewParty(from, W.accountName(), source, 'review-source')}${reviewParty(to, recipient.name, draft.destination, 'review-participant')}</div>` +
                 pairs([
                     [
@@ -164,18 +170,21 @@
                 (draft.error ? note(draft.error, 'error') : '');
             footer = W.slider(t('send.authorization.slideToAuthorize'), draft.busy);
         } else if (draft.step === 'result') {
-            content =
-                W.result('send', draft.outcome) +
-                (draft.outcome === 'submitted'
-                    ? W.participantCard(
+            title = tx('Payment result', '发送结果', '傳送結果');
+            const payment =
+                draft.outcome === 'submitted'
+                    ? amountSummary(asset, 'result') +
+                      W.participantCard(
                           draft.destination,
                           tx('To', '收款方', '收款方'),
                           'result-participant',
                           true,
                           draft.memoType,
-                          draft.memo
+                          draft.memo,
+                          true
                       )
-                    : '');
+                    : '';
+            content = W.result('send', draft.outcome, payment);
             footer = button(t('send.navigation.done'), 'home', 'primary');
         }
         W.renderPage(title, content, footer, { back });
@@ -226,8 +235,9 @@
         }
         draft.error = '';
         auth = F.requestPassphrase({
-            title: t('passphrase.prompt.title'),
-            description: t('send.authorization.passphraseHint'),
+            title: tx('Enter App Passphrase', '输入应用口令', '輸入應用程式口令'),
+            compact: true,
+            inputLabel: t('send.authorization.appPassphrase'),
             contextKey: draft.context,
             onCancel: (reason) => {
                 auth = null;
