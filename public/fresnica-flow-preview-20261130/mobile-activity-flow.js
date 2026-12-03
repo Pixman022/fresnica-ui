@@ -719,7 +719,7 @@
         const [sentAmount, sentCode] = String(record.sent || '').split(' ');
         const sent = record.sentAmount || sentAmount;
         const sentAsset = record.sentCode || sentCode;
-        const asset = swap && sentAsset ? `${sentAsset} → ${record.code}` : record.code || record.type;
+        const asset = swap ? '' : record.code || record.type;
         const timeOptions = { hour: '2-digit', minute: '2-digit' };
         const time = new Date(record.time).toLocaleTimeString(F.locale(), timeOptions);
         let status = 'uncertain';
@@ -733,18 +733,18 @@
         const amount = (value, sign, code = '') => {
             if (value === '' || value === undefined || value === null) return '—';
             const positive = sign === '+' && status === 'submitted';
-            const suffix = code ? ' ' + code : '';
-            return `<span class="wallet-activity-amount${positive ? ' is-positive' : ''}">${sign}${esc(W.amount(value))}${esc(suffix)}</span>`;
+            const suffix = code ? ` <small class="wallet-activity-unit">${esc(code)}</small>` : '';
+            return `<span class="wallet-activity-amount${positive ? ' is-positive' : ''}">${sign}${esc(W.amount(value))}${suffix}</span>`;
         };
         const sign = record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : '';
         const amounts = swap
-            ? amount(sent, '−', sentAsset) + amount(record.amount, '+', record.code)
+            ? `<span class="wallet-activity-swap-amounts">${amount(sent, '−', sentAsset)}<span class="wallet-activity-swap-divider" aria-hidden="true">/</span>${amount(record.amount, '+', record.code)}</span>`
             : amount(record.amount, sign);
         let icon = 'wallet';
         if (swap) icon = 'swap';
         else if (record.direction === 'incoming') icon = 'receive';
         else if (record.direction === 'outgoing') icon = 'send';
-        return `<button type="button" class="wallet-activity-row" data-wallet-action="operation" data-tx="${esc(record.id)}"><span class="wallet-activity-icon">${W.icon(icon)}</span><span class="wallet-activity-copy"><strong>${esc(recordTitle(record))}</strong><small>${esc(asset)} · ${esc(time)}</small></span><span class="wallet-activity-value">${amounts}<small class="wallet-activity-status" data-status="${status}">${esc(labels[status])}</small></span></button>`;
+        return `<button type="button" class="wallet-activity-row${swap ? ' is-swap' : ''}" data-wallet-action="operation" data-tx="${esc(record.id)}"><span class="wallet-activity-icon">${W.icon(icon)}</span><span class="wallet-activity-copy"><strong>${esc(recordTitle(record))}</strong><small>${asset ? `${esc(asset)} · ` : ''}${esc(time)}</small></span><span class="wallet-activity-value">${amounts}<small class="wallet-activity-status" data-status="${status}">${esc(labels[status])}</small></span></button>`;
     }
     const renderRows = () => {
         const box = root.querySelector('[data-wallet-activity-records]');

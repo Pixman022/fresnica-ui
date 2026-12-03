@@ -1371,6 +1371,30 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
 }
+.home11-phone .wallet-activity-row.is-swap .wallet-activity-value {
+    max-width: 72%;
+    min-width: 0;
+}
+.home11-phone .wallet-activity-swap-amounts {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-size: 12px;
+}
+.home11-phone .wallet-activity-swap-amounts > span {
+    flex: none;
+}
+.home11-phone .wallet-activity-swap-divider {
+    color: var(--native-content-secondary);
+    font-size: 10px;
+}
+.home11-phone .wallet-activity-unit {
+    font-size: 10px;
+    font-weight: 500;
+}
 .home11-phone .wallet-activity-amount.is-positive {
     color: var(--native-primary);
 }

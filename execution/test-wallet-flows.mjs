@@ -874,13 +874,26 @@ async function test(name, run) {
         assert(received.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
         assert.equal(sent.querySelector('.wallet-activity-amount').textContent, '−45');
         assert(!sent.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
-        assert.equal(swapped.querySelector('.wallet-activity-copy small').textContent.split(' · ')[0], 'XLM → USDC');
+        assert(!swapped.querySelector('.wallet-activity-copy small').textContent.includes('XLM'));
+        assert(!swapped.querySelector('.wallet-activity-copy small').textContent.includes('USDC'));
         const amounts = [...swapped.querySelectorAll('.wallet-activity-amount')];
         assert.deepEqual(
             amounts.map((node) => node.textContent),
             ['−150 XLM', '+22.5 USDC']
         );
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        const swapAmounts = swapped.querySelector('.wallet-activity-swap-amounts');
+        assert.equal(swapAmounts.querySelectorAll('.wallet-activity-amount').length, 2);
+        assert.equal(swapAmounts.querySelector('.wallet-activity-swap-divider').textContent, '/');
+        assert.equal(f.w.getComputedStyle(swapAmounts).display, 'flex');
+        assert.equal(f.w.getComputedStyle(swapAmounts).whiteSpace, 'nowrap');
+        assert.equal(f.w.getComputedStyle(swapAmounts.querySelector('.wallet-activity-unit')).fontSize, '10px');
         for (const row of [received, sent, swapped]) {
+            const value = row.querySelector('.wallet-activity-value');
+            assert.equal(value.children.length, 2);
+            assert(value.lastElementChild.classList.contains('wallet-activity-status'));
             assert.equal(row.querySelector('.wallet-activity-status').textContent, '成功');
             assert.equal(row.querySelector('.wallet-activity-status').dataset.status, 'submitted');
             assert(!row.textContent.includes(W.issuerA));
