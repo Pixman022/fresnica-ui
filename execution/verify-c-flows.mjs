@@ -1216,7 +1216,7 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     const rows = [...list.querySelectorAll('.fc-connected-record')];
     assert.equal(rows.length, 2);
     assert.equal(rows[0].querySelector('.fc-connected-origin').textContent, 'https://a.example');
-    assert.equal(rows[0].querySelector('.fc-connected-icon').textContent, 'A.');
+    assert.equal(rows[0].querySelector('.fc-connected-icon').textContent, 'A');
     assert.equal(rows[0].querySelector('.fc-connected-details p').textContent, 'GA52TU…C6ZD');
     assert.equal(rows[1].querySelector('.fc-connected-details p').textContent, 'GDY2YN…QU3C');
     assert.ok(!list.textContent.includes('SuperWallet'));
