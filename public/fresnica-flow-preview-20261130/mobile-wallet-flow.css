@@ -1451,6 +1451,38 @@ html.preview-immersive .home11-phone .wallet-page-footer {
 .home11-phone .wallet-contract-meta .wallet-icon-button {
     flex: none;
 }
+.home11-phone .wallet-send-review-parties {
+    margin-bottom: 12px;
+}
+.home11-phone .wallet-send-review-party {
+    width: 100%;
+    align-items: center;
+    border: 0;
+    border-bottom: 1px solid var(--native-separator);
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.home11-phone .wallet-send-review-party > strong {
+    display: grid;
+    gap: 4px;
+    flex: 2;
+    justify-items: end;
+}
+.home11-phone .wallet-send-review-party > strong > code {
+    color: var(--native-content-secondary);
+}
+.home11-phone .wallet-send-review-party > .wallet-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--native-content-secondary);
+}
+.home11-phone .wallet-send-review-party:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}
 .home11-phone .wallet-send-recipient-entry {
     display: flex;
     align-items: center;
