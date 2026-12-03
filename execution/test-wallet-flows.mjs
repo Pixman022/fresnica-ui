@@ -658,6 +658,12 @@ async function test(name, run) {
         const resultAmounts = f.w.document.querySelectorAll('.wallet-swap-result-summary .wallet-amount');
         assert.equal(resultAmounts[0].textContent, '−101 XLM');
         assert.equal(resultAmounts[1].textContent, '+30.3 USDC');
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const amount of resultAmounts) {
+            assert.equal(f.w.getComputedStyle(amount.querySelector('small')).fontSize, '12px');
+        }
         assert(f.q('.wallet-swap-result-summary .stellar-xlm-logo'));
         const identities = [...f.w.document.querySelectorAll('.wallet-swap-result-summary .wallet-send-issuer')];
         assert.equal(identities.length, 2);

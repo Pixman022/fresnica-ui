@@ -1032,6 +1032,9 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     white-space: nowrap;
     overflow-x: auto;
 }
+.home11-phone .wallet-swap-result-summary:not(.wallet-swap-review-summary) .wallet-amount > small {
+    font-size: 12px;
+}
 .home11-phone .wallet-swap-summary-arrow {
     color: var(--native-content-secondary);
     padding: 4px;
