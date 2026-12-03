@@ -223,6 +223,65 @@ await test('Request QR encodes public value and over-capacity output retains usa
         a.close();
     }
 });
+await test('W31 receive identity and full address remain copyable', async () => {
+    const a = await app('mobile-receive.html?lang=zh');
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        const address = W.account().address;
+        assert.equal(d.querySelector('.request-receive-identity strong').textContent, W.accountName());
+        assert.equal(d.querySelector('.request-network').textContent, W.networkLabel());
+        assert.equal(d.querySelector('.request-address code').textContent, address);
+        assert(d.querySelector('.request-address [data-request-copy-address] svg'));
+        assert(d.querySelector('.request-qr').getAttribute('aria-label').includes(address));
+        d.querySelector('[data-request-copy-address]').click();
+        await delay(2);
+        assert.equal(a.w.__copied, address);
+        assert(d.querySelector('[data-request-create]'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W32 request layout preserves asset identity, exact amount, link and import actions', async () => {
+    const a = await app('mobile-request.html?lang=zh');
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        assert.equal(d.querySelector('.wallet-account-card small').textContent, '收款账户');
+        assert.equal(d.querySelector('.wallet-account-card strong').textContent, W.accountName());
+        assert.equal(d.querySelector('.wallet-account-card code').textContent, W.short(W.account().address));
+        assert(d.querySelector('.request-header-actions [data-request-action="paste"]'));
+        assert(d.querySelector('.request-header-actions [data-request-action="scan"]'));
+        assert(!d.querySelector('.request-import'));
+        assert(d.querySelector('.request-asset-control .stellar-xlm-logo'));
+        assert(!d.querySelector('#request-amount'));
+        const select = d.querySelector('#request-asset');
+        select.value = 'usdc';
+        select.dispatchEvent(new a.w.Event('change', { bubbles: true }));
+        const asset = W.asset('usdc');
+        assert(d.querySelector('.request-asset-control .lucide-circle-dollar-sign'));
+        assert.equal(d.querySelector('.wallet-send-asset-identity small').textContent, W.short(asset.issuer));
+        d.querySelector('[data-request-action="fixed-amount"]').click();
+        assert.equal(d.querySelector('.request-fixed-amount .wallet-send-issuer').textContent, W.short(asset.issuer));
+        const amount = d.querySelector('#request-amount');
+        amount.value = '25';
+        amount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        const uri = d.querySelector('.request-uri');
+        assert.equal(uri.title, uri.textContent);
+        assert(uri.textContent.includes('amount=25'));
+        assert(d.querySelector('#request-preview .request-qr'));
+        d.querySelector('[data-request-action="copy"]').click();
+        await delay(2);
+        assert.equal(a.w.__copied, uri.textContent);
+        d.querySelector('[data-request-action="share"]').click();
+        await delay(2);
+        assert.equal(a.w.__shared.text, uri.textContent);
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
 await test('Request draft survives scan close; same-context copy and share work', async () => {
     const a = await app('mobile-request.html');
     try {
