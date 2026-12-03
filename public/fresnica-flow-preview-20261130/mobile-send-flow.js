@@ -83,14 +83,9 @@
             content = `<h2 class="wallet-section-title">${esc(tx('No assets available', '没有可用资产', '沒有可用資產'))}</h2>${note(tx('No displayable balance is available for this account.', '此账户没有可显示的余额。', '此帳戶沒有可顯示的餘額。'))}`;
         } else if (draft.step === 'details') {
             content =
-                W.accountCard({ label: t('send.form.from') }) +
-                W.assetButton('choose-asset', t('send.form.asset'), asset, W.assets().length < 2) +
-                field('wallet-send-amount', t('send.form.amount'), draft.amount, {
-                    inputmode: 'decimal',
-                    placeholder: '0.00',
-                    hint: t('send.form.amountHint'),
-                }) +
-                pairs([[t('assets.availability.available'), `${W.amount(asset.available)} ${asset.code}`]]);
+                W.accountCard({ label: t('send.form.from'), shortAddress: true }) +
+                `<div class="wallet-field"><label>${esc(t('send.form.asset'))}</label><button type="button" class="wallet-asset-selector wallet-send-asset" data-wallet-action="choose-asset"${W.assets().length < 2 ? ' disabled' : ''}><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><span><strong>${esc(asset.code)}</strong>${asset.issuer ? `<small title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</small>` : ''}</span></span>${W.icon('down')}</button></div>` +
+                `<div class="wallet-field"><label for="wallet-send-amount">${esc(t('send.form.amount'))}</label><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="wallet-send-amount" name="wallet-send-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}"/><strong>${esc(asset.code)}</strong></div><div class="wallet-send-available"><small>${esc(t('assets.availability.available'))}</small><strong>${esc(W.amount(asset.available))} ${esc(asset.code)}</strong>${button(t('send.form.max'), 'send-max', 'quiet', !caps.canSend || !asset.authorized || !W.validAmount(asset.available))}</div></div><small>${esc(t('send.form.amountHint'))}</small></div>`;
             if (!caps.fresh) content += note(t('assets.availability.refreshRequired'), 'warning');
             if (draft.message)
                 content += `<h2 class="wallet-section-title">${esc(t('send.request.context'))}</h2>${note(draft.message)}${note(t('send.request.untrusted'))}`;
@@ -277,6 +272,13 @@
                     render();
                 },
             });
+        },
+        'send-max': () => {
+            const asset = selected();
+            if (!W.capabilities().canSend || !asset?.authorized || !W.validAmount(asset.available)) return;
+            draft.amount = String(asset.available);
+            draft.error = '';
+            render();
         },
         'to-recipient': () => {
             currentValues();
