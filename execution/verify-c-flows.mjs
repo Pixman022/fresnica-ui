@@ -455,7 +455,9 @@ await test('DS02 directory separates popular apps, saved apps and recent history
     assert(!doc.querySelector('[data-c-action="tab:recent"]'));
     const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
     assert.deepEqual(headings, ['Popular apps', 'My apps', 'Recent']);
-    assert(doc.querySelector('[data-c-open-connections]'));
+    assert(!doc.querySelector('[data-c-open-connections]'));
+    assert(doc.querySelector('[data-c-open-url]'));
+    assert(doc.querySelector('[data-c-action="manage-apps"]'));
     assert(!doc.querySelector('.fc-dapps .fc-dapp-row'));
     const featured = doc.querySelector('.fc-featured-grid');
     assert.equal(featured.querySelectorAll('.fc-featured-app').length, 4);
@@ -504,14 +506,26 @@ await test('DS02 directory separates popular apps, saved apps and recent history
     assert.ok(saved.text().includes('Unverified website'));
     saved.click('.fc-overlay [data-c-close]');
     saved.click('[data-c-action="manage-apps"]');
-    saved.click('.fc-overlay [data-c-action="remove-app:0"]');
-    assert.equal(state.get('my-dapps').length, 0);
+    const target = new URL(saved.w.__lastNavigation);
+    assert(target.pathname.endsWith('/mobile-settings-detail.html'));
+    assert.equal(target.searchParams.get('view'), 'connected-dapps');
+    assert.equal(target.searchParams.get('from'), 'dapps');
+    assert(!savedDoc.querySelector('.fc-overlay'));
+    assert.equal(state.get('my-dapps').length, 1);
     assert.equal(state.permissions().length, 0);
     saved.close();
     const empty = boot('mobile-dapps.html');
     assert.ok(empty.text().includes('No websites opened'));
     assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 0);
+    empty.click('[data-c-action="manage-apps"]');
+    assert.equal(new URL(empty.w.__lastNavigation).searchParams.get('from'), 'dapps');
     empty.close();
+    const fromApps = boot('mobile-settings-detail.html', '?view=connected-dapps&from=dapps');
+    assert(fromApps.w.document.querySelector('.secondary-back').href.endsWith('/mobile-dapps.html'));
+    fromApps.close();
+    const fromSettings = boot('mobile-settings-detail.html', '?view=connected-dapps');
+    assert(fromSettings.w.document.querySelector('.secondary-back').href.endsWith('/mobile-settings.html'));
+    fromSettings.close();
 });
 await test('DS04 website entry and review copy in all three locales', () => {
     for (const [lang, label, title, notice] of [

@@ -216,7 +216,7 @@
     const saveError = () => tx('Unable to save apps.', '无法保存应用。', '無法儲存應用。');
     function myApps() {
         const items = savedApps();
-        const heading = `<div class="fc-recent-heading"><h2 class="fc-section">${e(myAppsTitle())}</h2>${items.length ? `<button type="button" class="fc-recent-manage" data-c-action="manage-apps">${e(t('dapps.website.recentManage'))}</button>` : ''}</div>`;
+        const heading = `<div class="fc-recent-heading"><h2 class="fc-section">${e(myAppsTitle())}</h2><button type="button" class="fc-recent-manage" data-c-action="manage-apps">${e(t('dapps.website.recentManage'))}</button></div>`;
         const cards = items
             .map(
                 (item, index) =>
@@ -263,43 +263,6 @@
         const item = savedApps()[Number(index)];
         const url = item && validWebsite(item.url);
         if (url) reviewWebsite(url);
-    }
-    function manageSavedApps() {
-        const networkId = S.network();
-        const title = myAppsTitle;
-        const body = () => {
-            const items = savedApps();
-            return items.length
-                ? `<div class="fc-card">${items.map((item, index) => `<div class="fc-recent-row"><button type="button" class="fc-row" data-c-action="saved:${index}"><span class="fc-app-icon">${e(savedName(item).slice(0, 2).toUpperCase())}</span><span class="fc-row-copy"><strong>${e(savedName(item))}</strong><small>${e(item.url)}</small></span></button><button type="button" class="fc-icon-button" data-c-action="remove-app:${index}" aria-label="${e(tx('Remove', '移除', '移除') + ' ' + savedName(item))}">${C.icon('trash')}</button></div>`).join('')}</div>`
-                : `<div class="fc-empty">${e(tx('No saved apps', '暂无应用', '暫無應用'))}</div>`;
-        };
-        const prompt = C.sheet({
-            title,
-            body,
-            onAction(action) {
-                if (networkId !== S.network()) {
-                    prompt.close();
-                    return;
-                }
-                const [kind, index] = action.split(':');
-                if (kind === 'saved') {
-                    prompt.close();
-                    openSavedApp(index);
-                } else if (kind === 'remove-app') {
-                    const item = savedApps()[Number(index)];
-                    if (!item) return;
-                    const items = S.get('my-dapps', []);
-                    if (
-                        !S.set(
-                            'my-dapps',
-                            items.filter((row) => row.networkId !== networkId || row.url !== item.url)
-                        )
-                    )
-                        prompt.error(saveError);
-                    else prompt.update(title, body);
-                }
-            },
-        });
     }
     const matchedCatalog = () =>
         catalog().filter(
@@ -491,7 +454,7 @@
     }
     function render() {
         const focus = document.activeElement?.id === 'fc-search';
-        header.innerHTML = `<h1 class="gallery-screen-title">${e(t('nav.dapps'))}</h1><div class="fc-directory-actions"><button type="button" class="fc-icon-button" data-c-open-url aria-label="${e(t('dapps.website.customTitle'))}">${C.icon('plus')}</button><button type="button" class="fc-icon-button" data-c-open-connections aria-label="${e(t('settings.connectedDapps'))}">${C.icon('link')}</button></div>`;
+        header.innerHTML = `<h1 class="gallery-screen-title">${e(t('nav.dapps'))}</h1><div class="fc-directory-actions"><button type="button" class="fc-icon-button" data-c-open-url aria-label="${e(t('dapps.website.customTitle'))}">${C.icon('plus')}</button></div>`;
         host.innerHTML = directory() + (error ? C.note(error, 'error') : '');
         if (focus) {
             const input = host.querySelector('#fc-search');
@@ -500,8 +463,6 @@
     }
     phone.addEventListener('click', (event) => {
         if (event.target.closest('[data-c-open-url]')) customWebsite();
-        if (event.target.closest('[data-c-open-connections]'))
-            F.go('mobile-settings-detail.html', { view: 'connected-dapps' });
         const target = event.target.closest('[data-c-action]');
         if (!target || target.disabled || !host.contains(target)) return;
         const [action, arg] = target.dataset.cAction.split(':');
@@ -524,7 +485,7 @@
         if (action === 'app') openCatalogApp(arg);
         if (action === 'more-apps') openMore();
         if (action === 'add-app') addSavedApp();
-        if (action === 'manage-apps') manageSavedApps();
+        if (action === 'manage-apps') F.go('mobile-settings-detail.html', { view: 'connected-dapps', from: 'dapps' });
         if (action === 'saved') openSavedApp(arg);
         if (action === 'recent') openRecent(arg);
         if (action === 'manage-recent') manageRecent();

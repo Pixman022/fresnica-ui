@@ -15,7 +15,7 @@
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
     if (back) {
-        back.href = './mobile-settings.html';
+        back.href = params.get('from') === 'dapps' ? './mobile-dapps.html' : './mobile-settings.html';
         back.setAttribute('aria-label', t('common.back'));
     }
     let revokeFailed = false,
