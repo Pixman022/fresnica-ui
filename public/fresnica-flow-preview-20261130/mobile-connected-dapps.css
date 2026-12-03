@@ -13,8 +13,20 @@
     padding: 12px 0;
     border-bottom: 1px solid var(--native-separator);
 }
+.home11-phone .fc-connected-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--native-primary) 12%, var(--native-surface));
+    color: var(--native-primary);
+    font-size: 14px;
+    font-weight: 600;
+}
 .home11-phone .fc-connected-details {
-    flex: 1 1 55%;
+    flex: 1 1 0;
     min-width: 0;
 }
 .home11-phone .fc-connected-origin {
