@@ -47,12 +47,13 @@
         else
             body += `<div class="fc-connected-list">${records
                 .map((record, index) => {
-                    const account = S.accounts().find(
-                        (x) =>
-                            x.id === record.accountId &&
-                            (x.networkId === record.networkId || x.identityKind === 'classic')
-                    );
-                    return `<article class="fc-connected-record"><div class="fc-connected-details"><strong class="fc-connected-origin">${e(record.origin)}</strong><p>${e(account?.name ?? record.accountId)}</p></div><button type="button" class="fc-button quiet small" data-disconnect="${index}">${e(t('dapps.connected.disconnect'))}</button></article>`;
+                    const initials = record.origin.replace(/^https?:\/\//i, '').slice(0, 2).toUpperCase();
+                    const duplicate = records.some((item) => item !== record && item.origin === record.origin);
+                    const account = duplicate ? S.accounts().find((item) => item.id === record.accountId) : null;
+                    const address = duplicate ? account?.address || record.accountId : '';
+                    const short = address.length > 14 ? address.slice(0, 6) + '…' + address.slice(-4) : address;
+                    const detail = duplicate ? `<p title="${e(address)}">${e(short)}</p>` : '';
+                    return `<article class="fc-connected-record"><span class="fc-connected-icon" aria-hidden="true">${e(initials)}</span><div class="fc-connected-details"><strong class="fc-connected-origin">${e(record.origin)}</strong>${detail}</div><button type="button" class="fc-button quiet small" data-disconnect="${index}">${e(t('dapps.connected.disconnect'))}</button></article>`;
                 })
                 .join('')}</div>`;
         if (revokeFailed) body += C.note(t('dapps.connected.revokeFailed'), 'error');
