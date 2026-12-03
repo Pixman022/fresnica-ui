@@ -1249,10 +1249,7 @@ await test('C modal content switches to native Chinese without losing an entered
     x.w.document.querySelector('#fc-website').value = 'https://public.example/keep';
     x.w.FresnicaI18n.setLocale('zh');
     assert.equal(x.w.document.querySelector('#fc-website').value, 'https://public.example/keep');
-    assert.equal(
-        x.w.document.querySelector('.fc-sheet-head h2').textContent,
-        x.w.FresnicaI18n.t('dapps.website.customTitle')
-    );
+    assert.equal(x.w.document.querySelector('.fc-sheet-head h2').textContent, '打开网站');
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=privacy');
     y.click('[data-c-action="toggle:accountAvatars"]');
