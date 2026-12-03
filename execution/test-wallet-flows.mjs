@@ -602,8 +602,7 @@ async function test(name, run) {
     });
     await test('Swap quote invalidation, explicit review, independent auth, result and Explorer', async () => {
         const f = await fixture('mobile-swap.html');
-        assert(!f.q('.wallet-account-card strong'));
-        assert(f.q('.wallet-account-card code').title);
+        assert(!f.q('.wallet-account-card'));
         f.input('#wallet-swap-pay', '100');
         f.action('quote');
         await sleep(280);
@@ -1699,12 +1698,13 @@ async function test(name, run) {
         assert.equal(cards.length, 2);
         assert.equal(cards[0].querySelector('.wallet-send-issuer').textContent, W.short(issuer));
         assert(!cards[1].querySelector('.wallet-send-issuer'));
-        assert(f.q('.wallet-account-card code').title);
+        assert(!f.q('.wallet-account-card'));
         assert(f.q('.wallet-page-header [data-wallet-action="settings"]').disabled);
         f.input('#wallet-swap-pay', '25');
         f.action('quote');
         await sleep(280);
         assert(f.q('[data-wallet-quote]'));
+        assert(!f.q('.wallet-account-card'));
         assert(!f.q('.wallet-page-header [data-wallet-action="settings"]').disabled);
         f.action('settings');
         assert(f.q('#wallet-sheet-title-swap-settings'));
