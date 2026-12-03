@@ -616,7 +616,7 @@ await test('DS09/10/11 distinct reviews; DS12 passphrase follows review and is n
         x.click(`[data-browser-action="${kind}"]`);
         assert.equal(x.w.document.querySelector('#flow-auth-passphrase'), null);
         if (kind === 'transaction') {
-            assert.ok(x.text().includes('100 stroops'));
+            assert.ok(x.text().includes('0.00001 XLM'));
             assert.ok(x.text().includes('Sequence'));
         }
         if (kind === 'message') {
@@ -664,13 +664,20 @@ await test('DS12 uses shared password prompt and returns to the original signing
     const prompt = doc.querySelector('.flow-overlay');
     const input = prompt.querySelector('#flow-auth-passphrase');
     assert.equal(prompt.querySelector('#flow-auth-title').textContent, 'Enter App Passphrase');
-    assert.equal(prompt.querySelector('.flow-sheet-heading [data-auth-close]'), null);
+    assert(prompt.querySelector('.flow-sheet-heading [data-auth-close]'));
     assert.equal(prompt.querySelector('button[type="submit"]').textContent, 'Confirm and sign');
-    assert.equal(prompt.querySelector('[data-auth-close]').textContent, 'Back');
+    assert.equal(prompt.querySelector('.flow-form-actions [data-auth-close]'), null);
+    assert(!prompt.querySelector('.flow-label'));
+    assert(!prompt.querySelector('.flow-copy'));
     assert.equal(input.type, 'password');
     assert.equal(input.value, '');
     assert.equal(doc.activeElement, input);
     input.value = 'temporary fixture';
+    x.click('.flow-auth-toggle');
+    assert.equal(input.type, 'text');
+    assert.equal(prompt.querySelector('.flow-auth-toggle').getAttribute('aria-pressed'), 'true');
+    x.click('.flow-auth-toggle');
+    assert.equal(input.type, 'password');
     x.click('.flow-overlay [data-auth-close]');
     assert.equal(doc.querySelector('.flow-overlay'), null);
     assert.equal(input.value, '');
@@ -1013,7 +1020,10 @@ await test('DS09 review retains matching app identity, complete metadata and pai
     assert.equal(recipient.querySelector('span').textContent, 'Destination');
     const destination = recipient.querySelector('code').textContent;
     assert.equal(destination, 'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C');
-    assert.equal(recipient.querySelector('summary span').textContent, destination.slice(0, 7) + '…' + destination.slice(-7));
+    assert.equal(
+        recipient.querySelector('summary span').textContent,
+        destination.slice(0, 7) + '…' + destination.slice(-7)
+    );
     assert(!recipient.querySelector('details').open);
     assert(!dialog.querySelector('.fc-review-technical').open);
     assert.equal(dialog.querySelectorAll('.fc-review-technical .fc-pair').length, 3);
@@ -1061,7 +1071,10 @@ await test('DS10 message review prioritizes exact quoted payload and preserves a
     assert.ok(content.children[2].matches('.fc-sign-review-meta'));
     assert.ok(content.children[3].matches('.fc-note'));
     assert.equal(dialog.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
-    assert.equal(dialog.querySelector('.fc-review-address code').textContent, x.w.FresnicaPreviewState.activeAccount().address);
+    assert.equal(
+        dialog.querySelector('.fc-review-address code').textContent,
+        x.w.FresnicaPreviewState.activeAccount().address
+    );
     assert.equal(dialog.querySelector('.fc-message-payload test'), null);
     assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 2);
     assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
@@ -1083,20 +1096,24 @@ await test('DS11 contract review emphasizes amount and retains all authorization
     const dialog = doc.querySelector('.fc-sign-review-overlay');
     assert.ok(dialog);
     const content = dialog.querySelector('.fc-sheet-content');
-    assert.ok(content.children[0].matches('.fc-note.warning'));
-    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
-    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
-    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[0].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[1].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[3].matches('.fc-note.warning'));
     assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 USDC');
+    assert(dialog.querySelector('.fc-review-asset-icon'));
     assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
     const rows = [...dialog.querySelectorAll('.fc-sign-review-meta .fc-pair')];
     assert.equal(rows.length, 8);
-    assert.equal(rows[0].querySelector('span').textContent, 'Destination');
-    const contract = rows[3].querySelector('strong').textContent;
+    assert.equal(rows[1].querySelector('span').textContent, 'Destination');
+    assert.equal(rows[0].querySelector('code').textContent, x.w.FresnicaPreviewState.activeAccount().address);
+    assert.equal(rows[3].querySelector('strong').textContent, 'supply_collateral');
+    assert.equal(rows[4].querySelector('strong').textContent, '920841387055');
+    assert.equal(rows[5].querySelector('strong').textContent, '65791234');
+    const contract = rows[6].querySelector('code').textContent;
     assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
-    assert.equal(rows[4].querySelector('strong').textContent, 'supply_collateral');
-    assert.equal(rows[5].querySelector('strong').textContent, '920841387055');
-    assert.equal(rows[6].querySelector('strong').textContent, '65791234');
+    assert.equal(dialog.querySelector('.fc-review-asset-issuer').title, contract);
+    assert(!dialog.querySelector('.fc-review-technical').open);
     const hash = rows[7].querySelector('strong').textContent;
     assert.equal(hash, 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));

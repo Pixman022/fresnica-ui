@@ -233,3 +233,26 @@
     font-size: 11px;
     line-height: 17px;
 }
+
+.flow-auth-input-wrap {
+    position: relative;
+}
+.flow-auth-input-wrap .flow-input {
+    padding-right: 48px;
+}
+.flow-auth-input-wrap .flow-auth-toggle {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.flow-auth-toggle[aria-pressed='false'] .flow-auth-eye-slash {
+    display: none;
+}
+.flow-auth-reveal .flow-sheet-heading {
+    padding-left: 44px;
+}
+.flow-auth-reveal .flow-sheet-heading h2 {
+    flex: 1;
+    text-align: center;
+}

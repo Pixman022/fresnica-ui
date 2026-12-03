@@ -548,14 +548,13 @@
                 C.note(t('dapps.signMessage.notice'));
         } else if (request.kind === 'authorization') {
             body =
-                C.note(t('dapps.signAuth.notice'), 'warning') +
-                `<section class="fc-sign-review-operation"><div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.supplyCollateral'))}</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 USDC')}">2.5 USDC</strong></div></section>` +
+                `<section class="fc-sign-review-operation">${reviewAmount(t('dapps.sign.supplyCollateral'), '2.5', 'USDC', '', CONTRACT)}</section>` +
                 identity +
-                `<div class="fc-sign-review-meta">${pair('dapps.sign.destination', DESTINATION, true)}${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.contract', CONTRACT, true)}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${pair('dapps.sign.hash', HASH, true)}</div>`;
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.permission.network', network())}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
+                C.note(t('dapps.signAuth.notice'), 'warning');
         } else {
             const operation = operationBody(request.operation);
-            const summary =
-                operation ?? reviewAmount(t('dapps.sign.payment') + ' 1', '2.5', 'XLM');
+            const summary = operation ?? reviewAmount(t('dapps.sign.payment') + ' 1', '2.5', 'XLM');
             const recipient = operation === null ? reviewAddress('dapps.sign.destination', DESTINATION) : '';
             body =
                 `<section class="fc-sign-review-operation">${summary}</section>` +
@@ -629,11 +628,10 @@
                     const reviewRevision = request.reviewRevision;
                     authorization = F.requestPassphrase({
                         title: tx('Enter App Passphrase', '输入应用密码', '輸入應用程式密碼'),
-                        description: t('dapps.sign.passphraseRequired'),
+                        compact: true,
+                        showPasswordToggle: true,
                         inputLabel: t('dapps.sign.passphrase'),
                         confirmLabel: t('passphrase.prompt.sign'),
-                        showClose: false,
-                        cancelLabel: t('dapps.sign.backToReview'),
                         busyLabel: t('dapps.sign.signing'),
                         failureMessage: t('dapps.sign.retryError'),
                         contextKey: F.contextKey(),
