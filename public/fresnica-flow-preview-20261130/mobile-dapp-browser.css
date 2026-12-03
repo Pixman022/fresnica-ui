@@ -729,3 +729,89 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 .home11-phone .fc-detail-link p {
     margin: 0;
 }
+
+.home11-phone .fc-review-asset-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    font-size: 16px;
+    font-weight: 650;
+}
+.home11-phone .fc-review-asset-icon svg {
+    width: 32px;
+    height: 32px;
+}
+.home11-phone .fc-review-asset-issuer {
+    color: var(--native-content-secondary);
+    font-size: 11px;
+}
+.home11-phone .fc-review-meta-group {
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+    padding: 2px 12px;
+}
+.home11-phone .fc-review-address {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-review-address summary,
+.home11-phone .fc-review-technical > summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    list-style: none;
+}
+.home11-phone .fc-review-address summary {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.home11-phone .fc-review-address summary b {
+    flex-basis: 100%;
+    color: var(--native-content-primary);
+    font-weight: 600;
+}
+.home11-phone .fc-review-address summary span {
+    font-size: 12px;
+}
+.home11-phone .fc-review-address summary svg,
+.home11-phone .fc-review-technical > summary svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+.home11-phone .fc-review-address[open] summary svg,
+.home11-phone .fc-review-technical[open] > summary svg {
+    transform: rotate(90deg);
+}
+.home11-phone .fc-review-address code {
+    display: block;
+    margin-top: 8px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+.home11-phone .fc-review-technical > summary {
+    justify-content: space-between;
+    font-size: 13px;
+    min-height: 44px;
+}
+.home11-phone .fc-review-message-identity .fc-sign-review-identity {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 12px 0;
+}
+.home11-phone .fc-review-message-identity .fc-browser-app-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+}
+.home11-phone .fc-review-message-identity .fc-sign-review-identity > span {
+    align-items: center;
+}

@@ -275,7 +275,9 @@
                 `<div class="fc-browser-menu-state"><span class="fc-health-dot${readAccess ? ' healthy' : ''}"></span>${e(tx(readAccess ? 'Connected' : 'Not connected', readAccess ? '已连接' : '未连接', readAccess ? '已連線' : '未連線'))}</div>` +
                 `<div class="fc-card fc-browser-menu-group">${accountRow}${menuRow('network', 'globe', network(), '', busy)}</div>` +
                 `<div class="fc-card fc-browser-menu-group">${listed ? menuRow('about', 'info', t('dapps.browser.about')) : ''}${menuRow('share', 'share', t('dapps.browser.shareOrigin'))}</div>` +
-                (readAccess ? C.button('disconnect', t('dapps.browser.disconnect'), 'danger fc-browser-disconnect', busy) : '')
+                (readAccess
+                    ? C.button('disconnect', t('dapps.browser.disconnect'), 'danger fc-browser-disconnect', busy)
+                    : '')
             );
         };
         activeMenu = C.sheet({
@@ -468,30 +470,38 @@
             },
         });
     }
+    const reviewShort = (value) => (value.length > 18 ? value.slice(0, 7) + '…' + value.slice(-7) : value);
+    function reviewAddress(key, value, name = '') {
+        return `<div class="fc-pair fc-review-address-row"><span>${e(t(key))}</span><details class="fc-review-address"><summary>${name ? `<b>${e(name)}</b>` : ''}<span>${e(reviewShort(value))}</span>${C.icon('next')}</summary><code>${e(value)}</code></details></div>`;
+    }
+    function reviewAmount(label, amount, code, issuer = '', contract = '') {
+        const art = contract ? '' : window.FresnicaWallet?.assetArtwork({ code, issuer });
+        const identity = contract || issuer;
+        return `<div class="fc-sign-payment-summary"><span class="fc-review-asset-icon" aria-hidden="true">${art || e(code.slice(0, 2))}</span><strong class="fc-sign-payment-amount" aria-label="${e(label + ': ' + amount + ' ' + code)}">${e(amount)} ${e(code)}</strong>${identity ? `<small class="fc-review-asset-issuer" title="${e(identity)}">${contract ? e(t('dapps.sign.contract')) + ': ' : ''}${e(reviewShort(identity))}</small>` : ''}<h3 class="fc-operation-title">${e(label)}</h3></div>`;
+    }
     function operationBody(operation) {
         const pair = (key, value, mono = false) => C.pair(t(key), value, mono);
         const asset = 'USDC';
         if (operation === 'create-account')
             return (
-                `<h3 class="fc-operation-title">${e(t('dapps.sign.createAccount'))} 1</h3>` +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.amount', '5 XLM')
+                reviewAmount(t('dapps.sign.createAccount') + ' 1', '5', 'XLM') +
+                reviewAddress('dapps.sign.destination', DESTINATION)
             );
         if (operation === 'path-payment-send')
             return (
                 `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))} 1</h3>` +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.exactSend', '20 XLM') +
-                pair('dapps.sign.minimumReceive', '4.9 USDC') +
+                reviewAmount(t('dapps.sign.exactSend'), '20', 'XLM') +
+                reviewAmount(t('dapps.sign.minimumReceive'), '4.9', 'USDC', ISSUER) +
+                reviewAddress('dapps.sign.destination', DESTINATION) +
                 pair('dapps.sign.issuer', ISSUER, true) +
                 pair('dapps.sign.intermediateAssets', 'XLM → USDC')
             );
         if (operation === 'path-payment')
             return (
                 `<h3 class="fc-operation-title">${e(t('dapps.sign.pathPayment'))} 1</h3>` +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.maximumSend', '20 XLM') +
-                pair('dapps.sign.exactReceive', '5 USDC') +
+                reviewAmount(t('dapps.sign.maximumSend'), '20', 'XLM') +
+                reviewAmount(t('dapps.sign.exactReceive'), '5', 'USDC', ISSUER) +
+                reviewAddress('dapps.sign.destination', DESTINATION) +
                 pair('dapps.sign.issuer', ISSUER, true) +
                 pair('dapps.sign.intermediateAssets', 'XLM → USDC')
             );
@@ -506,9 +516,9 @@
         if (operation === 'contract-transfer' || operation === 'collateral')
             return (
                 `<h3 class="fc-operation-title">${e(t(operation === 'collateral' ? 'dapps.sign.supplyCollateral' : 'dapps.sign.contractTransfer'))} 1</h3>` +
+                reviewAmount(t('dapps.sign.amount'), '2.5', 'USDC', '', CONTRACT) +
                 pair('dapps.sign.contract', CONTRACT, true) +
-                pair('dapps.sign.destination', DESTINATION, true) +
-                pair('dapps.sign.amount', '2.5') +
+                reviewAddress('dapps.sign.destination', DESTINATION) +
                 pair('dapps.sign.asset', 'USDC')
             );
         return null;
@@ -532,10 +542,10 @@
         if (request.kind === 'message') {
             const message = params.get('message') || `Sign in to ${url.hostname}\nAccount: ${address()}\nNonce: 753901`;
             body =
-                C.note(t('dapps.signMessage.notice')) +
+                `<div class="fc-review-message-identity">${identity}</div>` +
                 `<section class="fc-sign-review-operation"><h3 class="fc-operation-title">${e(t('dapps.signMessage.payload'))}</h3><pre class="fc-message-payload">${e(JSON.stringify(message))}</pre></section>` +
-                identity +
-                `<div class="fc-sign-review-meta">${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}</div>`;
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${pair('dapps.permission.network', network())}</div>` +
+                C.note(t('dapps.signMessage.notice'));
         } else if (request.kind === 'authorization') {
             body =
                 C.note(t('dapps.signAuth.notice'), 'warning') +
@@ -545,17 +555,16 @@
         } else {
             const operation = operationBody(request.operation);
             const summary =
-                operation ??
-                `<div class="fc-sign-payment-summary"><h3 class="fc-operation-title">${e(t('dapps.sign.payment'))} 1</h3><strong class="fc-sign-payment-amount" aria-label="${e(t('dapps.sign.amount') + ': 2.5 XLM')}">2.5 XLM</strong></div>`;
-            const recipient = operation === null ? pair('dapps.sign.destination', DESTINATION, true) : '';
+                operation ?? reviewAmount(t('dapps.sign.payment') + ' 1', '2.5', 'XLM');
+            const recipient = operation === null ? reviewAddress('dapps.sign.destination', DESTINATION) : '';
             body =
+                `<section class="fc-sign-review-operation">${summary}</section>` +
+                identity +
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${recipient}${pair('dapps.permission.network', network())}${pair('dapps.sign.fee', '0.00001 XLM')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}<details class="fc-review-technical"><summary>${e(tx('Transaction details', '交易详情', '交易詳情'))}${C.icon('next')}</summary>${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
                 C.note(
                     t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'),
                     request.operation === 'trustline' ? 'warning' : ''
-                ) +
-                `<section class="fc-sign-review-operation">${summary}</section>` +
-                identity +
-                `<div class="fc-sign-review-meta">${recipient}${pair('dapps.permission.network', network())}${pair('dapps.sign.source', address(), true)}${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.fee', '100 stroops')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</div>`;
+                );
             if (request.memoRequired) body += C.note(t('dapps.sign.memoRequired'), 'error');
             if (request.memoUnchecked)
                 body +=

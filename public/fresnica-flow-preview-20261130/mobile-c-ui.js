@@ -161,7 +161,7 @@
             if (event.key !== 'Tab') return;
             const controls = [
                 ...overlay.querySelectorAll(
-                    'button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]'
+                    'button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href],summary'
                 ),
             ].filter((x) => !x.hidden);
             const first = controls[0],

@@ -1002,15 +1002,22 @@ await test('DS09 review retains matching app identity, complete metadata and pai
     assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 8);
     assert.equal(dialog.querySelector('.fc-sign-review-operation .fc-operation-title').textContent, 'Payment 1');
     const content = dialog.querySelector('.fc-sheet-content');
-    assert.ok(content.children[0].matches('.fc-note'));
-    assert.ok(content.children[1].matches('.fc-sign-review-operation'));
-    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
-    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[0].matches('.fc-sign-review-operation'));
+    assert.ok(content.children[1].matches('.fc-sign-review-identity'));
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[3].matches('.fc-note'));
     assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
-    const recipient = dialog.querySelector('.fc-sign-review-meta .fc-pair:first-child');
+    assert(dialog.querySelector('.fc-review-asset-icon'));
+    assert(!dialog.querySelector('.fc-review-asset-issuer'));
+    const recipient = dialog.querySelectorAll('.fc-sign-review-meta > .fc-pair')[1];
     assert.equal(recipient.querySelector('span').textContent, 'Destination');
-    const destination = recipient.querySelector('strong').textContent;
+    const destination = recipient.querySelector('code').textContent;
     assert.equal(destination, 'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C');
+    assert.equal(recipient.querySelector('summary span').textContent, destination.slice(0, 7) + '…' + destination.slice(-7));
+    assert(!recipient.querySelector('details').open);
+    assert(!dialog.querySelector('.fc-review-technical').open);
+    assert.equal(dialog.querySelectorAll('.fc-review-technical .fc-pair').length, 3);
+    assert(dialog.querySelector('.fc-sign-review-meta').textContent.includes('0.00001 XLM'));
     assert.ok(!dialog.querySelector('.fc-sign-review-operation').textContent.includes(destination));
     const metadata = dialog.querySelector('.fc-sign-review-meta').textContent;
     assert.ok(metadata.includes(x.w.FresnicaPreviewState.activeAccount().address));
@@ -1049,11 +1056,12 @@ await test('DS10 message review prioritizes exact quoted payload and preserves a
     const dialog = doc.querySelector('.fc-sign-review-overlay');
     assert.ok(dialog);
     const content = dialog.querySelector('.fc-sheet-content');
-    assert.ok(content.children[0].matches('.fc-note'));
+    assert.ok(content.children[0].matches('.fc-review-message-identity'));
     assert.ok(content.children[1].matches('.fc-sign-review-operation'));
-    assert.ok(content.children[2].matches('.fc-sign-review-identity'));
-    assert.ok(content.children[3].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[2].matches('.fc-sign-review-meta'));
+    assert.ok(content.children[3].matches('.fc-note'));
     assert.equal(dialog.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
+    assert.equal(dialog.querySelector('.fc-review-address code').textContent, x.w.FresnicaPreviewState.activeAccount().address);
     assert.equal(dialog.querySelector('.fc-message-payload test'), null);
     assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 2);
     assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
@@ -1111,6 +1119,11 @@ await test('DS09 all supported operation schemas have specific fields', () => {
         const x = connectedBrowser('?operation=' + op);
         x.click('[data-browser-action="transaction"]');
         assert.ok(x.w.document.querySelector('.fc-overlay').textContent.includes(label), op);
+        if (op === 'path-payment' || op === 'path-payment-send') {
+            const issuer = x.w.document.querySelector('.fc-review-asset-issuer');
+            assert.equal(issuer.title, 'GBHWA4MCSOSLLRWX5D4QUGZMHVHF64EBSKR3JROW474ASGRLHRGV4VA6');
+            assert(issuer.previousElementSibling.textContent.includes('USDC'));
+        }
         x.close();
     }
 });
