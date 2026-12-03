@@ -212,7 +212,7 @@
         const a = account();
         if (!a) return note(t('nav.emptyNetworkMessage'));
         const label = `<small>${esc(options.label || networkLabel())}</small>`;
-        const name = `<strong>${esc(accountName(a))}</strong>`;
+        const name = options.hideName ? '' : `<strong>${esc(accountName(a))}</strong>`;
         return `<div class="wallet-account-card">${icon('wallet')}<div>${options.nameFirst ? name + label : label + name}<code class="wallet-address"${options.shortAddress ? ` title="${esc(a.address)}"` : ''}>${esc(options.shortAddress ? short(a.address) : a.address)}</code></div></div>`;
     };
     const phone = () => document.querySelector('.home11-phone');
