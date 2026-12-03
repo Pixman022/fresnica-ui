@@ -170,8 +170,10 @@
             avatar(person.name) +
             '<span><b>' +
             esc(person.name) +
-            '</b><small>' +
+            '</b><small title="' +
             esc(person.address) +
+            '">' +
+            esc(options.formatAddress ? options.formatAddress(person.address) : person.address) +
             '</small>' +
             (person.memo
                 ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
