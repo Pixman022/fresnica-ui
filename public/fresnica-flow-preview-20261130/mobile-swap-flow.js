@@ -311,33 +311,35 @@
                 draft.mode === 'strict_send'
                     ? decimal(Number(q.receive) * (1 - Number(draft.slippage) / 10000))
                     : decimal(Number(q.pay) * (1 + Number(draft.slippage) / 10000));
+            const summary =
+                amountSummary(source, q.pay, W.tx('Pay', '支付', '支付')) +
+                `<div class="wallet-swap-summary-arrow">${W.icon('down')}</div>` +
+                amountSummary(destination, q.receive, W.tx('Receive', '接收', '接收'));
+            const details = pairs([
+                [t('swap.preview.mode'), t(`swap.preview.${draft.mode}`)],
+                [t('swap.preview.from'), W.account().address, { address: true }],
+                [t('swap.preview.to'), W.account().address, { address: true }],
+                [t('swap.preview.source'), `${source.code} · ${W.issuerDisplay(source)}`, { address: !!source.issuer }],
+                [
+                    t('swap.preview.destination'),
+                    `${destination.code} · ${W.issuerDisplay(destination)}`,
+                    { address: !!destination.issuer },
+                ],
+                [t('swap.preview.path'), pathText()],
+            ]);
             content =
-                note(t('swap.execution.safePreview')) +
+                `<section class="wallet-swap-result-summary wallet-swap-review-summary">${summary}</section>` +
                 pairs([
-                    [t('swap.preview.mode'), t(`swap.preview.${draft.mode}`)],
-                    [t('swap.preview.from'), W.account().address, { address: true }],
-                    [t('swap.preview.to'), W.account().address, { address: true }],
-                    [
-                        t('swap.preview.source'),
-                        `${source.code}${source.issuer ? `:${source.issuer}` : W.issuerDisplay(source) ? ` · ${W.issuerDisplay(source)}` : ''}`,
-                        { address: !!source.issuer },
-                    ],
-                    [
-                        t('swap.preview.destination'),
-                        `${destination.code}${destination.issuer ? `:${destination.issuer}` : W.issuerDisplay(destination) ? ` · ${W.issuerDisplay(destination)}` : ''}`,
-                        { address: !!destination.issuer },
-                    ],
-                    [t('swap.preview.sourceAmount'), `${q.pay} ${source.code}`],
-                    [t('swap.preview.destinationAmount'), `${q.receive} ${destination.code}`],
                     [
                         t(draft.mode === 'strict_send' ? 'swap.preview.minReceive' : 'swap.preview.maxSend'),
                         `${bound} ${draft.mode === 'strict_send' ? destination.code : source.code}`,
                     ],
-                    [t('swap.preview.path'), pathText()],
-                    [t('swap.preview.slippage'), `${draft.slippage} bps`],
-                    [t('swap.preview.fee'), '100'],
+                    [W.tx('Slippage', '滑点', '滑點'), `${Number(draft.slippage) / 100}%`],
+                    [W.tx('Fee', '手续费', '手續費'), '0.00001 XLM'],
                     [t('swap.preview.expires'), new Date(q.expires).toLocaleString()],
                 ]) +
+                `<details class="wallet-market-review-details wallet-swap-review-details"><summary class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</summary>${details}</details>` +
+                note(t('swap.execution.safePreview')) +
                 note(t('swap.execution.authorizationNotice')) +
                 (unresolved() ? note(t('swap.error.pending'), 'error') : '') +
                 (draft.error ? note(draft.error, 'error') : '') +
