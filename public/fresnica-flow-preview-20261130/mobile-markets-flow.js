@@ -597,7 +597,12 @@
                 (flow.outcome === 'uncertain'
                     ? `<div class="wallet-market-result-check">${button(t('market.check'), 'market-check', 'secondary', flow.busy)}</div>`
                     : '') +
-                button(t('claimable.done'), 'market-close', flow.outcome === 'submitted' ? 'primary' : 'secondary', flow.busy);
+                button(
+                    t('claimable.done'),
+                    'market-close',
+                    flow.outcome === 'submitted' ? 'primary' : 'secondary',
+                    flow.busy
+                );
         }
         if (flow.busy && !flow.kind.includes('preparing'))
             html = '<div class="wallet-loading" role="status"></div>' + html;
