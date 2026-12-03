@@ -550,7 +550,7 @@
             body =
                 `<section class="fc-sign-review-operation">${reviewAmount(t('dapps.sign.supplyCollateral'), '2.5', 'USDC', '', CONTRACT)}</section>` +
                 identity +
-                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.permission.network', network())}${pair('dapps.signAuth.function', 'supply_collateral')}${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.permission.network', network())}${pair('dapps.signAuth.function', 'supply_collateral')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
                 C.note(t('dapps.signAuth.notice'), 'warning');
         } else {
             const operation = operationBody(request.operation);

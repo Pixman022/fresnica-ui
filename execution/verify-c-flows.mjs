@@ -1152,6 +1152,9 @@ await test('DS11 contract review emphasizes amount and retains all authorization
     assert.equal(rows[3].querySelector('strong').textContent, 'supply_collateral');
     assert.equal(rows[4].querySelector('strong').textContent, '920841387055');
     assert.equal(rows[5].querySelector('strong').textContent, '65791234');
+    const technical = dialog.querySelector('.fc-review-technical');
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta > .fc-pair').length, 4);
+    assert.deepEqual([...technical.querySelectorAll('.fc-pair')], rows.slice(4));
     const contract = rows[6].querySelector('code').textContent;
     assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
     assert.equal(dialog.querySelector('.fc-review-asset-issuer').title, contract);
