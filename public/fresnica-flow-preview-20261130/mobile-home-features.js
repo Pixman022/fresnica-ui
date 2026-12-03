@@ -90,14 +90,13 @@
         return (
             note(t('assets.contract.explanation')) +
             note(t('assets.contract.privacy')) +
-            field('wallet-contract-id', t('assets.contract.id'), '', { placeholder: 'C…' }) +
-            button(t('assets.contract.track'), 'track-contract', 'primary', !F.quick()) +
+            `<div class="wallet-contract-track">${field('wallet-contract-id', t('assets.contract.id'), '', { placeholder: 'C…' })}${button(t('assets.contract.track'), 'track-contract', 'primary', !F.quick())}</div>` +
             '<div id="wallet-contract-error" role="alert"></div>' +
             (rows.length
                 ? rows
                       .map(
                           (item) =>
-                              `<div class="wallet-card">${item.symbol || item.name ? `<div class="wallet-asset-manage-heading"><strong>${esc(item.symbol || '—')}</strong><small>${esc(item.name || '—')}</small></div>` : ''}${readingContracts.has(item.contractId) ? note(t('assets.contract.loading')) : ''}${W.pair(t('assets.contract.id'), item.contractId, { address: true })}${W.pair(t('home.asset.accountBalance'), item.balance || t('assets.contract.unknown'))}${W.pair(t('assets.contract.lastObserved'), item.observedAt ? new Date(item.observedAt).toLocaleString() : '—')}${item.status === 'error' ? note(t('assets.contract.balanceUnavailable'), 'error') : ''}<div class="wallet-inline-actions">${button(t('assets.contract.refresh'), 'refresh-contract', 'secondary', readingContracts.has(item.contractId), `data-contract="${esc(item.contractId)}"`)}${button(t('assets.contract.remove'), 'remove-contract', 'quiet', false, `data-contract="${esc(item.contractId)}"`)}</div></div>`
+                              `<div class="wallet-card wallet-contract-record"><div class="wallet-contract-identity"><span class="wallet-claim-asset-icon">${icon('coins')}</span><span class="wallet-contract-name"><strong>${esc(item.symbol || t('assets.contract.category'))}</strong><small>${esc(W.short(item.contractId))}</small>${item.name ? `<small>${esc(item.name)}</small>` : ''}</span><strong class="wallet-contract-balance">${esc(item.balance || t('assets.contract.unknown'))}</strong></div><div class="wallet-contract-meta"><small>${esc(t('assets.contract.lastObserved'))}: ${esc(item.observedAt ? new Date(item.observedAt).toLocaleString() : '—')}</small><button type="button" class="wallet-icon-button" data-wallet-action="refresh-contract" data-contract="${esc(item.contractId)}" aria-label="${esc(t('assets.contract.refresh'))}" title="${esc(t('assets.contract.refresh'))}"${readingContracts.has(item.contractId) ? ' disabled' : ''}>${icon('refresh')}</button><button type="button" class="wallet-icon-button" data-wallet-action="contract-more" data-contract="${esc(item.contractId)}" aria-label="${esc(t('claimable.technicalDetails'))}">${icon('ellipsis')}</button></div>${readingContracts.has(item.contractId) ? note(t('assets.contract.loading')) : ''}${item.status === 'error' ? note(t('assets.contract.balanceUnavailable'), 'error') : ''}</div>`
                       )
                       .join('')
                 : note(t('assets.contract.empty')))
@@ -910,7 +909,24 @@
                 renderHome();
             }, 280);
         },
+        'contract-more': (node) => {
+            const ctx = W.context();
+            const item = S.trackedAssets().find(
+                (row) =>
+                    row.accountId === ctx.accountId &&
+                    row.networkId === ctx.networkId &&
+                    row.contractId === node.dataset.contract
+            );
+            if (!item) return;
+            W.sheet({
+                title: t('claimable.technicalDetails'),
+                content:
+                    pairs([[t('assets.contract.id'), item.contractId, { address: true }]]) +
+                    button(t('assets.contract.remove'), 'remove-contract', 'quiet', false, `data-contract="${esc(item.contractId)}"`),
+            });
+        },
         'remove-contract': (node) => {
+            W.closeSheet();
             const ctx = W.context();
             S.saveTrackedAssets(
                 S.trackedAssets().filter(
