@@ -489,6 +489,47 @@ await test('W34 scanner retains torch, photos and uses the same recognized reque
         denied.close();
     }
 });
+await test('W35 external request uses recognized layout and a separate Continue action', async () => {
+    const source = await app('mobile-request.html');
+    let uri, asset, address;
+    try {
+        const W = source.w.FresnicaWallet;
+        asset = W.asset('usdc');
+        address = W.account().address;
+        uri = source.w.FresnicaRequest.build({
+            destination: address,
+            networkId: 'mainnet',
+            asset,
+            amount: '25.5',
+            memo: { type: 'id', value: '20261130' },
+            message: 'Lunch',
+        });
+    } finally {
+        source.close();
+    }
+    const a = await app('mobile-request.html?view=external&lang=zh&uri=' + encodeURIComponent(uri));
+    try {
+        const d = a.w.document;
+        const W = a.w.FresnicaWallet;
+        assert.equal(d.querySelector('.request-recognized h2').textContent, '付款请求已就绪');
+        assert(d.querySelector('.request-payment-summary .lucide-circle-dollar-sign'));
+        assert(d.querySelector('.request-payment-summary .wallet-amount').textContent.includes('25.5'));
+        assert.equal(
+            d.querySelector('.request-payment-summary .wallet-claim-issuer').textContent,
+            W.short(asset.issuer)
+        );
+        assert.equal(d.querySelector('.request-destination summary strong').textContent, W.short(address));
+        assert(!d.querySelector('.request-destination').open);
+        assert.equal(d.querySelector('.request-destination-full').textContent, address);
+        assert(d.querySelector('.request-result').textContent.includes('20261130'));
+        assert(d.querySelector('.request-result').textContent.includes('Lunch'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="continue"]'));
+        assert(!d.querySelector('[data-request-action="retry"]'));
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
 await test('All external-link blocked states do not offer Continue', async () => {
     for (const scenario of ['invalid', 'unsupported', 'network-mismatch', 'no-account', 'account-ineligible']) {
         const a = await app('mobile-request.html?view=external&scenario=' + scenario);
