@@ -100,12 +100,8 @@
             title = t('send.step.recipient');
             back = 'back-details';
             content =
-                `<div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>` +
-                field('wallet-send-destination', t('send.step.recipient'), draft.destination, {
-                    maxlength: 56,
-                    placeholder: t('send.form.destinationPlaceholder'),
-                }) +
-                `<div class="wallet-inline-actions">${button(t('contacts.choose'), 'contacts')}${button(t('contacts.scan.title'), 'scan')}</div>` +
+                `<div class="wallet-claim-summary wallet-send-recipient-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div></div>` +
+                `<div class="wallet-field"><label for="wallet-send-destination">${esc(t('send.step.recipient'))}</label><div class="wallet-send-recipient-entry"><input id="wallet-send-destination" name="wallet-send-destination" type="text" value="${esc(draft.destination)}" autocomplete="off" maxlength="56" placeholder="${esc(t('send.form.destinationPlaceholder'))}"/><button type="button" class="wallet-icon-button" data-wallet-action="contacts" aria-label="${esc(t('contacts.choose'))}" title="${esc(t('contacts.choose'))}">${W.icon('contacts')}</button><button type="button" class="wallet-icon-button" data-wallet-action="scan" aria-label="${esc(t('contacts.scan.title'))}" title="${esc(t('contacts.scan.title'))}">${W.icon('scan')}</button></div></div>` +
                 W.select(
                     'wallet-send-memo-type',
                     t('send.form.memo'),
@@ -113,7 +109,13 @@
                     ['none', 'text', 'id', 'hash', 'return'].map((type) => [type, t(`send.memo.type.${type}`)])
                 ) +
                 (draft.memoType === 'none'
-                    ? note(t('send.memo.hint.none'))
+                    ? note(
+                          tx(
+                              'If the recipient requires a Memo, enter it exactly.',
+                              '如收款方要求 Memo，请准确填写。',
+                              '如收款方要求 Memo，請準確填寫。'
+                          )
+                      )
                     : field('wallet-send-memo', t(`send.memo.input.${draft.memoType}`), draft.memo, {
                           placeholder: t(`send.memo.placeholder.${draft.memoType}`),
                           hint: t(`send.memo.hint.${draft.memoType}`),
@@ -123,13 +125,12 @@
                     ? `<h2 class="wallet-section-title">${esc(t('send.request.context'))}</h2>${note(draft.message)}${note(t('send.request.untrusted'))}`
                     : '') +
                 (draft.error ? note(draft.error, 'error') : '');
-            footer =
-                button(
-                    t(draft.busy ? 'send.step.preparing' : 'send.step.toSummary'),
-                    'to-review',
-                    'primary',
-                    draft.busy
-                ) + button(t('common.cancel'), 'home', 'quiet', draft.busy);
+            footer = button(
+                t(draft.busy ? 'send.step.preparing' : 'send.step.toSummary'),
+                'to-review',
+                'primary',
+                draft.busy
+            );
         } else if (draft.step === 'review') {
             title = t('send.step.summary');
             back = 'back-recipient';
@@ -311,6 +312,7 @@
             currentValues();
             contactSurface = window.FresnicaContacts?.openPicker({
                 opener: document.activeElement,
+                formatAddress: W.short,
                 onPick: acceptRecipient,
             });
         },
