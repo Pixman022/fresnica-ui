@@ -763,7 +763,7 @@ await test('DS13 review retains contract identity, privacy notice and read-only 
     assert.equal(rows[2].querySelector('strong').textContent, 'Stellar Mainnet');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="cancel"].quiet'));
     const track = dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]');
-    assert.equal(track.textContent, 'Track this token');
+    assert.equal(track.textContent, 'Track token');
     assert.equal(dialog.querySelector('[data-c-close]'), null);
     assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
     x.click('.fc-sign-review-actions [data-c-action="cancel"]');
