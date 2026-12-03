@@ -905,6 +905,10 @@ async function test(name, run) {
         const f = await fixture('mobile-activity.html', '?lang=zh');
         f.action('filters');
         assert(f.q('[data-activity-filter-back]').hidden);
+        const dust = f.q('[data-filter-toggle="hideDust"]').closest('label');
+        const hidden = f.q('[data-filter-toggle="showHidden"]').closest('label');
+        assert.equal(dust.nextElementSibling.textContent, f.w.FresnicaWallet.t('activity.filters.dustHint'));
+        assert.equal(dust.nextElementSibling.nextElementSibling, hidden);
         f.input('[data-filter-quantity="minQuantity"]', '45');
         f.click('[data-filter-select="type"]');
         assert(!f.q('[data-activity-filter-back]').hidden);

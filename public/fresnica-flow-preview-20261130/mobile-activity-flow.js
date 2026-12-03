@@ -850,10 +850,10 @@
             ]
                 .map(
                     ([key, label]) =>
-                        `<label class="wallet-toggle"><span>${esc(t(label))}</span><input type="checkbox" role="switch" class="wallet-activity-switch" data-filter-toggle="${key}"${draft[key] ? ' checked' : ''}/></label>`
+                        `<label class="wallet-toggle"><span>${esc(t(label))}</span><input type="checkbox" role="switch" class="wallet-activity-switch" data-filter-toggle="${key}"${draft[key] ? ' checked' : ''}/></label>` +
+                        (key === 'hideDust' ? note(t('activity.filters.dustHint')) : '')
                 )
                 .join('') +
-            note(t('activity.filters.dustHint')) +
             button(
                 t(hiddenOpen ? 'activity.visibility.closeAssetControls' : 'activity.visibility.manageAssets'),
                 'manage-hidden',
