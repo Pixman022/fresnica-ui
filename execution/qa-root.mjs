@@ -217,14 +217,16 @@ await test('Request QR encodes public value and over-capacity output retains usa
         const input = a.w.document.querySelector('#request-message');
         input.value = '😀'.repeat(300);
         input.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        assert(!a.w.document.querySelector('.request-uri'));
+        a.w.document.querySelector('[data-request-action="confirm"]').click();
         assert(a.w.document.querySelector('.request-uri'));
         assert(a.w.document.querySelector('[data-request-action="copy"]'));
         assert(
             a.w.document
-                .querySelector('#request-preview')
+                .querySelector('.request-link-content')
                 .textContent.includes(a.w.FresnicaFlow.t('request.qr.tooLong'))
         );
-        assert.equal(a.w.document.querySelector('#request-preview svg'), null);
+        assert.equal(a.w.document.querySelector('.request-link-content .request-qr'), null);
     } finally {
         a.close();
     }
@@ -284,16 +286,29 @@ await test('W32 request layout preserves asset identity, exact amount, link and 
         const amount = d.querySelector('#request-amount');
         amount.value = '25';
         amount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        assert(!d.querySelector('.request-uri'));
+        assert(d.querySelector('.wallet-page-footer [data-request-action="confirm"]'));
+        d.querySelector('[data-request-action="confirm"]').click();
+        assert(d.querySelector('#wallet-sheet-title-request-link'));
         const uri = d.querySelector('.request-uri');
         assert.equal(uri.title, uri.textContent);
         assert(uri.textContent.includes('amount=25'));
-        assert(d.querySelector('#request-preview .request-qr'));
+        assert(d.querySelector('.wallet-sheet .request-qr'));
         d.querySelector('[data-request-action="copy"]').click();
         await delay(2);
         assert.equal(a.w.__copied, uri.textContent);
         d.querySelector('[data-request-action="share"]').click();
         await delay(2);
         assert.equal(a.w.__shared.text, uri.textContent);
+        d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
+        assert(!d.querySelector('.request-uri'));
+        assert.equal(d.querySelector('#request-amount').value, '25');
+        assert.equal(d.querySelector('#request-asset').value, 'usdc');
+        const updatedAmount = d.querySelector('#request-amount');
+        updatedAmount.value = '30';
+        updatedAmount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        d.querySelector('[data-request-action="confirm"]').click();
+        assert(d.querySelector('.request-uri').textContent.includes('amount=30'));
         assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
     } finally {
         a.close();
@@ -313,13 +328,39 @@ await test('W32 hides and removes the public message when Memo is None', async (
         assert(d.querySelector('#request-message'));
         set('#request-memo', 'Lunch', 'input');
         set('#request-message', 'Public context', 'input');
+        d.querySelector('[data-request-action="confirm"]').click();
         assert(d.querySelector('.request-uri').textContent.includes('msg='));
+        d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
         set('#request-memo-type', 'none', 'change');
         assert(!d.querySelector('#request-message'));
         assert(!d.querySelector('#request-memo'));
+        d.querySelector('[data-request-action="confirm"]').click();
         assert(!d.querySelector('.request-uri').textContent.includes('msg='));
+        d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
         set('#request-memo-type', 'text', 'change');
         assert.equal(d.querySelector('#request-message').value, '');
+        assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
+    } finally {
+        a.close();
+    }
+});
+await test('W32 invalid values cannot open the link sheet and context changes retire old links', async () => {
+    const a = await app('mobile-request.html');
+    try {
+        const d = a.w.document;
+        const confirm = () => d.querySelector('[data-request-action="confirm"]').click();
+        d.querySelector('[data-request-action="fixed-amount"]').click();
+        confirm();
+        assert(!d.querySelector('#wallet-sheet-title-request-link'));
+        assert(d.querySelector('#request-validation [role="alert"]'));
+        const amount = d.querySelector('#request-amount');
+        amount.value = '25';
+        amount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
+        confirm();
+        assert(d.querySelector('#wallet-sheet-title-request-link'));
+        a.w.FresnicaPreviewState.setNetwork('testnet');
+        assert(!d.querySelector('#wallet-sheet-title-request-link'));
+        assert(!d.querySelector('.request-uri'));
         assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
     } finally {
         a.close();
@@ -336,6 +377,7 @@ await test('Request draft survives scan close; same-context copy and share work'
         d.querySelector('[data-request-action="scan"]').click();
         d.querySelector('[data-wallet-action="request-back"]').click();
         assert.equal(d.querySelector('#request-amount').value, '25.1234567');
+        d.querySelector('[data-request-action="confirm"]').click();
         d.querySelector('[data-request-action="copy"]').click();
         await delay(2);
         assert(a.w.__copied.includes('amount=25.1234567'));
