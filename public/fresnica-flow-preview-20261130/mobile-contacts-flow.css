@@ -720,6 +720,13 @@
     outline: 2px solid var(--native-primary);
     outline-offset: -2px;
 }
+.home11-phone.contacts-flow-phone .contacts-recipient-tabs + .contacts-search > input {
+    width: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+}
 .home11-phone.contacts-flow-phone #recipient-tab-panel {
     margin-top: 12px;
 }
