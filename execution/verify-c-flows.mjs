@@ -606,10 +606,18 @@ await test('DS08 connects using native layout and dismisses without a grant', ()
     const doc = x.w.document;
     const dialog = doc.querySelector('.fc-dapp-connect-overlay');
     assert.ok(dialog);
+    const fullAddress = x.w.FresnicaPreviewState.activeAccount().address;
+    const addressDetails = dialog.querySelector('details.fc-connect-address');
+    assert(addressDetails);
+    assert.equal(addressDetails.open, false);
     assert.equal(
-        dialog.querySelector('.fc-connect-address').textContent,
-        x.w.FresnicaPreviewState.activeAccount().address
+        addressDetails.querySelector('summary span').textContent,
+        fullAddress.slice(0, 7) + '…' + fullAddress.slice(-7)
     );
+    assert.equal(addressDetails.querySelector('code').textContent, fullAddress);
+    addressDetails.querySelector('summary').click();
+    assert.equal(addressDetails.open, true);
+    assert.ok(dialog.querySelector('.fc-connect-hint').textContent.includes('revoked in Connected dApps'));
     assert.equal(dialog.querySelector('.fc-connect-origin').textContent, 'https://orbit.example');
     assert(dialog.querySelector('.fc-connect-account .fc-connect-address'));
     assert.equal(

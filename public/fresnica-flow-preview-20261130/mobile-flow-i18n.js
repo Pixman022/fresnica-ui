@@ -863,7 +863,7 @@
             'dapps.permission.allowAlways': 'Always allow',
             'dapps.permission.reject': 'Cancel',
             'dapps.permission.manageHint':
-                'Always allow persists for this account and network until you disconnect it in Settings.',
+                'Always allow is saved for this account and network and can be revoked in Connected dApps.',
             'dapps.signAuth.title': 'Review contract authorization',
             'dapps.signAuth.notice':
                 'This separately authorizes the contract action below. It does not sign or submit a transaction.',
@@ -2539,7 +2539,7 @@
             'dapps.permission.allowOnce': '仅此一次',
             'dapps.permission.allowAlways': '始终允许',
             'dapps.permission.reject': '取消',
-            'dapps.permission.manageHint': '始终允许会按账户和网络保存，直到你在设置中断开连接。',
+            'dapps.permission.manageHint': '始终允许将按账户和网络保存，可在已连接的 dApp 中撤销。',
             'dapps.signAuth.title': '审阅合约授权',
             'dapps.signAuth.notice': '这会单独授权下列合约操作，不会签署或提交交易。',
             'dapps.signAuth.function': '合约方法',
@@ -4143,7 +4143,7 @@
             'dapps.permission.allowOnce': '僅此一次',
             'dapps.permission.allowAlways': '始終允許',
             'dapps.permission.reject': '取消',
-            'dapps.permission.manageHint': '始終允許會依帳戶和網路儲存，直到你在設定中中斷連線。',
+            'dapps.permission.manageHint': '始終允許將依帳戶和網路儲存，可在已連線的 dApp 中撤銷。',
             'dapps.signAuth.title': '審閱合約授權',
             'dapps.signAuth.notice': '這會單獨授權下列合約操作，不會簽署或提交交易。',
             'dapps.signAuth.function': '合約方法',
