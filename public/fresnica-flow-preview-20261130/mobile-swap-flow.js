@@ -63,8 +63,9 @@
     const assetIcon = (asset) =>
         `<span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span>`;
     const issuer = (asset) => {
-        if (!asset.issuer) return '';
-        return `<code class="wallet-address wallet-send-issuer" title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</code>`;
+        const identity = W.issuerDisplay(asset);
+        if (!identity) return '';
+        return `<code class="wallet-address wallet-send-issuer" title="${esc(identity)}">${esc(W.short(identity))}</code>`;
     };
     const historyTitle = () => W.tx('Swap history', '兑换历史', '兌換歷史');
     const historyAsset = (item, side) => ({ code: item[side], issuer: item[side + 'Issuer'] });
@@ -184,7 +185,7 @@
             const nodes = assets
                 .map(
                     (asset) =>
-                        `<span class="wallet-swap-route-asset">${assetIcon(asset)}<strong>${esc(asset.code)}</strong>${issuer(asset)}</span>`
+                        `<span class="wallet-swap-route-asset">${assetIcon(asset)}<strong>${esc(asset.code)}</strong></span>`
                 )
                 .join(W.icon('chevron'));
             return `<label class="wallet-swap-route"><input type="radio" name="swap-route" value="${value}" aria-label="${esc(label)}"${draft.path === value ? ' checked' : ''}/><span class="wallet-swap-route-assets">${nodes}</span></label>`;
@@ -263,7 +264,7 @@
                       sources()
                           .map(
                               (item) =>
-                                  `<button type="button" class="wallet-list-option wallet-swap-source-row" data-wallet-action="source" data-asset="${esc(item.id)}"><span class="wallet-swap-source-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(item) || esc(item.code.slice(0, 2))}</span><span><strong>${esc(item.code)}</strong>${item.issuer ? `<small title="${esc(item.issuer)}">${esc(W.short(item.issuer))}</small>` : ''}</span></span><span class="wallet-swap-source-balance"><strong>${esc(W.amount(item.available))}</strong>${W.icon('chevron')}</span></button>`
+                                  `<button type="button" class="wallet-list-option wallet-swap-source-row" data-wallet-action="source" data-asset="${esc(item.id)}"><span class="wallet-swap-source-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(item) || esc(item.code.slice(0, 2))}</span><span><strong>${esc(item.code)}</strong>${W.issuerDisplay(item) ? `<small title="${esc(W.issuerDisplay(item))}">${esc(W.short(W.issuerDisplay(item)))}</small>` : ''}</span></span><span class="wallet-swap-source-balance"><strong>${esc(W.amount(item.available))}</strong>${W.icon('chevron')}</span></button>`
                           )
                           .join('')
                     : note(t('actions.swap.noSources')) + button(t('swap.preview.retryAssets'), 'retry');
@@ -318,12 +319,12 @@
                     [t('swap.preview.to'), W.account().address, { address: true }],
                     [
                         t('swap.preview.source'),
-                        `${source.code}${source.issuer ? `:${source.issuer}` : ''}`,
+                        `${source.code}${source.issuer ? `:${source.issuer}` : W.issuerDisplay(source) ? ` · ${W.issuerDisplay(source)}` : ''}`,
                         { address: !!source.issuer },
                     ],
                     [
                         t('swap.preview.destination'),
-                        `${destination.code}${destination.issuer ? `:${destination.issuer}` : ''}`,
+                        `${destination.code}${destination.issuer ? `:${destination.issuer}` : W.issuerDisplay(destination) ? ` · ${W.issuerDisplay(destination)}` : ''}`,
                         { address: !!destination.issuer },
                     ],
                     [t('swap.preview.sourceAmount'), `${q.pay} ${source.code}`],

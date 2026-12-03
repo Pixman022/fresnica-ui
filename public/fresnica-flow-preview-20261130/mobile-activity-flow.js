@@ -997,13 +997,13 @@
         renderFilters();
     };
     const issuerText = (issuer) =>
-        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`;
+        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.length > 20 ? issuer.slice(0, 6) + '…' + issuer.slice(-6) : issuer)}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
         issuer
             ? issuerText(issuer)
             : issuer === ''
-              ? t('activity.detail.nativeAsset')
+              ? W.issuerDisplay({ code: 'XLM', issuer: '' })
               : W.tx('Not recorded', '未记录', '未記錄'),
         { html: !!issuer },
     ];
@@ -1023,7 +1023,8 @@
         const direction = record.direction;
         const tone = direction === 'incoming' ? ' is-positive' : direction === 'outgoing' ? ' is-negative' : '';
         const sign = direction === 'incoming' ? '+' : direction === 'outgoing' ? '−' : '';
-        const identity = asset.issuer ? issuerText(asset.issuer) : '';
+        const issuer = W.issuerDisplay(asset);
+        const identity = issuer ? issuerText(issuer) : '';
         return `<span class="wallet-detail-asset-icon wallet-claim-asset-icon" aria-hidden="true">${icon}</span><div class="wallet-amount${tone}">${sign}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>${identity}`;
     };
     const compactTransferPairs = (record) => {
@@ -1202,7 +1203,7 @@
                         ]
                     );
                     const token = W.asset(event.code);
-                    if (token?.issuer) items.push(issuerPair('activity.detail.issuer', token.issuer));
+                    if (W.issuerDisplay(token)) items.push(issuerPair('activity.detail.issuer', token.issuer));
                     if (event.from) items.push([t('activity.contract.from'), event.from, { address: true }]);
                     if (event.to) items.push([t('activity.contract.to'), event.to, { address: true }]);
                     if (event.routingId) items.push([t('activity.contract.routingId'), event.routingId]);

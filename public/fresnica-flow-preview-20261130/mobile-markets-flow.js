@@ -15,7 +15,8 @@
     let listError = '';
     let operationEpoch = 0;
     const now = () => new Date().toISOString();
-    const assetKey = (asset) => `${asset.code}${asset.issuer ? `:${asset.issuer}` : ''}`;
+    const assetKey = (asset) =>
+        `${asset.code}${asset.issuer ? `:${asset.issuer}` : W.issuerDisplay(asset) ? ` · ${W.issuerDisplay(asset)}` : ''}`;
     const canSign = () => W.capabilities().canSend;
     const claimFixtures = () => [
         {
@@ -86,9 +87,9 @@
         return `<span class="${className}" aria-hidden="true">${artwork || esc(item.code.slice(0, 2))}</span>`;
     };
     const claimSummary = (item) =>
-        `<div class="wallet-claim-summary">${assetBadge(item)}<div class="wallet-amount">${esc(W.amount(item.amount))} <small>${esc(item.code)}</small></div><p class="wallet-note wallet-claim-issuer">${esc(item.issuer ? W.short(item.issuer) : t('claimable.nativeIssuer'))}</p></div>`;
+        `<div class="wallet-claim-summary">${assetBadge(item)}<div class="wallet-amount">${esc(W.amount(item.amount))} <small>${esc(item.code)}</small></div><p class="wallet-note wallet-claim-issuer">${esc(W.short(W.issuerDisplay(item)))}</p></div>`;
     const claimRow = (item) =>
-        `<button type="button" class="wallet-list-option wallet-claim-row${item.risk === 'SUSPECT' ? ' is-suspect' : ''}" data-wallet-action="claim-detail" data-claim="${esc(item.id)}"><span class="wallet-claim-identity">${assetBadge(item)}<span class="wallet-claim-identity-copy"><strong>${esc(item.code)}</strong><small>${esc(item.issuer ? W.short(item.issuer) : t('claimable.nativeIssuer'))}</small></span></span><span><strong class="wallet-claim-quantity">${esc(W.amount(item.amount))}</strong><small>${esc(availability(item))}</small></span></button>`;
+        `<button type="button" class="wallet-list-option wallet-claim-row${item.risk === 'SUSPECT' ? ' is-suspect' : ''}" data-wallet-action="claim-detail" data-claim="${esc(item.id)}"><span class="wallet-claim-identity">${assetBadge(item)}<span class="wallet-claim-identity-copy"><strong>${esc(item.code)}</strong><small>${esc(W.short(W.issuerDisplay(item)))}</small></span></span><span><strong class="wallet-claim-quantity">${esc(W.amount(item.amount))}</strong><small>${esc(availability(item))}</small></span></button>`;
     const claimableMarkup = () => {
         const rows = claimables();
         const state = W.scenario();
@@ -459,7 +460,7 @@
                     [t('claimable.status'), availability(item)],
                     [t('claimable.risk'), t(`claimable.risk.${item.risk}`)],
                     [t('claimable.sponsor'), item.sponsor, { address: true }],
-                    [t('claimable.issuer'), item.issuer || t('claimable.nativeIssuer'), { address: !!item.issuer }],
+                    [t('claimable.issuer'), W.issuerDisplay(item), { address: !!item.issuer }],
                     [t('claimable.ledgerTime'), new Date(Date.now() - 60000).toLocaleString()],
                 ]);
         } else if (flow.kind === 'claim-preparing') {
@@ -505,8 +506,8 @@
                     `<div class="wallet-order-detail-pair">${identity(selling, 'market.selling')}<span aria-hidden="true">→</span>${identity(buying, 'market.buying')}</div>` +
                     pairs([
                         [t('market.offerId'), flow.offer.id],
-                        ...(selling.issuer ? [issuerRow('market.selling', selling.issuer)] : []),
-                        ...(buying.issuer ? [issuerRow('market.buying', buying.issuer)] : []),
+                        ...(W.issuerDisplay(selling) ? [issuerRow('market.selling', W.issuerDisplay(selling))] : []),
+                        ...(W.issuerDisplay(buying) ? [issuerRow('market.buying', W.issuerDisplay(buying))] : []),
                         [t('market.currentPrice'), orderPrice(flow.offer, selling, buying)],
                     ]) +
                     field('wallet-order-amount', `${t('market.orderAmount')} (${selling.code})`, flow.amount, {
@@ -581,8 +582,8 @@
             if (flow.technical)
                 html += pairs([
                     [t('market.poolId'), p.id, { address: true }],
-                    [assetA.code, assetA.issuer || t('claimable.nativeIssuer'), { address: !!assetA.issuer }],
-                    [assetB.code, assetB.issuer || t('claimable.nativeIssuer'), { address: !!assetB.issuer }],
+                    [assetA.code, W.issuerDisplay(assetA), { address: !!assetA.issuer }],
+                    [assetB.code, W.issuerDisplay(assetB), { address: !!assetB.issuer }],
                 ]);
             footer = button(t('market.exit'), 'pool-prepare', 'primary', !canSign() || flow.busy);
         } else if (flow.kind === 'market-review') {

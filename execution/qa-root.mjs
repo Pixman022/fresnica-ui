@@ -465,14 +465,14 @@ await test('W34 scanner retains torch, photos and uses the same recognized reque
         d.querySelector('[data-fixture-scan="payment"]').click();
         assert(d.querySelector('.request-recognized-symbol svg'));
         assert(d.querySelector('.request-payment-summary .stellar-xlm-logo'));
-        assert(!d.querySelector('.request-payment-summary .wallet-claim-issuer'));
+        assert.equal(d.querySelector('.request-payment-summary .wallet-claim-issuer').textContent, 'stellar.org');
         assert(d.querySelector('.wallet-page-footer [data-request-action="continue"]'));
         assert(d.querySelector('.wallet-page-header [data-request-action="retry"]'));
         d.querySelector('.wallet-page-header [data-request-action="retry"]').click();
         await delay(330);
         d.querySelector('[data-fixture-scan="address"]').click();
         assert(d.querySelector('.request-payment-summary').textContent.includes('未固定'));
-        assert(!d.querySelector('.request-payment-summary .wallet-claim-issuer'));
+        assert.equal(d.querySelector('.request-payment-summary .wallet-claim-issuer').textContent, 'stellar.org');
         assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
     } finally {
         a.close();

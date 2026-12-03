@@ -62,10 +62,12 @@
         W.participant(draft.destination, { editable, memoType: draft.memoType, memo: draft.memo });
     const reviewParty = (label, name, address, action) =>
         `<button type="button" class="wallet-pair wallet-send-review-party" data-wallet-action="${esc(action)}" data-editable="false"><span>${esc(label)}</span><strong>${name ? `<b>${esc(name)}</b>` : ''}<code class="wallet-address" title="${esc(address)}">${esc(W.short(address))}</code></strong>${W.icon('chevron')}</button>`;
-    const amountIssuer = (asset) =>
-        asset.issuer
-            ? `<code class="wallet-address wallet-claim-issuer wallet-send-issuer" title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</code>`
+    const amountIssuer = (asset) => {
+        const identity = W.issuerDisplay(asset);
+        return identity
+            ? `<code class="wallet-address wallet-claim-issuer wallet-send-issuer" title="${esc(identity)}">${esc(W.short(identity))}</code>`
             : '';
+    };
     const amountSummary = (asset, step) =>
         `<div class="wallet-claim-summary wallet-send-summary wallet-send-${step}-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${amountIssuer(asset)}</div>`;
     function render() {
@@ -90,9 +92,10 @@
         } else if (['no-assets', 'empty-assets'].includes(W.scenario())) {
             content = `<h2 class="wallet-section-title">${esc(tx('No assets available', '没有可用资产', '沒有可用資產'))}</h2>${note(tx('No displayable balance is available for this account.', '此账户没有可显示的余额。', '此帳戶沒有可顯示的餘額。'))}`;
         } else if (draft.step === 'details') {
+            const identity = W.issuerDisplay(asset);
             content =
                 W.accountCard({ label: t('send.form.from'), shortAddress: true }) +
-                `<div class="wallet-field"><label>${esc(t('send.form.asset'))}</label><button type="button" class="wallet-asset-selector wallet-send-asset" data-wallet-action="choose-asset"${W.assets().length < 2 ? ' disabled' : ''}><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><span><strong>${esc(asset.code)}</strong>${asset.issuer ? `<small title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</small>` : ''}</span></span>${W.icon('down')}</button></div>` +
+                `<div class="wallet-field"><label>${esc(t('send.form.asset'))}</label><button type="button" class="wallet-asset-selector wallet-send-asset" data-wallet-action="choose-asset"${W.assets().length < 2 ? ' disabled' : ''}><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><span><strong>${esc(asset.code)}</strong>${identity ? `<small title="${esc(identity)}">${esc(W.short(identity))}</small>` : ''}</span></span>${W.icon('down')}</button></div>` +
                 `<div class="wallet-field"><label for="wallet-send-amount">${esc(t('send.form.amount'))}</label><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="wallet-send-amount" name="wallet-send-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}"/><strong>${esc(asset.code)}</strong></div>${amountIssuer(asset)}<div class="wallet-send-available"><small>${esc(t('assets.availability.available'))}</small><strong>${esc(W.amount(asset.available))} ${esc(asset.code)}</strong>${button(t('send.form.max'), 'send-max', 'quiet', !caps.canSend || !asset.authorized || !W.validAmount(asset.available))}</div></div><small>${esc(t('send.form.amountHint'))}</small></div>`;
             if (!caps.fresh) content += note(t('assets.availability.refreshRequired'), 'warning');
             if (draft.message)
@@ -144,14 +147,14 @@
             back = 'back-recipient';
             const from = tx('From', '付款方', '付款方');
             const to = tx('To', '收款方', '收款方');
-            const issuer = asset.issuer || '';
+            const issuer = W.issuerDisplay(asset);
             const source = W.account()?.address;
             const recipient = W.identity(draft.destination, draft.memoType, draft.memo);
             const details = pairs([
                 [tx('Operation', '操作', '操作'), W.scenario() === 'create-account' ? 'CreateAccount' : 'Payment'],
                 [from, source, { address: true }],
                 [to, draft.destination, { address: true }],
-                ...(issuer ? [[tx('Issuer', '发行方', '發行方'), issuer, { address: true }]] : []),
+                ...(issuer ? [[tx('Issuer', '发行方', '發行方'), issuer, { address: !!asset.issuer }]] : []),
                 [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
             ]);
             content =

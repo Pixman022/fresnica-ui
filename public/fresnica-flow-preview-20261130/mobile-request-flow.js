@@ -316,9 +316,10 @@
         if (!receiveEligible()) return note(t('request.error.account'), 'error');
         generate();
         const asset = chosen();
-        const issuer = asset?.issuer ? `<small title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</small>` : '';
+        const identity = W.issuerDisplay(asset);
+        const issuer = identity ? `<small title="${e(identity)}">${e(W.short(identity))}</small>` : '';
         const amountField = draft.fixed
-            ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div>${asset?.issuer ? `<code class="wallet-address wallet-send-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>` : ''}</div><small>${e(t('request.amount.hint'))}</small></div>`
+            ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div>${identity ? `<code class="wallet-address wallet-send-issuer" title="${e(identity)}">${e(W.short(identity))}</code>` : ''}</div><small>${e(t('request.amount.hint'))}</small></div>`
             : '';
         const messageField =
             draft.memoType === 'none'
@@ -329,7 +330,7 @@
             `<label class="wallet-field"><span>${e(t('request.asset'))}</span><div class="request-asset-control"><span class="wallet-asset-selector wallet-send-asset" aria-hidden="true"><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon">${W.assetArtwork(asset) || e(asset?.code.slice(0, 2) || '')}</span><span><strong>${e(asset?.code || '—')}</strong>${issuer}</span></span>${W.icon('down')}</span><select id="request-asset">${assets()
                 .map(
                     (item) =>
-                        `<option value="${e(item.id)}"${item.id === asset?.id ? ' selected' : ''}>${e(item.kind === 'native' ? 'XLM' : item.code + ' · ' + W.short(item.issuer))}</option>`
+                        `<option value="${e(item.id)}"${item.id === asset?.id ? ' selected' : ''}>${e(item.code + ' · ' + W.short(W.issuerDisplay(item)))}</option>`
                 )
                 .join('')}</select></div></label>` +
             (assetWarning() ? note(t('request.asset.warning'), 'warning') : '') +
@@ -379,8 +380,9 @@
         const asset = intent.asset.kind === 'native' ? { kind: 'native', code: 'XLM', issuer: '' } : intent.asset;
         const amount = intent.amount || t('request.ingress.accepted.openAmount');
         let issuer = '';
-        if (asset.issuer) {
-            issuer = `<code class="wallet-address wallet-claim-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>`;
+        const identity = W.issuerDisplay(asset);
+        if (identity) {
+            issuer = `<code class="wallet-address wallet-claim-issuer" title="${e(identity)}">${e(W.short(identity))}</code>`;
         }
         const extras = [];
         if (intent.memo) {
