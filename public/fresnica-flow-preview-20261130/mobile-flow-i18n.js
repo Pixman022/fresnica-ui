@@ -1450,7 +1450,7 @@
             'settings.privacy.avatarConsentTitle': 'Enable external account avatars?',
             'settings.privacy.avatarConsentDetail':
                 'This connects displayed addresses with your network activity at this provider. No private keys or App Passphrase are sent. You can turn this off in Privacy settings.',
-            'settings.privacy.avatarConsentAccept': 'I understand — enable avatars',
+            'settings.privacy.avatarConsentAccept': 'Enable avatars',
             'settings.privacy.avatarConsentCancel': 'Keep avatars off',
             'session.biometricUnlock': 'Unlock with biometrics',
             'session.biometricReason': 'Unlock Fresnica',
@@ -1508,8 +1508,8 @@
             'preferences.logsDisabled': 'Enable Developer Mode to view session events.',
             'preferences.logsError': 'Unable to read or export session events. Try again.',
             'preferences.refresh': 'Refresh',
-            'preferences.export': 'Export events',
-            'preferences.clear': 'Clear session events',
+            'preferences.export': 'Export logs',
+            'preferences.clear': 'Clear logs',
             'preferences.sessionId': 'Current session',
             'recovery.title': 'Recovery material',
             'recovery.warning':
@@ -3080,8 +3080,8 @@
             'session.lockNow': '立即锁定钱包',
             'settings.privacy.avatarConsentTitle': '启用外部账户头像？',
             'settings.privacy.avatarConsentDetail':
-                '这会让服务方关联显示的地址与你的网络活动。不会发送私钥或 App Passphrase。你可以随时在隐私设置中关闭。',
-            'settings.privacy.avatarConsentAccept': '我已了解，启用头像',
+                '这会让服务方关联显示的地址与你的网络活动。不会发送私钥或应用密码。你可以随时在隐私设置中关闭。',
+            'settings.privacy.avatarConsentAccept': '启用头像',
             'settings.privacy.avatarConsentCancel': '保持关闭',
             'session.biometricUnlock': '使用生物识别解锁',
             'session.biometricReason': '解锁 Fresnica',
@@ -3132,8 +3132,8 @@
             'preferences.logsDisabled': '请开启开发者模式以查看会话事件。',
             'preferences.logsError': '无法读取或导出会话事件，请重试。',
             'preferences.refresh': '刷新',
-            'preferences.export': '导出事件',
-            'preferences.clear': '清空会话事件',
+            'preferences.export': '导出日志',
+            'preferences.clear': '清空日志',
             'preferences.sessionId': '当前会话',
             'recovery.title': '恢复材料',
             'recovery.warning':
@@ -4684,8 +4684,8 @@
             'session.lockNow': '立即鎖定錢包',
             'settings.privacy.avatarConsentTitle': '啟用外部帳戶頭像？',
             'settings.privacy.avatarConsentDetail':
-                '這會讓服務方關聯顯示的地址與你的網路活動。不會傳送私鑰或 App Passphrase。你可以隨時在隱私設定中關閉。',
-            'settings.privacy.avatarConsentAccept': '我已了解，啟用頭像',
+                '這會讓服務方關聯顯示的地址與你的網路活動。不會傳送私鑰或應用程式密碼。你可以隨時在隱私設定中關閉。',
+            'settings.privacy.avatarConsentAccept': '啟用頭像',
             'settings.privacy.avatarConsentCancel': '保持關閉',
             'session.biometricUnlock': '使用生物辨識解鎖',
             'session.biometricReason': '解鎖 Fresnica',
@@ -4736,8 +4736,8 @@
             'preferences.logsDisabled': '請開啟開發者模式以查看工作階段事件。',
             'preferences.logsError': '無法讀取或匯出工作階段事件，請重試。',
             'preferences.refresh': '重新整理',
-            'preferences.export': '匯出事件',
-            'preferences.clear': '清空工作階段事件',
+            'preferences.export': '匯出日誌',
+            'preferences.clear': '清空日誌',
             'preferences.sessionId': '目前的工作階段',
             'recovery.title': '復原資料',
             'recovery.warning':
