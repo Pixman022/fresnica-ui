@@ -283,14 +283,14 @@
             'settings.advanced': 'Advanced',
             'settings.connectedDapps': 'Connected dApps',
             'settings.privacy': 'Privacy',
-            'settings.privacy.dappLogos': 'Show public dApp logos',
+            'settings.privacy.dappLogos': 'Show dApp logos',
             'settings.privacy.dappLogosInfo':
-                'Loads logos from external image servers when you view dApp details or featured dApps in Actions. These servers may see your IP address and request time. Turning this off applies to both networks and uses local initials.',
-            'settings.privacy.tokenImages': 'Load public token logos automatically',
+                'External image servers may see your IP address and request time when loading logos in dApp details or Actions. When off, both networks use local initials.',
+            'settings.privacy.tokenImages': 'Load token logos automatically',
             'settings.privacy.tokenImagesInfo':
-                'When enabled, external image providers may see your IP address, request time and asset image URL (which may identify the token issuer). Image requests do not attach your selected wallet or contact address or private keys.',
+                'External image providers may see your IP address, request time and image URL (possibly identifying the issuer). Requests do not include your selected wallet or contact address or private keys.',
             'settings.privacy.tokenImagesNetworkInfo':
-                'This setting applies to both networks. Turning it off immediately cancels pending logo downloads and uses local default token artwork. XLM always uses its local icon.',
+                'Applies to both networks. Turning off cancels pending downloads and uses local icons. XLM always uses its local icon.',
             'settings.privacy.saveFailed': 'Could not save the image privacy setting. Try again.',
             'settings.security': 'Security',
             'security.systemAuth.disable.title': 'Disable System Auth?',
@@ -1054,12 +1054,10 @@
                 'Developer Mode exposes Testnet and custom Testnet nodes. Only add nodes you trust. Enable Developer Mode?',
             'networkManage.prompt.disable':
                 'Return to the built-in Mainnet node and disable Developer Mode? This requires a verified connection.',
-            'networkManage.prompt.add':
-                'Add a node to this network. The network will be checked before saving; the current node stays selected.',
+            'networkManage.prompt.add': 'The node is verified before saving. Your current node stays selected.',
             'networkManage.prompt.select':
-                'Use this node? Current reviews and quotes will close. Classic accounts remain visible; balances, history and pending transactions stay separate by network.',
-            'networkManage.prompt.remove':
-                'Remove this custom node? If selected, its verified built-in fallback will be used.',
+                'Switching closes reviews and quotes. Classic accounts stay visible; balances, history and pending transactions are network-specific.',
+            'networkManage.prompt.remove': 'If this node is selected, its built-in fallback is verified and used.',
             'networkManage.working': 'Working…',
             'networkManage.confirm': 'Confirm',
             'networkManage.cancel': 'Cancel',
@@ -1434,9 +1432,9 @@
             'activity.filters.dustHint': 'Hides successful XLM receipts of 0.1 XLM or less.',
             'activity.filters.dustActive': 'Dust filtered',
             'activity.filters.revealDust': 'Show dust activity',
-            'settings.privacy.accountAvatars': 'Account address avatars (StellarCN)',
+            'settings.privacy.accountAvatars': 'Account address avatars',
             'settings.privacy.accountAvatarsInfo':
-                'Off by default. When on, avatar requests send the complete public address of any displayed account to horizon.stellarcn.org. The provider can see the address, your IP address and request time. Downloaded avatars are cached on this device for up to seven days. Turning this off clears the cache and uses local identicons. Avatars do not verify identity. This choice is separate from Token images.',
+                'Off by default. Avatar requests send displayed accounts' full public addresses to horizon.stellarcn.org, which may see your IP address and request time. Avatars are cached locally for up to seven days. Turning off clears the cache and uses local identicons. Avatars do not verify identity. Independent of token images.',
             'session.locked': 'Wallet locked',
             'session.explanation':
                 'Use biometrics to unlock this app, or enter your App Passphrase. Unlocking never authorizes a signature or recovery export.',
@@ -2022,14 +2020,14 @@
             'settings.advanced': '高级',
             'settings.connectedDapps': '已连接的 dApp',
             'settings.privacy': '隐私',
-            'settings.privacy.dappLogos': '显示公开 dApp 图标',
+            'settings.privacy.dappLogos': '显示 dApp 图标',
             'settings.privacy.dappLogosInfo':
-                '查看 dApp 详情或「操作」中的精选 dApp 时，应用会从外部图片服务器加载图标。服务器可能看到你的 IP 地址和请求时间。关闭后，两个网络均改用本地首字母图标。',
-            'settings.privacy.tokenImages': '自动加载公共代币图标',
+                '查看 dApp 详情或「操作」中的精选应用时，外部图片服务可能获取 IP 地址及请求时间。关闭后，两个网络均使用本地首字母图标。',
+            'settings.privacy.tokenImages': '自动加载代币图标',
             'settings.privacy.tokenImagesInfo':
-                '启用后，外部图片服务可能看到你的 IP 地址、请求时间和图片 URL（可能包含代币发行方地址）。图片请求不会附带你选择的钱包或联系人地址，也不会发送私钥。',
+                '外部图片服务可能获取 IP 地址、请求时间及图片 URL（可能包含发行方地址），但请求不附带所选钱包地址、联系人地址或私钥。',
             'settings.privacy.tokenImagesNetworkInfo':
-                '此设置适用于两个网络。关闭后会立即取消未完成的图标下载，使用本地默认 Token 图片；XLM 始终使用本地图标。',
+                '适用于两个网络。关闭后立即取消下载并使用本地图标，XLM 始终使用本地图标。',
             'settings.privacy.saveFailed': '无法保存图标隐私设置，请重试。',
             'settings.security': '安全',
             'security.systemAuth.disable.title': '关闭系统认证？',
@@ -2710,10 +2708,10 @@
             'networkManage.prompt.enable':
                 '开发者模式会开放测试网及其自定义节点。仅添加你信任的节点。确认开启开发者模式？',
             'networkManage.prompt.disable': '返回内置主网节点并关闭开发者模式？需要验证主网连接。',
-            'networkManage.prompt.add': '为此网络添加节点。保存前会验证网络，当前节点不会自动改变。',
+            'networkManage.prompt.add': '保存前将验证节点，当前节点不会改变。',
             'networkManage.prompt.select':
-                '使用此节点？当前复核和报价会关闭。Classic 账户仍保留显示，余额、历史和待处理交易按网络隔离。',
-            'networkManage.prompt.remove': '删除此自定义节点？若已选中，将先验证并切回内置节点。',
+                '切换将关闭当前复核和报价。Classic 账户保留，余额、历史和待处理交易按网络隔离。',
+            'networkManage.prompt.remove': '删除此节点？若正在使用，将验证并切回内置节点。',
             'networkManage.working': '正在处理…',
             'networkManage.confirm': '确认',
             'networkManage.cancel': '取消',
@@ -3062,9 +3060,9 @@
             'activity.filters.dustHint': '隐藏成功收到的 0.1 XLM 及以下的小额记录。',
             'activity.filters.dustActive': '已过滤粉尘',
             'activity.filters.revealDust': '显示粉尘记录',
-            'settings.privacy.accountAvatars': '账户地址头像（StellarCN）',
+            'settings.privacy.accountAvatars': '账户地址头像',
             'settings.privacy.accountAvatarsInfo':
-                '默认关闭。开启后，头像请求会将所显示账号的完整公开地址发送给 horizon.stellarcn.org。服务方可获知地址、你的 IP 地址和请求时间。下载的头像在此设备上最多缓存七天。关闭后会清除缓存并使用本地生成头像。头像不代表身份认证。此选项独立于代币图片。',
+                '默认关闭。头像请求将完整公开账户地址发送至 horizon.stellarcn.org，服务方也可能获取 IP 地址及请求时间。头像在本地最多缓存七天，关闭后清除缓存并使用本地头像。头像不代表身份认证，此设置独立于代币图标。',
             'session.locked': '钱包已锁定',
             'session.explanation':
                 '使用生物识别解锁应用，也可输入 App Passphrase。解锁不会授予签名或恢复材料导出权限。',
@@ -3624,14 +3622,14 @@
             'settings.advanced': '進階',
             'settings.connectedDapps': '已連接的 dApp',
             'settings.privacy': '隱私',
-            'settings.privacy.dappLogos': '顯示公開 dApp 圖示',
+            'settings.privacy.dappLogos': '顯示 dApp 圖示',
             'settings.privacy.dappLogosInfo':
-                '查看 dApp 詳情或「操作」中的精選 dApp 時，App 會從外部圖片伺服器載入圖示。伺服器可能看到你的 IP 位址和請求時間。關閉後，兩個網路均改用本機首字母圖示。',
-            'settings.privacy.tokenImages': '自動載入公共代幣圖示',
+                '查看 dApp 詳情或「操作」中的精選應用時，外部圖片服務可能取得 IP 位址及請求時間。關閉後，兩個網路均使用本機首字母圖示。',
+            'settings.privacy.tokenImages': '自動載入代幣圖示',
             'settings.privacy.tokenImagesInfo':
-                '啟用後，外部圖片服務可能看到你的 IP 位址、請求時間和圖片 URL（可能包含代幣發行方地址）。圖片請求不會附帶你選擇的錢包或聯絡人地址，也不會傳送私鑰。',
+                '外部圖片服務可能取得 IP 位址、請求時間及圖片 URL（可能包含發行方地址），但請求不附帶所選錢包地址、聯絡人地址或私鑰。',
             'settings.privacy.tokenImagesNetworkInfo':
-                '此設定適用於兩個網路。關閉後會立即取消未完成的圖示下載，使用本機預設 Token 圖片；XLM 一律使用本機圖示。',
+                '適用於兩個網路。關閉後立即取消下載並使用本機圖示，XLM 一律使用本機圖示。',
             'settings.privacy.saveFailed': '無法儲存圖示隱私設定，請重試。',
             'settings.security': '安全',
             'security.systemAuth.disable.title': '關閉系統認證？',
@@ -4311,10 +4309,10 @@
             'networkManage.prompt.enable':
                 '開發者模式會開放測試網及其自訂節點。僅新增你信任的節點。確認開啟開發者模式？',
             'networkManage.prompt.disable': '返回內建主網節點並關閉開發者模式？需要驗證主網連線。',
-            'networkManage.prompt.add': '為此網路新增節點。儲存前會驗證網路，目前節點不會自動變更。',
+            'networkManage.prompt.add': '儲存前將驗證節點，目前節點不會變更。',
             'networkManage.prompt.select':
-                '使用此節點？目前複核與報價會關閉。Classic 帳戶仍保留顯示，餘額、歷史與待處理交易依網路隔離。',
-            'networkManage.prompt.remove': '刪除此自訂節點？若已選取，會先驗證並切回內建節點。',
+                '切換將關閉目前複核與報價。Classic 帳戶保留，餘額、歷史與待處理交易依網路隔離。',
+            'networkManage.prompt.remove': '刪除此節點？若正在使用，將驗證並切回內建節點。',
             'networkManage.working': '正在處理…',
             'networkManage.confirm': '確認',
             'networkManage.cancel': '取消',
@@ -4663,9 +4661,9 @@
             'activity.filters.dustHint': '隱藏成功收到的 0.1 XLM 及以下的小額記錄。',
             'activity.filters.dustActive': '已過濾粉塵',
             'activity.filters.revealDust': '顯示粉塵記錄',
-            'settings.privacy.accountAvatars': '帳戶地址頭像（StellarCN）',
+            'settings.privacy.accountAvatars': '帳戶地址頭像',
             'settings.privacy.accountAvatarsInfo':
-                '預設關閉。開啟後，頭像請求會將所顯示帳戶的完整公開地址傳送給 horizon.stellarcn.org。服務方可獲知地址、你的 IP 位址和請求時間。下載的頭像在此裝置上最多快取七天。關閉後會清除快取並使用本機生成頭像。頭像不代表身分認證。此選項獨立於代幣圖片。',
+                '預設關閉。頭像請求將完整公開帳戶地址傳送至 horizon.stellarcn.org，服務方也可能取得 IP 位址及請求時間。頭像在本機最多快取七天，關閉後清除快取並使用本機頭像。頭像不代表身分認證，此設定獨立於代幣圖示。',
             'session.locked': '錢包已鎖定',
             'session.explanation':
                 '使用生物辨識解鎖應用程式，也可輸入 App Passphrase。解鎖不會授予簽名或復原資料匯出權限。',
