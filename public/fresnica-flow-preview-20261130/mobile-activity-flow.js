@@ -1175,8 +1175,11 @@
                 if (record[key] !== undefined) items.push([t(`activity.maintenance.${key}`), record[key]]);
             explanation += note(t(`activity.maintenance.explanation.${record.type}`));
         }
-        if (record.code && record.detailKind !== 'contract')
-            items.push([t('activity.detail.asset'), record.code], issuerPair('activity.detail.issuer', asset?.issuer));
+        if (record.code && record.detailKind !== 'contract') {
+            const paymentHero = record.family === 'payments' && !record.detailKind && record.amount !== '';
+            if (!paymentHero) items.push([t('activity.detail.asset'), record.code]);
+            if (!paymentHero || !W.issuerDisplay(asset)) items.push(issuerPair('activity.detail.issuer', asset?.issuer));
+        }
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
             items.push([

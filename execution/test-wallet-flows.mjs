@@ -1106,7 +1106,7 @@ async function test(name, run) {
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
     });
-    await test('Payment and swap details group From and To separately after asset and issuer', async () => {
+    await test('W45 payment details avoid duplicate asset identity while preserving From and To', async () => {
         for (const tx of ['received-usdc', 'sent-xlm', 'swapped-xlm', 'failed-payment']) {
             const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
             const from = f.q('[data-wallet-action="participant-source"]');
@@ -1121,7 +1121,7 @@ async function test(name, run) {
             const parties = fromRow.closest('.wallet-card');
             assert.equal(toRow.closest('.wallet-card'), parties);
             assert.equal(parties.children.length, 2);
-            if (tx !== 'failed-payment') {
+            if (tx === 'swapped-xlm') {
                 const assets = parties.previousElementSibling;
                 assert(assets.classList.contains('wallet-card'));
                 const issuer = assets.lastElementChild;
@@ -1130,6 +1130,16 @@ async function test(name, run) {
                     issuer.previousElementSibling.firstElementChild.textContent,
                     f.w.FresnicaWallet.t('activity.detail.asset')
                 );
+            } else {
+                const W = f.w.FresnicaWallet;
+                const fields = [...f.w.document.querySelectorAll('.wallet-pair > :first-child')];
+                assert(!fields.some((node) => node.textContent === W.t('activity.detail.asset')));
+                assert(!fields.some((node) => node.textContent === W.t('activity.detail.issuer')));
+                if (tx !== 'failed-payment') {
+                    const identity = f.q('.wallet-detail-hero .wallet-detail-issuer');
+                    assert.equal(identity.title, tx === 'sent-xlm' ? 'stellar.org' : W.issuerA);
+                    assert.equal(f.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
+                }
             }
             for (const control of [from, to]) {
                 const full = control.title;
