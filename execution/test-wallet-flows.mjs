@@ -889,6 +889,46 @@ async function test(name, run) {
         assert.equal(f.w.FresnicaWallet.get('offers', []).length, 1);
         f.clean();
     });
+    await test('Market result keeps technical facts collapsed and reconciles the original transaction', async () => {
+        for (const status of ['submitted', 'rejected', 'uncertain']) {
+            const f = await fixture('mobile-markets.html', `?scenario=${status}`);
+            f.click('[data-offer="31742051"]');
+            f.action('offer-cancel');
+            await sleep(290);
+            f.input('#wallet-market-passphrase', 'local fixture phrase');
+            f.slide();
+            await sleep(290);
+            assert(f.q(`.wallet-result-market.wallet-result-${status}`));
+            const details = f.q('.wallet-market-review-details');
+            assert(!details.open);
+            assert(details.textContent.includes(f.w.FresnicaWallet.recordHash));
+            assert.equal(details.querySelector('summary span').textContent, 'Transaction details');
+            details.open = true;
+            assert(details.open);
+            assert.equal(f.q('[data-wallet-action="market-close"]').textContent, 'Done');
+            assert.equal(!!f.q('[data-wallet-action="market-check"]'), status === 'uncertain');
+            if (status === 'submitted') {
+                assert(details.textContent.includes('58420319'));
+                assert(!f.q('.wallet-result-market .wallet-note'));
+            }
+            if (status === 'rejected') {
+                assert(details.textContent.includes('tx_failed'));
+                assert(f.q('.wallet-result-market .wallet-note'));
+            }
+            if (status === 'uncertain') {
+                f.action('market-check');
+                assert(f.q('[data-wallet-action="market-check"]').disabled);
+                assert(f.q('[data-wallet-action="market-close"]').disabled);
+                await sleep(310);
+                assert(f.q('.wallet-result-submitted'));
+                assert(!f.q('[data-wallet-action="market-check"]'));
+                assert.equal(f.w.FresnicaWallet.get('offers', []).length, 1);
+            }
+            f.action('market-close');
+            assert(!f.q('.wallet-overlay'));
+            f.clean();
+        }
+    });
     await test('Pool list uses shared half-overlapped token icons and header refresh', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?category=pools&lang=zh');
         const row = f.q('.wallet-pool-row');
