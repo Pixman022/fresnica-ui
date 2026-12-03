@@ -401,14 +401,9 @@
                 if (enabled)
                     F.requestPassphrase({
                         title: tx('Enter App Passphrase', '输入应用密码', '輸入應用程式密碼'),
-                        description: tx(
-                            'Enter your app passphrase to enable Developer Mode.',
-                            '请输入应用密码以开启开发者模式。',
-                            '請輸入應用程式密碼以開啟開發者模式。'
-                        ),
+                        compact: true,
+                        showPasswordToggle: true,
                         inputLabel: tx('App Passphrase', '应用密码', '應用程式密碼'),
-                        cancelLabel: tx('Back', '返回', '返回'),
-                        showClose: false,
                         contextKey: F.contextKey(),
                         onConfirm: apply,
                         onCancel: (reason) => {
