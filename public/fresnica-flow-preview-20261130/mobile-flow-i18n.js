@@ -1061,7 +1061,7 @@
             'networkManage.prompt.add': 'The node is verified before saving. Your current node stays selected.',
             'networkManage.prompt.select':
                 'Switching closes reviews and quotes. Classic accounts stay visible; balances, history and pending transactions are network-specific.',
-            'networkManage.prompt.remove': 'If this node is selected, its built-in fallback is verified and used.',
+            'networkManage.prompt.remove': 'If this is the current node, the default node will be verified and used.',
             'networkManage.working': 'Working…',
             'networkManage.confirm': 'Confirm',
             'networkManage.cancel': 'Cancel',
@@ -1121,7 +1121,7 @@
             'networkSwitch.testNetworks': 'Test networks',
             'networkSwitch.useNetwork': 'Use network',
             'networkSwitch.endpoints': 'Nodes',
-            'networkSwitch.addEndpoint': 'Add RPC URL (Horizon)',
+            'networkSwitch.addEndpoint': 'Add node',
             'networkSwitch.notTested': 'Not tested',
             'networkSwitch.added': 'Node added. Use it now?',
             'networkSwitch.useNow': 'Use now',
@@ -1438,7 +1438,7 @@
             'activity.filters.revealDust': 'Show dust activity',
             'settings.privacy.accountAvatars': 'Account address avatars',
             'settings.privacy.accountAvatarsInfo':
-                'Off by default. Avatar requests send the full public addresses of displayed accounts to horizon.stellarcn.org, which may see your IP address and request time. Avatars are cached locally for up to seven days. Turning off clears the cache and uses local identicons. Avatars do not verify identity. Independent of token images.',
+                'Off by default. Avatar requests send the full public addresses of displayed accounts to horizon.stellarcn.org, which may see your IP address and request time.\n\nAvatars are cached locally for up to seven days. Turning off clears the cache and uses local identicons.\n\nAvatars do not verify identity. Independent of token images.',
             'session.locked': 'Wallet locked',
             'session.explanation':
                 'Use biometrics to unlock this app, or enter your App Passphrase. Unlocking never authorizes a signature or recovery export.',
@@ -2718,7 +2718,7 @@
             'networkManage.prompt.add': '保存前将验证节点，当前节点不会改变。',
             'networkManage.prompt.select':
                 '切换将关闭当前复核和报价。Classic 账户保留，余额、历史和待处理交易按网络隔离。',
-            'networkManage.prompt.remove': '删除此节点？若正在使用，将验证并切回内置节点。',
+            'networkManage.prompt.remove': '若为当前节点，将验证并切回默认节点。',
             'networkManage.working': '正在处理…',
             'networkManage.confirm': '确认',
             'networkManage.cancel': '取消',
@@ -2773,7 +2773,7 @@
             'networkSwitch.testNetworks': '测试网络',
             'networkSwitch.useNetwork': '使用网络',
             'networkSwitch.endpoints': '节点',
-            'networkSwitch.addEndpoint': '添加 RPC URL（Horizon）',
+            'networkSwitch.addEndpoint': '添加节点',
             'networkSwitch.notTested': '尚未测试',
             'networkSwitch.added': '节点已添加。现在使用？',
             'networkSwitch.useNow': '现在使用',
@@ -3069,7 +3069,7 @@
             'activity.filters.revealDust': '显示粉尘记录',
             'settings.privacy.accountAvatars': '账户地址头像',
             'settings.privacy.accountAvatarsInfo':
-                '默认关闭。头像请求将完整公开账户地址发送至 horizon.stellarcn.org，服务方也可能获取 IP 地址及请求时间。头像在本地最多缓存七天，关闭后清除缓存并使用本地头像。头像不代表身份认证，此设置独立于代币图标。',
+                '默认关闭。头像请求将完整公开账户地址发送至 horizon.stellarcn.org，服务方也可能获取 IP 地址及请求时间。\n\n头像在本地最多缓存七天，关闭后清除缓存并使用本地头像。\n\n头像不代表身份认证，此设置独立于代币图标。',
             'session.locked': '钱包已锁定',
             'session.explanation':
                 '使用生物识别解锁应用，也可输入 App Passphrase。解锁不会授予签名或恢复材料导出权限。',
@@ -4322,7 +4322,7 @@
             'networkManage.prompt.add': '儲存前將驗證節點，目前節點不會變更。',
             'networkManage.prompt.select':
                 '切換將關閉目前複核與報價。Classic 帳戶保留，餘額、歷史與待處理交易依網路隔離。',
-            'networkManage.prompt.remove': '刪除此節點？若正在使用，將驗證並切回內建節點。',
+            'networkManage.prompt.remove': '若為目前節點，將驗證並切回預設節點。',
             'networkManage.working': '正在處理…',
             'networkManage.confirm': '確認',
             'networkManage.cancel': '取消',
@@ -4377,7 +4377,7 @@
             'networkSwitch.testNetworks': '測試網路',
             'networkSwitch.useNetwork': '使用網路',
             'networkSwitch.endpoints': '節點',
-            'networkSwitch.addEndpoint': '新增 RPC URL（Horizon）',
+            'networkSwitch.addEndpoint': '新增節點',
             'networkSwitch.notTested': '尚未測試',
             'networkSwitch.added': '節點已新增。現在使用？',
             'networkSwitch.useNow': '現在使用',
@@ -4673,7 +4673,7 @@
             'activity.filters.revealDust': '顯示粉塵記錄',
             'settings.privacy.accountAvatars': '帳戶地址頭像',
             'settings.privacy.accountAvatarsInfo':
-                '預設關閉。頭像請求將完整公開帳戶地址傳送至 horizon.stellarcn.org，服務方也可能取得 IP 位址及請求時間。頭像在本機最多快取七天，關閉後清除快取並使用本機頭像。頭像不代表身分認證，此設定獨立於代幣圖示。',
+                '預設關閉。頭像請求將完整公開帳戶地址傳送至 horizon.stellarcn.org，服務方也可能取得 IP 位址及請求時間。\n\n頭像在本機最多快取七天，關閉後清除快取並使用本機頭像。\n\n頭像不代表身分認證，此設定獨立於代幣圖示。',
             'session.locked': '錢包已鎖定',
             'session.explanation':
                 '使用生物辨識解鎖應用程式，也可輸入 App Passphrase。解鎖不會授予簽名或復原資料匯出權限。',
