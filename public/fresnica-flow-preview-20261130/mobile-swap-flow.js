@@ -476,8 +476,10 @@
             return;
         }
         auth = F.requestPassphrase({
-            title: t('passphrase.prompt.title'),
-            description: t('swap.execution.passphraseHint'),
+            title: W.tx('Enter App Passphrase', '输入应用口令', '輸入應用程式口令'),
+            compact: true,
+            inputLabel: t('send.authorization.appPassphrase'),
+            showPasswordToggle: true,
             contextKey: draft.context,
             onCancel: (reason) => {
                 auth = null;
