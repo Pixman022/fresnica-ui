@@ -692,6 +692,50 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     cursor: default;
 }
 
+/* Shared unavailable state for terms and support. */
+.home11-phone .fc-settings-empty {
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 16px;
+    text-align: center;
+}
+.home11-phone .fc-settings-empty-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+}
+.home11-phone .fc-settings-empty-icon svg {
+    width: 28px;
+    height: 28px;
+}
+.home11-phone .fc-settings-empty > strong {
+    font-size: 16px;
+    color: var(--native-content-primary);
+}
+.home11-phone .fc-settings-empty > p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--native-content-secondary);
+}
+.home11-phone .fc-settings-empty .fc-support-open {
+    background: var(--native-content-primary);
+    color: var(--native-surface);
+    text-decoration: none;
+}
+.home11-phone .fc-support-open svg {
+    width: 16px;
+    height: 16px;
+}
+
 /* Keep terms metadata compact and preserve readable legal copy. */
 .home11-phone .fc-terms-settings .fc-row {
     min-height: 56px;
