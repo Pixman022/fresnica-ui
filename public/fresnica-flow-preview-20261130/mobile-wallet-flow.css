@@ -330,19 +330,12 @@
 }
 body[data-wallet-page='markets'] .home11-phone .wallet-account-card > div {
     flex: 1;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    column-gap: 8px;
-    align-items: baseline;
+    grid-template-columns: minmax(0, 1fr);
 }
 body[data-wallet-page='markets'] .home11-phone .wallet-account-card strong {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-}
-body[data-wallet-page='markets'] .home11-phone .wallet-account-card small {
-    justify-self: end;
-    text-align: right;
     white-space: nowrap;
 }
 body[data-wallet-page='markets'] .home11-phone .wallet-account-card .wallet-address {
