@@ -994,13 +994,21 @@ async function test(name, run) {
                 assert.equal(badge.textContent, label);
                 const amount = f.q('.wallet-detail-hero .wallet-amount');
                 if (status === 'rejected') assert(!amount);
-                else assert.equal(amount.nextElementSibling, badge);
+                else {
+                    assert(f.q('.wallet-detail-asset-icon'));
+                    assert.equal(amount.parentElement, badge.parentElement);
+                    if (status === 'submitted') {
+                        assert.equal(amount.nextElementSibling.className, 'wallet-detail-issuer');
+                        assert.equal(amount.nextElementSibling.nextElementSibling, badge);
+                    } else assert.equal(amount.nextElementSibling, badge);
+                }
                 if (status === 'submitted') {
                     const issuer = f.q('.wallet-detail-issuer');
                     const address = f.w.FresnicaWallet.issuerA;
                     assert.equal(issuer.title, address);
                     assert.equal(issuer.textContent, `${address.slice(0, 6)}…${address.slice(-6)}`);
                     assert(!issuer.closest('.wallet-pair-address'));
+                    assert(f.q('.wallet-detail-hero .lucide-circle-dollar-sign'));
                     const style = f.w.document.createElement('style');
                     style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
                     f.w.document.head.append(style);

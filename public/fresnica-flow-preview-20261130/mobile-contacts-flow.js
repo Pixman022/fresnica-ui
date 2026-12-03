@@ -695,7 +695,8 @@
     phone.dataset.flowCopy = '';
     const content = phone.querySelector('#settings-detail-content'),
         heading = phone.querySelector('#settings-detail-title'),
-        back = phone.querySelector('.secondary-back');
+        back = phone.querySelector('.secondary-back'),
+        headerEnd = phone.querySelector('.secondary-header-end');
     let searching = '',
         storageErrorDismissed = false;
     function showList() {
@@ -705,7 +706,8 @@
         back.href = './mobile-settings.html';
         back.hidden = false;
         back.setAttribute('aria-label', t('common.back'));
-        phone.querySelector('.secondary-header-end').replaceChildren();
+        headerEnd.removeAttribute('aria-hidden');
+        headerEnd.innerHTML = `<button type="button" class="contacts-header-add" data-contact-command="add" aria-label="${esc(t('contacts.add'))}" title="${esc(t('contacts.add'))}">${svg('plus')}</button>`;
         content.innerHTML =
             '<div class="contacts-search" role="search">' +
             svg('search') +
@@ -715,9 +717,7 @@
             esc(t('contacts.search')) +
             '" value="' +
             esc(searching) +
-            '"></div><div data-contacts-list></div>' +
-            button(t('contacts.add'), 'add') +
-            note(t('contacts.local'));
+            '"></div><div data-contacts-list></div>';
         renderList();
     }
     function renderList() {
@@ -750,21 +750,24 @@
                 const title =
                     current === letter ? '' : '<h2 class="contacts-section-heading">' + esc(current) + '</h2>';
                 letter = current;
+                const address = person.address;
+                const shortened = address.length > 20 ? address.slice(0, 7) + '…' + address.slice(-7) : address;
+                const memo = person.memo ? t('send.memo.type.' + person.memoType) + ': ' + person.memo : '';
                 return (
                     title +
                     '<button type="button" class="contacts-list-row" data-edit-contact="' +
                     esc(person.id) +
                     '">' +
                     avatar(person.name) +
-                    '<span class="contacts-item-copy"><b>' +
+                    '<span class="contacts-item-copy"><span class="contacts-name-line"><b>' +
                     esc(person.name) +
-                    '</b><small>' +
-                    esc(person.address) +
-                    '</small>' +
-                    (person.memo
-                        ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
-                        : '') +
-                    '</span><span class="contacts-list-chevron">' +
+                    '</b>' +
+                    (memo ? '<small class="contacts-memo-tag" title="' + esc(memo) + '">' + esc(memo) + '</small>' : '') +
+                    '</span><small class="contacts-address-short" title="' +
+                    esc(address) +
+                    '">' +
+                    esc(shortened) +
+                    '</small></span><span class="contacts-list-chevron">' +
                     svg('chevron') +
                     '</span></button>'
                 );
@@ -775,9 +778,14 @@
         heading.textContent = t(id ? 'contacts.edit' : 'contacts.add');
         document.title = 'Fresnica — ' + heading.textContent;
         back.href = './mobile-settings-detail.html?view=contacts';
+        headerEnd.replaceChildren();
+        headerEnd.setAttribute('aria-hidden', 'true');
         content.innerHTML = '<div class="contacts-page-editor"></div>';
         pageEditor = createEditor(content.firstElementChild, { contactId: id, onClose: showList });
     }
+    headerEnd.addEventListener('click', (event) => {
+        if (event.target.closest('[data-contact-command="add"]') && !pageEditor) showEditor();
+    });
     content.addEventListener('input', (event) => {
         if (event.target.matches('[data-contact-search]')) {
             searching = event.target.value;

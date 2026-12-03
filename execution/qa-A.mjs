@@ -347,6 +347,16 @@ async function test(name, fn) {
     await test('W46/47/48 contacts direct editor, name/memo validation, persistence and inline delete', async () => {
         const e = env('contacts');
         assert.equal(e.doc.querySelectorAll('[data-edit-contact]').length, 2);
+        assert(e.doc.querySelector('.secondary-header-end [data-contact-command="add"] svg'));
+        assert(!e.doc.querySelector('#settings-detail-content [data-contact-command="add"]'));
+        for (const row of e.doc.querySelectorAll('[data-edit-contact]')) {
+            const contact = e.S.contacts().find((item) => item.id === row.dataset.editContact);
+            const address = row.querySelector('.contacts-address-short');
+            assert.equal(address.title, contact.address);
+            assert.equal(address.textContent, contact.address.slice(0, 7) + '…' + contact.address.slice(-7));
+            const tag = row.querySelector('.contacts-name-line .contacts-memo-tag');
+            assert.equal(Boolean(tag), Boolean(contact.memo));
+        }
         e.click('[data-contact-command="add"]');
         e.input('#contact-address', e.w.FresnicaAccountUI.publicAddress(50));
         e.click('[data-contact-command="save"]');
@@ -362,6 +372,8 @@ async function test(name, fn) {
         assert.equal(e.S.contacts().length, 3);
         const created = e.S.contacts().at(-1);
         assert.equal(created.memo, '123');
+        const createdRow = e.doc.querySelector('[data-edit-contact="' + created.id + '"]');
+        assert.equal(createdRow.querySelector('.contacts-name-line .contacts-memo-tag').textContent, 'ID: 123');
         e.click('[data-edit-contact="' + created.id + '"]');
         assert(e.doc.querySelector('#contact-name'));
         e.click('[data-contact-command="ask-delete"]');

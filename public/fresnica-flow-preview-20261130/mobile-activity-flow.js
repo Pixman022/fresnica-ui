@@ -570,6 +570,8 @@
         ].map((record, index) => ({
             hash: W.recordHash,
             operationId: String(249102570114920449n + BigInt(index)),
+            issuer: W.baseAssets.find((item) => item.code === record.code)?.issuer,
+            sentIssuer: W.baseAssets.find((item) => item.code === record.sent?.split(' ')[1])?.issuer,
             ...record,
         }));
     };
@@ -995,13 +997,29 @@
         });
         renderFilters();
     };
+    const issuerText = (issuer) =>
+        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
-        issuer
-            ? `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`
-            : t('activity.detail.nativeAsset'),
+        issuer ? issuerText(issuer) : issuer === '' ? t('activity.detail.nativeAsset') : W.tx('Not recorded', '未记录', '未記錄'),
         { html: !!issuer },
     ];
+    const recordAsset = (record, sent = false) => {
+        const code = sent ? record.sentCode || record.sent?.split(' ')[1] : record.code;
+        const history = record.family === 'swaps' ? W.get('swap-history', []).find((item) => item.id === record.id) : null;
+        const identity = sent ? record.sentIssuer ?? history?.sourceIssuer : record.issuer ?? history?.destinationIssuer;
+        return { code, issuer: identity };
+    };
+    const heroAmount = (record) => {
+        if (record.amount === '') return '';
+        const asset = recordAsset(record);
+        const icon = W.assetArtwork(asset) || esc((record.code || '').slice(0, 2));
+        const direction = record.direction;
+        const tone = direction === 'incoming' ? ' is-positive' : direction === 'outgoing' ? ' is-negative' : '';
+        const sign = direction === 'incoming' ? '+' : direction === 'outgoing' ? '−' : '';
+        const identity = asset.issuer ? issuerText(asset.issuer) : '';
+        return `<span class="wallet-detail-asset-icon wallet-claim-asset-icon" aria-hidden="true">${icon}</span><div class="wallet-amount${tone}">${sign}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>${identity}`;
+    };
     const compactTransferPairs = (record) => {
         const labels = participantLabels(record);
         if (labels[0] !== 'activity.detail.participant.sender') return [];
@@ -1019,7 +1037,7 @@
     const specializedPairs = (record) => {
         const participants = compactTransferPairs(record);
         if (record.status === 'rejected') return participants.length ? pairs(participants) : '';
-        const asset = W.asset(record.code);
+        const asset = recordAsset(record);
         const items = [];
         let explanation = '';
         if (record.family === 'accounts' && !record.detailKind)
@@ -1031,7 +1049,7 @@
                     t('activity.detail.actualSent'),
                     record.sent || `${record.sentAmount || '100'} ${record.sentCode || 'XLM'}`,
                 ],
-                issuerPair('activity.detail.sourceIssuer', W.asset(record.sentCode || 'XLM')?.issuer),
+                issuerPair('activity.detail.sourceIssuer', recordAsset(record, true).issuer),
                 [t('activity.detail.actualReceived'), record.received || `${record.amount} ${record.code}`],
                 issuerPair('activity.detail.destinationIssuer', asset?.issuer)
             );
@@ -1227,7 +1245,7 @@
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
             const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
-            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.amount !== '' ? `<div class="wallet-amount${record.direction === 'incoming' ? ' is-positive' : record.direction === 'outgoing' ? ' is-negative' : ''}">${record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : ''}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>` : ''}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
+            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${heroAmount(record)}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
             if (!caps.fresh)

@@ -10,6 +10,46 @@
     color: var(--native-content-primary);
     cursor: pointer;
 }
+.home11-phone.contacts-flow-phone .secondary-header-end .contacts-header-add {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--native-content-primary);
+    cursor: pointer;
+}
+.home11-phone.contacts-flow-phone .contacts-header-add svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+}
+.home11-phone.contacts-flow-phone .contacts-name-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.home11-phone.contacts-flow-phone .contacts-name-line b {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone.contacts-flow-phone .contacts-name-line .contacts-memo-tag {
+    flex: 0 1 auto;
+    max-width: 60%;
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+}
 .home11-phone.contacts-flow-phone .contacts-list-row:last-child {
     border-bottom: 0;
 }
@@ -19,7 +59,7 @@
     flex: none;
     display: grid;
     place-items: center;
-    border-radius: 13px;
+    border-radius: 50%;
     background: var(--native-background);
     color: var(--native-primary);
     font-size: 13px;

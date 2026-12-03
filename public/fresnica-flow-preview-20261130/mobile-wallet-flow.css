@@ -1321,6 +1321,20 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     text-align: center;
     padding: 8px 0;
 }
+.home11-phone .wallet-detail-hero .wallet-detail-asset-icon {
+    width: 46px;
+    height: 46px;
+    margin: 12px auto 4px;
+}
+.home11-phone .wallet-detail-hero .wallet-detail-asset-icon svg {
+    width: 30px;
+    height: 30px;
+}
+.home11-phone .wallet-detail-hero > .wallet-detail-issuer {
+    margin: 0 auto 10px;
+    font-size: 11px;
+    color: var(--native-content-secondary);
+}
 .home11-phone .wallet-detail-hero .wallet-amount.is-positive {
     color: var(--Fresnica-success-color, var(--native-primary));
 }
