@@ -476,7 +476,7 @@
     }
     function reviewAmount(label, amount, code, issuer = '', contract = '') {
         const art = contract ? '' : window.FresnicaWallet?.assetArtwork({ code, issuer });
-        const identity = contract || issuer;
+        const identity = contract || window.FresnicaWallet?.issuerDisplay({ code, issuer }) || issuer;
         return `<div class="fc-sign-payment-summary"><span class="fc-review-asset-icon" aria-hidden="true">${art || e(code.slice(0, 2))}</span><strong class="fc-sign-payment-amount" aria-label="${e(label + ': ' + amount + ' ' + code)}">${e(amount)} ${e(code)}</strong>${identity ? `<small class="fc-review-asset-issuer" title="${e(identity)}">${contract ? e(t('dapps.sign.contract')) + ': ' : ''}${e(reviewShort(identity))}</small>` : ''}<h3 class="fc-operation-title">${e(label)}</h3></div>`;
     }
     function operationBody(operation) {

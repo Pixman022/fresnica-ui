@@ -242,11 +242,11 @@
 }
 .home11-phone .wallet-participant-menu-actions .wallet-button {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 64px;
+    min-height: 48px;
     padding: 10px;
 }
 .home11-phone .wallet-participant-menu > .wallet-button-primary {
@@ -1019,6 +1019,22 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     font-size: 27px;
     line-height: 1.35;
 }
+.home11-phone .wallet-swap-result-summary > .wallet-swap-summary {
+    max-width: 100%;
+}
+.home11-phone .wallet-swap-result-summary .wallet-swap-summary-line {
+    flex-wrap: nowrap;
+    max-width: 100%;
+}
+.home11-phone .wallet-swap-result-summary .wallet-swap-summary-line .wallet-amount {
+    min-width: 0;
+    font-size: clamp(20px, 6.5vw, 30px);
+    white-space: nowrap;
+    overflow-x: auto;
+}
+.home11-phone .wallet-swap-result-summary:not(.wallet-swap-review-summary) .wallet-amount > small {
+    font-size: 12px;
+}
 .home11-phone .wallet-swap-summary-arrow {
     color: var(--native-content-secondary);
     padding: 4px;
@@ -1070,6 +1086,12 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
 }
 .home11-phone .wallet-swap-history-record .wallet-swap-summary-line .wallet-amount {
     font-size: 16px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow-x: auto;
+}
+.home11-phone .wallet-swap-history-record .wallet-amount > small {
+    font-size: 12px;
 }
 .home11-phone .wallet-swap-history-record .wallet-swap-summary > .wallet-send-issuer,
 .home11-phone .wallet-swap-history-record .wallet-swap-unknown-issuer {
@@ -1348,6 +1370,30 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     max-width: 45%;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
+}
+.home11-phone .wallet-activity-row.is-swap .wallet-activity-value {
+    max-width: 72%;
+    min-width: 0;
+}
+.home11-phone .wallet-activity-swap-amounts {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-size: 12px;
+}
+.home11-phone .wallet-activity-swap-amounts > span {
+    flex: none;
+}
+.home11-phone .wallet-activity-swap-divider {
+    color: var(--native-content-secondary);
+    font-size: 10px;
+}
+.home11-phone .wallet-activity-unit {
+    font-size: 10px;
+    font-weight: 500;
 }
 .home11-phone .wallet-activity-amount.is-positive {
     color: var(--native-primary);
@@ -1929,15 +1975,24 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     color: var(--native-content-secondary);
     font-size: 12px;
 }
-.home11-phone .wallet-swap-source-row > .wallet-swap-source-identity {
+.home11-phone .wallet-swap-source-row > span.wallet-swap-source-identity {
     display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 10px;
+    min-width: 0;
 }
 .home11-phone .wallet-swap-source-identity > span:last-child {
     display: grid;
     min-width: 0;
     gap: 4px;
+}
+.home11-phone .wallet-swap-source-identity strong,
+.home11-phone .wallet-swap-source-identity small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .home11-phone .wallet-swap-source-identity > .wallet-claim-asset-icon {
     flex: none;

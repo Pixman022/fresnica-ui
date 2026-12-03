@@ -533,6 +533,9 @@
                       button(t('common.close'), 'close-share', true) +
                       '</div>'
                     : '');
+            if (sharing && container.classList.contains('contacts-page-editor')) {
+                container.append(container.querySelector('.contacts-editor-actions'));
+            }
             renderDelete();
         }
         async function save(remove = false) {

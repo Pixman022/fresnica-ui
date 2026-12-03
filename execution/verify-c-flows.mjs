@@ -45,8 +45,10 @@ function boot(file, params = '', initial = {}) {
               : file === 'mobile-dapp-browser.html'
                 ? 'mobile-dapp-browser.js'
                 : null;
-    if (file === 'mobile-dapp-browser.html')
+    if (file === 'mobile-dapp-browser.html') {
         w.eval(fs.readFileSync(path.join(root, 'mobile-accounts-flow.js'), 'utf8'));
+        w.eval(fs.readFileSync(path.join(root, 'mobile-wallet-flow.js'), 'utf8'));
+    }
     if (module) w.eval(fs.readFileSync(path.join(root, module), 'utf8'));
     if (file === 'mobile-settings-detail.html')
         w.eval(fs.readFileSync(path.join(root, 'mobile-connected-dapps.js'), 'utf8'));
@@ -1041,7 +1043,7 @@ await test('DS09 review retains matching app identity, complete metadata and pai
     assert.ok(content.children[3].matches('.fc-note'));
     assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
     assert(dialog.querySelector('.fc-review-asset-icon'));
-    assert(!dialog.querySelector('.fc-review-asset-issuer'));
+    assert.equal(dialog.querySelector('.fc-review-asset-issuer').textContent, 'stellar.org');
     const recipient = dialog.querySelectorAll('.fc-sign-review-meta > .fc-pair')[1];
     assert.equal(recipient.querySelector('span').textContent, 'Destination');
     const destination = recipient.querySelector('code').textContent;
@@ -1163,7 +1165,9 @@ await test('DS09 all supported operation schemas have specific fields', () => {
         x.click('[data-browser-action="transaction"]');
         assert.ok(x.w.document.querySelector('.fc-overlay').textContent.includes(label), op);
         if (op === 'path-payment' || op === 'path-payment-send') {
-            const issuer = x.w.document.querySelector('.fc-review-asset-issuer');
+            const issuers = [...x.w.document.querySelectorAll('.fc-review-asset-issuer')];
+            assert.equal(issuers[0].title, 'stellar.org');
+            const issuer = issuers[1];
             assert.equal(issuer.title, 'GBHWA4MCSOSLLRWX5D4QUGZMHVHF64EBSKR3JROW474ASGRLHRGV4VA6');
             assert(issuer.previousElementSibling.textContent.includes('USDC'));
         }

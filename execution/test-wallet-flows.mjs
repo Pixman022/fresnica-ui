@@ -189,7 +189,9 @@ async function test(name, run) {
         const box = f.q('.wallet-send-amount-box');
         assert(box.querySelector('#wallet-send-amount'));
         assert(box.querySelector('.wallet-send-available'));
-        assert(!box.querySelector('.wallet-send-issuer'));
+        assert.equal(box.querySelector('.wallet-send-issuer').textContent, 'stellar.org');
+        assert.equal(f.q('.wallet-send-asset-identity small').textContent, 'stellar.org');
+        assert.equal(f.w.FresnicaWallet.asset('xlm').issuer, '');
         assert.equal(f.q('[data-wallet-action="send-max"]').textContent, '全部');
         const available = f.w.FresnicaWallet.asset('xlm').available;
         f.action('send-max');
@@ -220,7 +222,7 @@ async function test(name, run) {
         f.action('to-recipient');
         assert(f.q('#wallet-send-destination'));
         assert(f.q('.wallet-send-recipient-summary .stellar-xlm-logo'));
-        assert(!f.q('.wallet-send-recipient-summary .wallet-send-issuer'));
+        assert.equal(f.q('.wallet-send-recipient-summary .wallet-send-issuer').textContent, 'stellar.org');
         const entry = f.q('.wallet-send-recipient-entry');
         assert(entry.querySelector('#wallet-send-destination'));
         assert(entry.querySelector('[data-wallet-action="contacts"]'));
@@ -546,7 +548,7 @@ async function test(name, run) {
         assert.equal(f.q('.phone-asset-add').textContent, 'Add');
         assert(f.q('.wallet-native-pinned .stellar-xlm-logo'));
         assert.equal(f.q('.wallet-native-amount').textContent, '546,213.0231432');
-        assert.equal(f.q('.wallet-native-identity small').textContent, 'Stellar native asset');
+        assert.equal(f.q('.wallet-native-identity small').textContent, 'stellar.org');
         assert(f.q('.wallet-reserve-row').textContent.includes('Reserved'));
         assert(!f.q('.wallet-reserve-row small'));
         assert(f.q('[data-asset="usdc"] .lucide-circle-dollar-sign'));
@@ -602,8 +604,7 @@ async function test(name, run) {
     });
     await test('Swap quote invalidation, explicit review, independent auth, result and Explorer', async () => {
         const f = await fixture('mobile-swap.html');
-        assert(!f.q('.wallet-account-card strong'));
-        assert(f.q('.wallet-account-card code').title);
+        assert(!f.q('.wallet-account-card'));
         f.input('#wallet-swap-pay', '100');
         f.action('quote');
         await sleep(280);
@@ -613,16 +614,61 @@ async function test(name, run) {
         f.action('quote');
         await sleep(280);
         f.action('review');
+        const review = f.q('.wallet-swap-review-summary');
+        const W = f.w.FresnicaWallet;
+        const amounts = review.querySelectorAll('.wallet-amount');
+        assert.equal(amounts[0].textContent, '101 XLM');
+        assert.equal(amounts[1].textContent, '30.3 USDC');
+        assert.equal(review.querySelectorAll('.wallet-claim-asset-icon').length, 2);
+        assert.equal(review.querySelector('.wallet-send-issuer').textContent, 'stellar.org');
+        const reviewDetails = f.q('.wallet-swap-review-details');
+        assert(!reviewDetails.open);
+        assert(reviewDetails.textContent.includes(W.account().address));
+        assert(reviewDetails.textContent.includes(W.asset('usdc').issuer));
+        assert(reviewDetails.textContent.includes('XLM → USDC'));
+        assert(f.text().includes('30.1485 USDC'));
+        assert(f.text().includes('0.5%'));
+        assert(f.text().includes('0.00001 XLM'));
+        assert(f.text().includes(W.t('swap.execution.safePreview')));
+        assert(f.text().includes(W.t('swap.execution.authorizationNotice')));
+        assert(f.q('[data-wallet-action="requote"]'));
         f.slide();
+        assert.equal(f.w.document.querySelectorAll('[data-auth-close]').length, 1);
+        assert(!f.q('[data-auth-form] label'));
+        assert(!f.q('.flow-sheet .flow-copy'));
+        assert.equal(f.q('#flow-auth-title').textContent, 'Enter App Passphrase');
+        assert.equal(f.q('#flow-auth-passphrase').type, 'password');
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.click('.flow-auth-toggle');
+        assert.equal(f.q('#flow-auth-passphrase').type, 'text');
+        f.click('.flow-auth-toggle');
+        assert.equal(f.q('#flow-auth-passphrase').type, 'password');
+        f.click('[data-auth-close]');
+        assert(!f.q('[data-auth-form]'));
+        assert(f.q('.wallet-swap-review-summary'));
+        assert.equal(W.get('swap-history', []).length, 0);
+        f.slide();
+        assert.equal(f.q('#flow-auth-passphrase').value, '');
         f.input('#flow-auth-passphrase', 'local fixture phrase');
         f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
         await sleep(50);
         assert(f.q('.wallet-result-swap.wallet-result-submitted'));
-        assert(!f.q('.wallet-account-card strong'));
-        assert(f.q('.wallet-account-card code').title);
+        assert(!f.q('.wallet-account-card'));
+        assert(!f.text().includes(W.account().address));
+        const resultAmounts = f.w.document.querySelectorAll('.wallet-swap-result-summary .wallet-amount');
+        assert.equal(resultAmounts[0].textContent, '−101 XLM');
+        assert.equal(resultAmounts[1].textContent, '+30.3 USDC');
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const amount of resultAmounts) {
+            assert.equal(f.w.getComputedStyle(amount.querySelector('small')).fontSize, '12px');
+        }
         assert(f.q('.wallet-swap-result-summary .stellar-xlm-logo'));
-        const W = f.w.FresnicaWallet;
-        assert.equal(f.q('.wallet-swap-result-summary .wallet-send-issuer').title, W.asset('usdc').issuer);
+        const identities = [...f.w.document.querySelectorAll('.wallet-swap-result-summary .wallet-send-issuer')];
+        assert.equal(identities.length, 2);
+        assert.equal(identities[0].title, 'stellar.org');
+        assert.equal(identities[1].title, W.asset('usdc').issuer);
         assert(!f.q('.wallet-swap-history-record'));
         const details = f.q('.wallet-swap-result-details');
         assert(!details.open);
@@ -638,18 +684,92 @@ async function test(name, run) {
         assert.equal(record.destinationIssuer, W.asset('usdc').issuer);
         f.clean();
     });
+    await test('W41 unsigned amounts for unconfirmed and failed swaps', async () => {
+        for (const scenario of ['uncertain', 'rejected']) {
+            const f = await fixture('mobile-swap.html', `?asset=usdc&scenario=${scenario}`);
+            f.input('#wallet-swap-pay', '25');
+            f.action('quote');
+            await sleep(280);
+            f.action('review');
+            f.slide();
+            f.input('#flow-auth-passphrase', 'local fixture phrase');
+            f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+            await sleep(50);
+            assert(f.q(`.wallet-result-swap.wallet-result-${scenario}`));
+            assert(!f.q('.wallet-account-card'));
+            const summary = f.q('.wallet-swap-result-summary');
+            const amounts = summary.querySelectorAll('.wallet-amount');
+            assert.equal(amounts[0].textContent, '25 USDC');
+            assert.equal(amounts[1].textContent, '83.3333333 XLM');
+            assert(summary.textContent.includes('Requested pay'));
+            assert(summary.textContent.includes('Estimated receive'));
+            assert(f.q('.wallet-swap-result-details'));
+            f.clean();
+        }
+    });
+    await test('W40 incorrect passphrase clears and masks the input without authorizing', async () => {
+        const f = await fixture('mobile-swap.html', '?asset=usdc&scenario=wrong-passphrase&lang=zh');
+        const W = f.w.FresnicaWallet;
+        f.input('#wallet-swap-pay', '25');
+        f.action('quote');
+        await sleep(280);
+        f.action('review');
+        f.slide();
+        assert.equal(f.q('#flow-auth-title').textContent, '输入应用口令');
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.click('.flow-auth-toggle');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+        await sleep(50);
+        assert(f.q('#flow-auth-error').textContent);
+        assert.equal(f.q('#flow-auth-passphrase').value, '');
+        assert.equal(f.q('#flow-auth-passphrase').type, 'password');
+        assert.equal(f.q('.flow-auth-toggle').getAttribute('aria-pressed'), 'false');
+        assert.equal(W.get('swap-history', []).length, 0);
+        f.click('[data-auth-close]');
+        assert(f.q('.wallet-swap-review-summary'));
+        f.clean();
+    });
+    await test('W39 exact receive review preserves maximum pay and full identity', async () => {
+        const f = await fixture('mobile-swap.html', '?asset=usdc&lang=zh');
+        const W = f.w.FresnicaWallet;
+        f.input('#wallet-swap-receive', '100');
+        f.action('quote');
+        await sleep(280);
+        f.action('review');
+        const summary = f.q('.wallet-swap-review-summary');
+        const amounts = summary.querySelectorAll('.wallet-amount');
+        assert.equal(amounts[0].textContent, '30 USDC');
+        assert.equal(amounts[1].textContent, '100 XLM');
+        assert(f.text().includes(W.t('swap.preview.maxSend')));
+        assert(f.text().includes('30.15 USDC'));
+        assert(f.q('.wallet-swap-review-details').textContent.includes(W.asset('usdc').issuer));
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const line of summary.querySelectorAll('.wallet-swap-summary-line')) {
+            assert.equal(f.w.getComputedStyle(line).display, 'flex');
+            assert.equal(f.w.getComputedStyle(line).flexWrap, 'nowrap');
+            assert.equal(f.w.getComputedStyle(line.querySelector('.wallet-amount')).whiteSpace, 'nowrap');
+        }
+        f.clean();
+    });
     await test('W42 history groups records with asset identity and checks the original pending record', async () => {
         const f = await fixture('mobile-swap.html', '?view=history&scenario=pending&lang=zh');
         const W = f.w.FresnicaWallet;
         const initial = W.get('swap-history', [])[0];
         assert.equal(f.q('.wallet-page-header h1').textContent, '兑换历史');
-        assert(!f.q('.wallet-account-card strong'));
-        assert(f.q('.wallet-account-card code').title);
+        assert(!f.q('.wallet-account-card'));
         assert(f.q('.wallet-page-header [data-wallet-action="check-history"] svg'));
         const record = f.q('.wallet-swap-history-record');
         assert(!record.open);
         assert(record.querySelector('.stellar-xlm-logo'));
-        assert.equal(record.querySelector('.wallet-send-issuer').title, W.issuerA);
+        const identities = [...record.querySelectorAll('.wallet-send-issuer')];
+        assert.equal(identities.length, 2);
+        assert.equal(identities[0].title, 'stellar.org');
+        assert.equal(identities[1].title, W.issuerA);
+        const pendingAmounts = record.querySelectorAll('.wallet-amount');
+        assert(!pendingAmounts[0].textContent.startsWith('−'));
+        assert(!pendingAmounts[1].textContent.startsWith('+'));
         record.open = true;
         assert(record.textContent.includes(initial.hash));
         f.action('check-history');
@@ -659,7 +779,17 @@ async function test(name, run) {
         assert.equal(updated[0].id, initial.id);
         assert.equal(updated[0].status, 'confirmed');
         assert.equal(updated[0].destinationIssuer, W.issuerA);
+        const amounts = f.q('.wallet-swap-history-record').querySelectorAll('.wallet-amount');
+        assert(amounts[0].textContent.startsWith('−'));
+        assert(amounts[1].textContent.startsWith('+'));
         assert(f.q('[data-wallet-action="check-history"]').disabled);
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const amount of amounts) {
+            assert.equal(f.w.getComputedStyle(amount).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(amount.querySelector('small')).fontSize, '12px');
+        }
         W.set('swap-history', [{ ...initial, destinationIssuer: undefined, sourceIssuer: undefined }]);
         f.w.dispatchEvent(new f.w.Event('fresnica-flow-20261130:state'));
         assert(f.q('.wallet-swap-unknown-issuer'));
@@ -744,13 +874,26 @@ async function test(name, run) {
         assert(received.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
         assert.equal(sent.querySelector('.wallet-activity-amount').textContent, '−45');
         assert(!sent.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
-        assert.equal(swapped.querySelector('.wallet-activity-copy small').textContent.split(' · ')[0], 'XLM → USDC');
+        assert(!swapped.querySelector('.wallet-activity-copy small').textContent.includes('XLM'));
+        assert(!swapped.querySelector('.wallet-activity-copy small').textContent.includes('USDC'));
         const amounts = [...swapped.querySelectorAll('.wallet-activity-amount')];
         assert.deepEqual(
             amounts.map((node) => node.textContent),
             ['−150 XLM', '+22.5 USDC']
         );
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        const swapAmounts = swapped.querySelector('.wallet-activity-swap-amounts');
+        assert.equal(swapAmounts.querySelectorAll('.wallet-activity-amount').length, 2);
+        assert.equal(swapAmounts.querySelector('.wallet-activity-swap-divider').textContent, '/');
+        assert.equal(f.w.getComputedStyle(swapAmounts).display, 'flex');
+        assert.equal(f.w.getComputedStyle(swapAmounts).whiteSpace, 'nowrap');
+        assert.equal(f.w.getComputedStyle(swapAmounts.querySelector('.wallet-activity-unit')).fontSize, '10px');
         for (const row of [received, sent, swapped]) {
+            const value = row.querySelector('.wallet-activity-value');
+            assert.equal(value.children.length, 2);
+            assert(value.lastElementChild.classList.contains('wallet-activity-status'));
             assert.equal(row.querySelector('.wallet-activity-status').textContent, '成功');
             assert.equal(row.querySelector('.wallet-activity-status').dataset.status, 'submitted');
             assert(!row.textContent.includes(W.issuerA));
@@ -762,6 +905,10 @@ async function test(name, run) {
         const f = await fixture('mobile-activity.html', '?lang=zh');
         f.action('filters');
         assert(f.q('[data-activity-filter-back]').hidden);
+        const dust = f.q('[data-filter-toggle="hideDust"]').closest('label');
+        const hidden = f.q('[data-filter-toggle="showHidden"]').closest('label');
+        assert.equal(dust.nextElementSibling.textContent, f.w.FresnicaWallet.t('activity.filters.dustHint'));
+        assert.equal(dust.nextElementSibling.nextElementSibling, hidden);
         f.input('[data-filter-quantity="minQuantity"]', '45');
         f.click('[data-filter-select="type"]');
         assert(!f.q('[data-activity-filter-back]').hidden);
@@ -959,7 +1106,7 @@ async function test(name, run) {
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
     });
-    await test('Payment and swap details group From and To separately after asset and issuer', async () => {
+    await test('W45 payment details avoid duplicate asset identity while preserving From and To', async () => {
         for (const tx of ['received-usdc', 'sent-xlm', 'swapped-xlm', 'failed-payment']) {
             const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
             const from = f.q('[data-wallet-action="participant-source"]');
@@ -974,7 +1121,7 @@ async function test(name, run) {
             const parties = fromRow.closest('.wallet-card');
             assert.equal(toRow.closest('.wallet-card'), parties);
             assert.equal(parties.children.length, 2);
-            if (tx !== 'failed-payment') {
+            if (tx === 'swapped-xlm') {
                 const assets = parties.previousElementSibling;
                 assert(assets.classList.contains('wallet-card'));
                 const issuer = assets.lastElementChild;
@@ -983,6 +1130,16 @@ async function test(name, run) {
                     issuer.previousElementSibling.firstElementChild.textContent,
                     f.w.FresnicaWallet.t('activity.detail.asset')
                 );
+            } else {
+                const W = f.w.FresnicaWallet;
+                const fields = [...f.w.document.querySelectorAll('.wallet-pair > :first-child')];
+                assert(!fields.some((node) => node.textContent === W.t('activity.detail.asset')));
+                assert(!fields.some((node) => node.textContent === W.t('activity.detail.issuer')));
+                if (tx !== 'failed-payment') {
+                    const identity = f.q('.wallet-detail-hero .wallet-detail-issuer');
+                    assert.equal(identity.title, tx === 'sent-xlm' ? 'stellar.org' : W.issuerA);
+                    assert.equal(f.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
+                }
             }
             for (const control of [from, to]) {
                 const full = control.title;
@@ -1060,7 +1217,11 @@ async function test(name, run) {
         const swap = await fixture('mobile-transaction-details.html', '?tx=swapped-xlm');
         assert(swap.w.document.querySelectorAll('.wallet-detail-issuer').length >= 1);
         for (const issuer of swap.w.document.querySelectorAll('.wallet-detail-issuer')) {
-            assert(issuer.title.length > issuer.textContent.length);
+            if (issuer.title === 'stellar.org') {
+                assert.equal(issuer.textContent, 'stellar.org');
+            } else {
+                assert(issuer.title.length > issuer.textContent.length);
+            }
             assert(!issuer.closest('.wallet-pair-address'));
         }
         swap.clean();
@@ -1525,6 +1686,16 @@ async function test(name, run) {
         assert(f.q('.wallet-participant-menu-copy small').textContent.includes('99'));
         assert(f.q('.wallet-participant-menu-actions [data-wallet-action="copy"] svg'));
         assert(f.q('.wallet-participant-menu-actions [data-wallet-action="share"] svg'));
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const action of ['copy', 'share']) {
+            const control = f.q(`.wallet-participant-menu-actions [data-wallet-action="${action}"]`);
+            assert.equal(f.w.getComputedStyle(control).flexDirection, 'row');
+            assert.equal(f.w.getComputedStyle(control).minHeight, '48px');
+            assert.equal(control.firstElementChild.tagName.toLowerCase(), 'svg');
+            assert.equal(control.lastElementChild.tagName, 'SPAN');
+        }
         assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         assert(!f.q('[data-wallet-action="edit"]'));
         f.action('share');
@@ -1656,8 +1827,26 @@ async function test(name, run) {
         assert(f.q('.wallet-swap-source-head').textContent.includes(W.t('swap.form.spendable')));
         const xlm = f.q('.wallet-swap-source-row[data-asset="xlm"]');
         assert(xlm.querySelector('.stellar-xlm-logo'));
-        assert(!xlm.querySelector('small'));
+        assert.equal(xlm.querySelector('small').textContent, 'stellar.org');
+        assert.equal(W.asset('xlm').issuer, '');
+        assert.equal(W.issuerDisplay({ code: 'XLM' }), '');
+        assert.equal(W.issuerDisplay({ code: 'XLM', issuer: W.issuerA }), W.issuerA);
         const usdc = f.q('.wallet-swap-source-row[data-asset="usdc"]');
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const row of [xlm, usdc]) {
+            const identity = row.querySelector('.wallet-swap-source-identity');
+            const layout = f.w.getComputedStyle(identity);
+            assert.equal(layout.display, 'flex');
+            assert.equal(layout.flexWrap, 'nowrap');
+            assert.equal(layout.alignItems, 'center');
+            assert.equal(f.w.getComputedStyle(identity.firstElementChild).flexShrink, '0');
+            assert.equal(f.w.getComputedStyle(identity.querySelector('strong')).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(identity.lastElementChild).display, 'grid');
+            assert.equal(f.w.getComputedStyle(row.querySelector('.wallet-swap-source-balance')).display, 'flex');
+        }
+        assert.equal(f.w.getComputedStyle(usdc.querySelector('small')).whiteSpace, 'nowrap');
         const asset = W.asset('usdc');
         assert(usdc.querySelector('.lucide-circle-dollar-sign'));
         assert.equal(usdc.querySelector('small').textContent, W.short(asset.issuer));
@@ -1683,17 +1872,20 @@ async function test(name, run) {
         const cards = f.w.document.querySelectorAll('.wallet-swap-amount-card');
         assert.equal(cards.length, 2);
         assert.equal(cards[0].querySelector('.wallet-send-issuer').textContent, W.short(issuer));
-        assert(!cards[1].querySelector('.wallet-send-issuer'));
-        assert(f.q('.wallet-account-card code').title);
+        assert.equal(cards[1].querySelector('.wallet-send-issuer').textContent, 'stellar.org');
+        assert(!f.q('.wallet-account-card'));
         assert(f.q('.wallet-page-header [data-wallet-action="settings"]').disabled);
         f.input('#wallet-swap-pay', '25');
         f.action('quote');
         await sleep(280);
         assert(f.q('[data-wallet-quote]'));
+        assert(!f.q('.wallet-account-card'));
         assert(!f.q('.wallet-page-header [data-wallet-action="settings"]').disabled);
         f.action('settings');
         assert(f.q('#wallet-sheet-title-swap-settings'));
-        assert(f.q('.wallet-swap-route-asset .wallet-send-issuer').title);
+        assert(!f.q('.wallet-swap-route-asset .wallet-send-issuer'));
+        assert(!f.q('#wallet-swap-path').textContent.includes('stellar.org'));
+        assert(!f.q('#wallet-swap-path').textContent.includes(W.short(issuer)));
         f.click('[data-swap-slippage="100"]');
         f.click('.wallet-sheet-header [data-wallet-dismiss]');
         assert(f.q('[data-wallet-quote]').textContent.includes('0.5%'));

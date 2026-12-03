@@ -142,6 +142,11 @@
             : '—';
     };
     const short = (value) => (value && value.length > 20 ? `${value.slice(0, 7)}…${value.slice(-7)}` : value || '—');
+    // Presentation only: native XLM has no on-chain issuer account.
+    const issuerDisplay = (item) => {
+        if (item?.issuer) return item.issuer;
+        return item?.code === 'XLM' && item?.issuer === '' ? 'stellar.org' : '';
+    };
     const validAmount = (value) => {
         if (!/^(?:\d+)(?:\.\d{1,7})?$/.test(String(value))) return false;
         const [whole, fraction = ''] = String(value).split('.');
@@ -301,7 +306,7 @@
         return root.querySelector('.wallet-page-scroll');
     };
     const assetButton = (id, label, selected, disabled = false) =>
-        `<div class="wallet-field"><label>${esc(label)}</label><button type="button" class="wallet-asset-selector" data-wallet-action="${esc(id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(selected?.code || '—')}</strong><small>${esc(selected?.kind === 'native' ? t('assets.picker.native') : selected?.issuer || '—')}</small><small>${esc(t('assets.picker.balance'))}: ${esc(amount(selected?.balance))}</small>${['choose-source', 'choose-asset'].includes(id) && selected?.kind === 'credit' ? `<small>${esc(t('assets.availability.available'))}: ${esc(amount(selected.available))}</small>` : ''}</span><span>${icon('down')}</span></button></div>`;
+        `<div class="wallet-field"><label>${esc(label)}</label><button type="button" class="wallet-asset-selector" data-wallet-action="${esc(id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(selected?.code || '—')}</strong><small>${esc(issuerDisplay(selected) || '—')}</small><small>${esc(t('assets.picker.balance'))}: ${esc(amount(selected?.balance))}</small>${['choose-source', 'choose-asset'].includes(id) && selected?.kind === 'credit' ? `<small>${esc(t('assets.availability.available'))}: ${esc(amount(selected.available))}</small>` : ''}</span><span>${icon('down')}</span></button></div>`;
     const openAssetPicker = ({
         selected,
         onPick,
@@ -319,13 +324,13 @@
         const input = modal.body.querySelector('input');
         const render = () => {
             const matches = candidates.filter((item) =>
-                `${item.code} ${item.issuer}`.toLowerCase().includes(input.value.toLowerCase().trim())
+                `${item.code} ${issuerDisplay(item)}`.toLowerCase().includes(input.value.toLowerCase().trim())
             );
             modal.body.querySelector('[data-wallet-asset-results]').innerHTML = matches.length
                 ? matches
                       .map((item) => {
                           const disabled = purpose === 'send' && (!item.authorized || Number(item.available) <= 0);
-                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(item.code)}</strong><small>${esc(item.issuer || t('assets.picker.native'))}</small><small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
+                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(item.code)}</strong><small>${esc(issuerDisplay(item) || '—')}</small><small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
                       })
                       .join('')
                 : note(t('assets.picker.empty'));
@@ -612,6 +617,7 @@
         recordHash,
         amount,
         short,
+        issuerDisplay,
         validAmount,
         validAddress,
         icon,

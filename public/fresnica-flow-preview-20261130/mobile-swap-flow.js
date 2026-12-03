@@ -63,18 +63,19 @@
     const assetIcon = (asset) =>
         `<span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span>`;
     const issuer = (asset) => {
-        if (!asset.issuer) return '';
-        return `<code class="wallet-address wallet-send-issuer" title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</code>`;
+        const identity = W.issuerDisplay(asset);
+        if (!identity) return '';
+        return `<code class="wallet-address wallet-send-issuer" title="${esc(identity)}">${esc(W.short(identity))}</code>`;
     };
     const historyTitle = () => W.tx('Swap history', '兑换历史', '兌換歷史');
     const historyAsset = (item, side) => ({ code: item[side], issuer: item[side + 'Issuer'] });
     const displayAmount = (value) =>
         String(value).replace(/^\d+/, (whole) => whole.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
-    function amountSummary(asset, value, label) {
+    function amountSummary(asset, value, label, sign = '') {
         let identity = issuer(asset);
         if (asset.issuer === undefined)
             identity = `<small class="wallet-swap-unknown-issuer">${esc(W.tx('Asset identity not recorded', '资产身份未记录', '資產身分未記錄'))}</small>`;
-        return `<div class="wallet-swap-summary"><small>${esc(label)}</small><div class="wallet-swap-summary-line">${assetIcon(asset)}<div class="wallet-amount">${esc(displayAmount(value))} <small>${esc(asset.code)}</small></div></div>${identity}</div>`;
+        return `<div class="wallet-swap-summary"><small>${esc(label)}</small><div class="wallet-swap-summary-line">${assetIcon(asset)}<div class="wallet-amount">${esc(sign + displayAmount(value))} <small>${esc(asset.code)}</small></div></div>${identity}</div>`;
     }
     function swapLabels(accepted) {
         if (accepted) return [W.tx('Pay', '支付', '支付'), W.tx('Receive', '接收', '接收')];
@@ -95,9 +96,9 @@
         const advice = accepted ? '' : note(t(`swap.result.description.${status}`));
         const [payLabel, receiveLabel] = swapLabels(accepted);
         const summary =
-            amountSummary(source, draft.quote.pay, payLabel) +
+            amountSummary(source, draft.quote.pay, payLabel, accepted ? '−' : '') +
             `<div class="wallet-swap-summary-arrow">${W.icon('down')}</div>` +
-            amountSummary(destination, draft.quote.receive, receiveLabel);
+            amountSummary(destination, draft.quote.receive, receiveLabel, accepted ? '+' : '');
         const rows = [];
         if (submitted) rows.push([t('swap.history.hash'), W.recordHash, { address: true }]);
         if (accepted) {
@@ -114,7 +115,6 @@
             : '';
         return (
             `<div class="wallet-result wallet-result-swap wallet-result-${esc(status)}"><span class="wallet-result-symbol">${W.icon(symbol)}</span><h2>${esc(heading)}</h2>${advice}</div><section class="wallet-swap-result-summary">${summary}</section>` +
-            W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
             details +
             (status === 'uncertain' ? button(historyTitle(), 'history') : '')
         );
@@ -139,7 +139,8 @@
                 const dateHeading = day === previousDate ? '' : `<h3 class="wallet-section-title">${esc(day)}</h3>`;
                 previousDate = day;
                 const pending = ['submitting', 'uncertain'].includes(item.status);
-                const [payLabel, receiveLabel] = swapLabels(item.status === 'confirmed');
+                const confirmed = item.status === 'confirmed';
+                const [payLabel, receiveLabel] = swapLabels(confirmed);
                 const rows = [
                     [W.tx('Status', '状态', '狀態'), t(`swap.history.state.${item.status}`)],
                     [t('swap.history.hash'), item.hash, { address: true }],
@@ -147,7 +148,7 @@
                 if (item.status === 'confirmed') rows.push([t('swap.history.ledger'), item.ledger || '58420319']);
                 if (item.status === 'rejected') rows.push([t('swap.result.code'), item.code || 'tx_failed']);
                 const status = statusLabels[item.status] || t(`swap.history.state.${item.status}`);
-                return `${dateHeading}<details class="wallet-card wallet-swap-history-record" data-swap-record="${esc(item.id)}"><summary><span class="wallet-swap-history-meta"><time>${esc(time)}</time><span class="wallet-swap-history-status${pending ? ' is-pending' : ''}">${esc(status)}</span></span>${amountSummary(historyAsset(item, 'source'), item.pay, payLabel)}${amountSummary(historyAsset(item, 'destination'), item.receive, receiveLabel)}<span class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</span></summary>${pairs(rows)}</details>`;
+                return `${dateHeading}<details class="wallet-card wallet-swap-history-record" data-swap-record="${esc(item.id)}"><summary><span class="wallet-swap-history-meta"><time>${esc(time)}</time><span class="wallet-swap-history-status${pending ? ' is-pending' : ''}">${esc(status)}</span></span>${amountSummary(historyAsset(item, 'source'), item.pay, payLabel, confirmed ? '−' : '')}${amountSummary(historyAsset(item, 'destination'), item.receive, receiveLabel, confirmed ? '+' : '')}<span class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</span></summary>${pairs(rows)}</details>`;
             })
             .join('');
         const checkLabel = t(checking ? 'swap.history.checking' : 'swap.history.check');
@@ -184,7 +185,7 @@
             const nodes = assets
                 .map(
                     (asset) =>
-                        `<span class="wallet-swap-route-asset">${assetIcon(asset)}<strong>${esc(asset.code)}</strong>${issuer(asset)}</span>`
+                        `<span class="wallet-swap-route-asset">${assetIcon(asset)}<strong>${esc(asset.code)}</strong></span>`
                 )
                 .join(W.icon('chevron'));
             return `<label class="wallet-swap-route"><input type="radio" name="swap-route" value="${value}" aria-label="${esc(label)}"${draft.path === value ? ' checked' : ''}/><span class="wallet-swap-route-assets">${nodes}</span></label>`;
@@ -241,7 +242,6 @@
             const checkLabel = t(checking ? 'swap.history.checking' : 'swap.history.check');
             right = headerAction(checkLabel, 'check-history', 'refresh', checking || !unresolved());
             content =
-                W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
                 historyMarkup() +
                 (checking ? note(t('swap.history.checking')) : '') +
                 (draft.error ? note(draft.error, 'error') : '');
@@ -263,7 +263,7 @@
                       sources()
                           .map(
                               (item) =>
-                                  `<button type="button" class="wallet-list-option wallet-swap-source-row" data-wallet-action="source" data-asset="${esc(item.id)}"><span class="wallet-swap-source-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(item) || esc(item.code.slice(0, 2))}</span><span><strong>${esc(item.code)}</strong>${item.issuer ? `<small title="${esc(item.issuer)}">${esc(W.short(item.issuer))}</small>` : ''}</span></span><span class="wallet-swap-source-balance"><strong>${esc(W.amount(item.available))}</strong>${W.icon('chevron')}</span></button>`
+                                  `<button type="button" class="wallet-list-option wallet-swap-source-row" data-wallet-action="source" data-asset="${esc(item.id)}"><span class="wallet-swap-source-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(item) || esc(item.code.slice(0, 2))}</span><span><strong>${esc(item.code)}</strong>${W.issuerDisplay(item) ? `<small title="${esc(W.issuerDisplay(item))}">${esc(W.short(W.issuerDisplay(item)))}</small>` : ''}</span></span><span class="wallet-swap-source-balance"><strong>${esc(W.amount(item.available))}</strong>${W.icon('chevron')}</span></button>`
                           )
                           .join('')
                     : note(t('actions.swap.noSources')) + button(t('swap.preview.retryAssets'), 'retry');
@@ -276,7 +276,6 @@
         } else if (draft.step === 'form') {
             right = `<div class="wallet-swap-header-actions">${headerAction(t('swap.settings.open'), 'settings', 'filter', !draft.quote || draft.busy)}${headerAction(t('swap.history.title'), 'history', 'history')}</div>`;
             content =
-                W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
                 amountCard(source, true) +
                 `<div class="wallet-swap-direction"><button type="button" class="wallet-icon-button" data-wallet-action="switch" aria-label="${esc(t('swap.form.switchAssets'))}">${W.icon('swap')}</button></div>` +
                 amountCard(destination, false);
@@ -311,33 +310,35 @@
                 draft.mode === 'strict_send'
                     ? decimal(Number(q.receive) * (1 - Number(draft.slippage) / 10000))
                     : decimal(Number(q.pay) * (1 + Number(draft.slippage) / 10000));
+            const summary =
+                amountSummary(source, q.pay, W.tx('Pay', '支付', '支付')) +
+                `<div class="wallet-swap-summary-arrow">${W.icon('down')}</div>` +
+                amountSummary(destination, q.receive, W.tx('Receive', '接收', '接收'));
+            const details = pairs([
+                [t('swap.preview.mode'), t(`swap.preview.${draft.mode}`)],
+                [t('swap.preview.from'), W.account().address, { address: true }],
+                [t('swap.preview.to'), W.account().address, { address: true }],
+                [t('swap.preview.source'), `${source.code} · ${W.issuerDisplay(source)}`, { address: !!source.issuer }],
+                [
+                    t('swap.preview.destination'),
+                    `${destination.code} · ${W.issuerDisplay(destination)}`,
+                    { address: !!destination.issuer },
+                ],
+                [t('swap.preview.path'), pathText()],
+            ]);
             content =
-                note(t('swap.execution.safePreview')) +
+                `<section class="wallet-swap-result-summary wallet-swap-review-summary">${summary}</section>` +
                 pairs([
-                    [t('swap.preview.mode'), t(`swap.preview.${draft.mode}`)],
-                    [t('swap.preview.from'), W.account().address, { address: true }],
-                    [t('swap.preview.to'), W.account().address, { address: true }],
-                    [
-                        t('swap.preview.source'),
-                        `${source.code}${source.issuer ? `:${source.issuer}` : ''}`,
-                        { address: !!source.issuer },
-                    ],
-                    [
-                        t('swap.preview.destination'),
-                        `${destination.code}${destination.issuer ? `:${destination.issuer}` : ''}`,
-                        { address: !!destination.issuer },
-                    ],
-                    [t('swap.preview.sourceAmount'), `${q.pay} ${source.code}`],
-                    [t('swap.preview.destinationAmount'), `${q.receive} ${destination.code}`],
                     [
                         t(draft.mode === 'strict_send' ? 'swap.preview.minReceive' : 'swap.preview.maxSend'),
                         `${bound} ${draft.mode === 'strict_send' ? destination.code : source.code}`,
                     ],
-                    [t('swap.preview.path'), pathText()],
-                    [t('swap.preview.slippage'), `${draft.slippage} bps`],
-                    [t('swap.preview.fee'), '100'],
+                    [W.tx('Slippage', '滑点', '滑點'), `${Number(draft.slippage) / 100}%`],
+                    [W.tx('Fee', '手续费', '手續費'), '0.00001 XLM'],
                     [t('swap.preview.expires'), new Date(q.expires).toLocaleString()],
                 ]) +
+                `<details class="wallet-market-review-details wallet-swap-review-details"><summary class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</summary>${details}</details>` +
+                note(t('swap.execution.safePreview')) +
                 note(t('swap.execution.authorizationNotice')) +
                 (unresolved() ? note(t('swap.error.pending'), 'error') : '') +
                 (draft.error ? note(draft.error, 'error') : '') +
@@ -474,8 +475,10 @@
             return;
         }
         auth = F.requestPassphrase({
-            title: t('passphrase.prompt.title'),
-            description: t('swap.execution.passphraseHint'),
+            title: W.tx('Enter App Passphrase', '输入应用口令', '輸入應用程式口令'),
+            compact: true,
+            inputLabel: t('send.authorization.appPassphrase'),
+            showPasswordToggle: true,
             contextKey: draft.context,
             onCancel: (reason) => {
                 auth = null;

@@ -360,6 +360,17 @@ async function test(name, fn) {
         e.click('[data-contact-command="add"]');
         assert(!e.doc.querySelector('.contacts-editor-avatar'));
         assert(!e.doc.querySelector('[data-contact-command="share"]'));
+        assert(!e.doc.querySelector('[data-contact-command="ask-delete"]'));
+        const style = e.doc.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-contacts-flow.css'), 'utf8');
+        e.doc.head.append(style);
+        const editor = e.doc.querySelector('.contacts-page-editor');
+        const actions = editor.querySelector('.contacts-editor-actions');
+        assert.equal(e.w.getComputedStyle(editor).display, 'flex');
+        assert.equal(e.w.getComputedStyle(editor).flexDirection, 'column');
+        assert.equal(e.w.getComputedStyle(actions).marginTop, 'auto');
+        assert.equal(editor.lastElementChild, actions);
+        assert.equal(actions.querySelectorAll('button').length, 1);
         assert(!e.doc.querySelector('[data-contact-command="cancel"]'));
         assert(e.doc.querySelector('.contacts-address-entry textarea#contact-address'));
         assert(e.doc.querySelector('.contacts-address-entry [data-contact-command="scan"] svg'));
@@ -387,6 +398,9 @@ async function test(name, fn) {
         assert(e.doc.querySelector('.secondary-header-end [data-contact-command="share"] svg'));
         e.click('[data-contact-command="share"]');
         assert(e.doc.querySelector('.contacts-inline-share textarea').value.includes(created.address));
+        const editing = e.doc.querySelector('.contacts-page-editor');
+        assert(editing.lastElementChild.classList.contains('contacts-editor-actions'));
+        assert.equal(editing.lastElementChild.querySelectorAll('button').length, 2);
         e.click('[data-contact-command="close-share"]');
         e.click('[data-contact-command="ask-delete"]');
         const confirmation = e.doc.querySelector('.contacts-delete-overlay [role="dialog"]');

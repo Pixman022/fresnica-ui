@@ -719,7 +719,7 @@
         const [sentAmount, sentCode] = String(record.sent || '').split(' ');
         const sent = record.sentAmount || sentAmount;
         const sentAsset = record.sentCode || sentCode;
-        const asset = swap && sentAsset ? `${sentAsset} → ${record.code}` : record.code || record.type;
+        const asset = swap ? '' : record.code || record.type;
         const timeOptions = { hour: '2-digit', minute: '2-digit' };
         const time = new Date(record.time).toLocaleTimeString(F.locale(), timeOptions);
         let status = 'uncertain';
@@ -733,18 +733,18 @@
         const amount = (value, sign, code = '') => {
             if (value === '' || value === undefined || value === null) return '—';
             const positive = sign === '+' && status === 'submitted';
-            const suffix = code ? ' ' + code : '';
-            return `<span class="wallet-activity-amount${positive ? ' is-positive' : ''}">${sign}${esc(W.amount(value))}${esc(suffix)}</span>`;
+            const suffix = code ? ` <small class="wallet-activity-unit">${esc(code)}</small>` : '';
+            return `<span class="wallet-activity-amount${positive ? ' is-positive' : ''}">${sign}${esc(W.amount(value))}${suffix}</span>`;
         };
         const sign = record.direction === 'incoming' ? '+' : record.direction === 'outgoing' ? '−' : '';
         const amounts = swap
-            ? amount(sent, '−', sentAsset) + amount(record.amount, '+', record.code)
+            ? `<span class="wallet-activity-swap-amounts">${amount(sent, '−', sentAsset)}<span class="wallet-activity-swap-divider" aria-hidden="true">/</span>${amount(record.amount, '+', record.code)}</span>`
             : amount(record.amount, sign);
         let icon = 'wallet';
         if (swap) icon = 'swap';
         else if (record.direction === 'incoming') icon = 'receive';
         else if (record.direction === 'outgoing') icon = 'send';
-        return `<button type="button" class="wallet-activity-row" data-wallet-action="operation" data-tx="${esc(record.id)}"><span class="wallet-activity-icon">${W.icon(icon)}</span><span class="wallet-activity-copy"><strong>${esc(recordTitle(record))}</strong><small>${esc(asset)} · ${esc(time)}</small></span><span class="wallet-activity-value">${amounts}<small class="wallet-activity-status" data-status="${status}">${esc(labels[status])}</small></span></button>`;
+        return `<button type="button" class="wallet-activity-row${swap ? ' is-swap' : ''}" data-wallet-action="operation" data-tx="${esc(record.id)}"><span class="wallet-activity-icon">${W.icon(icon)}</span><span class="wallet-activity-copy"><strong>${esc(recordTitle(record))}</strong><small>${asset ? `${esc(asset)} · ` : ''}${esc(time)}</small></span><span class="wallet-activity-value">${amounts}<small class="wallet-activity-status" data-status="${status}">${esc(labels[status])}</small></span></button>`;
     }
     const renderRows = () => {
         const box = root.querySelector('[data-wallet-activity-records]');
@@ -850,10 +850,10 @@
             ]
                 .map(
                     ([key, label]) =>
-                        `<label class="wallet-toggle"><span>${esc(t(label))}</span><input type="checkbox" role="switch" class="wallet-activity-switch" data-filter-toggle="${key}"${draft[key] ? ' checked' : ''}/></label>`
+                        `<label class="wallet-toggle"><span>${esc(t(label))}</span><input type="checkbox" role="switch" class="wallet-activity-switch" data-filter-toggle="${key}"${draft[key] ? ' checked' : ''}/></label>` +
+                        (key === 'hideDust' ? note(t('activity.filters.dustHint')) : '')
                 )
                 .join('') +
-            note(t('activity.filters.dustHint')) +
             button(
                 t(hiddenOpen ? 'activity.visibility.closeAssetControls' : 'activity.visibility.manageAssets'),
                 'manage-hidden',
@@ -997,13 +997,13 @@
         renderFilters();
     };
     const issuerText = (issuer) =>
-        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.slice(0, 6))}…${esc(issuer.slice(-6))}</span>`;
+        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.length > 20 ? issuer.slice(0, 6) + '…' + issuer.slice(-6) : issuer)}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
         issuer
             ? issuerText(issuer)
             : issuer === ''
-              ? t('activity.detail.nativeAsset')
+              ? W.issuerDisplay({ code: 'XLM', issuer: '' })
               : W.tx('Not recorded', '未记录', '未記錄'),
         { html: !!issuer },
     ];
@@ -1023,7 +1023,8 @@
         const direction = record.direction;
         const tone = direction === 'incoming' ? ' is-positive' : direction === 'outgoing' ? ' is-negative' : '';
         const sign = direction === 'incoming' ? '+' : direction === 'outgoing' ? '−' : '';
-        const identity = asset.issuer ? issuerText(asset.issuer) : '';
+        const issuer = W.issuerDisplay(asset);
+        const identity = issuer ? issuerText(issuer) : '';
         return `<span class="wallet-detail-asset-icon wallet-claim-asset-icon" aria-hidden="true">${icon}</span><div class="wallet-amount${tone}">${sign}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>${identity}`;
     };
     const compactTransferPairs = (record) => {
@@ -1174,8 +1175,13 @@
                 if (record[key] !== undefined) items.push([t(`activity.maintenance.${key}`), record[key]]);
             explanation += note(t(`activity.maintenance.explanation.${record.type}`));
         }
-        if (record.code && record.detailKind !== 'contract')
-            items.push([t('activity.detail.asset'), record.code], issuerPair('activity.detail.issuer', asset?.issuer));
+        if (record.code && record.detailKind !== 'contract') {
+            const paymentHero = record.family === 'payments' && !record.detailKind && record.amount !== '';
+            if (!paymentHero) items.push([t('activity.detail.asset'), record.code]);
+            if (!paymentHero || !W.issuerDisplay(asset)) {
+                items.push(issuerPair('activity.detail.issuer', asset?.issuer));
+            }
+        }
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
             items.push([
@@ -1202,7 +1208,7 @@
                         ]
                     );
                     const token = W.asset(event.code);
-                    if (token?.issuer) items.push(issuerPair('activity.detail.issuer', token.issuer));
+                    if (W.issuerDisplay(token)) items.push(issuerPair('activity.detail.issuer', token.issuer));
                     if (event.from) items.push([t('activity.contract.from'), event.from, { address: true }]);
                     if (event.to) items.push([t('activity.contract.to'), event.to, { address: true }]);
                     if (event.routingId) items.push([t('activity.contract.routingId'), event.routingId]);
