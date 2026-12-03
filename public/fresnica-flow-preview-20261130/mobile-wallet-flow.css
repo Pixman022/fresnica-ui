@@ -1929,15 +1929,24 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     color: var(--native-content-secondary);
     font-size: 12px;
 }
-.home11-phone .wallet-swap-source-row > .wallet-swap-source-identity {
+.home11-phone .wallet-swap-source-row > span.wallet-swap-source-identity {
     display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 10px;
+    min-width: 0;
 }
 .home11-phone .wallet-swap-source-identity > span:last-child {
     display: grid;
     min-width: 0;
     gap: 4px;
+}
+.home11-phone .wallet-swap-source-identity strong,
+.home11-phone .wallet-swap-source-identity small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .home11-phone .wallet-swap-source-identity > .wallet-claim-asset-icon {
     flex: none;
