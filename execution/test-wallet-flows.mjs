@@ -197,12 +197,27 @@ async function test(name, run) {
         f.input('#wallet-send-amount', '10');
         f.action('to-recipient');
         assert(f.q('#wallet-send-destination'));
+        assert(f.q('.wallet-send-recipient-summary .stellar-xlm-logo'));
+        const entry = f.q('.wallet-send-recipient-entry');
+        assert(entry.querySelector('#wallet-send-destination'));
+        assert(entry.querySelector('[data-wallet-action="contacts"]'));
+        assert(entry.querySelector('[data-wallet-action="scan"]'));
+        assert(!f.q('[data-wallet-action="home"]'));
+        assert.equal(f.q('#wallet-send-memo-type').value, 'none');
+        assert(!f.q('#wallet-send-memo'));
         const address = f.w.FresnicaWallet.issuerB;
         f.w.FresnicaPreviewState.saveContacts([
             { id: 'exchange', name: 'Exchange', address, memoType: 'id', memo: '001234', networkId: 'testnet' },
         ]);
         f.action('contacts');
+        const contact = f.q('[data-recipient="contact:exchange"]');
+        assert.equal(contact.querySelector('small').textContent, f.w.FresnicaWallet.short(address));
+        assert.equal(contact.querySelector('small').title, address);
+        assert(contact.textContent.includes('001234'));
+        assert(f.q('[data-recipient^="account:"]'));
         f.click('[data-recipient="contact:exchange"]');
+        assert(!f.q('[data-recipient-results]'));
+        assert.equal(f.q('#wallet-send-destination').value, address);
         assert.equal(f.q('#wallet-send-memo').value, '001234');
         f.input('#wallet-send-destination', f.w.FresnicaWallet.issuerA);
         assert.equal(f.q('#wallet-send-memo-type').value, 'none');
