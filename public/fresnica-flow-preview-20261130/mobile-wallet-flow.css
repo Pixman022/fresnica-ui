@@ -1609,6 +1609,22 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     gap: 4px;
     min-width: 0;
 }
+.home11-phone .wallet-order-row > .wallet-order-main,
+.home11-phone .wallet-order-row .wallet-order-copy {
+    flex: 1;
+    min-width: 0;
+}
+.home11-phone .wallet-order-amount-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .wallet-order-quantity {
+    flex: none;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
 .home11-phone .wallet-order-price {
     font-variant-numeric: tabular-nums;
 }
