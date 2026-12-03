@@ -11,12 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d84c8437d5d08f494ec3e7d6da0137953a625ec8
+          ref: 040ea928c3157b69d00d2c1e35e0c23bb9631f03
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
       - name: Show required formatting changes
         run: |
-          npx prettier --write public/fresnica-flow-preview-20261130/mobile-markets-flow.js public/fresnica-flow-preview-20261130/mobile-flow-i18n.js public/fresnica-flow-preview-20261130/mobile-wallet-flow.css execution/test-wallet-flows.mjs
+          npx prettier --write public/fresnica-flow-preview-20261130/mobile-markets-flow.js public/fresnica-flow-preview-20261130/mobile-wallet-flow.js public/fresnica-flow-preview-20261130/mobile-flow-i18n.js public/fresnica-flow-preview-20261130/mobile-wallet-flow.css execution/test-wallet-flows.mjs
           git diff --no-color
