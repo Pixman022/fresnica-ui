@@ -377,6 +377,17 @@ async function test(name, run) {
         const W = f.w.FresnicaWallet;
         const asset = W.asset('usdc');
         const recipient = W.S.contacts()[0];
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        const checkSummary = (selector) => {
+            const summary = f.q(selector);
+            assert(summary.classList.contains('wallet-send-summary'));
+            assert.equal(f.w.getComputedStyle(summary).gridTemplateColumns, '36px minmax(0, max-content)');
+            assert.equal(f.w.getComputedStyle(summary.firstElementChild).width, '36px');
+            assert.equal(f.w.getComputedStyle(summary.querySelector('.wallet-amount')).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(summary.querySelector('.wallet-send-issuer')).gridColumn, '1 / -1');
+        };
         const checkIssuer = (selector) => {
             const row = f.q(selector);
             assert(row, selector);
@@ -385,6 +396,7 @@ async function test(name, run) {
         };
         checkIssuer('.wallet-send-amount-box > .wallet-send-issuer');
         f.action('to-recipient');
+        checkSummary('.wallet-send-recipient-summary');
         checkIssuer('.wallet-send-recipient-summary > .wallet-amount + .wallet-send-issuer');
         f.action('contacts');
         checkIssuer('.wallet-send-recipient-summary > .wallet-send-issuer');
@@ -395,6 +407,7 @@ async function test(name, run) {
         f.input('#wallet-send-destination', recipient.address);
         f.action('to-review');
         await sleep(280);
+        checkSummary('.wallet-send-review-summary');
         checkIssuer('.wallet-send-review-summary > .wallet-amount + .wallet-send-issuer');
         f.slide();
         assert.equal(f.q('#flow-auth-title').textContent, '输入应用口令');
@@ -411,6 +424,7 @@ async function test(name, run) {
         await sleep(60);
         assert(f.q('.wallet-result-send.wallet-result-submitted'));
         assert(f.q('.wallet-send-result-summary .lucide-circle-dollar-sign'));
+        checkSummary('.wallet-send-result-summary');
         checkIssuer('.wallet-send-result-summary > .wallet-amount + .wallet-send-issuer');
         const receiver = f.q('[data-wallet-action="result-participant"] code');
         assert.equal(receiver.textContent, W.short(recipient.address));
