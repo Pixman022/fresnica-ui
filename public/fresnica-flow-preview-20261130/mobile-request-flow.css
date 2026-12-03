@@ -65,6 +65,21 @@
 .home11-phone .request-fixed-amount {
     margin: 12px 0 0;
 }
+.home11-phone[data-request-view='form'] .wallet-account-card > div {
+    flex: 1;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+    align-items: baseline;
+}
+.home11-phone[data-request-view='form'] .wallet-account-card strong {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home11-phone[data-request-view='form'] .wallet-account-card .wallet-address {
+    grid-column: 1 / -1;
+}
 .home11-phone[data-request-view='form'] .wallet-page-header {
     grid-template-columns: 88px minmax(0, 1fr) 88px;
 }
