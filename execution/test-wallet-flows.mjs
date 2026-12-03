@@ -171,7 +171,21 @@ async function test(name, run) {
     });
     await test('Send amount panel uses existing token icon, exact available amount and abbreviated account address', async () => {
         const f = await fixture('mobile-send.html', '?lang=zh');
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        const assertAssetAlignment = () => {
+            const identity = f.q('.wallet-send-asset > span.wallet-send-asset-identity');
+            const layout = f.w.getComputedStyle(identity);
+            assert.equal(layout.display, 'flex');
+            assert.equal(layout.flexWrap, 'nowrap');
+            assert.equal(layout.alignItems, 'center');
+            assert.equal(f.w.getComputedStyle(identity.firstElementChild).flexShrink, '0');
+            assert.equal(f.w.getComputedStyle(identity.querySelector('strong')).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(identity.lastElementChild).display, 'grid');
+        };
         assert(f.q('.wallet-send-asset .stellar-xlm-logo'));
+        assertAssetAlignment();
         const box = f.q('.wallet-send-amount-box');
         assert(box.querySelector('#wallet-send-amount'));
         assert(box.querySelector('.wallet-send-available'));
@@ -183,6 +197,8 @@ async function test(name, run) {
         f.action('choose-asset');
         f.click('[data-wallet-pick="usdc"]');
         assert(f.q('.wallet-send-asset .lucide-circle-dollar-sign'));
+        assertAssetAlignment();
+        assert.equal(f.w.getComputedStyle(f.q('.wallet-send-asset-identity small')).whiteSpace, 'nowrap');
         const issuer = f.w.FresnicaWallet.asset('usdc').issuer;
         const amountIssuer = f.q('.wallet-send-amount-box > .wallet-send-issuer');
         assert.equal(amountIssuer.textContent, f.w.FresnicaWallet.short(issuer));
@@ -361,6 +377,17 @@ async function test(name, run) {
         const W = f.w.FresnicaWallet;
         const asset = W.asset('usdc');
         const recipient = W.S.contacts()[0];
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        const checkSummary = (selector) => {
+            const summary = f.q(selector);
+            assert(summary.classList.contains('wallet-send-summary'));
+            assert.equal(f.w.getComputedStyle(summary).gridTemplateColumns, '36px minmax(0, max-content)');
+            assert.equal(f.w.getComputedStyle(summary.firstElementChild).width, '36px');
+            assert.equal(f.w.getComputedStyle(summary.querySelector('.wallet-amount')).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(summary.querySelector('.wallet-send-issuer')).gridColumn, '1 / -1');
+        };
         const checkIssuer = (selector) => {
             const row = f.q(selector);
             assert(row, selector);
@@ -369,6 +396,7 @@ async function test(name, run) {
         };
         checkIssuer('.wallet-send-amount-box > .wallet-send-issuer');
         f.action('to-recipient');
+        checkSummary('.wallet-send-recipient-summary');
         checkIssuer('.wallet-send-recipient-summary > .wallet-amount + .wallet-send-issuer');
         f.action('contacts');
         checkIssuer('.wallet-send-recipient-summary > .wallet-send-issuer');
@@ -379,6 +407,7 @@ async function test(name, run) {
         f.input('#wallet-send-destination', recipient.address);
         f.action('to-review');
         await sleep(280);
+        checkSummary('.wallet-send-review-summary');
         checkIssuer('.wallet-send-review-summary > .wallet-amount + .wallet-send-issuer');
         f.slide();
         assert.equal(f.q('#flow-auth-title').textContent, '输入应用口令');
@@ -395,6 +424,7 @@ async function test(name, run) {
         await sleep(60);
         assert(f.q('.wallet-result-send.wallet-result-submitted'));
         assert(f.q('.wallet-send-result-summary .lucide-circle-dollar-sign'));
+        checkSummary('.wallet-send-result-summary');
         checkIssuer('.wallet-send-result-summary > .wallet-amount + .wallet-send-issuer');
         const receiver = f.q('[data-wallet-action="result-participant"] code');
         assert.equal(receiver.textContent, W.short(recipient.address));
@@ -1127,18 +1157,29 @@ async function test(name, run) {
         const f = await fixture('mobile-markets.html', '?lang=zh');
         const account = f.q('.wallet-account-card > div');
         assert.equal(account.firstElementChild.textContent, f.w.FresnicaWallet.accountName());
-        assert.equal(account.children[1].textContent, f.w.FresnicaWallet.networkLabel());
+        assert(!account.querySelector('small'));
+        const W = f.w.FresnicaWallet;
+        assert.equal(account.querySelector('code').textContent, W.short(W.account().address));
+        assert.equal(account.querySelector('code').title, W.account().address);
+        assert(f.q('.wallet-page-header [data-wallet-action="market-refresh"] svg'));
+        assert(f.q('.wallet-page-footer [data-wallet-action="offer-create"]'));
+        assert(!f.q('.wallet-page-scroll [data-wallet-action="offer-create"]'));
+        assert(!f.q('.wallet-page-scroll [data-wallet-action="market-refresh"]'));
         const style = f.w.document.createElement('style');
         style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
         f.w.document.head.append(style);
-        assert.equal(f.w.getComputedStyle(account).gridTemplateColumns, 'minmax(0, 1fr) max-content');
-        assert.equal(f.w.getComputedStyle(account.children[1]).justifySelf, 'end');
+        assert.equal(f.w.getComputedStyle(account).gridTemplateColumns, 'minmax(0, 1fr)');
         assert.equal(f.w.getComputedStyle(account.querySelector('code')).gridColumn, '1 / -1');
         const row = f.q('[data-offer="31742051"]');
         assert.equal(row.querySelectorAll('.wallet-order-asset-icon svg').length, 2);
         assert(row.querySelector('.wallet-order-asset-icon .stellar-xlm-logo'));
         const icons = row.querySelectorAll('.wallet-order-asset-icon');
         assert.equal(f.w.getComputedStyle(icons[1]).marginLeft, '-16px');
+        const amountLine = row.querySelector('.wallet-order-amount-line');
+        assert.equal(amountLine.firstElementChild.textContent, 'USDC → XLM');
+        assert.equal(amountLine.lastElementChild.textContent, '40');
+        assert.equal(f.w.getComputedStyle(amountLine).display, 'flex');
+        assert.equal(f.w.getComputedStyle(amountLine).justifyContent, 'space-between');
         assert.equal(row.querySelector('.wallet-order-price').textContent, '1 USDC = 6.6666667 XLM');
         assert(!row.textContent.includes('66666667/10000000'));
         assert(!row.textContent.includes('31742051'));
@@ -1147,6 +1188,9 @@ async function test(name, run) {
         const detail = f.q('.wallet-sheet-body');
         assert(detail.textContent.includes('31742051'));
         assert(detail.textContent.includes('1 USDC = 6.6666667 XLM'));
+        const issuer = detail.querySelector('.wallet-address[title]');
+        assert.equal(issuer.title, W.asset('usdc').issuer);
+        assert.equal(issuer.textContent, W.short(issuer.title));
         assert(!detail.textContent.includes('66666667/10000000'));
         assert.equal(detail.querySelectorAll('.wallet-order-detail-asset svg').length, 2);
         assert.equal(detail.querySelector('label[for="wallet-order-amount"]').textContent, '卖出数量 (USDC)');
@@ -1163,6 +1207,8 @@ async function test(name, run) {
     await test('SDEX create picker stack, exact review, inline auth and result', async () => {
         const f = await fixture('mobile-markets.html');
         f.action('offer-create');
+        assert(f.q('.wallet-modal-footer [data-wallet-action="offer-prepare"]'));
+        assert(!f.q('.wallet-sheet-body [data-wallet-action="offer-prepare"]'));
         f.action('market-base');
         assert.equal(f.w.document.querySelectorAll('.wallet-overlay').length, 2);
         f.click('[data-wallet-pick="xlm"]');

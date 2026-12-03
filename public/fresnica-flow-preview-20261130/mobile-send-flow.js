@@ -67,7 +67,7 @@
             ? `<code class="wallet-address wallet-claim-issuer wallet-send-issuer" title="${esc(asset.issuer)}">${esc(W.short(asset.issuer))}</code>`
             : '';
     const amountSummary = (asset, step) =>
-        `<div class="wallet-claim-summary wallet-send-${step}-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${amountIssuer(asset)}</div>`;
+        `<div class="wallet-claim-summary wallet-send-summary wallet-send-${step}-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${amountIssuer(asset)}</div>`;
     function render() {
         const asset = selected();
         const caps = W.capabilities();

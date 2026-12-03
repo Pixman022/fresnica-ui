@@ -330,19 +330,12 @@
 }
 body[data-wallet-page='markets'] .home11-phone .wallet-account-card > div {
     flex: 1;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    column-gap: 8px;
-    align-items: baseline;
+    grid-template-columns: minmax(0, 1fr);
 }
 body[data-wallet-page='markets'] .home11-phone .wallet-account-card strong {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-}
-body[data-wallet-page='markets'] .home11-phone .wallet-account-card small {
-    justify-self: end;
-    text-align: right;
     white-space: nowrap;
 }
 body[data-wallet-page='markets'] .home11-phone .wallet-account-card .wallet-address {
@@ -1585,6 +1578,25 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     max-width: 100%;
     text-align: center;
 }
+.home11-phone .wallet-claim-summary.wallet-send-summary {
+    grid-template-columns: 36px minmax(0, max-content);
+    justify-content: center;
+    align-items: center;
+}
+.home11-phone .wallet-claim-summary.wallet-send-summary > .wallet-claim-asset-icon {
+    width: 36px;
+    height: 36px;
+}
+.home11-phone .wallet-send-summary > .wallet-amount {
+    min-width: 0;
+    max-width: 100%;
+    font-size: clamp(20px, 6.5vw, 30px);
+    white-space: nowrap;
+    overflow-x: auto;
+}
+.home11-phone .wallet-send-summary > .wallet-send-issuer {
+    grid-column: 1 / -1;
+}
 .home11-phone .wallet-order-row > .wallet-order-main,
 .home11-phone .wallet-pool-row > .wallet-order-main {
     display: flex;
@@ -1608,6 +1620,22 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     display: grid;
     gap: 4px;
     min-width: 0;
+}
+.home11-phone .wallet-order-row > .wallet-order-main,
+.home11-phone .wallet-order-row .wallet-order-copy {
+    flex: 1;
+    min-width: 0;
+}
+.home11-phone .wallet-order-amount-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.home11-phone .wallet-order-quantity {
+    flex: none;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 .home11-phone .wallet-order-price {
     font-variant-numeric: tabular-nums;
@@ -1875,15 +1903,24 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     border-radius: 12px;
     padding: 10px 12px;
 }
-.home11-phone .wallet-send-asset > .wallet-send-asset-identity {
+.home11-phone .wallet-send-asset > span.wallet-send-asset-identity {
     display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 10px;
+    min-width: 0;
 }
 .home11-phone .wallet-send-asset-identity > span:last-child {
     display: grid;
     gap: 4px;
     min-width: 0;
+}
+.home11-phone .wallet-send-asset-identity strong,
+.home11-phone .wallet-send-asset-identity small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .home11-phone .wallet-swap-source-head {
     display: flex;
