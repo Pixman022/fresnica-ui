@@ -992,7 +992,8 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     assert.ok(detail.querySelector('.fc-detail-icon'));
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
     assert.equal(detail.querySelector('a'), null);
-    assert.equal(detail.querySelector('[data-c-action="share-details"].quiet').textContent.trim(), 'Copy website address');
+    const copyButton = detail.querySelector('[data-c-action="share-details"].quiet');
+    assert.equal(copyButton.textContent.trim(), 'Copy website address');
     assert.equal(detail.querySelector('[data-c-action="inside"]'), null);
     x.click('.fc-overlay [data-c-action="refresh"]');
     await sleep();
