@@ -992,7 +992,7 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     assert.ok(detail.querySelector('.fc-detail-icon'));
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
     assert.equal(detail.querySelector('a'), null);
-    assert.ok(detail.querySelector('[data-c-action="share-details"].quiet'));
+    assert.equal(detail.querySelector('[data-c-action="share-details"].quiet').textContent.trim(), 'Copy website address');
     assert.equal(detail.querySelector('[data-c-action="inside"]'), null);
     x.click('.fc-overlay [data-c-action="refresh"]');
     await sleep();
@@ -1010,7 +1010,7 @@ await test('DS07 offline details retain origin, trust notice and share without r
     const detail = x.w.document.querySelector('.fc-dapp-detail-overlay');
     assert.ok(detail.textContent.includes('https://orbit.example'));
     assert.ok(detail.textContent.includes('not an endorsement'));
-    assert.ok(detail.querySelector('[data-c-action="share-details"]'));
+    assert.equal(detail.querySelector('[data-c-action="share-details"]').textContent.trim(), 'Copy website address');
     assert.equal(detail.querySelector('[data-c-action="refresh"]'), null);
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 0);
     x.close();

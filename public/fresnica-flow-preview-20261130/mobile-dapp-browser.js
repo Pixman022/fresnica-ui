@@ -391,7 +391,7 @@
         const body = () => {
             const intro = `<div class="fc-detail-identity"><span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span><strong>${e(catalog.name)}</strong><p class="fc-detail-origin">${e(url.origin)}</p></div>`;
             const trustNotice = C.note(t('dapps.details.untrusted'));
-            const share = trustNotice + C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
+            const share = trustNotice + C.button('share-details', t('dapps.details.copyOrigin'), 'quiet');
             const fallback = C.note(
                 tx(
                     'Stellar asset tools and public project information.',
@@ -459,11 +459,11 @@
                 }
                 if (action === 'share-details') {
                     if (scenario() === 'share-failed') {
-                        prompt.error(() => t('dapps.browser.shareFailed'));
+                        prompt.error(() => t('dapps.details.copyFailed'));
                         return;
                     }
                     F.copy(url.origin).then((ok) => {
-                        if (!ok) prompt.error(() => t('dapps.browser.shareFailed'));
+                        if (!ok) prompt.error(() => t('dapps.details.copyFailed'));
                         else F.notify(tx('Website address copied', '已复制网站地址', '已複製網站地址'));
                     });
                 }
