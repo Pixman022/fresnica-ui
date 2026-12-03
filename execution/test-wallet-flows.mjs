@@ -651,10 +651,8 @@ async function test(name, run) {
         const record = f.q('.wallet-swap-history-record');
         assert(!record.open);
         assert(record.querySelector('.stellar-xlm-logo'));
-        assert.deepEqual(
-            [...record.querySelectorAll('.wallet-send-issuer')].map((node) => node.title),
-            ['stellar.org', W.issuerA]
-        );
+        const identities = [...record.querySelectorAll('.wallet-send-issuer')];
+        assert.deepEqual(identities.map((node) => node.title), ['stellar.org', W.issuerA]);
         record.open = true;
         assert(record.textContent.includes(initial.hash));
         f.action('check-history');
