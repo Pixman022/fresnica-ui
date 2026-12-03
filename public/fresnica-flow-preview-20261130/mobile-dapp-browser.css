@@ -109,18 +109,44 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 .home11-phone .fc-notification-panel[hidden] {
     display: none;
 }
+.home11-phone .fc-notification-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.home11-phone .fc-notification-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--native-primary-container, var(--Fresnica-primary-color-bg));
+    color: var(--native-primary);
+    flex: none;
+}
+.home11-phone .fc-notification-icon svg {
+    width: 20px;
+    height: 20px;
+}
+.home11-phone .fc-notification-identity .fc-row-copy {
+    min-width: 0;
+    flex: 1;
+}
 .home11-phone .fc-notification-panel h2 {
     margin: 0;
     font-size: 15px;
     font-weight: 650;
     line-height: 1.4;
-    text-align: center;
+}
+.home11-phone .fc-notification-question {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
 }
 .home11-phone .fc-notification-origin {
-    margin: 8px 0 0;
+    margin: 6px 0 0;
     color: var(--native-content-secondary);
-    font-size: 13px;
-    text-align: center;
+    font-size: 12px;
     overflow-wrap: anywhere;
     user-select: text;
 }
