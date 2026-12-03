@@ -1578,6 +1578,25 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     max-width: 100%;
     text-align: center;
 }
+.home11-phone .wallet-claim-summary.wallet-send-summary {
+    grid-template-columns: 36px minmax(0, max-content);
+    justify-content: center;
+    align-items: center;
+}
+.home11-phone .wallet-claim-summary.wallet-send-summary > .wallet-claim-asset-icon {
+    width: 36px;
+    height: 36px;
+}
+.home11-phone .wallet-send-summary > .wallet-amount {
+    min-width: 0;
+    max-width: 100%;
+    font-size: clamp(20px, 6.5vw, 30px);
+    white-space: nowrap;
+    overflow-x: auto;
+}
+.home11-phone .wallet-send-summary > .wallet-send-issuer {
+    grid-column: 1 / -1;
+}
 .home11-phone .wallet-order-row > .wallet-order-main,
 .home11-phone .wallet-pool-row > .wallet-order-main {
     display: flex;
