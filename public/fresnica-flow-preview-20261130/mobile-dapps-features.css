@@ -538,3 +538,27 @@
     overflow-wrap: anywhere;
     margin: 14px 0;
 }
+
+.home11-phone .fc-popular-heading {
+    margin-top: 0;
+}
+.home11-phone .fc-directory-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.home11-phone .fc-dapp-row[hidden] {
+    display: none;
+}
+.home11-phone .fc-add-app-icon {
+    background: transparent;
+    border: 1px dashed var(--native-border);
+    color: var(--native-content-secondary);
+}
+.home11-phone .fc-app-icon.tools {
+    background: #e3ebfa;
+    color: #345fa7;
+}
+.home11-phone .fc-dapp-search {
+    background: transparent;
+}

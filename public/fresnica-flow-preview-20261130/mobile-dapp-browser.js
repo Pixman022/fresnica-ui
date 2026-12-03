@@ -48,6 +48,7 @@
             networks: ['mainnet', 'testnet'],
         },
         nova: { id: 'nova', name: 'Nova Payments', url: 'https://nova.example/pay', networks: ['mainnet'] },
+        tools: { id: 'tools', name: 'Stellar Tools', url: 'https://tools.example/stellar', networks: ['mainnet'] },
     };
     const selectedCatalog = directoryFixtures[params.get('catalog')];
     const catalog =

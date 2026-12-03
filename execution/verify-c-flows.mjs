@@ -416,7 +416,7 @@ await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     assert.ok(y.text().includes('Stellar wallet'));
     y.close();
 });
-await test('DS02 single directory page keeps horizontal Recent between Recommended and All dApps', () => {
+await test('DS02 directory separates popular apps, saved apps and recent history', () => {
     const x = boot('mobile-dapps.html', '', {
         recent: [
             { origin: 'https://orbit.example', url: 'https://orbit.example/swap', networkId: 'mainnet', openedAt: 2 },
@@ -431,9 +431,18 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     assert(!doc.querySelector('.fc-dapps [role="tablist"]'));
     assert(!doc.querySelector('[data-c-action="tab:recent"]'));
     const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
-    assert.deepEqual(headings, ['Recommended', 'Recent', 'All dApps']);
+    assert.deepEqual(headings, ['Popular apps', 'My apps', 'Recent']);
+    assert(doc.querySelector('[data-c-open-connections]'));
+    assert(!doc.querySelector('.fc-dapps .fc-dapp-row'));
     const featured = doc.querySelector('.fc-featured-grid');
-    assert.equal(featured.querySelectorAll('.fc-featured-app').length, 3);
+    assert.equal(featured.querySelectorAll('.fc-featured-app').length, 4);
+    x.click('[data-c-action="more-apps"]');
+    assert.equal(doc.querySelectorAll('.fc-overlay .fc-dapp-row').length, 4);
+    const moreSearch = doc.querySelector('#fc-more-search');
+    moreSearch.value = 'atlas';
+    moreSearch.dispatchEvent(new x.w.Event('input', { bubbles: true }));
+    assert.equal(doc.querySelectorAll('.fc-overlay .fc-dapp-row:not([hidden])').length, 1);
+    x.click('.fc-overlay [data-c-close]');
     assert(!featured.classList.contains('is-short'));
     const recent = [...doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]')];
     assert.equal(recent.length, 5);
@@ -458,6 +467,24 @@ await test('DS02 single directory page keeps horizontal Recent between Recommend
     assert.ok(doc.querySelector('.fc-overlay'));
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.close();
+    const saved = boot('mobile-dapps.html');
+    const savedDoc = saved.w.document;
+    saved.click('[data-c-action="add-app"]');
+    savedDoc.querySelector('#fc-saved-url').value = 'https://custom.example/app';
+    saved.click('.fc-overlay [data-c-action="save-app"]');
+    assert.equal(savedDoc.querySelectorAll('.fc-my-apps [data-c-action^="saved:"]').length, 1);
+    const state = saved.w.FresnicaPreviewState;
+    assert.equal(state.get('my-dapps')[0].url, 'https://custom.example/app');
+    assert.equal(state.recent().length, 0);
+    assert.equal(state.permissions().length, 0);
+    saved.click('.fc-my-apps [data-c-action="saved:0"]');
+    assert.ok(saved.text().includes('Unverified website'));
+    saved.click('.fc-overlay [data-c-close]');
+    saved.click('[data-c-action="manage-apps"]');
+    saved.click('.fc-overlay [data-c-action="remove-app:0"]');
+    assert.equal(state.get('my-dapps').length, 0);
+    assert.equal(state.permissions().length, 0);
+    saved.close();
     const empty = boot('mobile-dapps.html');
     assert.ok(empty.text().includes('No websites opened'));
     assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip button').length, 0);
