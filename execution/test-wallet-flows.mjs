@@ -171,7 +171,21 @@ async function test(name, run) {
     });
     await test('Send amount panel uses existing token icon, exact available amount and abbreviated account address', async () => {
         const f = await fixture('mobile-send.html', '?lang=zh');
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        const assertAssetAlignment = () => {
+            const identity = f.q('.wallet-send-asset > span.wallet-send-asset-identity');
+            const layout = f.w.getComputedStyle(identity);
+            assert.equal(layout.display, 'flex');
+            assert.equal(layout.flexWrap, 'nowrap');
+            assert.equal(layout.alignItems, 'center');
+            assert.equal(f.w.getComputedStyle(identity.firstElementChild).flexShrink, '0');
+            assert.equal(f.w.getComputedStyle(identity.querySelector('strong')).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(identity.lastElementChild).display, 'grid');
+        };
         assert(f.q('.wallet-send-asset .stellar-xlm-logo'));
+        assertAssetAlignment();
         const box = f.q('.wallet-send-amount-box');
         assert(box.querySelector('#wallet-send-amount'));
         assert(box.querySelector('.wallet-send-available'));
@@ -183,6 +197,8 @@ async function test(name, run) {
         f.action('choose-asset');
         f.click('[data-wallet-pick="usdc"]');
         assert(f.q('.wallet-send-asset .lucide-circle-dollar-sign'));
+        assertAssetAlignment();
+        assert.equal(f.w.getComputedStyle(f.q('.wallet-send-asset-identity small')).whiteSpace, 'nowrap');
         const issuer = f.w.FresnicaWallet.asset('usdc').issuer;
         const amountIssuer = f.q('.wallet-send-amount-box > .wallet-send-issuer');
         assert.equal(amountIssuer.textContent, f.w.FresnicaWallet.short(issuer));
