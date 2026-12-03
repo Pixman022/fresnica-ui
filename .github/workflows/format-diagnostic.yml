@@ -1,0 +1,21 @@
+name: Temporary exact formatter patch
+on:
+    push:
+        branches:
+            - diagnostic/format-ds01-ds04-3b5b9c95
+permissions:
+    contents: read
+jobs:
+    format:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+            - run: npm ci
+            - name: Exact formatter patch
+              run: |
+                  npx --no-install prettier --write public/fresnica-flow-preview-20261130/mobile-dapps-features.js public/fresnica-flow-preview-20261130/mobile-dapps-features.css public/fresnica-flow-preview-20261130/mobile-c-ui.js public/fresnica-flow-preview-20261130/mobile-actions-flow.js execution/verify-c-flows.mjs
+                  git diff -- public/fresnica-flow-preview-20261130/mobile-dapps-features.js public/fresnica-flow-preview-20261130/mobile-dapps-features.css public/fresnica-flow-preview-20261130/mobile-c-ui.js public/fresnica-flow-preview-20261130/mobile-actions-flow.js execution/verify-c-flows.mjs
+                  npx --no-install prettier --check public/fresnica-flow-preview-20261130/mobile-dapps-features.js public/fresnica-flow-preview-20261130/mobile-dapps-features.css public/fresnica-flow-preview-20261130/mobile-c-ui.js public/fresnica-flow-preview-20261130/mobile-actions-flow.js execution/verify-c-flows.mjs
