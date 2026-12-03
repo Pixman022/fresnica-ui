@@ -672,11 +672,24 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     min-height: 120px;
     padding: 12px;
 }
-.home11-phone .fc-logs-settings .fc-actions {
-    flex-wrap: nowrap;
+.home11-phone .fc-logs-refresh {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--native-content-primary);
+    cursor: pointer;
 }
-.home11-phone .fc-logs-settings .fc-actions > .fc-button {
-    min-width: 0;
+.home11-phone .fc-logs-refresh:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 1px;
+}
+.home11-phone .fc-logs-refresh:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 /* Keep terms metadata compact and preserve readable legal copy. */
