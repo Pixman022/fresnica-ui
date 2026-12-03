@@ -397,18 +397,20 @@
                           availableWeight: '0',
                           requiredWeight: '1',
                       });
-        if (family === 'market') {
+        if (family === 'market' || family === 'send') {
             const symbol = status === 'submitted' ? 'check' : status === 'uncertain' ? 'clock' : 'close';
             const details = ['submitted', 'uncertain', 'rejected'].includes(status)
                 ? `<details class="wallet-market-review-details"><summary class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${icon('down')}</summary>${pairs(
                       [
-                          [t('market.hash'), recordHash, { address: true }],
+                          [t(family === 'send' ? 'send.result.hash' : 'market.hash'), recordHash, { address: true }],
                           ...(status === 'submitted' ? [[t('send.result.ledger'), '58420319']] : []),
                           ...(status === 'rejected' ? [[t('send.result.code'), 'tx_failed']] : []),
                       ]
                   )}</details>`
                 : '';
-            return `<div class="wallet-result wallet-result-market wallet-result-${status}"><span class="wallet-result-symbol">${icon(symbol)}</span><h2>${esc(t(key))}</h2>${description ? note(description) : ''}</div>${details}${extra}`;
+            const advice = family === 'send' && status === 'submitted' ? '' : description;
+            const body = `<div class="wallet-result wallet-result-${family} wallet-result-${status}"><span class="wallet-result-symbol">${icon(symbol)}</span><h2>${esc(t(key))}</h2>${advice ? note(advice) : ''}</div>`;
+            return family === 'send' ? body + extra + details : body + details + extra;
         }
         return `<div class="wallet-result wallet-result-${status}"><span class="wallet-result-symbol">${icon(status === 'submitted' ? 'check' : status === 'uncertain' ? 'info' : 'close')}</span><h2>${esc(t(key))}</h2>${description ? note(description) : ''}</div>${['submitted', 'uncertain', 'rejected'].includes(status) ? pairs([[t(family === 'swap' ? 'swap.history.hash' : family === 'claimable' ? 'claimable.hash' : family === 'market' ? 'market.hash' : 'send.result.hash'), recordHash, { address: true }], ...(status === 'submitted' ? [[t('send.result.ledger'), '58420319']] : []), ...(status === 'rejected' ? [[t('send.result.code'), 'tx_failed']] : [])]) : ''}${extra}`;
     };
@@ -545,9 +547,17 @@
         });
         return modal;
     };
-    const participantCard = (address, label, action, editable = true, memoType = 'none', memo = '') => {
+    const participantCard = (
+        address,
+        label,
+        action,
+        editable = true,
+        memoType = 'none',
+        memo = '',
+        shortAddress = false
+    ) => {
         const person = identity(address, memoType, memo);
-        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address">${esc(address)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
+        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address"${shortAddress ? ` title="${esc(address)}"` : ''}>${esc(shortAddress ? short(address) : address)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
     };
     const accountParam = query.get('account');
     // Management account parameters identify the viewed record, not the active wallet.
