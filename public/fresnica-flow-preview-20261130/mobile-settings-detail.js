@@ -313,8 +313,7 @@
             (logsFailed || scenario() === 'logs-read-failed'
                 ? C.note(t('preferences.logsError'), 'error')
                 : `<pre class="fc-code" aria-live="polite">${e(safe)}</pre>`) +
-            C.button('logs-export', exportLabel, 'quiet', logsBusy) +
-            C.button('logs-clear', t('preferences.clear'), 'quiet', logsBusy)
+            `<div class="fc-actions fc-logs-actions">${C.button('logs-export', exportLabel, 'quiet', logsBusy).replace('>', `>${C.icon('download')}`)}${C.button('logs-clear', t('preferences.clear'), 'danger', logsBusy).replace('>', `>${C.icon('trash')}`)}</div>`
         );
     }
     function settingsEmpty(icon, label, detail, action = '') {
@@ -399,8 +398,7 @@
             body: () =>
                 C.note(t('settings.privacy.accountAvatarsInfo')) +
                 C.note(t('settings.privacy.avatarConsentDetail')) +
-                C.button('accept', t('settings.privacy.avatarConsentAccept')) +
-                C.button('cancel', t('settings.privacy.avatarConsentCancel'), 'quiet'),
+                `<div class="fc-actions">${C.button('cancel', t('settings.privacy.avatarConsentCancel'), 'quiet')}${C.button('accept', t('settings.privacy.avatarConsentAccept'))}</div>`,
             onAction(action) {
                 if (action === 'cancel') prompt.close();
                 if (action === 'accept' && save({ accountAvatars: true, avatarConsentVersion: 2 }, true))
