@@ -653,8 +653,11 @@ async function test(name, run) {
         f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
         await sleep(50);
         assert(f.q('.wallet-result-swap.wallet-result-submitted'));
-        assert(!f.q('.wallet-account-card strong'));
-        assert(f.q('.wallet-account-card code').title);
+        assert(!f.q('.wallet-account-card'));
+        assert(!f.text().includes(W.account().address));
+        const resultAmounts = f.w.document.querySelectorAll('.wallet-swap-result-summary .wallet-amount');
+        assert.equal(resultAmounts[0].textContent, '−101 XLM');
+        assert.equal(resultAmounts[1].textContent, '+30.3 USDC');
         assert(f.q('.wallet-swap-result-summary .stellar-xlm-logo'));
         const identities = [...f.w.document.querySelectorAll('.wallet-swap-result-summary .wallet-send-issuer')];
         assert.equal(identities.length, 2);
@@ -674,6 +677,29 @@ async function test(name, run) {
         assert.equal(record.sourceIssuer, '');
         assert.equal(record.destinationIssuer, W.asset('usdc').issuer);
         f.clean();
+    });
+    await test('W41 unconfirmed and failed swap results retain estimated amounts without balance-change signs', async () => {
+        for (const scenario of ['uncertain', 'rejected']) {
+            const f = await fixture('mobile-swap.html', `?asset=usdc&scenario=${scenario}`);
+            f.input('#wallet-swap-pay', '25');
+            f.action('quote');
+            await sleep(280);
+            f.action('review');
+            f.slide();
+            f.input('#flow-auth-passphrase', 'local fixture phrase');
+            f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+            await sleep(50);
+            assert(f.q(`.wallet-result-swap.wallet-result-${scenario}`));
+            assert(!f.q('.wallet-account-card'));
+            const summary = f.q('.wallet-swap-result-summary');
+            const amounts = summary.querySelectorAll('.wallet-amount');
+            assert.equal(amounts[0].textContent, '25 USDC');
+            assert.equal(amounts[1].textContent, '83.3333333 XLM');
+            assert(summary.textContent.includes('Requested pay'));
+            assert(summary.textContent.includes('Estimated receive'));
+            assert(f.q('.wallet-swap-result-details'));
+            f.clean();
+        }
     });
     await test('W40 incorrect passphrase clears and masks the input without authorizing', async () => {
         const f = await fixture('mobile-swap.html', '?asset=usdc&scenario=wrong-passphrase&lang=zh');

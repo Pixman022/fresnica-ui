@@ -71,11 +71,11 @@
     const historyAsset = (item, side) => ({ code: item[side], issuer: item[side + 'Issuer'] });
     const displayAmount = (value) =>
         String(value).replace(/^\d+/, (whole) => whole.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
-    function amountSummary(asset, value, label) {
+    function amountSummary(asset, value, label, sign = '') {
         let identity = issuer(asset);
         if (asset.issuer === undefined)
             identity = `<small class="wallet-swap-unknown-issuer">${esc(W.tx('Asset identity not recorded', '资产身份未记录', '資產身分未記錄'))}</small>`;
-        return `<div class="wallet-swap-summary"><small>${esc(label)}</small><div class="wallet-swap-summary-line">${assetIcon(asset)}<div class="wallet-amount">${esc(displayAmount(value))} <small>${esc(asset.code)}</small></div></div>${identity}</div>`;
+        return `<div class="wallet-swap-summary"><small>${esc(label)}</small><div class="wallet-swap-summary-line">${assetIcon(asset)}<div class="wallet-amount">${esc(sign + displayAmount(value))} <small>${esc(asset.code)}</small></div></div>${identity}</div>`;
     }
     function swapLabels(accepted) {
         if (accepted) return [W.tx('Pay', '支付', '支付'), W.tx('Receive', '接收', '接收')];
@@ -96,9 +96,9 @@
         const advice = accepted ? '' : note(t(`swap.result.description.${status}`));
         const [payLabel, receiveLabel] = swapLabels(accepted);
         const summary =
-            amountSummary(source, draft.quote.pay, payLabel) +
+            amountSummary(source, draft.quote.pay, payLabel, accepted ? '−' : '') +
             `<div class="wallet-swap-summary-arrow">${W.icon('down')}</div>` +
-            amountSummary(destination, draft.quote.receive, receiveLabel);
+            amountSummary(destination, draft.quote.receive, receiveLabel, accepted ? '+' : '');
         const rows = [];
         if (submitted) rows.push([t('swap.history.hash'), W.recordHash, { address: true }]);
         if (accepted) {
@@ -115,7 +115,6 @@
             : '';
         return (
             `<div class="wallet-result wallet-result-swap wallet-result-${esc(status)}"><span class="wallet-result-symbol">${W.icon(symbol)}</span><h2>${esc(heading)}</h2>${advice}</div><section class="wallet-swap-result-summary">${summary}</section>` +
-            W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
             details +
             (status === 'uncertain' ? button(historyTitle(), 'history') : '')
         );

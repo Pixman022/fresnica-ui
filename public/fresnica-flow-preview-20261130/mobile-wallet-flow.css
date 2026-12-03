@@ -1019,14 +1019,14 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     font-size: 27px;
     line-height: 1.35;
 }
-.home11-phone .wallet-swap-review-summary > .wallet-swap-summary {
+.home11-phone .wallet-swap-result-summary > .wallet-swap-summary {
     max-width: 100%;
 }
-.home11-phone .wallet-swap-review-summary .wallet-swap-summary-line {
+.home11-phone .wallet-swap-result-summary .wallet-swap-summary-line {
     flex-wrap: nowrap;
     max-width: 100%;
 }
-.home11-phone .wallet-swap-review-summary .wallet-swap-summary-line .wallet-amount {
+.home11-phone .wallet-swap-result-summary .wallet-swap-summary-line .wallet-amount {
     min-width: 0;
     font-size: clamp(20px, 6.5vw, 30px);
     white-space: nowrap;
