@@ -175,6 +175,7 @@ async function test(name, run) {
         const box = f.q('.wallet-send-amount-box');
         assert(box.querySelector('#wallet-send-amount'));
         assert(box.querySelector('.wallet-send-available'));
+        assert(!box.querySelector('.wallet-send-issuer'));
         assert.equal(f.q('[data-wallet-action="send-max"]').textContent, '全部');
         const available = f.w.FresnicaWallet.asset('xlm').available;
         f.action('send-max');
@@ -182,6 +183,11 @@ async function test(name, run) {
         f.action('choose-asset');
         f.click('[data-wallet-pick="usdc"]');
         assert(f.q('.wallet-send-asset .lucide-circle-dollar-sign'));
+        const issuer = f.w.FresnicaWallet.asset('usdc').issuer;
+        const amountIssuer = f.q('.wallet-send-amount-box > .wallet-send-issuer');
+        assert.equal(amountIssuer.textContent, f.w.FresnicaWallet.short(issuer));
+        assert.equal(amountIssuer.title, issuer);
+        assert.equal(amountIssuer.previousElementSibling.className, 'wallet-send-amount-entry');
         assert.equal(f.q('#wallet-send-amount').value, '');
         f.action('send-max');
         assert.equal(f.q('#wallet-send-amount').value, f.w.FresnicaWallet.asset('usdc').available);
@@ -198,6 +204,7 @@ async function test(name, run) {
         f.action('to-recipient');
         assert(f.q('#wallet-send-destination'));
         assert(f.q('.wallet-send-recipient-summary .stellar-xlm-logo'));
+        assert(!f.q('.wallet-send-recipient-summary .wallet-send-issuer'));
         const entry = f.q('.wallet-send-recipient-entry');
         assert(entry.querySelector('#wallet-send-destination'));
         assert(entry.querySelector('[data-wallet-action="contacts"]'));
@@ -348,6 +355,80 @@ async function test(name, run) {
         f.click('.wallet-sheet [data-wallet-dismiss]');
         assert(f.q('[data-wallet-slide]'));
         f.clean();
+    });
+    await test('W24-W30 preserve the selected issuer below the amount and simplify Send authorization', async () => {
+        const f = await fixture('mobile-send.html', '?lang=zh&asset=usdc&amount=10');
+        const W = f.w.FresnicaWallet;
+        const asset = W.asset('usdc');
+        const recipient = W.S.contacts()[0];
+        const checkIssuer = (selector) => {
+            const row = f.q(selector);
+            assert(row, selector);
+            assert.equal(row.textContent, W.short(asset.issuer));
+            assert.equal(row.title, asset.issuer);
+        };
+        checkIssuer('.wallet-send-amount-box > .wallet-send-issuer');
+        f.action('to-recipient');
+        checkIssuer('.wallet-send-recipient-summary > .wallet-amount + .wallet-send-issuer');
+        f.action('contacts');
+        checkIssuer('.wallet-send-recipient-summary > .wallet-send-issuer');
+        f.click('.contacts-shared-heading button[data-contact-dismiss]');
+        f.action('scan');
+        checkIssuer('.wallet-send-recipient-summary > .wallet-send-issuer');
+        f.click('.contacts-shared-heading button[data-contact-dismiss]');
+        f.input('#wallet-send-destination', recipient.address);
+        f.action('to-review');
+        await sleep(280);
+        checkIssuer('.wallet-send-review-summary > .wallet-amount + .wallet-send-issuer');
+        f.slide();
+        assert.equal(f.q('#flow-auth-title').textContent, '输入应用口令');
+        assert.equal(f.w.document.querySelectorAll('[data-auth-close]').length, 1);
+        assert(!f.q('[data-auth-form] label'));
+        assert(!f.q('.flow-sheet .flow-copy'));
+        assert.equal(f.q('#flow-auth-passphrase').getAttribute('aria-label'), '应用口令');
+        checkIssuer('.wallet-send-review-summary > .wallet-send-issuer');
+        f.click('[data-auth-close]');
+        assert(!f.q('[data-auth-form]'));
+        f.slide();
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+        await sleep(60);
+        assert(f.q('.wallet-result-send.wallet-result-submitted'));
+        assert(f.q('.wallet-send-result-summary .lucide-circle-dollar-sign'));
+        checkIssuer('.wallet-send-result-summary > .wallet-amount + .wallet-send-issuer');
+        const receiver = f.q('[data-wallet-action="result-participant"] code');
+        assert.equal(receiver.textContent, W.short(recipient.address));
+        assert.equal(receiver.title, recipient.address);
+        const details = f.q('.wallet-market-review-details');
+        assert(!details.open);
+        assert(details.textContent.includes(W.recordHash));
+        f.click('.wallet-market-review-details summary');
+        assert(details.open);
+        f.clean();
+        for (const scenario of ['wrong-passphrase', 'uncertain', 'rejected']) {
+            const result = await fixture('mobile-send.html', `?amount=10&scenario=${scenario}`);
+            result.action('to-recipient');
+            result.input('#wallet-send-destination', result.w.FresnicaWallet.issuerA);
+            result.action('to-review');
+            await sleep(280);
+            result.slide();
+            result.input('#flow-auth-passphrase', 'local fixture phrase');
+            result
+                .q('[data-auth-form]')
+                .dispatchEvent(new result.w.Event('submit', { bubbles: true, cancelable: true }));
+            await sleep(60);
+            if (scenario === 'wrong-passphrase') {
+                assert(result.q('#flow-auth-error').textContent);
+                assert(result.q('#flow-auth-passphrase').getAttribute('aria-invalid'));
+                assert(result.q('[data-auth-form]'));
+            } else {
+                assert(result.q(`.wallet-result-send.wallet-result-${scenario}`));
+                assert(result.q('.wallet-result-send .wallet-note').textContent);
+                assert(!result.q('[data-wallet-action="result-participant"]'));
+                assert(!result.q('.wallet-market-review-details').open);
+            }
+            result.clean();
+        }
     });
     await test('Send read-only gate and account context invalidation', async () => {
         const readonly = await fixture('mobile-send.html', '?scenario=readonly');
