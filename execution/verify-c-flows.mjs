@@ -414,7 +414,7 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     assert.equal(y.w.document.querySelector('[data-c-action="logs-refresh"]'), null);
     y.close();
 });
-await test('DS28 pending terms do not accept; DS30 About exact project', () => {
+await test('DS28 pending terms do not accept; DS30 About version', () => {
     const x = boot('mobile-settings-detail.html', '?view=terms');
     const panel = x.w.document.querySelector('.fc-terms-settings');
     assert.ok(panel);
@@ -442,10 +442,16 @@ await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     assert.ok(logo);
     assert.equal(logo.getAttribute('src'), './fresnica-app-logo.svg');
     assert.ok(fs.existsSync(path.join(root, 'fresnica-app-logo.svg')));
-    assert.equal(about.querySelectorAll('.fc-card .fc-row-copy small').length, 2);
-    assert.ok(y.text().includes('fresnica-mobile'));
+    assert.equal(about.querySelectorAll('.fc-card .fc-row-copy small').length, 1);
+    assert.equal(about.querySelector('.fc-card .fc-row-copy small').textContent, '—');
+    assert.ok(!about.textContent.includes('fresnica-mobile'));
+    assert.ok(!about.textContent.includes('Current network'));
+    assert.ok(about.textContent.includes('App version'));
     assert.ok(y.text().includes('Stellar wallet'));
     y.close();
+    const versioned = boot('mobile-settings-detail.html', '?view=about', { appVersion: '1.2.3' });
+    assert.equal(versioned.w.document.querySelector('.fc-about-settings .fc-row-copy small').textContent, '1.2.3');
+    versioned.close();
 });
 await test('DS02 directory separates popular apps, saved apps and recent history', () => {
     const x = boot('mobile-dapps.html', '', {
@@ -1253,6 +1259,14 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     assert.ok(rows[0].querySelector('.fc-connected-details + [data-disconnect].quiet'));
     assert.equal(x.w.document.querySelector('.fc-connected-dapps .fc-tag'), null);
     x.click('[data-disconnect="0"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 3);
+    const prompt = x.w.document.querySelector('.fc-disconnect-confirm-overlay');
+    assert.ok(prompt.textContent.includes('https://a.example'));
+    assert.ok(prompt.textContent.includes('GA52TU…C6ZD'));
+    x.click('.fc-disconnect-confirm-overlay [data-c-action="cancel"]');
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 3);
+    x.click('[data-disconnect="0"]');
+    x.click('.fc-disconnect-confirm-overlay [data-c-action="confirm"]');
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
     assert.equal(list.isConnected, false);
@@ -1263,6 +1277,7 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=connected&scenario=connected-revoke-failed', { permissions });
     y.click('[data-disconnect="0"]');
+    y.click('.fc-disconnect-confirm-overlay [data-c-action="confirm"]');
     assert.equal(y.w.FresnicaPreviewState.permissions().length, 3);
     assert.ok(y.text().includes('Could not disconnect'));
     y.close();
@@ -1278,6 +1293,8 @@ await test('DS15 review grants are isolated from normal permissions', () => {
     }
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.click('[data-disconnect="0"]');
+    assert.equal(doc.querySelectorAll('.fc-connected-record').length, 3);
+    x.click('.fc-disconnect-confirm-overlay [data-c-action="confirm"]');
     assert.equal(doc.querySelectorAll('.fc-connected-record').length, 2);
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     x.close();
