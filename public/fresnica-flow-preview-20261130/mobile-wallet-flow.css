@@ -1232,8 +1232,8 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     align-items: center;
     gap: 10px;
     width: 100%;
-    padding: 13px 10px;
-    min-height: 74px;
+    padding: 10px;
+    min-height: 64px;
     border: 0;
     border-bottom: 1px solid var(--native-separator);
     background: transparent;
@@ -1251,8 +1251,8 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     flex: none;
     width: 32px;
     height: 32px;
-    border: 1px solid var(--native-separator);
-    border-radius: 11px;
+    border: 0;
+    border-radius: 50%;
     background: var(--native-background);
     color: var(--native-content-secondary);
 }
@@ -1277,26 +1277,45 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     line-height: 16px;
     color: var(--native-content-secondary);
 }
-.home11-phone .wallet-activity-copy .wallet-failed {
-    color: var(--Fresnica-error-color, #b42318);
-}
 .home11-phone .wallet-activity-value {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
     text-align: right;
     font-size: 13px;
     line-height: 18px;
     font-weight: 600;
-    max-width: 92px;
+    max-width: 45%;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
 }
-.home11-phone .wallet-activity-value small {
-    display: block;
-    font-size: 10px;
-    color: var(--native-content-secondary);
-    margin-top: 4px;
+.home11-phone .wallet-activity-amount.is-positive {
+    color: var(--native-primary);
 }
-.home11-phone .wallet-activity-value.is-positive {
-    color: var(--Fresnica-success-color, var(--native-primary));
+.home11-phone .wallet-activity-status {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--native-background);
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: 500;
+    color: var(--native-content-secondary);
+}
+.home11-phone .wallet-activity-status[data-status='rejected'] {
+    color: var(--Fresnica-error-color, #b42318);
+}
+.home11-phone .wallet-activity-status[data-status='uncertain'] {
+    color: var(--Fresnica-warning-color, var(--native-content-secondary));
+}
+.home11-phone .wallet-activity-filter-header > [data-activity-filter-back][hidden] {
+    display: none;
+}
+.home11-phone .wallet-activity-filter-header:has([data-activity-filter-back]:not([hidden])) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 0;
+    padding-inline: 12px;
+    text-align: center;
 }
 .home11-phone .wallet-detail-hero {
     text-align: center;

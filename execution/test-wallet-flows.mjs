@@ -698,6 +698,48 @@ async function test(name, run) {
         assert(f.q('[data-wallet-action="clear-search"]').hidden);
         f.clean();
     });
+    await test('W43 activity lists signed amounts and neutral success status without issuer addresses', async () => {
+        const f = await fixture('mobile-activity.html', '?lang=zh');
+        const W = f.w.FresnicaWallet;
+        const received = f.q('[data-tx="received-usdc"]');
+        const sent = f.q('[data-tx="sent-xlm"]');
+        const swapped = f.q('[data-tx="swapped-xlm"]');
+        assert.equal(received.querySelector('.wallet-activity-amount').textContent, '+250');
+        assert(received.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
+        assert.equal(sent.querySelector('.wallet-activity-amount').textContent, '−45');
+        assert(!sent.querySelector('.wallet-activity-amount').classList.contains('is-positive'));
+        assert.equal(swapped.querySelector('.wallet-activity-copy small').textContent.split(' · ')[0], 'XLM → USDC');
+        const amounts = [...swapped.querySelectorAll('.wallet-activity-amount')];
+        assert.deepEqual(amounts.map((node) => node.textContent), ['−150 XLM', '+22.5 USDC']);
+        for (const row of [received, sent, swapped]) {
+            assert.equal(row.querySelector('.wallet-activity-status').textContent, '成功');
+            assert.equal(row.querySelector('.wallet-activity-status').dataset.status, 'submitted');
+            assert(!row.textContent.includes(W.issuerA));
+            assert(!row.textContent.includes(W.short(W.issuerA)));
+        }
+        f.clean();
+    });
+    await test('W44 filter choices return using the header and preserve uncommitted selection', async () => {
+        const f = await fixture('mobile-activity.html', '?lang=zh');
+        f.action('filters');
+        assert(f.q('[data-activity-filter-back]').hidden);
+        f.input('[data-filter-quantity="minQuantity"]', '45');
+        f.click('[data-filter-select="type"]');
+        assert(!f.q('[data-activity-filter-back]').hidden);
+        assert(!f.q('[data-wallet-action="return-filters"]'));
+        assert.equal(f.w.document.querySelectorAll('[data-filter-choice]').length, 9);
+        f.click('[data-activity-filter-back]');
+        assert(f.q('[data-activity-filter-back]').hidden);
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '45');
+        f.click('[data-filter-select="asset"]');
+        assert(f.q('[data-filter-search]'));
+        f.click('[data-activity-filter-back]');
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '45');
+        f.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
+        f.action('filters');
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '');
+        f.clean();
+    });
     await test('Activity load older uses the borderless quiet button in normal and filtered lists', async () => {
         const f = await fixture('mobile-activity.html');
         const button = () => f.q('[data-wallet-action="load-older"]');
