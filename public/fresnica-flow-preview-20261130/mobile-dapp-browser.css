@@ -521,6 +521,13 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     color: var(--native-content-secondary);
     font-size: 11px;
     overflow-wrap: anywhere;
+    text-align: left;
+}
+.home11-phone .fc-connect-account-row .fc-connect-address summary {
+    justify-content: flex-start;
+}
+.home11-phone .fc-connect-account-row .fc-connect-address summary span {
+    font-size: 11px;
 }
 .home11-phone .fc-connect-hint {
     text-align: center;

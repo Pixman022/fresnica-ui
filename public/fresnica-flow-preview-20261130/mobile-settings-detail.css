@@ -805,4 +805,10 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
 .home11-phone .fc-avatar-consent-overlay .fc-sheet-content > .fc-note {
     text-align: left;
     line-height: 1.6;
+    white-space: pre-line;
+}
+.home11-phone .fc-logs-actions .fc-button svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
 }
