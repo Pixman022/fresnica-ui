@@ -141,6 +141,13 @@
             const issuer = asset.issuer || '';
             const source = W.account()?.address;
             const recipient = W.identity(draft.destination, draft.memoType, draft.memo);
+            const details = pairs([
+                [tx('Operation', '操作', '操作'), W.scenario() === 'create-account' ? 'CreateAccount' : 'Payment'],
+                [from, source, { address: true }],
+                [to, draft.destination, { address: true }],
+                ...(issuer ? [[tx('Issuer', '发行方', '發行方'), issuer, { address: true }]] : []),
+                [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
+            ]);
             content =
                 `<div class="wallet-claim-summary wallet-send-review-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${issuer ? `<code class="wallet-address wallet-claim-issuer" title="${esc(issuer)}">${esc(W.short(issuer))}</code>` : ''}</div>` +
                 `<div class="wallet-card wallet-send-review-parties">${reviewParty(from, W.accountName(), source, 'review-source')}${reviewParty(to, recipient.name, draft.destination, 'review-participant')}</div>` +
@@ -153,13 +160,7 @@
                     ],
                     [tx('Fee', '手续费', '手續費'), '0.00001 XLM'],
                 ]) +
-                `<details class="wallet-market-review-details wallet-send-review-details"><summary class="wallet-market-group"><span>${esc(tx('Transaction details', '交易详情', '交易詳情'))}</span>${W.icon('down')}</summary>${pairs([
-                    [tx('Operation', '操作', '操作'), W.scenario() === 'create-account' ? 'CreateAccount' : 'Payment'],
-                    [from, source, { address: true }],
-                    [to, draft.destination, { address: true }],
-                    ...(issuer ? [[tx('Issuer', '发行方', '發行方'), issuer, { address: true }]] : []),
-                    [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
-                ])}</details>` +
+                `<details class="wallet-market-review-details wallet-send-review-details"><summary class="wallet-market-group"><span>${esc(tx('Transaction details', '交易详情', '交易詳情'))}</span>${W.icon('down')}</summary>${details}</details>` +
                 (draft.error ? note(draft.error, 'error') : '');
             footer = W.slider(t('send.authorization.slideToAuthorize'), draft.busy);
         } else if (draft.step === 'result') {
