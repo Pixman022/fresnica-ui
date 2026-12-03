@@ -608,6 +608,7 @@
         result,
         bindActions,
         watch,
+        identity,
         participant,
         participantCard,
     });
