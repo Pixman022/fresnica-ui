@@ -456,6 +456,9 @@ await test('DS02 directory separates popular apps, saved apps and recent history
     const headings = [...doc.querySelectorAll('.fc-dapps h2')].map((node) => node.textContent);
     assert.deepEqual(headings, ['Popular apps', 'My apps', 'Recent']);
     assert(doc.querySelector('[data-c-open-connections]'));
+    const websiteIcon = doc.createElement('div');
+    websiteIcon.innerHTML = x.w.FresnicaC.icon('globe');
+    assert.equal(doc.querySelector('[data-c-open-url]').innerHTML, websiteIcon.innerHTML);
     assert(!doc.querySelector('.fc-dapps .fc-dapp-row'));
     const featured = doc.querySelector('.fc-featured-grid');
     assert.equal(featured.querySelectorAll('.fc-featured-app').length, 4);

@@ -491,7 +491,7 @@
     }
     function render() {
         const focus = document.activeElement?.id === 'fc-search';
-        header.innerHTML = `<h1 class="gallery-screen-title">${e(t('nav.dapps'))}</h1><div class="fc-directory-actions"><button type="button" class="fc-icon-button" data-c-open-url aria-label="${e(t('dapps.website.customTitle'))}">${C.icon('plus')}</button><button type="button" class="fc-icon-button" data-c-open-connections aria-label="${e(t('settings.connectedDapps'))}">${C.icon('link')}</button></div>`;
+        header.innerHTML = `<h1 class="gallery-screen-title">${e(t('nav.dapps'))}</h1><div class="fc-directory-actions"><button type="button" class="fc-icon-button" data-c-open-url aria-label="${e(t('dapps.website.customTitle'))}">${C.icon('globe')}</button><button type="button" class="fc-icon-button" data-c-open-connections aria-label="${e(t('settings.connectedDapps'))}">${C.icon('link')}</button></div>`;
         host.innerHTML = directory() + (error ? C.note(error, 'error') : '');
         if (focus) {
             const input = host.querySelector('#fc-search');
