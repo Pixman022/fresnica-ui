@@ -1473,9 +1473,8 @@
             'preferences.theme.image': 'Image palette (follows system appearance)',
             'preferences.saveError': 'Unable to save. Your previous preference is still active; try again.',
             'preferences.separatorsNote':
-                'Display uses device region when enabled; otherwise comma grouping and a decimal point. Transaction input rules stay the same.',
-            'preferences.quoteNote':
-                'Public XLM market quote only, not an account or token-portfolio valuation. The external provider may be unavailable or rate limited.',
+                'Uses device number formatting when on; otherwise commas and a decimal point. Transaction input is unchanged.',
+            'preferences.quoteNote': 'XLM market quote only, not total asset value. The quote may be unavailable.',
             'preferences.quoteUnavailable':
                 'XLM fiat estimate unavailable. Wallet balances and actions are unaffected.',
             'assets.contract.category': 'Contract assets',
@@ -3100,9 +3099,8 @@
             'preferences.theme.system': '跟随系统',
             'preferences.theme.image': '图片主题（跟随系统明暗）',
             'preferences.saveError': '无法保存，仍使用之前的偏好，请重试。',
-            'preferences.separatorsNote':
-                '开启后按设备地区显示数字；关闭后使用逗号分组和小数点。交易输入规则保持不变。',
-            'preferences.quoteNote': '仅展示公开 XLM 市场报价，不代表账号或全部资产估值。外部服务可能不可用或限流。',
+            'preferences.separatorsNote': '开启按地区显示，关闭使用逗号分组和小数点。不影响交易输入。',
+            'preferences.quoteNote': '市场报价仅供参考，不代表全部资产估值。报价可能不可用。',
             'preferences.quoteUnavailable': '暂无法获取 XLM 法币估值，不影响余额和钱包操作。',
             'assets.contract.category': '合约资产',
             'assets.contract.track': '跟踪合约',
@@ -4702,9 +4700,8 @@
             'preferences.theme.system': '跟隨系統',
             'preferences.theme.image': '圖片主題（跟隨系統明暗）',
             'preferences.saveError': '無法儲存，仍使用先前的偏好，請重試。',
-            'preferences.separatorsNote':
-                '開啟後依裝置地區顯示數字；關閉後使用逗號分組與小數點。交易輸入規則保持不變。',
-            'preferences.quoteNote': '僅顯示公開 XLM 市場報價，不代表帳號或全部資產估值。外部服務可能無法使用或限流。',
+            'preferences.separatorsNote': '開啟依地區顯示，關閉使用逗號分組與小數點。不影響交易輸入。',
+            'preferences.quoteNote': '市場報價僅供參考，不代表全部資產估值。報價可能無法取得。',
             'preferences.quoteUnavailable': '暫時無法取得 XLM 法幣估值，不影響餘額與錢包操作。',
             'assets.contract.category': '合約資產',
             'assets.contract.track': '追蹤合約',
