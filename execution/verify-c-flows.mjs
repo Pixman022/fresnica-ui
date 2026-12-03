@@ -1216,13 +1216,18 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     const rows = [...list.querySelectorAll('.fc-connected-record')];
     assert.equal(rows.length, 2);
     assert.equal(rows[0].querySelector('.fc-connected-origin').textContent, 'https://a.example');
-    assert.equal(rows[0].querySelector('.fc-connected-details p').textContent, 'SuperWallet');
-    assert.equal(rows[1].querySelector('.fc-connected-details p').textContent, 'Wallet 2');
+    assert.equal(rows[0].querySelector('.fc-connected-icon').textContent, 'A.');
+    assert.equal(rows[0].querySelector('.fc-connected-details p').textContent, 'GA52TU…C6ZD');
+    assert.equal(rows[1].querySelector('.fc-connected-details p').textContent, 'GDY2YN…QU3C');
+    assert.ok(!list.textContent.includes('SuperWallet'));
+    assert.ok(!list.textContent.includes('Wallet 2'));
     assert.ok(rows[0].querySelector('.fc-connected-details + [data-disconnect].quiet'));
     assert.equal(x.w.document.querySelector('.fc-connected-dapps .fc-tag'), null);
     x.click('[data-disconnect="0"]');
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
+    assert.equal(list.isConnected, false);
+    assert.equal(x.w.document.querySelector('.fc-connected-details p'), null);
     x.w.FresnicaPreviewState.setNetwork('testnet');
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
     assert.ok(x.text().includes('https://b.example'));
@@ -1237,6 +1242,8 @@ await test('DS15 review grants are isolated from normal permissions', () => {
     const x = boot('mobile-settings-detail.html', '?view=connected-dapps&review=connected');
     const doc = x.w.document;
     assert.equal(doc.querySelectorAll('.fc-connected-record').length, 3);
+    assert.equal(doc.querySelectorAll('.fc-connected-icon').length, 3);
+    assert.equal(doc.querySelectorAll('.fc-connected-details p').length, 0);
     for (const site of ['orbit', 'atlas', 'nova']) {
         assert.ok(x.text().includes(`https://${site}.example`));
     }
