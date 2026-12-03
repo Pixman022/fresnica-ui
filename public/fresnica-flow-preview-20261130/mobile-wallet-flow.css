@@ -1086,6 +1086,12 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
 }
 .home11-phone .wallet-swap-history-record .wallet-swap-summary-line .wallet-amount {
     font-size: 16px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow-x: auto;
+}
+.home11-phone .wallet-swap-history-record .wallet-amount > small {
+    font-size: 12px;
 }
 .home11-phone .wallet-swap-history-record .wallet-swap-summary > .wallet-send-issuer,
 .home11-phone .wallet-swap-history-record .wallet-swap-unknown-issuer {

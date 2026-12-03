@@ -758,8 +758,7 @@ async function test(name, run) {
         const W = f.w.FresnicaWallet;
         const initial = W.get('swap-history', [])[0];
         assert.equal(f.q('.wallet-page-header h1').textContent, '兑换历史');
-        assert(!f.q('.wallet-account-card strong'));
-        assert(f.q('.wallet-account-card code').title);
+        assert(!f.q('.wallet-account-card'));
         assert(f.q('.wallet-page-header [data-wallet-action="check-history"] svg'));
         const record = f.q('.wallet-swap-history-record');
         assert(!record.open);
@@ -768,6 +767,9 @@ async function test(name, run) {
         assert.equal(identities.length, 2);
         assert.equal(identities[0].title, 'stellar.org');
         assert.equal(identities[1].title, W.issuerA);
+        const pendingAmounts = record.querySelectorAll('.wallet-amount');
+        assert(!pendingAmounts[0].textContent.startsWith('−'));
+        assert(!pendingAmounts[1].textContent.startsWith('+'));
         record.open = true;
         assert(record.textContent.includes(initial.hash));
         f.action('check-history');
@@ -777,7 +779,17 @@ async function test(name, run) {
         assert.equal(updated[0].id, initial.id);
         assert.equal(updated[0].status, 'confirmed');
         assert.equal(updated[0].destinationIssuer, W.issuerA);
+        const amounts = f.q('.wallet-swap-history-record').querySelectorAll('.wallet-amount');
+        assert(amounts[0].textContent.startsWith('−'));
+        assert(amounts[1].textContent.startsWith('+'));
         assert(f.q('[data-wallet-action="check-history"]').disabled);
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const amount of amounts) {
+            assert.equal(f.w.getComputedStyle(amount).whiteSpace, 'nowrap');
+            assert.equal(f.w.getComputedStyle(amount.querySelector('small')).fontSize, '12px');
+        }
         W.set('swap-history', [{ ...initial, destinationIssuer: undefined, sourceIssuer: undefined }]);
         f.w.dispatchEvent(new f.w.Event('fresnica-flow-20261130:state'));
         assert(f.q('.wallet-swap-unknown-issuer'));
