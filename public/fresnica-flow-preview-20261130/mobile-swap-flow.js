@@ -72,14 +72,15 @@
         let footer = '';
         let title = t('swap.preview.title');
         let back = 'home';
+        let right = '';
         if (draft.step === 'history') {
             content = W.accountCard() + historyMarkup() + (draft.error ? note(draft.error, 'error') : '');
         } else if (!caps.canSign || !caps.active || !caps.classic) {
             content = W.accountCard() + note(t(caps.reasonKey || 'nav.accountUnavailable'));
         } else if (draft.step === 'source') {
-            content =
-                button(t('swap.history.title'), 'history') +
-                `<h2 class="wallet-section-title">${esc(t('actions.swap.choose'))}</h2>`;
+            title = t('actions.swap.choose');
+            const historyLabel = esc(t('swap.history.title'));
+            right = `<button type="button" class="wallet-icon-button" data-wallet-action="history" aria-label="${historyLabel}" title="${historyLabel}">${W.icon('history')}</button>`;
             if (W.scenario() === 'loading')
                 content += `<div class="wallet-loading" role="status" aria-label="${esc(t('swap.preview.loading'))}"></div>`;
             else if (!caps.fresh || W.scenario() === 'unavailable')
@@ -88,10 +89,11 @@
                     button(t('swap.preview.retryAssets'), 'retry');
             else
                 content += sources().length
-                    ? sources()
+                    ? `<div class="wallet-swap-source-head"><span>${esc(t('send.form.asset'))}</span><span>${esc(t('swap.form.spendable'))}</span></div>` +
+                      sources()
                           .map(
                               (item) =>
-                                  `<button class="wallet-list-option" data-wallet-action="source" data-asset="${esc(item.id)}"><span><strong>${esc(item.code)}</strong><small>${esc(item.issuer ? W.short(item.issuer) : t('claimable.nativeIssuer'))}</small></span><span>${W.amount(item.available)}${W.icon('chevron')}</span></button>`
+                                  `<button type="button" class="wallet-list-option wallet-swap-source-row" data-wallet-action="source" data-asset="${esc(item.id)}"><span class="wallet-swap-source-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(item) || esc(item.code.slice(0, 2))}</span><span><strong>${esc(item.code)}</strong>${item.issuer ? `<small title="${esc(item.issuer)}">${esc(W.short(item.issuer))}</small>` : ''}</span></span><span class="wallet-swap-source-balance"><strong>${esc(W.amount(item.available))}</strong>${W.icon('chevron')}</span></button>`
                           )
                           .join('')
                     : note(t('actions.swap.noSources')) + button(t('swap.preview.retryAssets'), 'retry');
@@ -209,7 +211,7 @@
                 historyMarkup();
             footer = button(t('swap.preview.done'), 'home', 'primary');
         }
-        W.renderPage(title, content, footer, { back });
+        W.renderPage(title, content, footer, { back, right });
         root.dataset.walletState = draft.step;
         root.querySelector('#wallet-swap-pay')?.addEventListener('input', (event) => {
             draft.pay = event.target.value;
