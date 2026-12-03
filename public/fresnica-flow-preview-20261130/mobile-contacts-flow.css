@@ -788,3 +788,46 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+.home11-phone.contacts-flow-phone .contacts-send-scanner .contacts-scanner-frame {
+    width: 100%;
+    max-width: 248px;
+    height: auto;
+    aspect-ratio: 1;
+    margin: 16px auto;
+    border: 0;
+}
+.home11-phone.contacts-flow-phone .contacts-send-scanner .contacts-scanner-frame svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 0.45;
+}
+.home11-phone.contacts-flow-phone .contacts-send-torch {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 8px;
+    border: 1px solid var(--native-separator);
+    border-radius: 50%;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+    cursor: pointer;
+}
+.home11-phone.contacts-flow-phone .contacts-send-torch svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+.home11-phone.contacts-flow-phone .contacts-send-torch[aria-pressed='true'] {
+    color: var(--native-on-primary);
+    background: var(--native-primary);
+    border-color: var(--native-primary);
+}
+.home11-phone.contacts-flow-phone .contacts-send-torch:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 2px;
+}
