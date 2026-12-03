@@ -116,7 +116,7 @@
     function reviewWebsite(url, item) {
         let prompt;
         const body = () =>
-            `<h3 class="fc-origin-title">${e(url.origin)}</h3><div class="fc-code">${e(url.href)}</div>${C.note(t('dapps.website.reviewNotice'))}${['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario()) ? C.note(t('dapps.browser.androidUnavailable'), 'warning') : C.button('inside', t('dapps.website.openInAppShort'))}${C.button('outside', opening ? t('dapps.website.opening') : t('dapps.website.confirm'), 'quiet', opening)}`;
+            `<div class="fc-website-review-identity"><span class="fc-app-icon">${C.icon('globe')}</span><h3 class="fc-origin-title">${e(url.hostname)}</h3><div class="fc-website-review-url">${e(url.href)}</div></div>${C.note(t('dapps.website.reviewNotice'))}${['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario()) ? C.note(t('dapps.browser.androidUnavailable'), 'warning') : C.button('inside', t('dapps.website.openInAppShort'))}${C.button('outside', opening ? t('dapps.website.opening') : t('dapps.website.confirm'), 'quiet', opening)}`;
         prompt = C.sheet({
             title: () => t('dapps.website.unreviewed'),
             body: body,
@@ -149,11 +149,22 @@
     function customWebsite() {
         let prompt;
         prompt = C.sheet({
-            title: () => t('dapps.website.customTitle'),
+            title: () => tx('Open website', '打开网站', '開啟網站'),
             body: () =>
-                C.field('fc-website', t('dapps.website.input'), '', 'url', t('dapps.website.placeholder')) +
+                `<div class="fc-website-entry">${C.icon('globe')}<input id="fc-website" type="url" autocomplete="off" spellcheck="false" aria-label="${e(t('dapps.website.input'))}" placeholder="${e(t('dapps.website.placeholder'))}"><button class="fc-icon-button" type="button" data-c-action="paste-url" aria-label="${e(tx('Paste', '粘贴', '貼上'))}">${C.icon('clipboard')}</button></div>` +
                 C.button('review', t('dapps.website.openInAppShort')),
-            onAction(action) {
+            async onAction(action) {
+                if (action === 'paste-url') {
+                    try {
+                        const value = await navigator.clipboard.readText();
+                        const input = prompt.el.querySelector('#fc-website');
+                        if (prompt.el.isConnected && input) input.value = value;
+                    } catch {
+                        if (prompt.el.isConnected)
+                            prompt.error(() => tx('Paste the address manually.', '请手动粘贴网址。', '請手動貼上網址。'));
+                    }
+                    return;
+                }
                 if (action !== 'review') return;
                 const url = validWebsite(prompt.el.querySelector('#fc-website').value);
                 if (!url) {
@@ -373,12 +384,16 @@
                 C.button('retry-recent', t('dapps.catalog.retry'), 'quiet')
             );
         const items = recentRecords();
-        return (
-            C.note(t('dapps.website.recentNotice')) +
-            (items.length
-                ? `<div class="fc-card">${items.map((x, index) => `<div class="fc-recent-row"><button type="button" class="fc-row" data-c-action="recent:${index}"${opening ? ' disabled' : ''}><span class="fc-app-icon">${C.icon('history')}</span><span class="fc-row-copy"><strong>${e(catalog().filter((c) => new URL(c.url).origin === x.origin).length === 1 ? catalog().find((c) => new URL(c.url).origin === x.origin).name : x.origin)}</strong><small>${e(x.origin)}</small></span></button><button type="button" class="fc-icon-button" data-c-action="remove:${index}" aria-label="${e(t('dapps.website.recentRemoveLabel', { origin: x.origin }))}"${opening ? ' disabled' : ''}>${C.icon('trash')}</button></div>`).join('')}</div>${C.button('clear-recent', t('dapps.website.recentClear'), 'quiet', opening)}`
-                : `<div class="fc-empty">${C.icon('history')}<div>${e(t('dapps.website.recentEmpty'))}</div></div>`)
-        );
+        if (!items.length)
+            return `<div class="fc-empty">${C.icon('history')}<div>${e(t('dapps.website.recentEmpty'))}</div></div>`;
+        const rows = items
+            .map((item, index) => {
+                const entry = catalog().find((app) => new URL(app.url).origin === item.origin);
+                const hostname = new URL(item.origin).hostname;
+                return `<div class="fc-recent-row"><button type="button" class="fc-row" data-c-action="recent:${index}"${opening ? ' disabled' : ''}><span class="fc-app-icon${entry ? ' ' + entry.id : ''}">${e(entry?.initials || hostname.slice(0, 2).toUpperCase())}</span><span class="fc-row-copy"><strong>${e(entry?.name || hostname)}</strong><small>${e(hostname)}</small></span></button><button type="button" class="fc-icon-button" data-c-action="remove:${index}" aria-label="${e(t('dapps.website.recentRemoveLabel', { origin: item.origin }))}"${opening ? ' disabled' : ''}>${C.icon('trash')}</button></div>`;
+            })
+            .join('');
+        return `<div class="fc-card">${rows}</div>${C.button('clear-recent', t('dapps.website.recentClear'), 'danger fc-clear-history', opening)}`;
     }
     function openRecent(index) {
         const item = recentRecords()[Number(index)];
@@ -392,17 +407,31 @@
         render();
     }
     function confirmClearRecent() {
+        const networkId = S.network();
         let prompt;
         prompt = C.sheet({
+            showClose: false,
             title: () => t('dapps.website.recentClearTitle'),
             body: () =>
-                C.note(t('dapps.website.recentClearNotice')) +
-                C.button('clear', t('dapps.website.recentClearConfirm'), 'danger') +
-                C.button('keep', t('dapps.website.recentClearCancel'), 'quiet'),
+                C.note(
+                    tx(
+                        'Only recent visits on this network will be cleared. Saved apps and wallet permissions are unchanged.',
+                        '仅清空当前网络的访问记录，不影响我的应用及钱包连接权限。',
+                        '只清除目前網路的瀏覽記錄，不影響我的應用及錢包連線權限。'
+                    )
+                ) +
+                '<div class="fc-history-confirm-actions">' +
+                C.button('keep', t('common.cancel'), 'quiet') +
+                C.button('clear', tx('Clear', '清空', '清除'), 'danger') +
+                '</div>',
             onAction(a) {
                 if (a === 'keep') prompt.close();
                 if (a === 'clear') {
-                    if (!S.saveRecent(S.recent().filter((x) => x.networkId !== S.network())))
+                    if (networkId !== S.network()) {
+                        prompt.close();
+                        return;
+                    }
+                    if (!S.saveRecent(S.recent().filter((x) => x.networkId !== networkId)))
                         prompt.error(() => t('dapps.website.recentUnavailable'));
                     else {
                         prompt.close('complete');
@@ -414,10 +443,15 @@
     }
     function manageRecent() {
         const title = () => t('dapps.catalog.recent');
+        const networkId = S.network();
         const prompt = C.sheet({
             title,
             body: recent,
             onAction(action) {
+                if (networkId !== S.network()) {
+                    prompt.close();
+                    return;
+                }
                 const [kind, index] = action.split(':');
                 if (kind === 'recent') {
                     prompt.close();

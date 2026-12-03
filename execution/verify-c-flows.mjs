@@ -457,12 +457,12 @@ await test('DS02 directory separates popular apps, saved apps and recent history
     x.click('[data-c-action="category:payments"]');
     assert.equal(doc.querySelectorAll('[data-c-action="app:atlas"]').length, 0);
     assert.equal(doc.querySelectorAll('.fc-featured-grid.is-short .fc-featured-app').length, 1);
-    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 5);
     const input = doc.querySelector('#fc-search');
     input.value = 'no-such-app';
     input.dispatchEvent(new x.w.Event('input', { bubbles: true }));
     assert.equal(doc.querySelectorAll('[data-c-action^="app:"]').length, 0);
-    assert.equal(doc.querySelectorAll('.fc-recent-strip button').length, 5);
+    assert.equal(doc.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 5);
     x.click('.fc-recent-strip [data-c-action="recent:0"]');
     assert.ok(doc.querySelector('.fc-overlay'));
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
@@ -487,7 +487,7 @@ await test('DS02 directory separates popular apps, saved apps and recent history
     saved.close();
     const empty = boot('mobile-dapps.html');
     assert.ok(empty.text().includes('No websites opened'));
-    assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip button').length, 0);
+    assert.equal(empty.w.document.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 0);
     empty.close();
 });
 await test('DS04 website entry and review copy in all three locales', () => {
@@ -507,6 +507,7 @@ await test('DS04 website entry and review copy in all three locales', () => {
         assert.equal(doc.querySelector('.fc-overlay [data-c-action="review"]').textContent.trim(), label);
         assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
         assert(doc.querySelector('.fc-overlay [data-c-close]'));
+        assert(doc.querySelector('.fc-website-entry [data-c-action="paste-url"] svg'));
         doc.querySelector('#fc-website').value = 'https://public.example/path';
         x.click('.fc-overlay [data-c-action="review"]');
         assert.equal(doc.querySelector('.fc-overlay .fc-sheet-head h2').textContent, title);
@@ -514,6 +515,7 @@ await test('DS04 website entry and review copy in all three locales', () => {
         assert(!doc.querySelector('.fc-overlay [data-c-action="cancel"]'));
         assert(doc.querySelector('.fc-overlay [data-c-close]'));
         assert.ok(x.text().includes(notice));
+        assert.equal(doc.querySelector('.fc-website-review-url').textContent, 'https://public.example/path');
         assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
         assert.equal(x.w.FresnicaPreviewState.recent().length, 0);
         x.close();
@@ -543,13 +545,21 @@ await test('DS03 delete and clear current network only', () => {
             { origin: 'https://b.example', url: 'https://b.example/', networkId: 'testnet', openedAt: 3 },
         ],
     });
+    const savedApps = [{ origin: 'https://a.example', url: 'https://a.example/', networkId: 'mainnet' }];
+    x.w.FresnicaPreviewState.set('my-dapps', savedApps);
+    const permissionsBefore = JSON.stringify(x.w.FresnicaPreviewState.permissions());
     x.click('[data-c-action="manage-recent"]');
+    assert(x.w.document.querySelector('.fc-recent-row .fc-app-icon'));
     x.click('.fc-overlay [data-c-action="remove:0"]');
-    assert.equal(x.w.document.querySelectorAll('.fc-recent-strip button').length, 1);
+    assert.equal(x.w.document.querySelectorAll('.fc-recent-strip [data-c-action^="recent:"]').length, 1);
     assert(!x.w.FresnicaPreviewState.recent().some((item) => item.origin === 'https://a.example'));
     x.click('.fc-overlay [data-c-action="clear-recent"]');
+    assert.equal(x.w.document.querySelectorAll('.fc-history-confirm-actions button').length, 2);
+    assert(!x.w.document.querySelector('.fc-overlay [data-c-close]'));
     x.click('.fc-overlay [data-c-action="clear"]');
     assert.equal(x.w.FresnicaPreviewState.recent().length, 1);
+    assert.equal(JSON.stringify(x.w.FresnicaPreviewState.get('my-dapps')), JSON.stringify(savedApps));
+    assert.equal(JSON.stringify(x.w.FresnicaPreviewState.permissions()), permissionsBefore);
     assert.equal(x.w.FresnicaPreviewState.recent()[0].networkId, 'testnet');
     x.close();
 });

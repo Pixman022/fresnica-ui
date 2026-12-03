@@ -20,6 +20,7 @@
             arrow: '<path d="M6 18 18 6M6 6h12v12"/>',
             history: '<path d="M3 5v5h5M4 10a8 8 0 1 1 0 5M12 7v5l3 2"/>',
             copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
+            clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3"/>',
             info: '<circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 6v1"/>',
             link: '<path d="m9 15 6-6M7 14l-2 2a4 4 0 0 0 6 6l3-3M10 5l3-3a4 4 0 0 1 6 6l-2 2"/>',
             trash: '<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>',
