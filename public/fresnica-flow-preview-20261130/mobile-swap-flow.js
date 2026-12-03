@@ -114,7 +114,7 @@
             : '';
         return (
             `<div class="wallet-result wallet-result-swap wallet-result-${esc(status)}"><span class="wallet-result-symbol">${W.icon(symbol)}</span><h2>${esc(heading)}</h2>${advice}</div><section class="wallet-swap-result-summary">${summary}</section>` +
-            W.accountCard({ label: t('swap.preview.account'), shortAddress: true }) +
+            W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
             details +
             (status === 'uncertain' ? button(historyTitle(), 'history') : '')
         );
@@ -241,12 +241,12 @@
             const checkLabel = t(checking ? 'swap.history.checking' : 'swap.history.check');
             right = headerAction(checkLabel, 'check-history', 'refresh', checking || !unresolved());
             content =
-                W.accountCard({ label: t('swap.preview.account'), shortAddress: true }) +
+                W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
                 historyMarkup() +
                 (checking ? note(t('swap.history.checking')) : '') +
                 (draft.error ? note(draft.error, 'error') : '');
         } else if (!caps.canSign || !caps.active || !caps.classic) {
-            content = W.accountCard() + note(t(caps.reasonKey || 'nav.accountUnavailable'));
+            content = W.accountCard({ hideName: true }) + note(t(caps.reasonKey || 'nav.accountUnavailable'));
         } else if (draft.step === 'source') {
             title = t('actions.swap.choose');
             const historyLabel = esc(t('swap.history.title'));
@@ -276,7 +276,7 @@
         } else if (draft.step === 'form') {
             right = `<div class="wallet-swap-header-actions">${headerAction(t('swap.settings.open'), 'settings', 'filter', !draft.quote || draft.busy)}${headerAction(t('swap.history.title'), 'history', 'history')}</div>`;
             content =
-                W.accountCard({ label: t('swap.preview.account'), shortAddress: true }) +
+                W.accountCard({ label: t('swap.preview.account'), shortAddress: true, hideName: true }) +
                 amountCard(source, true) +
                 `<div class="wallet-swap-direction"><button type="button" class="wallet-icon-button" data-wallet-action="switch" aria-label="${esc(t('swap.form.switchAssets'))}">${W.icon('swap')}</button></div>` +
                 amountCard(destination, false);
