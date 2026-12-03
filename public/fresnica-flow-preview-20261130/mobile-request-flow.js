@@ -188,7 +188,7 @@
         receiveSheet = W.sheet({
             title: t('receive.title'),
             id: 'receive',
-            content: `<p class="request-network">${e(W.networkLabel())}</p>${qr(account.address, t('receive.qr.accessibility', { address: account.address }))}<button type="button" class="request-address" data-request-copy-address aria-label="${e(t('request.addressAccessibility', { address: account.address }))}">${e(account.address)} ${W.icon('copy')}</button><p class="flow-error" role="alert" data-receive-error></p><button type="button" class="wallet-button wallet-button-primary" data-request-create>${e(t('receive.createRequestLink'))}</button>`,
+            content: `<div class="request-receive-identity"><strong>${e(W.accountName(account))}</strong><p class="request-network">${e(W.networkLabel())}</p></div>${qr(account.address, t('receive.qr.accessibility', { address: account.address }))}<div class="request-address"><code class="wallet-address">${e(account.address)}</code><button type="button" class="wallet-icon-button" data-request-copy-address title="${e(t('request.copy'))}" aria-label="${e(t('request.copy'))}">${W.icon('copy')}</button></div><p class="flow-error" role="alert" data-receive-error></p><button type="button" class="wallet-button wallet-button-primary" data-request-create>${e(t('receive.createRequestLink'))}</button>`,
             onClose(reason) {
                 controller.abort();
                 receiveSheet = null;
@@ -303,25 +303,30 @@
         return (
             (validation ? note(validation, 'error') : '') +
             (uri
-                ? `<div class="request-link-card"><h2>${e(t('request.uri'))}</h2><code class="request-uri">${e(uri)}</code><div class="request-buttons">${button(t('request.copy'), 'copy', 'primary')}${button(t('request.share'), 'share')}</div>${qr(uri, t('request.qr.accessibility', { address: S.activeAccount().address, uri }))}<p data-request-status role="status" class="wallet-note"></p></div>`
+                ? `<div class="request-link-card"><h2>${e(t('request.uri'))}</h2><code class="request-uri" title="${e(uri)}">${e(uri)}</code><div class="request-buttons">${button(t('request.copy'), 'copy', 'primary')}${button(t('request.share'), 'share')}</div>${qr(uri, t('request.qr.accessibility', { address: S.activeAccount().address, uri }))}<p data-request-status role="status" class="wallet-note"></p></div>`
                 : '')
         );
     }
     function formMarkup() {
         if (!receiveEligible()) return note(t('request.error.account'), 'error');
         generate();
-        const account = S.activeAccount(),
-            asset = chosen();
+        const asset = chosen();
+        const issuer = asset?.issuer
+            ? `<small title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</small>`
+            : '';
+        const amountField = draft.fixed
+            ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div>${asset?.issuer ? `<code class="wallet-address wallet-send-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>` : ''}</div><small>${e(t('request.amount.hint'))}</small></div>`
+            : '';
         return (
-            W.accountCard({ label: t('request.receiveTo', { label: account.name || t('request.accountFallback') }) }) +
-            `<label class="wallet-field"><span>${e(t('request.asset'))}</span><select id="request-asset">${assets()
+            W.accountCard({ label: tx('Receiving account', '收款账户', '收款帳戶'), shortAddress: true }) +
+            `<label class="wallet-field"><span>${e(t('request.asset'))}</span><div class="request-asset-control"><span class="wallet-asset-selector wallet-send-asset" aria-hidden="true"><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon">${W.assetArtwork(asset) || e(asset?.code.slice(0, 2) || '')}</span><span><strong>${e(asset?.code || '—')}</strong>${issuer}</span></span>${W.icon('down')}</span><select id="request-asset">${assets()
                 .map(
                     (item) =>
                         `<option value="${e(item.id)}"${item.id === asset?.id ? ' selected' : ''}>${e(item.kind === 'native' ? 'XLM' : item.code + ' · ' + W.short(item.issuer))}</option>`
                 )
-                .join('')}</select></label>` +
+                .join('')}</select></div></label>` +
             (assetWarning() ? note(t('request.asset.warning'), 'warning') : '') +
-            `<fieldset class="request-fieldset"><legend>${e(t('request.amount'))}</legend><div class="request-segments"><button type="button" data-request-action="open-amount" aria-pressed="${!draft.fixed}">${e(t('request.amount.open'))}</button><button type="button" data-request-action="fixed-amount" aria-pressed="${draft.fixed}">${e(t('request.amount.fixed'))}</button></div>${draft.fixed ? W.field('request-amount', t('request.amount.input'), draft.amount, { inputmode: 'decimal', placeholder: '0', hint: t('request.amount.hint') }) : ''}</fieldset>` +
+            `<fieldset class="request-fieldset"><legend>${e(t('request.amount'))}</legend><div class="request-segments"><button type="button" data-request-action="open-amount" aria-pressed="${!draft.fixed}">${e(tx('No fixed amount', '不限金额', '不限金額'))}</button><button type="button" data-request-action="fixed-amount" aria-pressed="${draft.fixed}">${e(t('request.amount.fixed'))}</button></div>${amountField}</fieldset>` +
             W.select(
                 'request-memo-type',
                 t('request.memo'),
@@ -333,7 +338,7 @@
                 : W.field('request-memo', t('request.memo.input.' + draft.memoType), draft.memo, {
                       placeholder: t('request.memo.placeholder.' + draft.memoType),
                   })) +
-            `<label class="wallet-field" for="request-message"><span>${e(t('request.message'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label><div id="request-preview">${previewMarkup()}</div><section class="request-import"><h2>${e(t('request.ingress.section'))}</h2>${note(t('request.ingress.helper'))}<div class="request-buttons">${button(t('request.ingress.paste'), 'paste')}${button(t('request.ingress.scan'), 'scan')}</div></section>`
+            `<label class="wallet-field" for="request-message"><span>${e(tx('Message (optional)', '留言（选填）', '留言（選填）'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label><div id="request-preview">${previewMarkup()}</div>`
         );
     }
     const details = (intent) =>
@@ -393,8 +398,13 @@
                   : generalScan
                     ? t('actions.scan')
                     : t('request.ingress.title.' + view);
+        const right =
+            view === 'form'
+                ? `<div class="request-header-actions"><button type="button" class="wallet-icon-button" data-request-action="paste" aria-label="${e(t('request.ingress.paste'))}" title="${e(t('request.ingress.paste'))}">${W.icon('paste')}</button><button type="button" class="wallet-icon-button" data-request-action="scan" aria-label="${e(t('request.ingress.scan'))}" title="${e(t('request.ingress.scan'))}">${W.icon('scan')}</button></div>`
+                : '';
         W.renderPage(title, view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup(), '', {
             back: 'request-back',
+            right,
         });
         root.dataset.requestView = view;
         root.querySelector('[data-wallet-action="request-back"]')?.setAttribute(
@@ -585,7 +595,8 @@
     root.addEventListener('change', (event) => {
         if (event.target.id === 'request-asset') {
             draft.assetId = event.target.value;
-            refreshPreview();
+            render();
+            root.querySelector('#request-asset')?.focus();
         }
         if (event.target.id === 'request-memo-type') {
             draft.memoType = event.target.value;
