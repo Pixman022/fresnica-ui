@@ -101,6 +101,7 @@
     host.dataset.flowCopy = '';
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
+    const logsHeader = view === 'logs' ? document.querySelector('.secondary-header-end') : null;
     const subviews = ['language', 'appearance', 'theme'];
     if (back)
         back.href = `./mobile-settings-detail.html?view=${subviews.includes(view) ? 'general' : view === 'logs' || view === 'network' ? 'advanced' : ''}`;
@@ -312,7 +313,8 @@
             (logsFailed || scenario() === 'logs-read-failed'
                 ? C.note(t('preferences.logsError'), 'error')
                 : `<pre class="fc-code" aria-live="polite">${e(safe)}</pre>`) +
-            `<div class="fc-actions">${C.button('logs-refresh', t('preferences.refresh'), 'quiet', logsBusy)}${C.button('logs-export', logsBusy ? t('networkManage.working') : t('preferences.export'), 'quiet', logsBusy)}</div>${C.button('logs-clear', t('preferences.clear'), 'quiet', logsBusy)}`
+            C.button('logs-export', logsBusy ? t('networkManage.working') : t('preferences.export'), 'quiet', logsBusy) +
+            C.button('logs-clear', t('preferences.clear'), 'quiet', logsBusy)
         );
     }
     function renderTerms() {
@@ -366,7 +368,16 @@
         if (view === 'language') body = renderLanguage();
         if (view === 'advanced') body = renderAdvanced();
         if (view === 'privacy') body = renderPrivacy();
-        if (view === 'logs') body = renderLogs();
+        if (view === 'logs') {
+            body = renderLogs();
+            if (logsHeader) {
+                const visible = preferences().developerMode && logsVisible;
+                logsHeader.setAttribute('aria-hidden', String(!visible));
+                logsHeader.innerHTML = visible
+                    ? `<button type="button" class="fc-logs-refresh" data-c-action="logs-refresh" aria-label="${e(t('preferences.refresh'))}"${logsBusy ? ' disabled' : ''}>${C.icon('reload')}</button>`
+                    : '';
+            }
+        }
         if (view === 'terms') body = renderTerms();
         if (view === 'support')
             body =
@@ -452,6 +463,12 @@
             }
         }
     }
+    logsHeader?.addEventListener('click', (event) => {
+        const target = event.target.closest('[data-c-action="logs-refresh"]');
+        if (!target || target.disabled || !preferences().developerMode || !logsVisible) return;
+        logsFailed = scenario() === 'logs-read-failed';
+        render();
+    });
     host.addEventListener('click', (event) => {
         const target = event.target.closest('[data-c-action]');
         if (!target || target.disabled) return;
@@ -494,10 +511,6 @@
                 imageDraft = '';
                 F.go('mobile-settings-detail.html', { view: 'appearance' });
             }
-        }
-        if (action === 'logs-refresh') {
-            logsFailed = scenario() === 'logs-read-failed';
-            render();
         }
         if (action === 'logs-clear') {
             if (scenario() === 'logs-clear-failed') logsFailed = true;
@@ -551,7 +564,13 @@
         imageDraft = '';
         logsVisible = false;
         events = [];
-        if (view === 'logs') host.innerHTML = '';
+        if (view === 'logs') {
+            host.innerHTML = '';
+            if (logsHeader) {
+                logsHeader.innerHTML = '';
+                logsHeader.setAttribute('aria-hidden', 'true');
+            }
+        }
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
