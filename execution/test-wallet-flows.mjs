@@ -1686,6 +1686,16 @@ async function test(name, run) {
         assert(f.q('.wallet-participant-menu-copy small').textContent.includes('99'));
         assert(f.q('.wallet-participant-menu-actions [data-wallet-action="copy"] svg'));
         assert(f.q('.wallet-participant-menu-actions [data-wallet-action="share"] svg'));
+        const style = f.w.document.createElement('style');
+        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        f.w.document.head.append(style);
+        for (const action of ['copy', 'share']) {
+            const control = f.q(`.wallet-participant-menu-actions [data-wallet-action="${action}"]`);
+            assert.equal(f.w.getComputedStyle(control).flexDirection, 'row');
+            assert.equal(f.w.getComputedStyle(control).minHeight, '48px');
+            assert.equal(control.firstElementChild.tagName.toLowerCase(), 'svg');
+            assert.equal(control.lastElementChild.tagName, 'SPAN');
+        }
         assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         assert(!f.q('[data-wallet-action="edit"]'));
         f.action('share');

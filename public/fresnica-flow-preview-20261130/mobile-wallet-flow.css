@@ -242,11 +242,11 @@
 }
 .home11-phone .wallet-participant-menu-actions .wallet-button {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 64px;
+    min-height: 48px;
     padding: 10px;
 }
 .home11-phone .wallet-participant-menu > .wallet-button-primary {
