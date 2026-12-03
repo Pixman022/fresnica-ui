@@ -74,7 +74,7 @@
                     : '') +
                     row('settings.security', 'security', 'security') +
                     row('settings.privacy', 'privacy', 'privacy') +
-                    row('settings.connectedDapps', 'connected', 'connected', t('dapps.connected.summary'))
+                    row('settings.connectedDapps', 'connected', 'connected')
             ) +
             group(
                 '<a class="gallery-row gallery-settings-destination" data-settings-support href="https://fchain.io/" target="_blank" rel="noopener noreferrer"><span class="gallery-row-icon">' +
@@ -86,10 +86,7 @@
                     '</a>' +
                     row('settings.terms', 'terms', 'terms') +
                     row('settings.about', 'about', 'about')
-            ) +
-            '<p class="gallery-settings-footnote">' +
-            esc(t('settings.footer')) +
-            '</p>';
+            );
     }
     content.addEventListener('click', (event) => {
         if (event.target.closest('[data-settings-lock]')) {
