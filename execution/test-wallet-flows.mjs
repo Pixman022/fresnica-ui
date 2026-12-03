@@ -1490,6 +1490,35 @@ async function test(name, run) {
         assert.equal(testnet.q('.actions-flow-suggestions.is-short').querySelectorAll('button').length, 2);
         testnet.clean();
     });
+    await test('W36 source selection displays exact spendable amounts, asset identity and history action', async () => {
+        const f = await fixture('mobile-swap.html', '?entry=actions&lang=zh');
+        const W = f.w.FresnicaWallet;
+        assert.equal(f.q('.wallet-page-header h1').textContent, W.t('actions.swap.choose'));
+        assert(f.q('.wallet-page-header [data-wallet-action="history"] svg'));
+        assert(!f.q('.wallet-page-scroll [data-wallet-action="history"]'));
+        assert(f.q('.wallet-swap-source-head').textContent.includes(W.t('swap.form.spendable')));
+        const xlm = f.q('.wallet-swap-source-row[data-asset="xlm"]');
+        assert(xlm.querySelector('.stellar-xlm-logo'));
+        assert(!xlm.querySelector('small'));
+        const usdc = f.q('.wallet-swap-source-row[data-asset="usdc"]');
+        const asset = W.asset('usdc');
+        assert(usdc.querySelector('.lucide-circle-dollar-sign'));
+        assert.equal(usdc.querySelector('small').textContent, W.short(asset.issuer));
+        assert.equal(usdc.querySelector('small').title, asset.issuer);
+        assert.equal(usdc.querySelector('.wallet-swap-source-balance strong').textContent, W.amount(asset.available));
+        f.click('.wallet-swap-source-row[data-asset="usdc"]');
+        assert(f.q('#wallet-swap-pay'));
+        assert(f.q('[data-wallet-action="choose-source"]').textContent.includes('USDC'));
+        f.clean();
+        const history = await fixture('mobile-swap.html', '?entry=actions');
+        history.action('history');
+        assert.equal(history.q('.home11-phone').dataset.walletState, 'history');
+        history.clean();
+        const empty = await fixture('mobile-swap.html', '?entry=actions&scenario=empty-assets');
+        assert(!empty.q('.wallet-swap-source-row'));
+        assert(empty.q('[data-wallet-action="retry"]'));
+        empty.clean();
+    });
     await test('Actions source loading and route intermediate never repeat endpoints', async () => {
         const loading = await fixture('mobile-swap.html', '?entry=actions&scenario=loading');
         assert(loading.q('.wallet-loading'));
