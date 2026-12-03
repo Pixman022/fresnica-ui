@@ -382,19 +382,44 @@
         result = parsed;
         return `<div class="request-result"><h2>${e(t('request.deepLink.ready.title'))}</h2>${note(t('request.deepLink.ready.body'))}${details(parsed.intent)}${continueError ? note(continueError, 'error') : ''}${button(t('request.continueToSend'), 'continue', 'primary', busy)}</div>`;
     }
+    function recognizedMarkup(intent) {
+        const asset = intent.asset.kind === 'native' ? { kind: 'native', code: 'XLM', issuer: '' } : intent.asset;
+        const amount = intent.amount || t('request.ingress.accepted.openAmount');
+        const issuer = asset.issuer
+            ? `<code class="wallet-address wallet-claim-issuer" title="${e(asset.issuer)}">${e(W.short(asset.issuer))}</code>`
+            : '';
+        const extras = [
+            ...(intent.memo
+                ? [[t('request.memo'), `${t('request.memo.type.' + intent.memo.type)} · ${intent.memo.value}`]]
+                : []),
+            ...(intent.message ? [[tx('Message', '留言', '留言'), intent.message]] : []),
+        ];
+        return (
+            `<div class="request-recognized"><span class="request-recognized-symbol">${W.icon('check')}</span><h2>${e(t('request.ingress.accepted.title'))}</h2></div><div class="wallet-claim-summary request-payment-summary"><div class="request-payment-amount"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || e(asset.code.slice(0, 2))}</span><div class="wallet-amount">${e(amount)} <small>${e(asset.code)}</small></div></div>${issuer}</div>` +
+            `<details class="wallet-card request-destination"><summary class="wallet-pair"><span>${e(tx('Receiving address', '收款地址', '收款地址'))}</span><strong class="wallet-address">${e(W.short(intent.destination))}</strong>${W.icon('down')}</summary><code class="wallet-address request-destination-full">${e(intent.destination)}</code></details>` +
+            (extras.length ? W.pairs(extras) : '') +
+            note(tx('Review and authorize the payment separately.', '发送仍需单独审阅和授权。', '傳送仍需另外審閱和授權。')) +
+            (continueError ? note(continueError, 'error') : '')
+        );
+    }
+    const ingressIcon = (label, action, icon, disabled = false) =>
+        `<button type="button" class="wallet-icon-button" data-request-action="${e(action)}" aria-label="${e(label)}" title="${e(label)}"${disabled ? ' disabled' : ''}>${W.icon(icon)}</button>`;
+    function scannerControls() {
+        const torchLabel = t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn');
+        return `<div class="request-scan-controls"><button type="button" class="request-scan-control" data-request-action="torch" aria-label="${e(torchLabel)}" aria-pressed="${torch}"><span>${W.icon('torch')}</span><small>${e(tx('Torch', '手电筒', '手電筒'))}</small></button><button type="button" class="request-scan-control" data-request-action="photo" aria-label="${e(t('request.ingress.scan.photo'))}"${photoBusy ? ' disabled' : ''}><span>${W.icon('photo')}</span><small>${e(tx('Photos', '相册', '相簿'))}</small></button></div>`;
+    }
     function ingressMarkup() {
-        if (result) {
-            return `<div class="request-result">${result.status === 'accepted' ? `<h2>${e(t('request.ingress.accepted.title'))}</h2>${note(t('request.ingress.accepted.body', { carrier: t('request.ingress.carrier.' + view) }))}${details(result.intent)}${continueError ? note(continueError, 'error') : ''}${button(t('request.continueToSend'), 'continue', 'primary', busy)}` : parseFailure(result)}${button(t('request.ingress.retry'), 'retry', 'quiet', busy)}</div>`;
-        }
+        if (result)
+            return `<div class="request-result">${result.status === 'accepted' ? recognizedMarkup(result.intent) : parseFailure(result)}</div>`;
         if (platformError)
-            return `<div class="request-result"><h2>${e(t('request.ingress.platformError.title'))}</h2>${note(t('request.ingress.platformError.' + platformError), 'error')}${button(t('request.ingress.retry'), 'retry')}${view === 'scan' ? button(t('request.ingress.scan.photo'), 'photo', 'quiet', photoBusy) : ''}</div>`;
+            return `<div class="request-result"><h2>${e(t('request.ingress.platformError.title'))}</h2>${note(t('request.ingress.platformError.' + platformError), 'error')}${view === 'scan' ? button(t('request.ingress.retry'), 'retry') + button(t('request.ingress.scan.photo'), 'photo', 'quiet', photoBusy) : ''}</div>`;
         if (view === 'paste')
             return `<div class="request-result" role="status">${note(t('request.ingress.paste.loading'))}</div>`;
         const photo = button(t('request.ingress.scan.photo'), 'photo', 'secondary', photoBusy);
         if (permission === 'checking')
-            return `<div class="request-result" role="status"><h2>${e(t('request.ingress.permission.checking'))}</h2>${note(t(generalScan ? 'actions.scanPurpose' : 'request.ingress.scan.purpose'))}${photo}</div>`;
+            return `<div class="request-result" role="status"><h2>${e(t('request.ingress.permission.checking'))}</h2>${photo}</div>`;
         if (permission === 'granted')
-            return `${note(t(generalScan ? 'actions.scanPurpose' : 'request.ingress.scan.purpose'))}<div class="request-scanner${torch ? ' is-lit' : ''}" role="img" aria-label="${e(t('request.ingress.scan.camera'))}"><span></span><i></i></div><div class="request-buttons">${button(t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn'), 'torch')}${photo}</div>`;
+            return `<div class="request-scanner${torch ? ' is-lit' : ''}" role="img" aria-label="${e(t('request.ingress.scan.camera'))}">${W.icon('scanFrame')}</div>${scannerControls()}`;
         return `<div class="request-result"><h2>${e(t('request.ingress.permission.' + permission + '.title'))}</h2>${note(t('request.ingress.permission.' + permission + '.body'))}${['denied', 'blocked', 'error'].includes(permission) ? button(t('request.ingress.retry'), 'retry') : ''}${photo}${permission === 'blocked' ? button(t('request.ingress.permission.settings'), 'settings', 'quiet') : ''}</div>`;
     }
     function render() {
@@ -404,15 +429,25 @@
                 ? t('request.title')
                 : view === 'external'
                   ? t('request.deepLink.title')
-                  : generalScan
-                    ? t('actions.scan')
-                    : t('request.ingress.title.' + view);
+                  : result?.status === 'accepted'
+                    ? tx('Payment request', '付款请求', '付款請求')
+                    : view === 'scan'
+                      ? t('request.ingress.scan')
+                      : t('request.ingress.title.paste');
         const right =
             view === 'form'
                 ? `<div class="request-header-actions"><button type="button" class="wallet-icon-button" data-request-action="paste" aria-label="${e(t('request.ingress.paste'))}" title="${e(t('request.ingress.paste'))}">${W.icon('paste')}</button><button type="button" class="wallet-icon-button" data-request-action="scan" aria-label="${e(t('request.ingress.scan'))}" title="${e(t('request.ingress.scan'))}">${W.icon('scan')}</button></div>`
-                : '';
+                : view === 'paste' && (result || platformError)
+                  ? ingressIcon(tx('Paste again', '重新粘贴', '重新貼上'), 'retry', 'paste', busy)
+                  : view === 'scan' && result
+                    ? ingressIcon(tx('Scan again', '重新扫描', '重新掃描'), 'retry', 'scan', busy)
+                    : '';
         const footer =
-            view === 'form' && receiveEligible() ? button(tx('Confirm', '确定', '確定'), 'confirm', 'primary') : '';
+            view === 'form' && receiveEligible()
+                ? button(tx('Confirm', '确定', '確定'), 'confirm', 'primary')
+                : ['paste', 'scan'].includes(view) && result?.status === 'accepted'
+                  ? button(tx('Continue to payment', '继续付款', '繼續付款'), 'continue', 'primary', busy)
+                  : '';
         W.renderPage(
             title,
             view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup(),
