@@ -385,8 +385,13 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     assert.ok(log);
     assert.equal(log.textContent.split('\n').length, 15);
     assert.ok(log.textContent.includes('screen=logs'));
-    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-refresh"]'));
-    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-export"]'));
+    const refresh = x.w.document.querySelector('.secondary-header-end [data-c-action="logs-refresh"]');
+    assert.ok(refresh);
+    assert.equal(refresh.getAttribute('aria-label'), 'Refresh');
+    assert.equal(panel.querySelector('[data-c-action="logs-refresh"]'), null);
+    assert.ok(panel.querySelector('[data-c-action="logs-export"]'));
+    x.click('.secondary-header-end [data-c-action="logs-refresh"]');
+    assert.equal(panel.querySelector('.fc-code').textContent.split('\n').length, 15);
     assert.ok(x.text().includes('session.started'));
     assert.ok(!x.text().includes('GA52'));
     x.click('[data-c-action="logs-clear"]');
@@ -396,6 +401,7 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     const y = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: false } });
     assert.equal(y.w.document.querySelector('.fc-code'), null);
     assert.equal(y.w.document.querySelector('[data-c-action="logs-export"]'), null);
+    assert.equal(y.w.document.querySelector('[data-c-action="logs-refresh"]'), null);
     y.close();
 });
 await test('DS28 pending terms do not accept; DS30 About exact project', () => {
