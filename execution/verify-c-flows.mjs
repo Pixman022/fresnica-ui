@@ -408,10 +408,23 @@ await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     const x = boot('mobile-settings-detail.html', '?view=terms');
     const panel = x.w.document.querySelector('.fc-terms-settings');
     assert.ok(panel);
-    assert.equal(panel.querySelector('.fc-row-copy small').textContent, '20260713');
-    assert.ok(x.text().includes('does not record acceptance'));
+    assert.ok(panel.querySelector('.fc-settings-empty'));
+    assert.ok(x.text().includes('Terms unavailable'));
+    assert.ok(!x.text().includes('20260713'));
     assert.equal(x.w.document.querySelector('#settings-detail-content button'), null);
     x.close();
+    const valid = boot('mobile-settings-detail.html', '?view=terms&scenario=terms-ready', {
+        termsDocument: { title: 'Terms', version: 'fixture-version', paragraphs: ['Agreement content'] },
+    });
+    assert.ok(valid.text().includes('fixture-version'));
+    assert.ok(valid.text().includes('Agreement content'));
+    assert.ok(valid.text().includes('does not record acceptance'));
+    assert.equal(valid.w.document.querySelector('#settings-detail-content button'), null);
+    valid.close();
+    const invalid = boot('mobile-settings-detail.html', '?view=terms&scenario=terms-invalid');
+    assert.ok(invalid.text().includes('supplied document is invalid'));
+    assert.equal(invalid.w.document.querySelector('#settings-detail-content button'), null);
+    invalid.close();
     const y = boot('mobile-settings-detail.html', '?view=about');
     const about = y.w.document.querySelector('.fc-about-settings');
     assert.ok(about);
@@ -1284,11 +1297,12 @@ await test('DS24 context change during verification does not save a new node', a
 });
 await test('DS29 failure page links only to official support site', () => {
     const x = boot('mobile-settings-detail.html', '?view=support');
-    assert.ok(x.text().includes('Unable to open the official support'));
-    const link = x.w.document.querySelector('#settings-detail-content .fc-card a.fc-row');
+    assert.ok(x.text().includes('Unable to open support website'));
+    const link = x.w.document.querySelector('#settings-detail-content .fc-settings-empty a.fc-support-open');
     assert.ok(link);
     assert.equal(link.href, 'https://fchain.io/');
-    assert.equal(link.querySelector('small').textContent, 'fchain.io');
+    assert.equal(link.textContent, 'Open website');
+    assert.ok(x.text().includes('fchain.io'));
     assert.ok(link.querySelector('svg[aria-hidden="true"]'));
     assert.equal(link.target, '_blank');
     assert.equal(link.rel, 'noopener noreferrer');
