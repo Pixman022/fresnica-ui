@@ -1,0 +1,24 @@
+name: Flow format diagnostic
+
+on:
+    push:
+        branches: [diagnostic/flow-format-4d1940f8]
+
+permissions:
+    contents: read
+
+jobs:
+    format-diff:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - name: Print exact formatter changes
+              run: |
+                  npx --no-install prettier --write public/fresnica-flow-preview-20261130/mobile-request-flow.js
+                  git diff -- public/fresnica-flow-preview-20261130/mobile-request-flow.js
+                  npm run format:check
