@@ -184,33 +184,136 @@
     font-weight: 600;
     margin: 0 0 2px;
 }
-.home11-phone .request-scanner {
-    position: relative;
+.home11-phone .request-recognized {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+}
+.home11-phone .request-recognized-symbol {
     display: grid;
     place-items: center;
-    background: #171e1b;
-    border-radius: 20px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--native-primary) 12%, var(--native-surface));
+    color: var(--native-primary);
+}
+.home11-phone .request-recognized-symbol .wallet-icon {
+    width: 28px;
+    height: 28px;
+}
+.home11-phone .request-recognized h2 {
+    font-size: 16px;
+}
+.home11-phone .request-payment-summary {
+    margin: 8px 0 12px;
+}
+.home11-phone .request-payment-amount {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    min-width: 0;
+}
+.home11-phone .request-payment-amount > .wallet-claim-asset-icon {
+    flex: none;
+}
+.home11-phone .request-payment-amount .wallet-amount {
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+}
+.home11-phone .request-payment-summary .wallet-claim-issuer {
+    color: var(--native-content-secondary);
+}
+.home11-phone .request-destination summary {
+    align-items: center;
+    list-style: none;
+    cursor: pointer;
+}
+.home11-phone .request-destination summary::-webkit-details-marker {
+    display: none;
+}
+.home11-phone .request-destination summary > strong {
+    flex: 0 1 auto;
+}
+.home11-phone .request-destination summary > .wallet-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--native-content-secondary);
+}
+.home11-phone .request-destination[open] summary > .wallet-icon {
+    transform: rotate(180deg);
+}
+.home11-phone .request-destination-full {
+    display: block;
+    padding: 0 14px 14px;
+    user-select: text;
+}
+.home11-phone .request-scanner {
+    display: grid;
+    place-items: center;
+    width: min(100%, 280px);
+    background: #191c1d;
+    border-radius: 16px;
     aspect-ratio: 1;
-    margin: 20px 0;
+    margin: 28px auto;
     overflow: hidden;
 }
-.home11-phone .request-scanner span {
-    width: 68%;
-    height: 68%;
-    border: 2px solid #c8efdb;
-    border-radius: 18px;
-}
-.home11-phone .request-scanner i {
-    position: absolute;
-    left: 16%;
-    right: 16%;
-    top: 50%;
-    height: 2px;
-    background: #87d5af;
-    box-shadow: 0 0 10px #87d5af88;
+.home11-phone .request-scanner > .wallet-icon {
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    stroke-width: 0.32;
 }
 .home11-phone .request-scanner.is-lit {
-    background: #344e40;
+    background: #444849;
+}
+.home11-phone .request-scan-controls {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 48px;
+    margin: 20px 0;
+}
+.home11-phone .request-scan-control {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--native-content-secondary);
+    font: inherit;
+    cursor: pointer;
+}
+.home11-phone .request-scan-control > span {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--native-border);
+    border-radius: 50%;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone .request-scan-control[aria-pressed='true'] > span {
+    color: var(--native-on-primary);
+    background: var(--native-primary);
+    border-color: var(--native-primary);
+}
+.home11-phone .request-scan-control > small {
+    font-size: 12px;
+}
+.home11-phone .request-scan-control:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.home11-phone .request-scan-control:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 4px;
+    border-radius: 12px;
 }
 .request-fixture-controls {
     max-width: 420px;
