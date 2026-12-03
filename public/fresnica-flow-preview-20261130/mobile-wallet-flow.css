@@ -1524,6 +1524,45 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     gap: 4px;
     min-width: 0;
 }
+.home11-phone .wallet-swap-source-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 22px 8px 2px;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+}
+.home11-phone .wallet-swap-source-row > .wallet-swap-source-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.home11-phone .wallet-swap-source-identity > span:last-child {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+.home11-phone .wallet-swap-source-identity > .wallet-claim-asset-icon {
+    flex: none;
+}
+.home11-phone .wallet-swap-source-row > .wallet-swap-source-balance {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    flex: none;
+    max-width: 52%;
+}
+.home11-phone .wallet-swap-source-balance > strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.home11-phone .wallet-swap-source-balance > .wallet-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--native-content-secondary);
+}
 .home11-phone .wallet-send-amount-box {
     border: 1px solid var(--native-separator);
     border-radius: 12px;
