@@ -101,6 +101,7 @@
     host.dataset.flowCopy = '';
     title.dataset.flowCopy = '';
     const back = document.querySelector('.secondary-back');
+    const logsHeader = view === 'logs' ? document.querySelector('.secondary-header-end') : null;
     const subviews = ['language', 'appearance', 'theme'];
     if (back)
         back.href = `./mobile-settings-detail.html?view=${subviews.includes(view) ? 'general' : view === 'logs' || view === 'network' ? 'advanced' : ''}`;
@@ -251,12 +252,10 @@
                 [...locales]
                     .sort((a, b) => a.englishName.localeCompare(b.englishName))
                     .map((option) => {
-                        const current = option.code === chosen,
-                            translated = ['en', 'zh', 'zh-TW'].includes(option.code);
-                        const status = translated ? `<small>${e(t('language.translated'))}</small>` : '';
-                        const currentText = e(t('language.current'));
-                        const selected = current ? `<small class="fc-language-current">${currentText}</small>` : '';
-                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}${status}</span></button>`;
+                        const current = option.code === chosen;
+                        const check = '<span class="fc-check fc-language-current" aria-hidden="true">✓</span>';
+                        const selected = current ? check : '';
+                        return `<button type="button" class="fc-row fc-language-row" data-c-action="language:${e(option.code)}" aria-pressed="${current}"><span class="fc-row-copy"><strong lang="${e(option.code)}">${e(option.localName)}</strong><small>${e(option.englishName)} · ${e(option.code)}</small></span><span class="fc-language-status">${selected}</span></button>`;
                     })
                     .join('')
             )
@@ -301,6 +300,7 @@
     }
     function renderLogs() {
         if (!preferences().developerMode || !logsVisible) return C.note(t('preferences.logsDisabled'));
+        const exportLabel = t(logsBusy ? 'networkManage.working' : 'preferences.export');
         const safe = events
             .map(
                 (x) =>
@@ -313,8 +313,12 @@
             (logsFailed || scenario() === 'logs-read-failed'
                 ? C.note(t('preferences.logsError'), 'error')
                 : `<pre class="fc-code" aria-live="polite">${e(safe)}</pre>`) +
-            `<div class="fc-actions">${C.button('logs-refresh', t('preferences.refresh'), 'quiet', logsBusy)}${C.button('logs-export', logsBusy ? t('networkManage.working') : t('preferences.export'), 'quiet', logsBusy)}</div>${C.button('logs-clear', t('preferences.clear'), 'quiet', logsBusy)}`
+            C.button('logs-export', exportLabel, 'quiet', logsBusy) +
+            C.button('logs-clear', t('preferences.clear'), 'quiet', logsBusy)
         );
+    }
+    function settingsEmpty(icon, label, detail, action = '') {
+        return `<section class="fc-settings-empty" role="status"><span class="fc-settings-empty-icon">${C.icon(icon)}</span><strong>${e(label)}</strong><p>${e(detail)}</p>${action}</section>`;
     }
     function renderTerms() {
         const supplied = S.get('termsDocument', null);
@@ -326,19 +330,14 @@
             Array.isArray(supplied.paragraphs) &&
             supplied.paragraphs.every((x) => typeof x === 'string');
         const invalid = scenario() === 'terms-invalid' || (scenario() === 'terms-ready' && !ready);
+        if (!ready) {
+            const detail = t(invalid ? 'settings.termsInvalidDocument' : 'settings.termsPublishedHint');
+            return settingsEmpty('document', t('settings.termsUnavailable'), detail);
+        }
         return (
-            card(
-                C.row(
-                    t(ready ? 'settings.termsDocumentVersion' : 'settings.termsReferenceVersion'),
-                    ready ? supplied.version : '20260713'
-                )
-            ) +
-            (ready
-                ? heading(supplied.title) + supplied.paragraphs.map((x) => C.note(x)).join('')
-                : C.note(
-                      t(invalid ? 'settings.termsInvalidDocument' : 'settings.termsPendingApproval'),
-                      invalid ? 'error' : ''
-                  )) +
+            card(C.row(t('settings.termsDocumentVersion'), supplied.version)) +
+            heading(supplied.title) +
+            supplied.paragraphs.map((x) => C.note(x)).join('') +
             C.note(t('settings.termsNotAccepted'))
         );
     }
@@ -367,14 +366,21 @@
         if (view === 'language') body = renderLanguage();
         if (view === 'advanced') body = renderAdvanced();
         if (view === 'privacy') body = renderPrivacy();
-        if (view === 'logs') body = renderLogs();
+        if (view === 'logs') {
+            body = renderLogs();
+            if (logsHeader) {
+                const visible = preferences().developerMode && logsVisible;
+                logsHeader.setAttribute('aria-hidden', String(!visible));
+                logsHeader.innerHTML = visible
+                    ? `<button type="button" class="fc-logs-refresh" data-c-action="logs-refresh" aria-label="${e(t('preferences.refresh'))}"${logsBusy ? ' disabled' : ''}>${C.icon('reload')}</button>`
+                    : '';
+            }
+        }
         if (view === 'terms') body = renderTerms();
-        if (view === 'support')
-            body =
-                C.note(t('settings.supportOpenFailed'), 'error') +
-                card(
-                    `<a class="fc-row" href="https://fchain.io/" target="_blank" rel="noopener noreferrer"><span class="fc-row-copy"><strong>${e(t('settings.support'))}</strong><small>fchain.io</small></span>${C.icon('arrow')}</a>`
-                );
+        if (view === 'support') {
+            const link = `<a class="fc-button fc-support-open" href="https://fchain.io/" target="_blank" rel="noopener noreferrer">${e(t('settings.supportOpenWebsite'))}${C.icon('arrow')}</a>`;
+            body = settingsEmpty('globe', t('settings.supportUnavailable'), 'fchain.io', link);
+        }
         if (view === 'about')
             body =
                 `<img class="fc-about-mark" src="./fresnica-app-logo.svg" alt="" width="72" height="72" /><h2 class="fc-about-name">Fresnica</h2><p class="fc-about-tagline">${e(t('settings.aboutTagline'))}</p>` +
@@ -453,6 +459,12 @@
             }
         }
     }
+    logsHeader?.addEventListener('click', (event) => {
+        const target = event.target.closest('[data-c-action="logs-refresh"]');
+        if (!target || target.disabled || !preferences().developerMode || !logsVisible) return;
+        logsFailed = scenario() === 'logs-read-failed';
+        render();
+    });
     host.addEventListener('click', (event) => {
         const target = event.target.closest('[data-c-action]');
         if (!target || target.disabled) return;
@@ -495,10 +507,6 @@
                 imageDraft = '';
                 F.go('mobile-settings-detail.html', { view: 'appearance' });
             }
-        }
-        if (action === 'logs-refresh') {
-            logsFailed = scenario() === 'logs-read-failed';
-            render();
         }
         if (action === 'logs-clear') {
             if (scenario() === 'logs-clear-failed') logsFailed = true;
@@ -552,7 +560,13 @@
         imageDraft = '';
         logsVisible = false;
         events = [];
-        if (view === 'logs') host.innerHTML = '';
+        if (view === 'logs') {
+            host.innerHTML = '';
+            if (logsHeader) {
+                logsHeader.innerHTML = '';
+                logsHeader.setAttribute('aria-hidden', 'true');
+            }
+        }
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {

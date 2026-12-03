@@ -187,19 +187,21 @@ await test('DS19 59 language choices and English fallback retain selected locale
     assert.equal(doc.querySelectorAll('[data-c-action^="language:"]').length, 59);
     const english = doc.querySelector('[data-c-action="language:en"]');
     assert.equal(english.querySelector('.fc-row-copy small').textContent, 'English · en');
-    assert.equal(english.querySelector('.fc-language-current').textContent, 'Current');
-    assert.ok(english.querySelector('.fc-language-status').textContent.includes('Fresnica translation available'));
+    assert.equal(english.querySelector('.fc-language-current.fc-check').textContent, '✓');
+    assert.ok(!x.text().includes('Fresnica translation available'));
     const afrikaans = doc.querySelector('[data-c-action="language:af"]');
     assert.equal(afrikaans.querySelector('.fc-language-status small'), null);
-    assert.equal(doc.querySelectorAll('.fc-language-status small:not(.fc-language-current)').length, 3);
+    assert.equal(doc.querySelectorAll('.fc-language-status small').length, 0);
+    assert.equal(doc.querySelectorAll('.fc-language-current.fc-check').length, 1);
     x.click('[data-c-action="language:af"]');
     assert.equal(x.w.FresnicaI18n.chosenLocale(), 'af');
     assert.equal(x.w.FresnicaI18n.locale(), 'en');
     assert.equal(doc.querySelectorAll('.fc-language-row[aria-pressed="true"]').length, 1);
-    assert.ok(doc.querySelector('[data-c-action="language:af"] .fc-language-current'));
+    assert.ok(doc.querySelector('[data-c-action="language:af"] .fc-language-current.fc-check'));
     assert.ok(x.text().includes('Fresnica-specific copy will use English until its translation is migrated.'));
     const selected = doc.querySelector('[data-c-action="language:af"]');
-    assert.equal(selected.querySelector('.fc-language-status small:not(.fc-language-current)'), null);
+    assert.equal(selected.querySelector('.fc-language-status small'), null);
+    assert.equal(doc.querySelectorAll('.fc-language-current.fc-check').length, 1);
     x.click('[data-c-action="language:zh"]');
     assert.equal(x.w.FresnicaI18n.locale(), 'zh');
     x.close();
@@ -383,8 +385,13 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     assert.ok(log);
     assert.equal(log.textContent.split('\n').length, 15);
     assert.ok(log.textContent.includes('screen=logs'));
-    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-refresh"]'));
-    assert.ok(panel.querySelector('.fc-actions [data-c-action="logs-export"]'));
+    const refresh = x.w.document.querySelector('.secondary-header-end [data-c-action="logs-refresh"]');
+    assert.ok(refresh);
+    assert.equal(refresh.getAttribute('aria-label'), 'Refresh');
+    assert.equal(panel.querySelector('[data-c-action="logs-refresh"]'), null);
+    assert.ok(panel.querySelector('[data-c-action="logs-export"]'));
+    x.click('.secondary-header-end [data-c-action="logs-refresh"]');
+    assert.equal(panel.querySelector('.fc-code').textContent.split('\n').length, 15);
     assert.ok(x.text().includes('session.started'));
     assert.ok(!x.text().includes('GA52'));
     x.click('[data-c-action="logs-clear"]');
@@ -394,16 +401,30 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     const y = boot('mobile-settings-detail.html', '?view=logs', { settings: { developerMode: false } });
     assert.equal(y.w.document.querySelector('.fc-code'), null);
     assert.equal(y.w.document.querySelector('[data-c-action="logs-export"]'), null);
+    assert.equal(y.w.document.querySelector('[data-c-action="logs-refresh"]'), null);
     y.close();
 });
 await test('DS28 pending terms do not accept; DS30 About exact project', () => {
     const x = boot('mobile-settings-detail.html', '?view=terms');
     const panel = x.w.document.querySelector('.fc-terms-settings');
     assert.ok(panel);
-    assert.equal(panel.querySelector('.fc-row-copy small').textContent, '20260713');
-    assert.ok(x.text().includes('does not record acceptance'));
+    assert.ok(panel.querySelector('.fc-settings-empty'));
+    assert.ok(x.text().includes('Terms unavailable'));
+    assert.ok(!x.text().includes('20260713'));
     assert.equal(x.w.document.querySelector('#settings-detail-content button'), null);
     x.close();
+    const valid = boot('mobile-settings-detail.html', '?view=terms&scenario=terms-ready', {
+        termsDocument: { title: 'Terms', version: 'fixture-version', paragraphs: ['Agreement content'] },
+    });
+    assert.ok(valid.text().includes('fixture-version'));
+    assert.ok(valid.text().includes('Agreement content'));
+    assert.ok(valid.text().includes('does not record acceptance'));
+    assert.equal(valid.w.document.querySelector('#settings-detail-content button'), null);
+    valid.close();
+    const invalid = boot('mobile-settings-detail.html', '?view=terms&scenario=terms-invalid');
+    assert.ok(invalid.text().includes('supplied document is invalid'));
+    assert.equal(invalid.w.document.querySelector('#settings-detail-content button'), null);
+    invalid.close();
     const y = boot('mobile-settings-detail.html', '?view=about');
     const about = y.w.document.querySelector('.fc-about-settings');
     assert.ok(about);
@@ -1195,13 +1216,18 @@ await test('DS15 current-network list and revocation preserve same origin on ano
     const rows = [...list.querySelectorAll('.fc-connected-record')];
     assert.equal(rows.length, 2);
     assert.equal(rows[0].querySelector('.fc-connected-origin').textContent, 'https://a.example');
-    assert.equal(rows[0].querySelector('.fc-connected-details p').textContent, 'SuperWallet');
-    assert.equal(rows[1].querySelector('.fc-connected-details p').textContent, 'Wallet 2');
+    assert.equal(rows[0].querySelector('.fc-connected-icon').textContent, 'A');
+    assert.equal(rows[0].querySelector('.fc-connected-details p').textContent, 'GA52TU…C6ZD');
+    assert.equal(rows[1].querySelector('.fc-connected-details p').textContent, 'GDY2YN…QU3C');
+    assert.ok(!list.textContent.includes('SuperWallet'));
+    assert.ok(!list.textContent.includes('Wallet 2'));
     assert.ok(rows[0].querySelector('.fc-connected-details + [data-disconnect].quiet'));
     assert.equal(x.w.document.querySelector('.fc-connected-dapps .fc-tag'), null);
     x.click('[data-disconnect="0"]');
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 2);
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
+    assert.equal(list.isConnected, false);
+    assert.equal(x.w.document.querySelector('.fc-connected-details p'), null);
     x.w.FresnicaPreviewState.setNetwork('testnet');
     assert.equal(x.w.document.querySelectorAll('[data-disconnect]').length, 1);
     assert.ok(x.text().includes('https://b.example'));
@@ -1216,6 +1242,8 @@ await test('DS15 review grants are isolated from normal permissions', () => {
     const x = boot('mobile-settings-detail.html', '?view=connected-dapps&review=connected');
     const doc = x.w.document;
     assert.equal(doc.querySelectorAll('.fc-connected-record').length, 3);
+    assert.equal(doc.querySelectorAll('.fc-connected-icon').length, 3);
+    assert.equal(doc.querySelectorAll('.fc-connected-details p').length, 0);
     for (const site of ['orbit', 'atlas', 'nova']) {
         assert.ok(x.text().includes(`https://${site}.example`));
     }
@@ -1276,11 +1304,12 @@ await test('DS24 context change during verification does not save a new node', a
 });
 await test('DS29 failure page links only to official support site', () => {
     const x = boot('mobile-settings-detail.html', '?view=support');
-    assert.ok(x.text().includes('Unable to open the official support'));
-    const link = x.w.document.querySelector('#settings-detail-content .fc-card a.fc-row');
+    assert.ok(x.text().includes('Unable to open support website'));
+    const link = x.w.document.querySelector('#settings-detail-content .fc-settings-empty a.fc-support-open');
     assert.ok(link);
     assert.equal(link.href, 'https://fchain.io/');
-    assert.equal(link.querySelector('small').textContent, 'fchain.io');
+    assert.equal(link.textContent, 'Open website');
+    assert.ok(x.text().includes('fchain.io'));
     assert.ok(link.querySelector('svg[aria-hidden="true"]'));
     assert.equal(link.target, '_blank');
     assert.equal(link.rel, 'noopener noreferrer');
