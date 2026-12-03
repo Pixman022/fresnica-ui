@@ -313,6 +313,7 @@
             contactSurface = window.FresnicaContacts?.openPicker({
                 opener: document.activeElement,
                 formatAddress: W.short,
+                tabs: true,
                 onPick: acceptRecipient,
             });
         },
