@@ -292,6 +292,7 @@ await test('DS23 sheet add offers Use now and changes only after confirmation', 
     x.click('.fc-overlay:last-child [data-c-action="add"]');
     await sleep();
     assert.ok(x.text().includes('Node added. Use it now?'));
+    assert.equal(x.w.FresnicaI18n.t('networkSwitch.addEndpoint'), x.w.FresnicaI18n.t('networkManage.add'));
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
     x.click('.fc-overlay:last-child [data-c-action="use"]');
     await sleep();
@@ -351,6 +352,7 @@ await test('DS25 privacy switches retain their associated native disclosures', (
             t('settings.privacy.dappLogosInfo'),
         ]
     );
+    assert.equal(sections[1].querySelector('.fc-row-copy small').textContent.split('\n\n').length, 3);
     assert.equal(doc.querySelectorAll('.fc-privacy-copy').length, 0);
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=privacy&scenario=dapp-logos-unavailable');
