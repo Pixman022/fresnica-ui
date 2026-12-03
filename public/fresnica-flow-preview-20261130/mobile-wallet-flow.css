@@ -578,6 +578,35 @@ body[data-wallet-page='send'] .home11-phone .wallet-account-card .wallet-address
 .home11-phone .wallet-result-rejected .wallet-result-symbol {
     color: var(--Fresnica-error-color, #b42318);
 }
+.home11-phone .wallet-result-market .wallet-result-symbol {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 0;
+}
+.home11-phone .wallet-result-market .wallet-result-symbol .wallet-icon {
+    width: 30px;
+    height: 30px;
+}
+.home11-phone .wallet-result-market.wallet-result-submitted .wallet-result-symbol {
+    background: color-mix(in srgb, var(--native-primary) 12%, var(--native-surface));
+}
+.home11-phone .wallet-result-market.wallet-result-rejected .wallet-result-symbol {
+    background: color-mix(in srgb, var(--Fresnica-error-color, #b42318) 10%, var(--native-surface));
+}
+.home11-phone .wallet-result-market.wallet-result-uncertain .wallet-result-symbol {
+    color: var(--Fresnica-warning-color, #b17b22);
+    background: color-mix(in srgb, var(--Fresnica-warning-color, #b17b22) 12%, var(--native-surface));
+}
+.home11-phone .wallet-market-result-page .wallet-sheet-header {
+    justify-content: center;
+}
+.home11-phone .wallet-market-result-page .wallet-sheet-header [data-wallet-dismiss] {
+    display: none;
+}
+.home11-phone .wallet-market-result-check {
+    margin-bottom: 10px;
+}
 .home11-phone .wallet-result h2 {
     font-size: 20px;
     line-height: 26px;
