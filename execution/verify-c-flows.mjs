@@ -364,8 +364,8 @@ await test('DS25/26 avatar consent separate, version2 saved and not repeated', (
     assert.ok(dialog);
     assert.equal(dialog.querySelector('[data-c-close]'), null);
     assert.equal(dialog.querySelectorAll('.fc-sheet-content > .fc-note').length, 2);
-    assert.ok(dialog.querySelector('[data-c-action="accept"]'));
-    assert.ok(dialog.querySelector('[data-c-action="cancel"]'));
+    assert.equal(dialog.querySelector('.fc-actions [data-c-action="accept"]').textContent, 'Enable avatars');
+    assert.ok(dialog.querySelector('.fc-actions [data-c-action="cancel"]'));
     assert.ok(dialog.textContent.includes('horizon.stellarcn.org'));
     x.click('.fc-overlay [data-c-action="cancel"]');
     assert.equal(x.w.FresnicaPreviewState.settings().accountAvatars, false);
@@ -391,7 +391,10 @@ await test('DS27 logs clear immediate; redacted log fields', () => {
     assert.ok(refresh);
     assert.equal(refresh.getAttribute('aria-label'), 'Refresh');
     assert.equal(panel.querySelector('[data-c-action="logs-refresh"]'), null);
-    assert.ok(panel.querySelector('[data-c-action="logs-export"]'));
+    assert.equal(panel.querySelector('.fc-logs-actions [data-c-action="logs-export"]').textContent, 'Export logs');
+    assert.ok(panel.querySelector('.fc-logs-actions [data-c-action="logs-export"] svg'));
+    assert.equal(panel.querySelector('.fc-logs-actions [data-c-action="logs-clear"].danger').textContent, 'Clear logs');
+    assert.ok(panel.querySelector('.fc-logs-actions [data-c-action="logs-clear"] svg'));
     x.click('.secondary-header-end [data-c-action="logs-refresh"]');
     assert.equal(panel.querySelector('.fc-code').textContent.split('\n').length, 15);
     assert.ok(x.text().includes('session.started'));
