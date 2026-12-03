@@ -147,7 +147,8 @@
     function openPicker(options = {}) {
         picker?.close('expired');
         let search = '',
-            pickerError = '';
+            pickerError = '',
+            activeTab = 'contacts';
         const modal = sheet(t('contacts.choose'), { opener: options.opener, onClose: options.onClose });
         picker = modal;
         const own = () =>
@@ -179,14 +180,21 @@
                 ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
                 : '') +
             '</span></button>';
+        const tabs = options.tabs
+            ? `<div class="contacts-recipient-tabs" role="tablist" aria-label="${esc(t('contacts.choose'))}"><button type="button" id="recipient-tab-contacts" role="tab" aria-selected="true" aria-controls="recipient-tab-panel" data-recipient-tab="contacts">${esc(t('settings.addressBook'))}</button><button type="button" id="recipient-tab-accounts" role="tab" aria-selected="false" aria-controls="recipient-tab-panel" tabindex="-1" data-recipient-tab="accounts">${esc(t('settings.accounts'))}</button></div>`
+            : '';
         modal.body.innerHTML =
+            tabs +
             '<div class="contacts-search">' +
             svg('search') +
             '<input type="search" data-recipient-search autocomplete="off" aria-label="' +
             esc(t('contacts.search')) +
             '" placeholder="' +
             esc(t('contacts.search')) +
-            '"></div><div data-recipient-results></div>' +
+            '"></div>' +
+            (options.tabs
+                ? '<div id="recipient-tab-panel" role="tabpanel" aria-labelledby="recipient-tab-contacts" data-recipient-results></div>'
+                : '<div data-recipient-results></div>') +
             button(t('common.cancel'), 'cancel', true);
         function results() {
             const matches = (rows) =>
@@ -197,7 +205,22 @@
                 );
             const contacts = matches(people()),
                 accounts = matches(own());
-            modal.body.querySelector('[data-recipient-results]').innerHTML =
+            const panel = modal.body.querySelector('[data-recipient-results]');
+            if (options.tabs) {
+                const showingContacts = activeTab === 'contacts';
+                const rows = showingContacts ? contacts : accounts;
+                const error = showingContacts ? pickerError || (failed ? t('contacts.error.storage') : '') : '';
+                panel.setAttribute('aria-labelledby', 'recipient-tab-' + activeTab);
+                panel.innerHTML =
+                    errorBox(error) +
+                    (rows.length
+                        ? '<div class="contacts-recipient-list">' + rows.map(item).join('') + '</div>'
+                        : error
+                          ? ''
+                          : note(t('contacts.noMatches')));
+                return;
+            }
+            panel.innerHTML =
                 errorBox(pickerError || (failed ? t('contacts.error.storage') : '')) +
                 '<h3 class="contacts-section-heading">' +
                 esc(t('settings.addressBook')) +
@@ -210,6 +233,32 @@
                 '</div>' +
                 (!failed && !contacts.length && !accounts.length ? note(t('contacts.noMatches')) : '');
         }
+        function selectTab(tab) {
+            if (activeTab === tab) return;
+            activeTab = tab;
+            pickerError = '';
+            modal.body.querySelectorAll('[data-recipient-tab]').forEach((control) => {
+                const selected = control.dataset.recipientTab === tab;
+                control.setAttribute('aria-selected', String(selected));
+                control.tabIndex = selected ? 0 : -1;
+            });
+            results();
+        }
+        modal.body.addEventListener('keydown', (event) => {
+            const tab = event.target.closest('[data-recipient-tab]');
+            if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const next =
+                event.key === 'Home'
+                    ? 'contacts'
+                    : event.key === 'End'
+                      ? 'accounts'
+                      : activeTab === 'contacts'
+                        ? 'accounts'
+                        : 'contacts';
+            selectTab(next);
+            modal.body.querySelector('[data-recipient-tab="' + next + '"]')?.focus();
+        });
         modal.body.addEventListener('input', (event) => {
             if (event.target.matches('[data-recipient-search]')) {
                 search = event.target.value;
@@ -219,6 +268,11 @@
         modal.body.addEventListener('click', (event) => {
             if (event.target.closest('[data-contact-command="cancel"]')) {
                 modal.close();
+                return;
+            }
+            const tab = event.target.closest('[data-recipient-tab]');
+            if (tab && modal.active) {
+                selectTab(tab.dataset.recipientTab);
                 return;
             }
             const picked = event.target.closest('[data-recipient]');
