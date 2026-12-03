@@ -250,7 +250,8 @@
         suspended = false;
     let uri = '',
         validation = '',
-        lastCode = '';
+        lastCode = '',
+        linkSheet = null;
     const assetWarning = () => ['request-assets-failed', 'asset-read-failed'].includes(F.scenario());
     const assets = () =>
         assetWarning()
@@ -299,13 +300,17 @@
             );
         }
     }
-    function previewMarkup() {
-        return (
-            (validation ? note(validation, 'error') : '') +
-            (uri
-                ? `<div class="request-link-card"><h2>${e(t('request.uri'))}</h2><code class="request-uri" title="${e(uri)}">${e(uri)}</code><div class="request-buttons">${button(t('request.copy'), 'copy', 'primary')}${button(t('request.share'), 'share')}</div>${qr(uri, t('request.qr.accessibility', { address: S.activeAccount().address, uri }))}<p data-request-status role="status" class="wallet-note"></p></div>`
-                : '')
-        );
+    function openRequestLink() {
+        refreshValidation();
+        if (!uri || S.session().locked) return;
+        linkSheet = W.sheet({
+            title: t('request.uri'),
+            id: 'request-link',
+            content: `<div class="request-link-content">${qr(uri, t('request.qr.accessibility', { address: S.activeAccount().address, uri }))}<code class="request-uri" title="${e(uri)}">${e(uri)}</code><div class="request-buttons">${button(t('request.copy'), 'copy', 'primary')}${button(t('request.share'), 'share')}</div><p data-request-status role="status" class="wallet-note"></p></div>`,
+            onClose() {
+                linkSheet = null;
+            },
+        });
     }
     function formMarkup() {
         if (!receiveEligible()) return note(t('request.error.account'), 'error');
@@ -341,7 +346,7 @@
                       placeholder: t('request.memo.placeholder.' + draft.memoType),
                   })) +
             messageField +
-            `<div id="request-preview">${previewMarkup()}</div>`
+            `<div id="request-validation">${validation ? note(validation, 'error') : ''}</div>`
         );
     }
     const details = (intent) =>
@@ -393,6 +398,7 @@
         return `<div class="request-result"><h2>${e(t('request.ingress.permission.' + permission + '.title'))}</h2>${note(t('request.ingress.permission.' + permission + '.body'))}${['denied', 'blocked', 'error'].includes(permission) ? button(t('request.ingress.retry'), 'retry') : ''}${photo}${permission === 'blocked' ? button(t('request.ingress.permission.settings'), 'settings', 'quiet') : ''}</div>`;
     }
     function render() {
+        linkSheet?.close();
         const title =
             view === 'form'
                 ? t('request.title')
@@ -405,10 +411,14 @@
             view === 'form'
                 ? `<div class="request-header-actions"><button type="button" class="wallet-icon-button" data-request-action="paste" aria-label="${e(t('request.ingress.paste'))}" title="${e(t('request.ingress.paste'))}">${W.icon('paste')}</button><button type="button" class="wallet-icon-button" data-request-action="scan" aria-label="${e(t('request.ingress.scan'))}" title="${e(t('request.ingress.scan'))}">${W.icon('scan')}</button></div>`
                 : '';
-        W.renderPage(title, view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup(), '', {
-            back: 'request-back',
-            right,
-        });
+        const footer =
+            view === 'form' && receiveEligible() ? button(tx('Confirm', '确定', '確定'), 'confirm', 'primary') : '';
+        W.renderPage(
+            title,
+            view === 'form' ? formMarkup() : view === 'external' ? deepMarkup() : ingressMarkup(),
+            footer,
+            { back: 'request-back', right }
+        );
         root.dataset.requestView = view;
         root.querySelector('[data-wallet-action="request-back"]')?.setAttribute(
             'aria-label',
@@ -416,10 +426,11 @@
         );
         renderFixtureControls();
     }
-    function refreshPreview() {
+    function refreshValidation() {
+        linkSheet?.close();
         generate();
-        const target = root.querySelector('#request-preview');
-        if (target) target.innerHTML = previewMarkup();
+        const target = root.querySelector('#request-validation');
+        if (target) target.innerHTML = validation ? note(validation, 'error') : '';
     }
     async function readClipboard() {
         const token = ++epoch,
@@ -592,7 +603,7 @@
         ];
         if (field) {
             draft[field] = event.target.value;
-            refreshPreview();
+            refreshValidation();
         }
     });
     root.addEventListener('change', (event) => {
@@ -642,7 +653,8 @@
             render();
         }
         if (action === 'continue') continueToSend();
-        if (['copy', 'share'].includes(action) && uri) {
+        if (action === 'confirm' && view === 'form') openRequestLink();
+        if (['copy', 'share'].includes(action) && uri && linkSheet?.body.contains(target)) {
             const captured = context,
                 currentUri = uri;
             target.disabled = true;
@@ -683,6 +695,7 @@
         );
     });
     window.addEventListener('fresnica-flow-20261130:state', () => {
+        if (S.session().locked) linkSheet?.close('expired');
         if (context === F.contextKey()) return;
         epoch++;
         context = F.contextKey();
@@ -708,6 +721,7 @@
     });
     window.addEventListener('fresnica-flow-20261130:language-change', render);
     window.addEventListener('pagehide', () => {
+        linkSheet?.close('expired');
         epoch++;
         draft.memo = '';
         draft.message = '';
