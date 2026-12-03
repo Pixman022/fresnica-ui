@@ -315,6 +315,7 @@
         if (send) modal.host.classList.add('contacts-send-scanner');
         function render() {
             if (!active) return;
+            const torchLabel = t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn');
             modal.body.innerHTML =
                 (send ? '' : note(t('contacts.scan.purpose'))) +
                 (status === 'granted'
@@ -324,8 +325,8 @@
                       svg(send ? 'scanFrame' : 'scan') +
                       '</div>' +
                       (send
-                          ? `<button type="button" class="contacts-send-torch" data-contact-command="torch" aria-pressed="${torch}" aria-label="${esc(t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn'))}">${svg('torch')}</button>`
-                          : button(t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn'), 'torch', true))
+                          ? `<button type="button" class="contacts-send-torch" data-contact-command="torch" aria-pressed="${torch}" aria-label="${esc(torchLabel)}">${svg('torch')}</button>`
+                          : button(torchLabel, 'torch', true))
                     : '<div class="contacts-scan-status" role="status">' +
                       esc(error || t(status === 'checking' ? 'contacts.scan.checking' : 'contacts.scan.permission')) +
                       '</div>' +
