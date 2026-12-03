@@ -186,7 +186,7 @@
     const orderRow = (item) => {
         const selling = W.asset(item.selling) || { code: item.selling.toUpperCase() };
         const buying = W.asset(item.buying) || { code: item.buying.toUpperCase() };
-        return `<button type="button" class="wallet-list-option wallet-order-row" data-wallet-action="offer-detail" data-offer="${esc(item.id)}"><span class="wallet-order-main"><span class="wallet-order-icons">${assetBadge(selling, 'wallet-order-asset-icon')}${assetBadge(buying, 'wallet-order-asset-icon')}</span><span class="wallet-order-copy"><strong>${esc(selling.code)} → ${esc(buying.code)}</strong><small>${esc(W.amount(item.amount))} ${esc(selling.code)}</small><small class="wallet-order-price">${esc(orderPrice(item, selling, buying))}</small></span></span>${W.icon('chevron')}</button>`;
+        return `<button type="button" class="wallet-list-option wallet-order-row" data-wallet-action="offer-detail" data-offer="${esc(item.id)}"><span class="wallet-order-main"><span class="wallet-order-icons">${assetBadge(selling, 'wallet-order-asset-icon')}${assetBadge(buying, 'wallet-order-asset-icon')}</span><span class="wallet-order-copy"><span class="wallet-order-amount-line"><strong>${esc(selling.code)} → ${esc(buying.code)}</strong><strong class="wallet-order-quantity">${esc(W.amount(item.amount))}</strong></span><small class="wallet-order-price">${esc(orderPrice(item, selling, buying))}</small></span></span>${W.icon('chevron')}</button>`;
     };
     const renderHost = () => {
         if (page !== 'markets') {
@@ -194,7 +194,9 @@
             return;
         }
         const caps = W.capabilities();
-        let html = W.accountCard({ nameFirst: true });
+        let html = W.accountCard({ nameFirst: true, shortAddress: true });
+        let footer = '';
+        let right = '';
         if (!caps.classic) html += note(t('trustlines.unsupported.message'));
         else if (!caps.active) html += note(t('home.inactive.fundMessage'));
         else {
@@ -204,12 +206,15 @@
                 html += '<div class="wallet-loading" role="status"></div>';
             if (['orders-error', 'market-error', 'error'].includes(W.scenario()))
                 html += note(t('market.loadError'), 'error');
-            html += `<div class="wallet-inline-actions">${button(t('market.refresh'), 'market-refresh')}${button(t('market.create'), 'offer-create', 'primary', !canSign() || ['orders-loading', 'orders-error', 'market-error'].includes(W.scenario()))}</div>`;
+            const refreshLabel = esc(t('market.refresh'));
+            right = `<button type="button" class="wallet-icon-button" data-wallet-action="market-refresh" aria-label="${refreshLabel}" title="${refreshLabel}">${W.icon('refresh')}</button>`;
+            const unavailable = ['orders-loading', 'orders-error', 'market-error'].includes(W.scenario());
+            footer = button(t('market.create'), 'offer-create', 'primary', !canSign() || unavailable);
             if (!['orders-error', 'market-error', 'error', 'orders-loading', 'loading'].includes(W.scenario()))
                 html += offers().map(orderRow).join('') || note(t('market.empty'));
             if (listError) html += note(t(listError), 'error');
         }
-        W.renderPage(t('market.orders'), html);
+        W.renderPage(t('market.orders'), html, footer, { right });
     };
     const leave = () => {
         operationEpoch += 1;
@@ -491,12 +496,17 @@
                 const buying = W.asset(flow.counter);
                 const identity = (asset, label) =>
                     `<div class="wallet-order-detail-asset">${assetBadge(asset)}<strong>${esc(asset.code)}</strong><small>${esc(t(label))}</small></div>`;
+                const issuerRow = (label, address) => [
+                    t(label),
+                    `<span class="wallet-address" title="${esc(address)}">${esc(W.short(address))}</span>`,
+                    { html: true },
+                ];
                 html +=
                     `<div class="wallet-order-detail-pair">${identity(selling, 'market.selling')}<span aria-hidden="true">→</span>${identity(buying, 'market.buying')}</div>` +
                     pairs([
                         [t('market.offerId'), flow.offer.id],
-                        ...(selling.issuer ? [[t('market.selling'), selling.issuer, { address: true }]] : []),
-                        ...(buying.issuer ? [[t('market.buying'), buying.issuer, { address: true }]] : []),
+                        ...(selling.issuer ? [issuerRow('market.selling', selling.issuer)] : []),
+                        ...(buying.issuer ? [issuerRow('market.buying', buying.issuer)] : []),
                         [t('market.currentPrice'), orderPrice(flow.offer, selling, buying)],
                     ]) +
                     field('wallet-order-amount', `${t('market.orderAmount')} (${selling.code})`, flow.amount, {
@@ -520,8 +530,8 @@
                     `<div class="wallet-chips">${['sell', 'buy'].map((side) => `<button type="button" class="wallet-chip" data-wallet-action="market-side" data-side="${side}" aria-pressed="${flow.side === side}">${esc(t(`market.${side}`))}</button>`).join('')}</div>` +
                     field('wallet-order-amount', t('market.amount'), flow.amount, { inputmode: 'decimal' }) +
                     field('wallet-order-price', t('market.price'), flow.price, { inputmode: 'decimal' }) +
-                    note(t('market.offerWarning')) +
-                    button(t('market.create'), 'offer-prepare', 'primary', !canSign() || flow.busy || !flow.counter);
+                    note(t('market.offerWarning'));
+                footer = button(t('market.create'), 'offer-prepare', 'primary', !canSign() || flow.busy || !flow.counter);
             }
         } else if (flow.kind === 'pool') {
             title = t('market.poolDetails');
