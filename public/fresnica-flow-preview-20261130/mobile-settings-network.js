@@ -150,7 +150,7 @@
             body: () =>
                 nodeTarget(id, endpoint) +
                 C.note(t('networkManage.prompt.remove')) +
-                `<div class="fc-actions">${C.button('cancel', t('networkManage.cancel'), 'quiet')}${C.button('confirm', t('networkManage.confirm'), 'danger')}</div>`,
+                `<div class="fc-actions">${C.button('cancel', t('networkManage.cancel'), 'quiet')}${C.button('confirm', t('networkManage.remove'), 'danger')}</div>`,
             onAction(action) {
                 if (action === 'cancel') prompt.close();
                 if (action !== 'confirm') return;
