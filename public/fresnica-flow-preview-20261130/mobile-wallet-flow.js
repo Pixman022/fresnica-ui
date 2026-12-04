@@ -230,6 +230,7 @@
         modal = false,
         stack = false,
         id = '',
+        reviewSurface,
         closeLabel = t('common.close'),
     }) => {
         const previous = stack ? activeSheet : null;
@@ -237,6 +238,7 @@
         const root = phone();
         const opener = document.activeElement;
         const overlay = document.createElement('div');
+        if (reviewSurface !== undefined) overlay.dataset.reviewSurface = reviewSurface;
         overlay.className = `wallet-overlay${large ? ' wallet-overlay-large' : ''}${modal ? ' wallet-overlay-modal' : ''}`;
         overlay.innerHTML = `<div class="wallet-backdrop" data-wallet-dismiss></div><section class="wallet-sheet" role="dialog" aria-modal="true" aria-labelledby="wallet-sheet-title-${id || 'current'}"><div class="wallet-sheet-handle" aria-hidden="true"></div><header class="wallet-sheet-header"><h2 id="wallet-sheet-title-${id || 'current'}">${esc(title)}</h2><button type="button" class="wallet-icon-button" data-wallet-dismiss aria-label="${esc(closeLabel)}">${icon('close')}</button></header><div class="wallet-sheet-body">${content}</div></section>`;
         root.append(overlay);
@@ -313,11 +315,13 @@
         purpose = 'send',
         candidates = assets(),
         label = t('send.form.asset'),
+        reviewSurface = document.body.dataset.walletPage === 'send' ? 'W06' : '',
     }) => {
         if (candidates.length < 2) return null;
         const modal = sheet({
             title: label,
             id: 'assets',
+            reviewSurface,
             stack: true,
             content: `<div class="wallet-search">${icon('search')}<input data-wallet-asset-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/><button type="button" class="wallet-icon-button" data-wallet-clear-asset aria-label="${esc(t('assets.picker.clear'))}">${icon('close')}</button></div><div data-wallet-asset-results></div><div class="wallet-stack">${button(t('common.cancel'), 'cancel-picker')}</div>`,
         });
@@ -484,7 +488,7 @@
                   : '',
         };
     };
-    const participant = (address, { editable = true, memoType = 'none', memo = '' } = {}) => {
+    const participant = (address, { editable = true, memoType = 'none', memo = '', reviewSurface } = {}) => {
         const person = identity(address, memoType, memo);
         const failed = ['storage-error', 'contact-error'].includes(scenario());
         const key = F.contextKey();
@@ -502,6 +506,7 @@
               )
             : '';
         const modal = sheet({
+            reviewSurface,
             title: person.name || tx('Account address', '账户地址', '帳戶地址'),
             content: `<div class="wallet-participant-menu"><div class="wallet-participant-menu-identity"><span class="wallet-participant-menu-icon">${icon('wallet')}</span><div class="wallet-participant-menu-copy">${person.name ? `<strong>${esc(person.name)}</strong>` : ''}${person.label ? note(person.label) : ''}${memo ? `<small>${esc(t(`send.memo.type.${memoType}`))}: ${esc(memo)}</small>` : ''}<code class="wallet-address wallet-address-block">${esc(address)}</code></div></div><div class="wallet-participant-menu-actions">${copy}${share}</div>${edit}<div data-participant-error>${failed ? note(t('contacts.error.storage'), 'error') : ''}</div></div>`,
         });

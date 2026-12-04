@@ -1018,6 +1018,7 @@
     function closeDialog() {
         if (busy) return;
         overlay.hidden = true;
+        delete overlay.dataset.reviewSurface;
         sheetBody.replaceChildren();
         if (opener?.isConnected) opener.focus();
     }
@@ -1041,6 +1042,7 @@
                   button(t('accounts.delete.cancel'), 'dialog-close', true) +
                   button(t('accounts.delete.confirm'), 'remove-confirm') +
                   '</div>';
+        overlay.dataset.reviewSurface = kind === 'rename' ? 'AS13' : 'AS14';
         overlay.hidden = false;
         (sheetBody.querySelector('input') || sheetBody.querySelector('button'))?.focus();
     }
@@ -1400,4 +1402,9 @@
             render();
     });
     render();
+    if (page === 'account-details') {
+        const surface = query.get('reviewSurface');
+        if (surface === 'AS13') openDialog('rename');
+        if (surface === 'AS14') openDialog('remove');
+    }
 })();

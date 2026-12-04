@@ -682,6 +682,37 @@ function connectedBrowser(params = '') {
         permissions: [{ origin: 'https://orbit.example', accountId: 'demo-1', networkId: 'mainnet' }],
     });
 }
+await test('Review markers show the actual dApp connection, transaction review and passphrase in order', async () => {
+    const x = boot('mobile-dapp-browser.html', '?request=transaction&audit=DS12');
+    const doc = x.w.document;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert(doc.querySelector('[data-review-surface="DS08"]'));
+    assert(!doc.querySelector('[data-review-surface="DS09"], [data-review-surface="DS12"]'));
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    x.click('[data-review-surface="DS08"] [data-c-action="once"]');
+    assert(!doc.querySelector('[data-review-surface="DS08"]'));
+    assert(doc.querySelector('[data-review-surface="DS09"]'));
+    assert(!doc.querySelector('[data-review-surface="DS12"]'));
+    x.click('[data-review-surface="DS09"] [data-c-action="sign"]');
+    assert(doc.querySelector('[data-review-surface="DS12"] #flow-auth-passphrase'));
+    x.click('[data-review-surface="DS12"] [data-auth-close]');
+    assert(!doc.querySelector('[data-review-surface="DS12"]'));
+    assert(doc.querySelector('[data-review-surface="DS09"]'));
+    assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+    assert.equal(x.w.FresnicaPreviewState.get('lastDappResult'), null);
+    x.close();
+
+    const directory = boot('mobile-dapps.html', '?tab=recent&audit=DS03');
+    assert(directory.w.document.querySelector('[data-review-surface="DS03"] [role="dialog"]'));
+    directory.click('[data-review-surface="DS03"] [data-c-close]');
+    assert(!directory.w.document.querySelector('[data-review-surface="DS03"]'));
+    directory.close();
+
+    const menu = boot('mobile-dapp-browser.html', '?catalog=orbit&audit=DS06');
+    assert(menu.w.document.querySelector('[data-review-surface="DS06"] [role="dialog"]'));
+    assert.equal(menu.w.FresnicaPreviewState.permissions().length, 0);
+    menu.close();
+});
 await test('DS09/10/11 distinct reviews; DS12 passphrase follows review and is not stored', async () => {
     for (const kind of ['transaction', 'message', 'authorization']) {
         const x = connectedBrowser();

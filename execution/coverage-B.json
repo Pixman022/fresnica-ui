@@ -380,7 +380,7 @@
         "owner": "B",
         "surface": "mobile-send.html",
         "kind": "底部弹层组件",
-        "route": "mobile-send.html",
+        "route": "mobile-send.html?reviewSurface=W06",
         "entry": "Send、Swap 或 Markets 的资产选择区域",
         "entry_action": "在Send/Swap/Order点资产选择；搜索代码或发行方、清除、选择或Cancel。",
         "primary_action": "在Send/Swap/Order点资产选择；搜索代码或发行方、清除、选择或Cancel。",
@@ -1627,7 +1627,7 @@
         "owner": "B",
         "surface": "mobile-send.html",
         "kind": "send-form 内 recipient 步骤",
-        "route": "mobile-send.html?amount=10",
+        "route": "mobile-send.html?amount=10&reviewSurface=W25",
         "entry": "发送金额校验成功",
         "entry_action": "点Recipient；输入地址或联系人/扫描；设置None/Text/ID/Hash/Return；Review payment。",
         "primary_action": "点Recipient；输入地址或联系人/扫描；设置None/Text/ID/Hash/Return；Review payment。",
@@ -1645,21 +1645,21 @@
         "examples": [
             {
                 "label": "附言上下文",
-                "route": "mobile-send.html?amount=10&message=Lunch"
+                "route": "mobile-send.html?amount=10&message=Lunch&reviewSurface=W25"
             },
             {
                 "label": "准备失败",
-                "route": "mobile-send.html?amount=10&scenario=prepare-error"
+                "route": "mobile-send.html?amount=10&scenario=prepare-error&reviewSurface=W25"
             }
         ],
         "state_routes": [
             {
                 "label": "附言上下文",
-                "route": "mobile-send.html?amount=10&message=Lunch"
+                "route": "mobile-send.html?amount=10&message=Lunch&reviewSurface=W25"
             },
             {
                 "label": "准备失败",
-                "route": "mobile-send.html?amount=10&scenario=prepare-error"
+                "route": "mobile-send.html?amount=10&scenario=prepare-error&reviewSurface=W25"
             }
         ],
         "status": "implemented_controlled_fixture",
@@ -1701,7 +1701,7 @@
         "owner": "B",
         "surface": "mobile-send.html",
         "kind": "底部弹层",
-        "route": "mobile-send.html?amount=10",
+        "route": "mobile-send.html?amount=10&reviewSurface=W26",
         "entry": "Send 收款人输入旁选择图标",
         "entry_action": "Recipient→Choose recipient；调用A组件；全局联系人含Memo、当前Classic账户；选择回填。",
         "primary_action": "Recipient→Choose recipient；调用A组件；全局联系人含Memo、当前Classic账户；选择回填。",
@@ -1718,13 +1718,13 @@
         "examples": [
             {
                 "label": "联系人读取失败",
-                "route": "mobile-send.html?amount=10&scenario=contact-error"
+                "route": "mobile-send.html?amount=10&scenario=contact-error&reviewSurface=W26"
             }
         ],
         "state_routes": [
             {
                 "label": "联系人读取失败",
-                "route": "mobile-send.html?amount=10&scenario=contact-error"
+                "route": "mobile-send.html?amount=10&scenario=contact-error&reviewSurface=W26"
             }
         ],
         "status": "implemented_controlled_fixture",
@@ -1838,7 +1838,7 @@
         "owner": "B",
         "surface": "mobile-send.html",
         "kind": "send-form 内 review 步骤",
-        "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C",
+        "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&reviewSurface=W28",
         "entry": "构建付款审查成功",
         "entry_action": "Recipient→Review payment；核对Operation/From/To/Memo/Fee/Expires；参与方仅复制/分享；Slide打开授权。",
         "primary_action": "Recipient→Review payment；核对Operation/From/To/Memo/Fee/Expires；参与方仅复制/分享；Slide打开授权。",
@@ -1855,13 +1855,13 @@
         "examples": [
             {
                 "label": "CreateAccount摘要",
-                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=create-account"
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=create-account&reviewSurface=W28"
             }
         ],
         "state_routes": [
             {
                 "label": "CreateAccount摘要",
-                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=create-account"
+                "route": "mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&scenario=create-account&reviewSurface=W28"
             }
         ],
         "status": "implemented_controlled_fixture",
@@ -2155,7 +2155,7 @@
         "owner": "B",
         "surface": "mobile-swap.html",
         "kind": "quotes 页内展开区域",
-        "route": "mobile-swap.html",
+        "route": "mobile-swap.html?reviewSurface=W38",
         "entry": "兑换报价旁 Settings",
         "entry_action": "获取报价后Settings；0.1/0.5/1%或自定义0–1000 bps；选择路径；Done关闭。",
         "primary_action": "获取报价后Settings；0.1/0.5/1%或自定义0–1000 bps；选择路径；Done关闭。",

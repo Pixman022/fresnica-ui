@@ -273,7 +273,7 @@
             titleEn: 'Choose an asset',
             entry: '在Send/Swap/Order点资产选择；搜索代码或发行方、清除、选择或Cancel。',
             entryEn: 'Send or Swap → tap the asset selector.',
-            route: 'mobile-send.html',
+            route: 'mobile-send.html?reviewSurface=W06',
         },
         {
             id: 'W07',
@@ -425,7 +425,7 @@
             titleEn: 'Recipient and Memo',
             entry: '点Recipient；输入地址或联系人/扫描；设置None/Text/ID/Hash/Return；Review payment。',
             entryEn: 'Send → recipient address and Memo; continue to the payment summary.',
-            route: 'mobile-send.html?amount=10',
+            route: 'mobile-send.html?amount=10&reviewSurface=W25',
         },
         {
             id: 'W26',
@@ -433,7 +433,7 @@
             titleEn: 'Choose a recipient',
             entry: 'Recipient→Choose recipient；调用A组件；全局联系人含Memo、当前Classic账户；选择回填。',
             entryEn: 'Send → choose a contact or a wallet account. Contact Memo fields travel with the selection.',
-            route: 'mobile-send.html?amount=10',
+            route: 'mobile-send.html?amount=10&reviewSurface=W26',
         },
         {
             id: 'W27',
@@ -449,7 +449,7 @@
             titleEn: 'Payment summary',
             entry: 'Recipient→Review payment；核对Operation/From/To/Memo/Fee/Expires；参与方仅复制/分享；Slide打开授权。',
             entryEn: 'Complete amount, asset, recipient and Memo → review the payment summary.',
-            route: 'mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C',
+            route: 'mobile-send.html?amount=10&destination=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C&reviewSurface=W28',
         },
         {
             id: 'W29',
@@ -529,7 +529,7 @@
             titleEn: 'Slippage and route settings',
             entry: '获取报价后Settings；0.1/0.5/1%或自定义0–1000 bps；选择路径；Done关闭。',
             entryEn: 'Swap → settings → slippage and route options.',
-            route: 'mobile-swap.html',
+            route: 'mobile-swap.html?reviewSurface=W38',
         },
         {
             id: 'W39',

@@ -569,6 +569,46 @@ async function test(name, run) {
         assert.equal(f.navigations.at(-1).file, 'mobile-demo-1-1.html');
         f.clean();
     });
+    await test('Manage assets, order and contact review markers follow real stages, not the incoming audit ID', async () => {
+        const manage = await fixture('mobile-manage-assets.html', '?audit=W10');
+        assert.equal(manage.q('[data-review-stage]').dataset.reviewStage, 'W10');
+        manage.action('cancel-limit');
+        assert.equal(manage.q('[data-review-stage]').dataset.reviewStage, 'W09');
+        manage.clean();
+
+        const trustline = await fixture(
+            'mobile-manage-assets.html',
+            '?audit=W12&action=add&asset=EURC&issuer=GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C'
+        );
+        await sleep(280);
+        assert.equal(trustline.q('[data-review-stage]').dataset.reviewStage, 'W11');
+        assert(!trustline.q('.wallet-result'));
+        trustline.input('#wallet-trustline-passphrase', 'local fixture phrase');
+        trustline.slide();
+        await sleep(250);
+        assert.equal(trustline.q('[data-review-stage]').dataset.reviewStage, 'W12');
+        trustline.clean();
+
+        const order = await fixture('mobile-markets.html', '?audit=W18');
+        assert(order.q('[data-review-surface="W18"] #wallet-order-amount'));
+        assert(!order.q('[data-review-surface="W21"]'));
+        order.click('.wallet-overlay [data-wallet-dismiss][aria-label]');
+        assert.equal(order.q('[data-review-stage]').dataset.reviewStage, 'W17');
+        order.clean();
+
+        const contact = await fixture(
+            'mobile-settings-detail.html',
+            '?view=contact-details&contact=contact-exchange&audit=W48',
+            {},
+            { hostScripts: true }
+        );
+        assert(contact.q('[data-review-stage="W47"] #contact-name'));
+        assert(contact.q('[data-review-surface="W48"] [data-contact-command="keep"]'));
+        contact.click('[data-contact-command="keep"]');
+        assert(!contact.q('[data-review-surface="W48"]'));
+        assert(contact.w.FresnicaPreviewState.contacts().some((person) => person.id === 'contact-exchange'));
+        contact.clean();
+    });
     await test('Trustline limit floor and nonzero removal gates', async () => {
         const f = await fixture('mobile-manage-assets.html');
         f.click('[data-wallet-action="limit"][data-asset="usdc"]');

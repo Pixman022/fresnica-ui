@@ -192,6 +192,12 @@
         }
         W.renderPage(title, content, footer, { back });
         root.dataset.walletState = draft.step;
+        root.dataset.reviewStage = {
+            details: 'W24',
+            recipient: 'W25',
+            review: 'W28',
+            result: 'W30',
+        }[draft.step];
         if (draft.busy)
             root.querySelectorAll(
                 '.wallet-page-header button,.wallet-page-scroll input,.wallet-page-scroll select,.wallet-page-scroll button'
@@ -238,6 +244,7 @@
         }
         draft.error = '';
         auth = F.requestPassphrase({
+            reviewSurface: 'W29',
             title: tx('Enter App Passphrase', '输入应用口令', '輸入應用程式口令'),
             compact: true,
             inputLabel: t('send.authorization.appPassphrase'),
@@ -279,19 +286,30 @@
             },
         });
     }
+    const openAssets = () => {
+        currentValues();
+        W.openAssetPicker({
+            selected: draft.assetId,
+            onPick: (asset) => {
+                draft.assetId = asset.id;
+                draft.amount = '';
+                draft.error = '';
+                render();
+            },
+        });
+    };
+    const openContacts = () => {
+        currentValues();
+        contactSurface = window.FresnicaContacts?.openPicker({
+            opener: document.activeElement,
+            formatAddress: W.short,
+            tabs: true,
+            reviewSurface: 'W26',
+            onPick: acceptRecipient,
+        });
+    };
     W.bindActions(root, {
-        'choose-asset': () => {
-            currentValues();
-            W.openAssetPicker({
-                selected: draft.assetId,
-                onPick: (asset) => {
-                    draft.assetId = asset.id;
-                    draft.amount = '';
-                    draft.error = '';
-                    render();
-                },
-            });
-        },
+        'choose-asset': openAssets,
         'send-max': () => {
             const asset = selected();
             if (!W.capabilities().canSend || !asset?.authorized || !W.validAmount(asset.available)) return;
@@ -326,15 +344,7 @@
                 render();
             }
         },
-        contacts: () => {
-            currentValues();
-            contactSurface = window.FresnicaContacts?.openPicker({
-                opener: document.activeElement,
-                formatAddress: W.short,
-                tabs: true,
-                onPick: acceptRecipient,
-            });
-        },
+        contacts: openContacts,
         scan: () => {
             currentValues();
             contactSurface = window.FresnicaContacts?.openScanner({
@@ -378,6 +388,22 @@
         'review-participant': () => participant(false),
         'result-participant': () => participant(true),
     });
+    let pickerLocaleState;
+    const languageEvent = 'fresnica-flow-20261130:language-change';
+    window.addEventListener(
+        languageEvent,
+        () => {
+            const host = root.querySelector('[data-review-surface="W26"], [data-review-surface="W06"]');
+            if (!host) return;
+            pickerLocaleState = {
+                type: host.dataset.reviewSurface,
+                search: host.querySelector('input')?.value || '',
+                accounts: !!host.querySelector('[data-recipient-tab="accounts"][aria-selected="true"]'),
+            };
+            if (pickerLocaleState.type === 'W26') contactSurface?.close();
+        },
+        true
+    );
     W.watch(render, () => {
         prepareEpoch += 1;
         auth?.close();
@@ -391,5 +417,26 @@
         draft.context = F.contextKey();
         draft.error = genericError();
     });
+    window.addEventListener(languageEvent, () => {
+        if (!pickerLocaleState) return;
+        const { type, search, accounts } = pickerLocaleState;
+        pickerLocaleState = null;
+        if (type === 'W26') openContacts();
+        else openAssets();
+        const host = root.querySelector('[data-review-surface="' + type + '"]');
+        if (accounts) host?.querySelector('[data-recipient-tab="accounts"]')?.click();
+        const input = host?.querySelector('input');
+        if (input) {
+            input.value = search;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    });
     render();
+    const requestedReview = W.query.get('reviewSurface');
+    if (requestedReview === 'W06') root.querySelector('[data-wallet-action="choose-asset"]')?.click();
+    if (['W25', 'W26', 'W28'].includes(requestedReview)) {
+        root.querySelector('[data-wallet-action="to-recipient"]')?.click();
+        if (requestedReview === 'W26') root.querySelector('[data-wallet-action="contacts"]')?.click();
+        if (requestedReview === 'W28') root.querySelector('[data-wallet-action="to-review"]')?.click();
+    }
 })();

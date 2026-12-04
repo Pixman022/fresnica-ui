@@ -366,6 +366,7 @@
         prompt = C.sheet({
             title: () => t(enabled ? 'networkManage.enable' : 'networkManage.disable'),
             className: 'fc-developer-confirm-overlay',
+            reviewSurface: 'DS21',
             showClose: false,
             body: () =>
                 C.note(t(enabled ? 'networkManage.prompt.enable' : 'networkManage.prompt.disable')) +
@@ -400,6 +401,7 @@
                     );
                 if (enabled)
                     F.requestPassphrase({
+                        reviewSurface: '',
                         title: tx('Enter App Passphrase', '输入应用密码', '輸入應用程式密碼'),
                         compact: true,
                         showPasswordToggle: true,

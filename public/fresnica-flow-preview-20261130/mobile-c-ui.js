@@ -82,12 +82,23 @@
             return null;
         }
     }
-    function sheet({ title, body, onAction, onClose, label, className = '', showClose = true, headerAction }) {
+    function sheet({
+        title,
+        body,
+        onAction,
+        onClose,
+        label,
+        className = '',
+        showClose = true,
+        headerAction,
+        reviewSurface,
+    }) {
         const phone = document.querySelector('.home11-phone');
         if (!phone) return null;
         const previous = document.activeElement;
         const overlay = document.createElement('div');
         const id = `fc-sheet-${++sequence}`;
+        if (reviewSurface !== undefined) overlay.dataset.reviewSurface = reviewSurface;
         overlay.className = `fc-overlay ${className}`;
         overlay.dataset.flowCopy = '';
         overlay.style.zIndex = String(40 + sequence);

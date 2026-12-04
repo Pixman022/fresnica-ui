@@ -210,6 +210,7 @@
         const sheet = W.sheet({
             title: t('swap.settings.title'),
             id: 'swap-settings',
+            reviewSurface: 'W38',
             content: `<section class="wallet-swap-settings"><h3>${esc(W.tx('Slippage tolerance', '滑点容差', '滑點容差'))}</h3><div class="wallet-chips">${options}</div><div data-swap-custom${custom ? '' : ' hidden'}>${customField}</div><h3>${esc(W.tx('Swap route', '兑换路径', '兌換路徑'))}</h3><div id="wallet-swap-path" class="wallet-card">${route('direct', [source, destination])}${middle ? route('intermediate', [source, middle, destination]) : ''}</div><p class="wallet-note wallet-note-error" role="alert" data-swap-settings-error></p>${button(W.tx('Confirm', '确定', '確定'), 'settings-done', 'primary')}</section>`,
             onClose() {
                 settingsSheet = null;
@@ -352,6 +353,13 @@
         }
         W.renderPage(title, content, footer, { back, right });
         root.dataset.walletState = draft.step;
+        root.dataset.reviewStage = {
+            source: 'W36',
+            form: 'W37',
+            review: 'W39',
+            result: 'W41',
+            history: 'W42',
+        }[draft.step];
         root.querySelector('#wallet-swap-pay')?.addEventListener('input', (event) => {
             draft.pay = event.target.value;
             draft.mode = 'strict_send';
@@ -384,7 +392,7 @@
         if (footer)
             footer.innerHTML = button(t('swap.preview.getQuotes'), 'quote', 'primary', !W.capabilities().canSwap);
     };
-    const quote = () => {
+    const quote = (openReviewSettings = false) => {
         values();
         let value = draft.mode === 'strict_send' ? draft.pay : draft.receive;
         if (F.quick() && draft.source !== draft.destination) {
@@ -431,6 +439,7 @@
             draft.busy = false;
             draft.context = captured;
             render();
+            if (openReviewSettings) openSettings();
         }, 250);
     };
     const checkHistory = () => {
@@ -604,7 +613,7 @@
             clearQuote();
             render();
         },
-        quote,
+        quote: () => quote(),
         settings: openSettings,
         'settings-done': () => {
             if (!settingsSheet || !draft.quote) return;
@@ -693,13 +702,54 @@
                 time: new Date().toISOString(),
             },
         ]);
-    W.watch(render, () => {
-        auth?.close();
-        auth = null;
-        draft.step = 'form';
-        clearQuote();
-        draft.context = F.contextKey();
-        draft.error = t('swap.error.session');
+    let settingsLocaleState;
+    const languageEvent = 'fresnica-flow-20261130:language-change';
+    window.addEventListener(
+        languageEvent,
+        () => {
+            const body = settingsSheet?.body;
+            if (!body) return;
+            settingsLocaleState = {
+                slippage: body.querySelector('[data-swap-slippage][aria-pressed="true"]')?.dataset.swapSlippage,
+                custom: body.querySelector('#wallet-swap-slippage')?.value,
+                route: body.querySelector('input[name="swap-route"]:checked')?.value,
+            };
+        },
+        true
+    );
+    W.watch(
+        () => {
+            if (!settingsSheet) render();
+        },
+        () => {
+            auth?.close();
+            auth = null;
+            draft.step = 'form';
+            clearQuote();
+            draft.context = F.contextKey();
+            draft.error = t('swap.error.session');
+        }
+    );
+    window.addEventListener(languageEvent, () => {
+        if (!settingsLocaleState) return;
+        const { slippage, custom, route } = settingsLocaleState;
+        settingsLocaleState = null;
+        openSettings();
+        const body = settingsSheet?.body;
+        if (!body) return;
+        if (slippage) body.querySelector('[data-swap-slippage="' + slippage + '"]')?.click();
+        if (custom !== undefined) body.querySelector('#wallet-swap-slippage').value = custom;
+        if (route) {
+            const input = body.querySelector('input[name="swap-route"][value="' + route + '"]');
+            if (input) input.checked = true;
+        }
     });
     render();
+    if (W.query.get('reviewSurface') === 'W38' && W.capabilities().canSwap) {
+        const input = root.querySelector('#wallet-swap-pay');
+        if (input) {
+            input.value = '10';
+            quote(true);
+        }
+    }
 })();

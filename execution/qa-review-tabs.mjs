@@ -12,6 +12,18 @@ w.matchMedia = () => ({ matches: false });
 for (const script of ['mobile-flow-i18n.js', 'mobile-preview-state.js', 'mobile-flow-core.js', 'mobile-flow-index.js'])
     w.eval(read(script));
 const script = read('mobile-review-tabs.js');
+const contextual = new Set(
+    'AS13 AS14 W06 W10 W11 W12 W14 W15 W16 W18 W20 W21 W22 W25 W26 W27 W28 W29 W30 W38 W39 W40 W41 W44 W47 W48 W49 W50 DS03 DS04 DS06 DS07 DS08 DS09 DS10 DS11 DS12 DS13 DS14 DS21 DS26'.split(
+        ' '
+    )
+);
+const attachPhone = () => {
+    const oldPhone = w.document.querySelector('.home11-phone');
+    const phone = w.document.createElement('main');
+    phone.className = 'home11-phone';
+    oldPhone.replaceWith(phone);
+    return phone;
+};
 let grouped = 0,
     routes = 0;
 const hosts = new Set();
@@ -28,8 +40,8 @@ for (const entry of w.FresnicaFlowScenes.records) {
         dom.reconfigure({ url: url.href });
         // Remount as in normal navigation; avoid carrying prior gallery chrome or event listeners.
         w.document.querySelector('[data-review-controls]')?.remove();
-        const phone = w.document.querySelector('.home11-phone');
-        phone.replaceChildren();
+        const phone = attachPhone();
+        if (contextual.has(entry.id)) phone.dataset.reviewStage = entry.id;
         w.document.body.dataset.walletPage = url.pathname.endsWith('/mobile-demo-1-1.html') ? 'home' : '';
         if (entry.id === 'AS10') {
             const picker = w.document.createElement('div');
@@ -67,6 +79,40 @@ for (const entry of w.FresnicaFlowScenes.records) {
         }
     }
 }
+// A manual fixture link is not yet its sheet. Actual markers outrank the URL and restore the parent when closed.
+w.document.querySelector('[data-review-controls]')?.remove();
+const phone = attachPhone();
+w.document.body.dataset.walletPage = 'activity';
+dom.reconfigure({ url: base + 'mobile-activity.html?audit=W44&lang=en' });
+w.localStorage.setItem('fresnica-flow-20261130:language', 'en');
+w.eval(script);
+const panelTitle = () => w.document.querySelector('.review-example-title')?.textContent;
+const flush = () => new Promise((resolve) => w.setTimeout(resolve, 0));
+assert(panelTitle().startsWith('W43'));
+const lower = w.document.createElement('section');
+lower.dataset.reviewSurface = 'W44';
+lower.style.zIndex = '10';
+phone.append(lower);
+await flush();
+assert.equal(panelTitle(), undefined, 'a single-state sheet hides the list tabs');
+const upper = w.document.createElement('section');
+upper.dataset.reviewSurface = 'W50';
+upper.style.zIndex = '20';
+phone.append(upper);
+await flush();
+assert(panelTitle().startsWith('W50'));
+upper.hidden = true;
+await flush();
+assert.equal(panelTitle(), undefined);
+lower.remove();
+await flush();
+assert(panelTitle().startsWith('W43'));
+phone.dataset.reviewStage = 'AS13';
+await flush();
+assert(panelTitle().startsWith('AS13'));
+delete phone.dataset.reviewStage;
+await flush();
+assert(panelTitle().startsWith('W43'));
 for (const host of hosts) {
     const markup = read(host);
     assert(markup.includes('./mobile-review-tabs.js') && markup.includes('./mobile-flow-index.js'), host);

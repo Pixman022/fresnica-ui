@@ -913,6 +913,7 @@
         filterSheet = W.sheet({
             title: t('activity.filters.title'),
             id: 'filters',
+            reviewSurface: 'W44',
             large: true,
             content: '',
             onClose: () => {
@@ -1325,12 +1326,17 @@
         'refresh-detail': () => F.go('mobile-transaction-details.html', { tx: W.query.get('tx'), scenario: 'ready' }),
         'participant-source': () => {
             const record = records().find((item) => item.id === W.query.get('tx'));
-            if (record) W.participant(record.source, { editable: true });
+            if (record) W.participant(record.source, { editable: true, reviewSurface: 'W50' });
         },
         'participant-destination': () => {
             const record = records().find((item) => item.id === W.query.get('tx'));
             if (record)
-                W.participant(record.destination, { editable: true, memo: record.memo, memoType: record.memoType });
+                W.participant(record.destination, {
+                    editable: true,
+                    memo: record.memo,
+                    memoType: record.memoType,
+                    reviewSurface: 'W50',
+                });
         },
     });
     let pullStart = null;
@@ -1357,5 +1363,9 @@
         }
     );
     if (page === 'activity') renderActivity();
-    else renderDetails();
+    else {
+        renderDetails();
+        if (W.query.get('reviewSurface') === 'W50')
+            root.querySelector('[data-wallet-action="participant-source"]')?.click();
+    }
 })();
