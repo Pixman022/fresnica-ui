@@ -741,7 +741,6 @@
     function pendingReviewExit() {
         if (!F.quick()) return '';
         const url = new URL('./index.html', location.href);
-        url.searchParams.set('quick', '1');
         url.searchParams.set('lang', window.FresnicaI18n.chosenLocale());
         url.searchParams.set('theme', S.settings().themeMode);
         return (

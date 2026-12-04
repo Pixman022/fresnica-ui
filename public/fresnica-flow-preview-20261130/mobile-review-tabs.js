@@ -1,10 +1,9 @@
 /* Review chrome, outside the phone. Each state opens an implemented 1.1 example URL. */
 (() => {
     const catalogue = window.FresnicaFlowScenes,
-        I = window.FresnicaI18n,
-        F = window.FresnicaFlow;
+        I = window.FresnicaI18n;
     const phone = document.querySelector('.home11-display > .home11-phone');
-    if (!catalogue || !phone || !F || !I) return;
+    if (!catalogue || !phone || !I) return;
     const optionsFor = (row) => [
         { route: row.route, primary: true, ...row.examples.find((example) => example.route === row.route) },
         ...row.examples.filter((example) => example.route !== row.route),
@@ -49,7 +48,7 @@
         const now = new URL(location.href);
         const theme = now.searchParams.get('theme');
         if (theme) url.searchParams.set('theme', theme);
-        url.searchParams.set('quick', F.quick() ? '1' : '0');
+        url.searchParams.delete('quick');
         return url.href;
     };
     const render = () => {

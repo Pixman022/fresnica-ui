@@ -941,6 +941,7 @@
     const safeRoute = (value) => {
         try {
             const url = new URL(value, location.href);
+            url.searchParams.delete('quick');
             return url.origin === location.origin &&
                 url.pathname.startsWith(new URL('./', location.href).pathname) &&
                 hosts.some(([file]) => url.pathname.split('/').pop() === file)
@@ -959,11 +960,11 @@
         if (selectedId) url.searchParams.set('audit', selectedId);
         url.searchParams.set('lang', I.chosenLocale());
         url.searchParams.set('theme', theme);
-        url.searchParams.set('quick', new URLSearchParams(location.search).get('quick') === '0' ? '0' : '1');
         return url;
     }
     function saveUrl() {
         const url = new URL(location.href);
+        url.searchParams.delete('quick');
         url.searchParams.set('width', String(width));
         url.searchParams.set('route', route);
         url.searchParams.set('lang', I.chosenLocale());
@@ -974,7 +975,6 @@
         const index = new URL('./index.html', location.href);
         index.searchParams.set('lang', I.chosenLocale());
         index.searchParams.set('theme', theme);
-        index.searchParams.set('quick', url.searchParams.get('quick') === '0' ? '0' : '1');
         document.querySelector('#review-index-link').href = index.href;
     }
     function renderControls() {

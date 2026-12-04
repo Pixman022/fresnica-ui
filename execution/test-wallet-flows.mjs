@@ -3,6 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { fullInputTestSource } from './flow-validation-test-runtime.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const base = path.join(__dirname, '../public/fresnica-flow-preview-20261130');
 const results = [];
@@ -22,7 +23,7 @@ async function fixture(file, query = '', seeds = {}, { hostScripts = false } = {
         virtualConsole: vc,
     });
     const { window: w } = dom;
-    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
+
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.ResizeObserver = class {
         observe() {}
@@ -35,7 +36,8 @@ async function fixture(file, query = '', seeds = {}, { hostScripts = false } = {
         w.localStorage.setItem(`fresnica-flow-20261130:${key}`, JSON.stringify(value));
     const load = (name) => {
         try {
-            w.eval(fs.readFileSync(path.join(base, name), 'utf8'));
+            const source = fs.readFileSync(path.join(base, name), 'utf8');
+            w.eval(name === 'mobile-flow-core.js' ? fullInputTestSource(source) : source);
         } catch (error) {
             errors.push(`${name}: ${error.stack}`);
         }

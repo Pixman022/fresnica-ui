@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { fullInputTestSource } from './flow-validation-test-runtime.mjs';
 const root = path.resolve('public/fresnica-flow-preview-20261130');
 const results = [];
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -19,7 +20,8 @@ async function app(route, options = {}) {
         virtualConsole: vc,
     });
     const w = dom.window;
-    if (!options.quick) w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
+    if (options.legacyQuickPreference !== undefined)
+        w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', options.legacyQuickPreference);
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.TextEncoder = TextEncoder;
     w.TextDecoder = TextDecoder;
@@ -46,7 +48,8 @@ async function app(route, options = {}) {
         const filename = source.replace(/^\.\//, '').split('?')[0];
         assert(fs.existsSync(path.join(root, filename)), 'Missing script ' + filename);
         try {
-            w.eval(fs.readFileSync(path.join(root, filename), 'utf8'));
+            const code = fs.readFileSync(path.join(root, filename), 'utf8');
+            w.eval(filename === 'mobile-flow-core.js' && !options.quick ? fullInputTestSource(code) : code);
         } catch (error) {
             diagnostics.push(filename + ': ' + error.stack);
         }
@@ -75,20 +78,23 @@ for (const name of fs.readdirSync(root).filter((name) => /^mobile-.*\.html$/.tes
         }
     });
 }
-await test('Default quick review clears old lock and identifies the version in the title and menu', async () => {
-    const a = await app('mobile-demo-1-1.html?lang=zh', {
+await test('Legacy full-input URL and preference cannot block public Quick review', async () => {
+    const a = await app('mobile-demo-1-1.html?lang=zh&quick=0', {
         quick: true,
+        legacyQuickPreference: '0',
         storage: { 'fresnica-flow-20261130:session': { locked: true, returnTo: 'home' } },
     });
     try {
         const S = a.w.FresnicaPreviewState;
         assert.equal(a.w.FresnicaFlow.quick(), true);
         assert.equal(S.session().locked, false);
+        assert(!new URL(a.w.location.href).searchParams.has('quick'));
         assert.match(a.w.document.title, /界面流程1\.1/);
         const sidebar = a.w.document.querySelector('.preview-sidebar');
         assert.equal(sidebar.querySelector('.preview-sidebar-title strong').textContent, '界面流程1.1');
         const links = sidebar.querySelector('.flow-version-links');
         assert.equal(links.previousElementSibling.className, 'preview-sidebar-title');
+        assert.equal(links.querySelectorAll('a').length, 2);
         assert.equal(
             new URL(links.querySelector('a').href).pathname,
             '/fresnica-v3-motion-preview/mobile-demo-1-1.html'
