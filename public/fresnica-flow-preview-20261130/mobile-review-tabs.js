@@ -1,10 +1,9 @@
 /* Review chrome, outside the phone. Each state opens an implemented 1.1 example URL. */
 (() => {
     const catalogue = window.FresnicaFlowScenes,
-        I = window.FresnicaI18n,
-        F = window.FresnicaFlow;
+        I = window.FresnicaI18n;
     const phone = document.querySelector('.home11-display > .home11-phone');
-    if (!catalogue || !phone || !F || !I) return;
+    if (!catalogue || !phone || !I) return;
     const optionsFor = (row) => [
         { route: row.route, primary: true, ...row.examples.find((example) => example.route === row.route) },
         ...row.examples.filter((example) => example.route !== row.route),
@@ -13,8 +12,16 @@
     // A card's explicit audit ID disambiguates e.g. the activity list vs. its filter sheet.
     function matchCurrent() {
         const current = new URL(location.href);
+        const home = document.body.dataset.walletPage === 'home';
+        const pickerOpen = home && !!phone.querySelector('.accounts-picker-overlay');
+        if (pickerOpen) {
+            // A picker opened by tapping the wallet does not need to modify the Home URL.
+            current.searchParams.set('picker', 'account');
+            if (current.searchParams.get('scenario') === 'select-error') current.searchParams.set('selection', 'error');
+        }
         let selected = null;
         for (const row of catalogue.records) {
+            if (pickerOpen ? row.id !== 'AS10' : row.id === 'AS10') continue;
             const options = optionsFor(row);
             for (const [index, option] of options.entries()) {
                 const candidate = new URL(option.route, location.href);
@@ -30,7 +37,8 @@
                     candidate.searchParams.size * 10 +
                     (index === 0 ? 2 : 0) +
                     (options.length > 1 ? 1 : 0);
-                if (!selected || score > selected.score) selected = { row, options, index, score };
+                if (!selected || score > selected.score || (home && score === selected.score && row.id === 'W01'))
+                    selected = { row, options, index, score };
             }
         }
 
@@ -48,8 +56,11 @@
         if (!url.searchParams.has('lang')) url.searchParams.set('lang', I.chosenLocale());
         const now = new URL(location.href);
         const theme = now.searchParams.get('theme');
+        const scenario = now.searchParams.get('scenario');
+        // A picker-only state (e.g., a selection error) must not replace the Home fixture underneath.
+        if (audit === 'AS10' && scenario && scenario !== 'select-error') url.searchParams.set('scenario', scenario);
         if (theme) url.searchParams.set('theme', theme);
-        url.searchParams.set('quick', F.quick() ? '1' : '0');
+        url.searchParams.delete('quick');
         return url.href;
     };
     const render = () => {
@@ -82,5 +93,6 @@
     };
     window.addEventListener('fresnica-flow-20261130:language-change', render);
     window.addEventListener('fresnica-flow-20261130:theme-change', render);
+    window.addEventListener('fresnica-flow-20261130:home-picker-change', render);
     render();
 })();

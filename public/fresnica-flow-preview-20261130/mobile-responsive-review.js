@@ -101,14 +101,14 @@
             titleEn: 'Switch accounts',
             entry: '点击 Home 账户名称打开共享选择器；选择写入当前账户。',
             entryEn: 'Home → tap the current account name to open the account picker.',
-            route: 'mobile-demo-1-1.html',
+            route: 'mobile-demo-1-1.html?picker=account',
         },
         {
             id: 'AS11',
-            title: '账户列表与排序',
-            titleEn: 'Account list and ordering',
-            entry: '列表内上移/下移持久化；显示完整地址与 identity/network。',
-            entryEn: 'Settings → Accounts. Reorder in place, copy an address, or open a record.',
+            title: '账户列表',
+            titleEn: 'Account list',
+            entry: '查看账户列表、复制地址或打开账户详情。',
+            entryEn: 'Settings → Accounts. Copy an address or open an account.',
             route: 'mobile-settings-detail.html?view=accounts',
         },
         {
@@ -941,6 +941,7 @@
     const safeRoute = (value) => {
         try {
             const url = new URL(value, location.href);
+            url.searchParams.delete('quick');
             return url.origin === location.origin &&
                 url.pathname.startsWith(new URL('./', location.href).pathname) &&
                 hosts.some(([file]) => url.pathname.split('/').pop() === file)
@@ -959,11 +960,11 @@
         if (selectedId) url.searchParams.set('audit', selectedId);
         url.searchParams.set('lang', I.chosenLocale());
         url.searchParams.set('theme', theme);
-        url.searchParams.set('quick', new URLSearchParams(location.search).get('quick') === '0' ? '0' : '1');
         return url;
     }
     function saveUrl() {
         const url = new URL(location.href);
+        url.searchParams.delete('quick');
         url.searchParams.set('width', String(width));
         url.searchParams.set('route', route);
         url.searchParams.set('lang', I.chosenLocale());
@@ -974,7 +975,6 @@
         const index = new URL('./index.html', location.href);
         index.searchParams.set('lang', I.chosenLocale());
         index.searchParams.set('theme', theme);
-        index.searchParams.set('quick', url.searchParams.get('quick') === '0' ? '0' : '1');
         document.querySelector('#review-index-link').href = index.href;
     }
     function renderControls() {

@@ -12,16 +12,13 @@
         const params = new URLSearchParams(location.search);
         return params.get('scenario') || params.get('preview') || state.get('scenario', '');
     };
-    // UI-only walkthrough mode is the default; strict validation remains available.
-    const mode = new URLSearchParams(location.search).get('quick');
-    let quickReview = mode !== '0';
-    try {
-        if (mode === '1' || mode === '0') sessionStorage.setItem(prefix + 'quick-review', mode);
-        else quickReview = sessionStorage.getItem(prefix + 'quick-review') !== '0';
-    } catch {
-        /* The explicit URL mode also works without browser storage. */
+    // This public browser demo always uses Quick review. Old links cannot opt into full input.
+    const quick = () => true;
+    const currentUrl = new URL(location.href);
+    if (currentUrl.searchParams.has('quick')) {
+        currentUrl.searchParams.delete('quick');
+        history.replaceState(history.state, '', currentUrl.href);
     }
-    const quick = () => quickReview;
     const context = () => ({
         account: state.activeAccount(),
         accountId: state.activeAccount()?.id || null,
@@ -42,7 +39,7 @@
             else target.searchParams.set(key, String(value));
         }
         const current = new URLSearchParams(location.search);
-        for (const key of ['lang', 'theme', 'scenario', 'quick'])
+        for (const key of ['lang', 'theme', 'scenario'])
             if (current.has(key) && !target.searchParams.has(key))
                 target.searchParams.set(
                     key,
@@ -52,6 +49,7 @@
                           ? state.settings().themeMode
                           : current.get(key)
                 );
+        target.searchParams.delete('quick');
         location.assign(target.href);
     };
     let noticeTimer;
@@ -277,7 +275,7 @@
             }
             if (url.origin !== location.origin || !url.pathname.includes('/fresnica-flow-preview-20261130/')) return;
             const params = new URLSearchParams(location.search);
-            for (const key of ['scenario', 'lang', 'theme', 'quick'])
+            for (const key of ['scenario', 'lang', 'theme'])
                 if (params.has(key) && !url.searchParams.has(key))
                     url.searchParams.set(
                         key,
@@ -287,6 +285,7 @@
                               ? state.settings().themeMode
                               : params.get(key)
                     );
+            url.searchParams.delete('quick');
             anchor.href = url.href;
         });
     };

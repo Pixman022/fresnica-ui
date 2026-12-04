@@ -28,6 +28,14 @@ for (const entry of w.FresnicaFlowScenes.records) {
         dom.reconfigure({ url: url.href });
         // Remount as in normal navigation; avoid carrying prior gallery chrome or event listeners.
         w.document.querySelector('[data-review-controls]')?.remove();
+        const phone = w.document.querySelector('.home11-phone');
+        phone.replaceChildren();
+        w.document.body.dataset.walletPage = url.pathname.endsWith('/mobile-demo-1-1.html') ? 'home' : '';
+        if (entry.id === 'AS10') {
+            const picker = w.document.createElement('div');
+            picker.className = 'accounts-picker-overlay';
+            phone.append(picker);
+        }
         w.localStorage.setItem('fresnica-flow-20261130:language', language);
         w.eval(script);
         const panel = w.document.querySelector('[data-review-controls]');
@@ -50,6 +58,7 @@ for (const entry of w.FresnicaFlowScenes.records) {
                 assert.equal(href.searchParams.get('audit'), entry.id);
                 assert.equal(href.searchParams.get('lang'), expected.searchParams.get('lang') || language);
                 assert.equal(href.searchParams.get('theme'), 'dark');
+                assert(!href.searchParams.has('quick'));
                 assert.equal(href.pathname, expected.pathname);
                 for (const [k, v] of expected.searchParams) assert.equal(href.searchParams.get(k), v);
                 if (language === 'en')

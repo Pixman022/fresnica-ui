@@ -3,6 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { fullInputTestSource } from './flow-validation-test-runtime.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const base = path.join(__dirname, '../public/fresnica-flow-preview-20261130');
 const results = [];
@@ -22,7 +23,7 @@ async function fixture(file, query = '', seeds = {}, { hostScripts = false } = {
         virtualConsole: vc,
     });
     const { window: w } = dom;
-    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
+
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.ResizeObserver = class {
         observe() {}
@@ -35,7 +36,8 @@ async function fixture(file, query = '', seeds = {}, { hostScripts = false } = {
         w.localStorage.setItem(`fresnica-flow-20261130:${key}`, JSON.stringify(value));
     const load = (name) => {
         try {
-            w.eval(fs.readFileSync(path.join(base, name), 'utf8'));
+            const source = fs.readFileSync(path.join(base, name), 'utf8');
+            w.eval(name === 'mobile-flow-core.js' ? fullInputTestSource(source) : source);
         } catch (error) {
             errors.push(`${name}: ${error.stack}`);
         }
@@ -128,6 +130,43 @@ async function test(name, run) {
                 );
                 f.clean();
             }
+    });
+    await test('W01 and AS10 review tabs follow the visible Home and account picker', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?lang=en&theme=dark', {}, { hostScripts: true });
+        const title = () => f.q('.review-example-title').textContent;
+        assert.match(title(), /^W01/);
+        assert(!f.q('.accounts-picker-overlay'));
+        f.click('.home11-wallet-switch');
+        assert.match(title(), /^AS10/);
+        assert(f.q('.accounts-picker-overlay'));
+        const links = [...f.w.document.querySelectorAll('.review-example-tools a')];
+        assert.equal(links.length, 2);
+        const failure = new URL(links[1].href);
+        assert.equal(failure.searchParams.get('picker'), 'account');
+        assert.equal(failure.searchParams.get('selection'), 'error');
+        f.click('.accounts-picker-sheet button[data-picker-close]');
+        assert.match(title(), /^W01/);
+        assert(!f.q('.accounts-picker-overlay'));
+        f.clean();
+
+        const empty = await fixture(
+            'mobile-demo-1-1.html',
+            '?picker=account&selection=error&audit=AS10&scenario=new-wallet&lang=en&theme=dark',
+            {},
+            { hostScripts: true }
+        );
+        assert.match(empty.q('.review-example-title').textContent, /^AS10/);
+        assert(empty.q('.accounts-picker-sheet [role="alert"]'));
+        assert.equal(empty.q('.review-example-tools [aria-current="page"]').textContent, 'Switch failed');
+        empty.click('.accounts-picker-sheet button[data-picker-close]');
+        assert.match(empty.q('.review-example-title').textContent, /^W01/);
+        assert.equal(empty.q('.review-example-tools [aria-current="page"]').textContent, 'New wallet (unfunded)');
+        const remaining = new URL(empty.w.location.href).searchParams;
+        assert.equal(remaining.get('scenario'), 'new-wallet');
+        assert.equal(remaining.get('lang'), 'en');
+        assert.equal(remaining.get('theme'), 'dark');
+        assert(!remaining.has('picker') && !remaining.has('selection') && !remaining.has('audit'));
+        empty.clean();
     });
     await test('Send paying account label does not repeat the account name', async () => {
         for (const [lang, label] of [
