@@ -518,7 +518,11 @@ async function test(name, fn) {
         e.click('[data-contact-command="save"]');
         assert(e.doc.querySelector('[role="alert"]'));
         e.input('#contact-name', 'New contact');
-        e.change('#contact-memo-type', 'id');
+        e.click('#contact-memo-type');
+        assert.equal(e.doc.querySelector('#contact-memo-type').getAttribute('aria-expanded'), 'true');
+        assert.equal(e.doc.querySelectorAll('.contacts-memo-options [role="option"]').length, 5);
+        e.click('[data-contact-memo-option="id"]');
+        assert.equal(e.doc.querySelector('#contact-memo-type').dataset.memoType, 'id');
         e.input('#contact-memo', '18446744073709551616');
         e.click('[data-contact-command="save"]');
         assert(e.doc.querySelector('[role="alert"]'));
@@ -568,7 +572,7 @@ async function test(name, fn) {
         assert.equal(e.doc.querySelector('.contacts-send-torch').getAttribute('aria-pressed'), 'true');
         await wait(1150);
         assert.equal(e.doc.querySelector('#contact-name').value, 'Draft stays');
-        assert.equal(e.doc.querySelector('#contact-memo-type').value, 'id');
+        assert.equal(e.doc.querySelector('#contact-memo-type').dataset.memoType, 'id');
         assert(e.doc.querySelector('#contact-address').value.startsWith('G'));
         let called = false;
         const handle = e.w.FresnicaContacts.openScanner({
