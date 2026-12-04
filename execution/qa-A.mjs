@@ -120,7 +120,7 @@ async function test(name, fn) {
         assert(!e.doc.querySelector('a[href*="account-hd"]'));
         e.close();
     });
-    await test('AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion', async () => {
+    await test('AS02/06/07: first wallet confirms three arbitrary nonblank review inputs', async () => {
         const e = env('account-create', { query: 'context=first', accounts: [] });
         const submit = () => e.doc.querySelector('[data-account-action="submit"]');
         assert(submit().disabled);
@@ -145,20 +145,41 @@ async function test(name, fn) {
         e.click('[data-account-action="verify-start"]');
         assert.equal(e.doc.querySelectorAll('[data-verification-word]').length, 3);
         assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 0);
-        [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'wrong'));
-        e.click('[data-account-action="verify-submit"]');
-        assert(e.doc.querySelector('[role="alert"]'));
-        assert.equal(e.doc.querySelector('#backup-word-0').value, 'wrong');
-        const words = e.w.FresnicaAccountUI.words();
-        [...e.doc.querySelectorAll('[data-verification-word]')].forEach((node, i) => {
-            const position = Number(node.getAttribute('aria-label').match(/\d+/)[0]);
-            e.input('#backup-word-' + i, words[position - 1]);
-        });
+        const verify = () => e.doc.querySelector('[data-account-action="verify-submit"]');
+        const arbitrary = ['review sample one', '测试内容', '12345!?'];
+        e.input('#backup-word-0', arbitrary[0]);
+        e.input('#backup-word-1', arbitrary[1]);
+        e.input('#backup-word-2', '  ');
+        assert(verify().disabled);
+        e.input('#backup-word-2', arbitrary[2]);
+        assert(!verify().disabled);
         e.click('[data-account-action="verify-submit"]');
         await wait();
+        for (const value of Object.values({ ...e.w.localStorage, ...e.w.sessionStorage }))
+            assert(arbitrary.every((answer) => !String(value).includes(answer)));
         assert.equal(e.S.accounts()[0].backupStatus, 'confirmed');
         assert.equal(e.S.session().pendingAccountId, null);
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
+        e.close();
+    });
+    await test('AS07 direct first-wallet verification retains simulated save failure', async () => {
+        const e = env('account-backup-verify', { query: 'context=first&scenario=backup-default-error' });
+        [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'fixture answer ' + i));
+        e.click('[data-account-action="verify-submit"]');
+        await wait();
+        assert.equal(e.S.activeAccount().backupStatus, 'pending');
+        assert.equal(e.S.session().pendingAccountId, e.S.activeAccount().id);
+        assert(e.doc.querySelector('#account-resume-passphrase'));
+        assert(e.doc.querySelector('[role="alert"]'));
+        e.close();
+    });
+    await test('AS08 resumed first-wallet backup still rejects arbitrary inputs in strict mode', async () => {
+        const e = env('account-backup-verify', { query: 'context=first&resume=true' });
+        [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'not the displayed word'));
+        e.click('[data-account-action="verify-submit"]');
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.doc.querySelector('#backup-word-0').value, 'not the displayed word');
+        assert.equal(e.navigation.length, 0);
         e.close();
     });
     await test('AS06/08 interruption removes words and requires fresh passphrase', async () => {
@@ -463,6 +484,60 @@ async function test(name, fn) {
         assert(!e.doc.querySelector('.contacts-shared-overlay'));
         e.close();
     });
+    await test('Quick pending backup lets other examples open without clearing pending data', async () => {
+        for (const file of ['mobile-demo-1-1.html', 'mobile-activity.html', 'mobile-settings-detail.html']) {
+            const e = env(file === 'mobile-settings-detail.html' ? 'account-create' : 'none', {
+                file,
+                query: 'quick=1&context=first',
+                session: { pendingAccountId: 'demo-1', networkConfirmed: false, onboardingFixture: true },
+            });
+            e.S.saveAccounts(
+                e.S.accounts().map((account) =>
+                    account.id === 'demo-1' ? { ...account, backupStatus: 'pending' } : account
+                )
+            );
+            const before = JSON.stringify(e.S.accounts());
+            e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+            await wait(20);
+            assert.deepEqual(e.navigation, []);
+            assert.equal(e.S.session().pendingAccountId, 'demo-1');
+            assert.equal(e.S.session().networkConfirmed, false);
+            assert.equal(JSON.stringify(e.S.accounts()), before);
+            e.close();
+        }
+        const e = env('none', { file: 'mobile-demo-1-1.html', query: 'quick=1&scenario=pending-backup' });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert.equal(e.navigation.at(-1).params.view, 'account-backup-pending');
+        assert.equal(
+            e.S.accounts().find((account) => account.id === e.S.session().pendingAccountId).backupStatus,
+            'pending'
+        );
+        e.close();
+    });
+    await test('Pending review exit preserves locale/theme, while resume errors and full-input gate remain', async () => {
+        const e = env('account-backup-pending', {
+            query: 'quick=1&lang=zh&scenario=resume-error',
+            settings: { themeMode: 'dark' },
+        });
+        const exit = e.doc.querySelector('[data-account-review-exit]');
+        const target = new URL(exit.href);
+        assert.equal(target.pathname.split('/').at(-1), 'index.html');
+        assert.equal(target.searchParams.get('quick'), '1');
+        assert.equal(target.searchParams.get('theme'), 'dark');
+        assert.equal(target.searchParams.get('lang'), 'zh');
+        assert(!target.searchParams.has('scenario'));
+        e.click('[data-account-action="resume"]');
+        await wait();
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 0);
+        assert(e.doc.querySelector('[data-account-review-exit]'));
+        e.close();
+        const strict = env('account-backup-pending', { query: 'quick=0' });
+        assert(!strict.doc.querySelector('[data-account-review-exit]'));
+        assert(strict.doc.querySelector('[data-account-action="resume"]').disabled);
+        strict.close();
+    });
     await test('RT01 lock/pending/network/first-use precedence and startup error has no retry', async () => {
         let e = env('none', {
             file: 'mobile-demo-1-1.html',
@@ -526,6 +601,10 @@ async function test(name, fn) {
             e.click('[data-account-action="submit"]');
             await wait();
             e.click('[data-account-action="verify-start"]');
+            [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'not the displayed word'));
+            e.click('[data-account-action="verify-submit"]');
+            assert(e.doc.querySelector('[role="alert"]'));
+            assert.equal(e.S.accounts().at(-1).backupStatus, 'pending');
             const words = e.w.FresnicaAccountUI.words();
             [...e.doc.querySelectorAll('[data-verification-word]')].forEach((node, i) => {
                 const position = Number(node.getAttribute('aria-label').match(/\d+/)[0]);

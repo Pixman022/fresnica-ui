@@ -3,9 +3,15 @@
     const prefix = 'fresnica-flow-20261130:';
     const memory = new Map();
     const clone = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+    // Empty-state tabs start with clean personal lists on each visit. Review edits stay
+    // in this document; neither switching tabs nor adding a sample clears saved lists.
+    const emptyPersonal = new URLSearchParams(location.search).get('review') === 'empty-personal';
+    const transientLists = new Set(['recent', 'recentFailure', 'my-dapps', 'tracked-assets']);
+    const transient = (key) =>
+        emptyPersonal && (transientLists.has(key) || /^wallet:[^:]+:[^:]+:swap-history$/.test(key));
     const get = (key, fallback = null) => {
         try {
-            const raw = localStorage.getItem(prefix + key);
+            const raw = transient(key) ? null : localStorage.getItem(prefix + key);
             if (raw !== null) return JSON.parse(raw);
         } catch {
             /* Render fixtures even when storage is unavailable. */
@@ -16,7 +22,7 @@
     const set = (key, value, type = key) => {
         if (/passphrase|private.?key|mnemonic.?input|secret.?key/i.test(key)) return false;
         try {
-            localStorage.setItem(prefix + key, JSON.stringify(value));
+            if (!transient(key)) localStorage.setItem(prefix + key, JSON.stringify(value));
             memory.set(key, clone(value));
         } catch {
             return false;
@@ -97,29 +103,39 @@
     };
     const accountPartition = () => {
         const scenario = new URLSearchParams(location.search).get('scenario');
+        if (scenario === 'new-wallet') return 'accounts-review-unfunded';
+        if (scenario === 'funded-wallet') return 'accounts-review-funded';
         if (scenario === 'empty-network') return 'accounts-empty-network';
         if (['first-use', 'first-network'].includes(scenario)) return 'accounts-first-use';
         return 'accounts';
     };
+    // Switching review tabs must not consume a pending backup or change the normal active account.
+    const accountScopedKey = (key) => {
+        const partition = accountPartition();
+        return partition.startsWith('accounts-review-') ? partition + ':' + key : key;
+    };
     const rawAccounts = () => {
         const key = accountPartition();
+        const funded = key === 'accounts-review-funded';
         const defaults =
-            key === 'accounts'
-                ? fallback
-                : key === 'accounts-empty-network'
-                  ? [
-                        {
-                            id: 'other-network-contract',
-                            name: 'Contract account',
-                            address: 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM',
-                            identityKind: 'contract',
-                            networkId: 'mainnet',
-                            type: 'watch-only',
-                            canSign: false,
-                            active: true,
-                        },
-                    ]
-                  : [];
+            funded || key === 'accounts-review-unfunded'
+                ? [{ ...fallback[0], id: key, name: 'Wallet 1', active: funded, ...(funded ? {} : { balance: '0' }) }]
+                : key === 'accounts'
+                  ? fallback
+                  : key === 'accounts-empty-network'
+                    ? [
+                          {
+                              id: 'other-network-contract',
+                              name: 'Contract account',
+                              address: 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM',
+                              identityKind: 'contract',
+                              networkId: 'mainnet',
+                              type: 'watch-only',
+                              canSign: false,
+                              active: true,
+                          },
+                      ]
+                    : [];
         const values = get(key, defaults);
         return Array.isArray(values) ? values.map(normalizeAccount).filter(Boolean).slice(0, 50) : clone(defaults);
     };
@@ -133,15 +149,15 @@
         pendingAccountId: null,
         returnTo: null,
         revision: 0,
-        ...get('session', {}),
+        ...get(accountScopedKey('session'), {}),
     });
     const bumpContext = () => {
         const value = session();
-        return set('session', { ...value, revision: value.revision + 1 }, 'context');
+        return set(accountScopedKey('session'), { ...value, revision: value.revision + 1 }, 'context');
     };
     const activeAccount = () => {
         const list = accounts().filter((item) => !item.hidden && item.networkId === network());
-        return list.find((item) => item.id === get('active-account', null)) || list[0] || null;
+        return list.find((item) => item.id === get(accountScopedKey('active-account'), null)) || list[0] || null;
     };
     const saveAccounts = (items) => {
         if (!Array.isArray(items)) return false;
@@ -157,8 +173,8 @@
         if (clean.length !== items.length || (clean.length && !clean.some((item) => !item.hidden))) return false;
         if (!set(accountPartition(), clean, 'accounts')) return false;
         const visible = accounts().filter((item) => !item.hidden && item.networkId === network());
-        if (!visible.some((item) => item.id === get('active-account', null))) {
-            set('active-account', visible[0]?.id || null, 'active-account');
+        if (!visible.some((item) => item.id === get(accountScopedKey('active-account'), null))) {
+            set(accountScopedKey('active-account'), visible[0]?.id || null, 'active-account');
         }
         bumpContext();
         return true;
@@ -166,7 +182,7 @@
     const setActiveAccount = (id) => {
         const item = accounts().find((entry) => entry.id === String(id) && !entry.hidden);
         if (!item || item.networkId !== network()) return false;
-        const ok = set('active-account', item.id, 'active-account');
+        const ok = set(accountScopedKey('active-account'), item.id, 'active-account');
         if (ok) bumpContext();
         return ok;
     };
@@ -229,7 +245,7 @@
         const current = session(),
             value = { ...current, ...patch };
         if (patch.locked !== undefined && patch.locked !== current.locked) value.revision = current.revision + 1;
-        return set('session', value, 'session');
+        return set(accountScopedKey('session'), value, 'session');
     };
     const contacts = () =>
         get('contacts', [

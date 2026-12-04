@@ -271,7 +271,7 @@ for item in mapping:
   if not isinstance(example,dict):continue
   url=example.get('route');label=stringify(example.get('label','Scenario'))
   if url in seen or not validate_route(url,aid):continue
-  seen.add(url);examples.append({'label':label,'labelEn':english_label(label,url),'route':url})
+  seen.add(url);examples.append({'label':label,'labelEn':example.get('labelEn') or english_label(label,url),'route':url})
  kind='sheet' if re.search('弹层|确认|菜单|选择器|对话',item.get('kind','')) else 'page' if re.search('页面|主屏|独立屏|列表页',item.get('kind','')) else 'state'
  entry=stringify(actual.get('entry_action') or actual.get('entry') or item.get('entry'))
  prerequisite='; '.join(dict.fromkeys(filter(None, [stringify(actual.get('prerequisites'))]+[stringify(e.get('prerequisites') or e.get('precondition')) for e in actual.get('examples',[]) if isinstance(e,dict)])))

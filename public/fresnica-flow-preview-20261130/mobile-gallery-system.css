@@ -1513,13 +1513,12 @@ html[data-demo-theme='dark'] .preview-fullscreen-toggle {
 .review-example-title {
     overflow-wrap: anywhere;
 }
-.review-example-links,
-.review-example-langs {
+.review-example-links {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
 }
-.review-example-tools :is(a, button) {
+.review-example-tools a {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -1535,12 +1534,12 @@ html[data-demo-theme='dark'] .preview-fullscreen-toggle {
     overflow-wrap: anywhere;
     cursor: pointer;
 }
-.review-example-tools :is([aria-current='page'], [aria-pressed='true']) {
+.review-example-tools a[aria-current='page'] {
     color: #12251b;
     background: #d7eedf;
     border-color: #d7eedf;
 }
-.review-example-tools :is(a, button):focus-visible {
+.review-example-tools a:focus-visible {
     outline: 2px solid white;
     outline-offset: 2px;
 }

@@ -31,11 +31,16 @@ for (const entry of w.FresnicaFlowScenes.records) {
         w.localStorage.setItem('fresnica-flow-20261130:language', language);
         w.eval(script);
         const panel = w.document.querySelector('[data-review-controls]');
+        routes++;
+        if (options.length === 1) {
+            assert.equal(panel, null, entry.id);
+            continue;
+        }
         assert(panel && !panel.closest('.home11-phone'), entry.id);
         assert.equal(panel.querySelector('.review-example-title').textContent.split(' · ')[0], entry.id);
-        assert.equal(panel.querySelectorAll('[data-review-locale]').length, 2);
+        assert.equal(panel.querySelector('button, [data-review-locale]'), null, entry.id);
         const links = [...panel.querySelectorAll('[data-review-state]')];
-        assert.equal(links.length, options.length === 1 ? 0 : options.length, entry.id);
+        assert.equal(links.length, options.length, entry.id);
         if (links.length) {
             assert.equal(links[index].getAttribute('aria-current'), 'page', entry.id + ': ' + route);
             assert.equal(links.filter((link) => link.hasAttribute('aria-current')).length, 1);
@@ -51,7 +56,6 @@ for (const entry of w.FresnicaFlowScenes.records) {
                     assert(!/[\u3400-\u9fff]/u.test(link.textContent), entry.id + ': ' + link.textContent);
             }
         }
-        routes++;
     }
 }
 for (const host of hosts) {

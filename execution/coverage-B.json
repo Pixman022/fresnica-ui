@@ -14,6 +14,8 @@
         "completion_target": "Home",
         "states": [
             "ready",
+            "new-wallet",
+            "funded-wallet",
             "loading",
             "error",
             "readonly",
@@ -25,6 +27,16 @@
             "reserve preference"
         ],
         "examples": [
+            {
+                "label": "新钱包（未入金）",
+                "labelEn": "New wallet (unfunded)",
+                "route": "mobile-demo-1-1.html?scenario=new-wallet"
+            },
+            {
+                "label": "有资产",
+                "labelEn": "With assets",
+                "route": "mobile-demo-1-1.html?scenario=funded-wallet"
+            },
             {
                 "label": "只读",
                 "route": "mobile-demo-1-1.html?scenario=readonly"
@@ -39,6 +51,16 @@
             }
         ],
         "state_routes": [
+            {
+                "label": "新钱包（未入金）",
+                "labelEn": "New wallet (unfunded)",
+                "route": "mobile-demo-1-1.html?scenario=new-wallet"
+            },
+            {
+                "label": "有资产",
+                "labelEn": "With assets",
+                "route": "mobile-demo-1-1.html?scenario=funded-wallet"
+            },
             {
                 "label": "只读",
                 "route": "mobile-demo-1-1.html?scenario=readonly"
@@ -1074,6 +1096,11 @@
             {
                 "label": "订单加载失败",
                 "route": "mobile-markets.html?scenario=orders-error"
+            },
+            {
+                "label": "无挂单",
+                "labelEn": "No open orders",
+                "route": "mobile-markets.html?scenario=orders-empty"
             }
         ],
         "state_routes": [
@@ -1084,6 +1111,11 @@
             {
                 "label": "订单加载失败",
                 "route": "mobile-markets.html?scenario=orders-error"
+            },
+            {
+                "label": "无挂单",
+                "labelEn": "No open orders",
+                "route": "mobile-markets.html?scenario=orders-empty"
             }
         ],
         "status": "implemented_controlled_fixture",
@@ -1187,6 +1219,11 @@
             {
                 "label": "只读持仓",
                 "route": "mobile-demo-1-1.html?category=pools&scenario=readonly"
+            },
+            {
+                "label": "无持仓",
+                "labelEn": "No positions",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=pools-empty"
             }
         ],
         "state_routes": [
@@ -1197,6 +1234,11 @@
             {
                 "label": "只读持仓",
                 "route": "mobile-demo-1-1.html?category=pools&scenario=readonly"
+            },
+            {
+                "label": "无持仓",
+                "labelEn": "No positions",
+                "route": "mobile-demo-1-1.html?category=pools&scenario=pools-empty"
             }
         ],
         "status": "implemented_controlled_fixture",
@@ -1445,12 +1487,22 @@
             {
                 "label": "读取失败",
                 "route": "mobile-demo-1-1.html?category=contracts&scenario=contract-error"
+            },
+            {
+                "label": "未跟踪资产",
+                "labelEn": "No tracked assets",
+                "route": "mobile-demo-1-1.html?category=contracts&review=empty-personal"
             }
         ],
         "state_routes": [
             {
                 "label": "读取失败",
                 "route": "mobile-demo-1-1.html?category=contracts&scenario=contract-error"
+            },
+            {
+                "label": "未跟踪资产",
+                "labelEn": "No tracked assets",
+                "route": "mobile-demo-1-1.html?category=contracts&review=empty-personal"
             }
         ],
         "status": "implemented_controlled_fixture",
@@ -1514,6 +1566,11 @@
             {
                 "label": "请求资产不可用",
                 "route": "mobile-send.html?asset=request-unavailable"
+            },
+            {
+                "label": "无可发送资产",
+                "labelEn": "No assets to send",
+                "route": "mobile-send.html?scenario=no-assets"
             }
         ],
         "state_routes": [
@@ -1524,6 +1581,11 @@
             {
                 "label": "请求资产不可用",
                 "route": "mobile-send.html?asset=request-unavailable"
+            },
+            {
+                "label": "无可发送资产",
+                "labelEn": "No assets to send",
+                "route": "mobile-send.html?scenario=no-assets"
             }
         ],
         "status": "implemented_controlled_fixture",
@@ -2329,6 +2391,11 @@
             {
                 "label": "核查失败入口（先完成一次Swap）",
                 "route": "mobile-swap.html?scenario=history-error"
+            },
+            {
+                "label": "无兑换记录",
+                "labelEn": "No swaps",
+                "route": "mobile-swap.html?view=history&review=empty-personal"
             }
         ],
         "state_routes": [
@@ -2339,6 +2406,11 @@
             {
                 "label": "核查失败入口（先完成一次Swap）",
                 "route": "mobile-swap.html?scenario=history-error"
+            },
+            {
+                "label": "无兑换记录",
+                "labelEn": "No swaps",
+                "route": "mobile-swap.html?view=history&review=empty-personal"
             }
         ],
         "status": "implemented_controlled_fixture",
