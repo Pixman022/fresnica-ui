@@ -41,7 +41,6 @@
     panel.className = 'review-example-tools';
     panel.dataset.reviewControls = '';
     panel.dataset.flowCopy = '';
-    phone.before(panel);
 
     const urlFor = (option, audit) => {
         const url = new URL(option.route, location.href);
@@ -55,56 +54,32 @@
     };
     const render = () => {
         const selected = matchCurrent();
-        const focusLanguage = document.activeElement?.dataset.reviewLocale;
-        panel.replaceChildren();
+        if (!selected || selected.options.length < 2) {
+            panel.remove();
+            return;
+        }
         const title = document.createElement('strong');
         title.className = 'review-example-title';
-        title.textContent = selected
-            ? selected.row.id + ' · ' + I.tx(selected.row.titleEn, selected.row.title)
-            : I.tx('Preview controls', '预览设置', '預覽設定');
+        title.textContent = selected.row.id + ' · ' + I.tx(selected.row.titleEn, selected.row.title);
         panel.setAttribute('aria-label', I.tx('Example review controls', '示例评审设置', '範例評審設定'));
-        panel.append(title);
-        if (selected && selected.options.length > 1) {
-            const nav = document.createElement('nav');
-            nav.className = 'review-example-links';
-            nav.setAttribute('aria-label', I.tx('Example states', '示例状态', '範例狀態'));
-            for (const [index, option] of selected.options.entries()) {
-                const link = document.createElement('a');
-                link.href = urlFor(option, selected.row.id);
-                link.dataset.reviewState = String(index);
-                link.textContent = option.label
-                    ? catalogue.sceneLabel(option)
-                    : selected.row.id === 'W43' && option.primary
-                      ? I.tx('With activity', '有记录', '有紀錄')
-                      : I.tx('Default', '默认', '預設');
-                if (index === selected.index) link.setAttribute('aria-current', 'page');
-                nav.append(link);
-            }
-            panel.append(nav);
+        const nav = document.createElement('nav');
+        nav.className = 'review-example-links';
+        nav.setAttribute('aria-label', I.tx('Example states', '示例状态', '範例狀態'));
+        for (const [index, option] of selected.options.entries()) {
+            const link = document.createElement('a');
+            link.href = urlFor(option, selected.row.id);
+            link.dataset.reviewState = String(index);
+            link.textContent = option.label
+                ? catalogue.sceneLabel(option)
+                : selected.row.id === 'W43' && option.primary
+                  ? I.tx('With activity', '有记录', '有紀錄')
+                  : I.tx('Default', '默认', '預設');
+            if (index === selected.index) link.setAttribute('aria-current', 'page');
+            nav.append(link);
         }
-        const langs = document.createElement('div');
-        langs.className = 'review-example-langs';
-        langs.setAttribute('role', 'group');
-        langs.setAttribute('aria-label', I.tx('Review language', '评审语言', '評審語言'));
-        for (const [value, label] of [
-            ['zh', '中文'],
-            ['en', 'English'],
-        ]) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.dataset.reviewLocale = value;
-            button.textContent = label;
-            button.lang = value;
-            button.setAttribute('aria-pressed', String((I.locale().startsWith('zh') ? 'zh' : 'en') === value));
-            langs.append(button);
-        }
-        panel.append(langs);
-        if (focusLanguage) langs.querySelector('[data-review-locale="' + focusLanguage + '"]')?.focus();
+        panel.replaceChildren(title, nav);
+        if (!panel.isConnected) phone.before(panel);
     };
-    panel.addEventListener('click', (event) => {
-        const language = event.target.closest('[data-review-locale]')?.dataset.reviewLocale;
-        if (language) I.setLocale(language);
-    });
     window.addEventListener('fresnica-flow-20261130:language-change', render);
     window.addEventListener('fresnica-flow-20261130:theme-change', render);
     render();
