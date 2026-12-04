@@ -463,6 +463,60 @@ async function test(name, fn) {
         assert(!e.doc.querySelector('.contacts-shared-overlay'));
         e.close();
     });
+    await test('Quick pending backup lets other examples open without clearing pending data', async () => {
+        for (const file of ['mobile-demo-1-1.html', 'mobile-activity.html', 'mobile-settings-detail.html']) {
+            const e = env(file === 'mobile-settings-detail.html' ? 'account-create' : 'none', {
+                file,
+                query: 'quick=1&context=first',
+                session: { pendingAccountId: 'demo-1', networkConfirmed: false, onboardingFixture: true },
+            });
+            e.S.saveAccounts(
+                e.S.accounts().map((account) =>
+                    account.id === 'demo-1' ? { ...account, backupStatus: 'pending' } : account
+                )
+            );
+            const before = JSON.stringify(e.S.accounts());
+            e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+            await wait(20);
+            assert.deepEqual(e.navigation, []);
+            assert.equal(e.S.session().pendingAccountId, 'demo-1');
+            assert.equal(e.S.session().networkConfirmed, false);
+            assert.equal(JSON.stringify(e.S.accounts()), before);
+            e.close();
+        }
+        const e = env('none', { file: 'mobile-demo-1-1.html', query: 'quick=1&scenario=pending-backup' });
+        e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
+        await wait(20);
+        assert.equal(e.navigation.at(-1).params.view, 'account-backup-pending');
+        assert.equal(
+            e.S.accounts().find((account) => account.id === e.S.session().pendingAccountId).backupStatus,
+            'pending'
+        );
+        e.close();
+    });
+    await test('Pending review exit preserves locale/theme, while resume errors and full-input gate remain', async () => {
+        const e = env('account-backup-pending', {
+            query: 'quick=1&lang=zh&scenario=resume-error',
+            settings: { themeMode: 'dark' },
+        });
+        const exit = e.doc.querySelector('[data-account-review-exit]');
+        const target = new URL(exit.href);
+        assert.equal(target.pathname.split('/').at(-1), 'index.html');
+        assert.equal(target.searchParams.get('quick'), '1');
+        assert.equal(target.searchParams.get('theme'), 'dark');
+        assert.equal(target.searchParams.get('lang'), 'zh');
+        assert(!target.searchParams.has('scenario'));
+        e.click('[data-account-action="resume"]');
+        await wait();
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 0);
+        assert(e.doc.querySelector('[data-account-review-exit]'));
+        e.close();
+        const strict = env('account-backup-pending', { query: 'quick=0' });
+        assert(!strict.doc.querySelector('[data-account-review-exit]'));
+        assert(strict.doc.querySelector('[data-account-action="resume"]').disabled);
+        strict.close();
+    });
     await test('RT01 lock/pending/network/first-use precedence and startup error has no retry', async () => {
         let e = env('none', {
             file: 'mobile-demo-1-1.html',
