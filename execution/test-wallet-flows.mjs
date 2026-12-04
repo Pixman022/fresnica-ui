@@ -1035,6 +1035,50 @@ async function test(name, run) {
         assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '');
         f.clean();
     });
+    await test('W44 asset choices show only the recorded unambiguous issuer and preserve code filtering', async () => {
+        const issuerA = 'GBHWA4MCSOSLLRWX5D4QUGZMHVHF64EBSKR3JROW474ASGRLHRGV4VA6';
+        const issuerB = 'GBWH3DU7WDA5FY7UAULCOOCJLJVXZDM6V7ANDYXTAQKSMN2ILFVHWIBS';
+        const records = [
+            ['USDC', issuerB],
+            ['CUSTOMASSET1', issuerB],
+            ['UNKNOWN', 'not-an-account'],
+        ].map(([code, issuer], index) => ({
+            id: `w44-${index}`,
+            code,
+            issuer,
+            time: new Date(Date.now() - index).toISOString(),
+            family: 'payments',
+            status: 'submitted',
+            direction: 'incoming',
+            amount: '200',
+        }));
+        const f = await fixture('mobile-activity.html', '?lang=zh', { 'wallet:mainnet:demo-1:activity': records });
+        const W = f.w.FresnicaWallet;
+        assert.equal(W.issuerA, issuerA);
+        f.action('filters');
+        f.input('[data-filter-quantity="minQuantity"]', '45');
+        f.click('[data-filter-select="asset"]');
+        const choice = (key) => f.q(`[data-filter-name="asset"][data-filter-choice="${key}"]`);
+        const copy = '.wallet-activity-filter-asset';
+        for (const key of ['', 'XLM', 'USDC', 'UNKNOWN']) assert(!choice(key).querySelector(copy));
+        assert.equal(choice('CUSTOMASSET1').querySelector(`${copy} small`).title, issuerB);
+        assert.equal(choice('CUSTOMASSET1').querySelector(`${copy} small`).textContent, 'GBWH3D…VHWIBS');
+        assert.equal(
+            choice('CUSTOMASSET1').getAttribute('aria-label'),
+            W.t('request.assetChoiceIssued', { code: 'CUSTOMASSET1', issuer: issuerB })
+        );
+        f.input('[data-filter-search]', 'custom');
+        assert.equal(f.w.document.querySelectorAll('[data-filter-choice]').length, 1);
+        choice('CUSTOMASSET1').click();
+        assert.equal(f.q('[data-filter-quantity="minQuantity"]').value, '45');
+        f.click('[data-filter-select="asset"]');
+        assert(choice('CUSTOMASSET1').querySelector('svg'));
+        f.click('[data-activity-filter-back]');
+        f.action('apply-filters');
+        assert.equal(f.w.document.querySelectorAll('.wallet-activity-row').length, 1);
+        assert(f.q('[data-tx="w44-1"]'));
+        f.clean();
+    });
     await test('Activity load older uses the borderless quiet button in normal and filtered lists', async () => {
         const f = await fixture('mobile-activity.html');
         const button = () => f.q('[data-wallet-action="load-older"]');
