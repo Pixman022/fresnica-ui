@@ -1817,6 +1817,64 @@ async function test(name, run) {
                 f.clean();
             }
     });
+    await test('W45 abbreviates public addresses across all operation details but not IDs or the participant menu', async () => {
+        const coverage = JSON.parse(fs.readFileSync(path.join(__dirname, 'coverage-B.json'), 'utf8'));
+        const routes = new Set(
+            coverage.find(({ id }) => id === 'W45').state_routes.map(({ route }) => route.split('?')[1])
+        );
+        for (const scenario of [
+            'loading',
+            'error',
+            'stale',
+            'offline',
+            'not-found',
+            'not-associated',
+            'external-open-failed',
+        ])
+            routes.add(`tx=received-usdc&scenario=${scenario}`);
+        const address = /\b(?:[GC][A-Z2-7]{55}|M[A-Z2-7]{68})\b/g;
+        const shorten = (full) => `${full.slice(0, 6)}…${full.slice(-6)}`;
+        for (const lang of ['zh', 'en']) {
+            for (const query of routes) {
+                const f = await fixture('mobile-transaction-details.html', `?${query}&lang=${lang}`);
+                const scroll = f.q('.wallet-page-scroll');
+                assert(scroll, query);
+                const walker = f.w.document.createTreeWalker(scroll, f.w.NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode())
+                    assert.equal(
+                        [...node.textContent.matchAll(address)].length,
+                        0,
+                        `${lang} ${query}: ${node.textContent}`
+                    );
+                const displays = scroll.querySelectorAll(
+                    '.wallet-detail-address, .wallet-detail-issuer, .wallet-detail-party, .wallet-participant .wallet-address'
+                );
+                for (const item of displays) {
+                    const full = item.title;
+                    if ([...full.matchAll(address)].length)
+                        assert.equal(item.textContent, full.replace(address, shorten), `${lang} ${query}: ${full}`);
+                }
+                if (f.q('.wallet-detail-hero')) {
+                    assert(scroll.textContent.includes(f.w.FresnicaWallet.recordHash), query);
+                    if (query.includes('tx=sponsorship-revoked'))
+                        assert(scroll.textContent.includes(`USDC:${shorten(f.w.FresnicaWallet.issuerA)}`));
+                    if (query.includes('tx=pool-exit'))
+                        assert(
+                            scroll.textContent.includes(
+                                '54a8be7701dd68e95cb7c7f007c0f4d96c7ad942611eb2c9c9be8ea3a9f24524'
+                            )
+                        );
+                }
+                f.clean();
+            }
+        }
+        const trust = await fixture('mobile-transaction-details.html', '?tx=trust-usdc');
+        const shown = trust.q('.wallet-participant[data-wallet-action="participant-source"] .wallet-address');
+        assert(shown.title && shown.textContent === shorten(shown.title));
+        trust.action('participant-source');
+        assert.equal(trust.q('.wallet-overlay .wallet-address-block').textContent, shown.title);
+        trust.clean();
+    });
     await test('W04/W05 retry appears only when asset data needs recovery', async () => {
         for (const asset of ['xlm', 'usdc']) {
             const ready = await fixture('mobile-asset-details.html', `?asset=${asset}&scenario=ready`);

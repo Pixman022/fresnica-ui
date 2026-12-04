@@ -902,7 +902,7 @@
                 choices
                     .map(([value, text, issuer]) => {
                         const content = issuer
-                            ? `<span class="wallet-activity-filter-asset"><strong>${esc(text)}</strong><small title="${esc(issuer)}">${esc(shortIssuer(issuer))}</small></span>`
+                            ? `<span class="wallet-activity-filter-asset"><strong>${esc(text)}</strong><small title="${esc(issuer)}">${esc(shortDetailAddress(issuer))}</small></span>`
                             : `<strong>${esc(text)}</strong>`;
                         const label = issuer
                             ? ` aria-label="${esc(t('request.assetChoiceIssued', { code: text, issuer }))}"`
@@ -1004,9 +1004,21 @@
         });
         renderFilters();
     };
-    const shortIssuer = (issuer) => (issuer.length > 20 ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : issuer);
+    const shortDetailAddress = (issuer) => (issuer.length > 20 ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : issuer);
+    const detailAddressPattern = /\b(?:[GC][A-Z2-7]{55}|M[A-Z2-7]{68})\b/g;
+    const detailAddressText = (value, display = shortDetailAddress(value)) =>
+        `<span class="wallet-detail-address" title="${esc(value)}">${esc(display)}</span>`;
+    const detailAddressPair = (label, address) =>
+        address ? [label, detailAddressText(address), { address: true, html: true }] : [label, address];
+    const detailParameterPair = (label, value) => {
+        const text = String(value ?? '—');
+        const display = text.replace(detailAddressPattern, shortDetailAddress);
+        return display === text
+            ? [label, value, { address: text.length > 40 }]
+            : [label, detailAddressText(text, display), { address: true, html: true }];
+    };
     const issuerText = (issuer) =>
-        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(shortIssuer(issuer))}</span>`;
+        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(shortDetailAddress(issuer))}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
         issuer
@@ -1046,7 +1058,7 @@
             .filter(([, address]) => address)
             .map(([key, address, action]) => [
                 t(key),
-                `<button type="button" class="wallet-detail-party" data-wallet-action="${action}" title="${esc(address)}" aria-label="${esc(t(key) + ': ' + address)}"><span>${esc(address.slice(0, 6))}…${esc(address.slice(-6))}</span>${W.icon('chevron')}</button>`,
+                `<button type="button" class="wallet-detail-party" data-wallet-action="${action}" title="${esc(address)}" aria-label="${esc(t(key) + ': ' + address)}"><span>${esc(shortDetailAddress(address))}</span>${W.icon('chevron')}</button>`,
                 { html: true },
             ]);
     };
@@ -1124,8 +1136,8 @@
         if (record.detailKind === 'claimable-create') {
             items.push(
                 [t('activity.detail.claimableQuantity'), `${record.amount} ${record.code}`],
-                [t('activity.detail.creator'), record.source, { address: true }],
-                [t('activity.detail.claimant'), record.destination, { address: true }],
+                detailAddressPair(t('activity.detail.creator'), record.source),
+                detailAddressPair(t('activity.detail.claimant'), record.destination),
                 [t('activity.detail.condition'), t('activity.predicate.unconditional')]
             );
             explanation += note(t('activity.detail.claimableExplanation'));
@@ -1133,7 +1145,7 @@
         if (record.detailKind === 'clawback') {
             items.push(
                 [t('activity.detail.removedQuantity'), `${record.amount} ${record.code}`],
-                [t('activity.detail.holder'), record.destination, { address: true }]
+                detailAddressPair(t('activity.detail.holder'), record.destination)
             );
             explanation += note(t('activity.detail.clawbackWarning'));
         }
@@ -1153,18 +1165,15 @@
             if (record.type === 'clawback_claimable_balance') explanation += note(t('activity.detail.clawbackWarning'));
         }
         if (record.detailKind === 'trust-authorization') {
-            items.push(
-                [t('activity.trustControl.trustor'), record.destination, { address: true }],
-                [
-                    t('activity.trustControl.authorization'),
-                    t(`activity.trustControl.authorization.${record.authorization}`),
-                ]
-            );
+            items.push(detailAddressPair(t('activity.trustControl.trustor'), record.destination), [
+                t('activity.trustControl.authorization'),
+                t(`activity.trustControl.authorization.${record.authorization}`),
+            ]);
             explanation += note(t('activity.trustControl.explanation'));
         }
         if (record.detailKind === 'trust-flags') {
             items.push(
-                [t('activity.trustControl.trustor'), record.destination, { address: true }],
+                detailAddressPair(t('activity.trustControl.trustor'), record.destination),
                 [
                     t('activity.trustControl.setFlags'),
                     record.setFlags.map((flag) => t(`activity.trustControl.flag.${flag}`)).join(' / ') ||
@@ -1180,18 +1189,16 @@
         }
         if (record.detailKind === 'sponsorship') {
             items.push(
-                [t('activity.sponsorship.sponsor'), record.source, { address: true }],
-                [t('activity.sponsorship.beneficiary'), record.destination, { address: true }]
+                detailAddressPair(t('activity.sponsorship.sponsor'), record.source),
+                detailAddressPair(t('activity.sponsorship.beneficiary'), record.destination)
             );
             explanation += note(t('activity.sponsorship.explanation'));
         }
         if (record.detailKind === 'account-control') {
             items.push(
-                ...Object.entries(record.parameters || {}).map(([key, value]) => [
-                    t(`activity.control.field.${key}`),
-                    value,
-                    { address: String(value).length > 40 },
-                ])
+                ...Object.entries(record.parameters || {}).map(([key, value]) =>
+                    detailParameterPair(t(`activity.control.field.${key}`), value)
+                )
             );
             explanation += note(t(`activity.control.explanation.${record.type}`));
         }
@@ -1215,8 +1222,8 @@
                     `activity.entry.contract${host === 'invoke' ? 'Invoke' : host === 'create' ? 'Create' : host === 'create-v2' ? 'Constructor' : 'Upload'}`
                 ),
             ]);
-            if (record.deployer) items.push([t('activity.contract.deployer'), record.deployer, { address: true }]);
-            if (record.contract) items.push([t('activity.contract.identity'), record.contract, { address: true }]);
+            if (record.deployer) items.push(detailAddressPair(t('activity.contract.deployer'), record.deployer));
+            if (record.contract) items.push(detailAddressPair(t('activity.contract.identity'), record.contract));
             if (record.function) items.push([t('activity.contract.function'), record.function]);
             explanation += note(t('activity.contract.limitation'));
             if (record.creationOrigin) explanation += note(t('activity.contract.createdIdUnavailable'));
@@ -1234,8 +1241,8 @@
                     );
                     const token = W.asset(event.code);
                     if (W.issuerDisplay(token)) items.push(issuerPair('activity.detail.issuer', token.issuer));
-                    if (event.from) items.push([t('activity.contract.from'), event.from, { address: true }]);
-                    if (event.to) items.push([t('activity.contract.to'), event.to, { address: true }]);
+                    if (event.from) items.push(detailAddressPair(t('activity.contract.from'), event.from));
+                    if (event.to) items.push(detailAddressPair(t('activity.contract.to'), event.to));
                     if (event.routingId) items.push([t('activity.contract.routingId'), event.routingId]);
                 }
         } else if (record.family === 'other' && (!record.detailKind || record.detailKind === 'unsupported'))
@@ -1307,7 +1314,15 @@
             const labels = participantLabels(record);
             if (labels[0] !== 'activity.detail.participant.sender')
                 content +=
-                    W.participantCard(record.source, t(labels[0]), 'participant-source') +
+                    W.participantCard(
+                        record.source,
+                        t(labels[0]),
+                        'participant-source',
+                        true,
+                        'none',
+                        '',
+                        shortDetailAddress
+                    ) +
                     (labels[1]
                         ? W.participantCard(
                               record.destination,
@@ -1315,7 +1330,8 @@
                               'participant-destination',
                               true,
                               record.memoType || 'none',
-                              record.memo || ''
+                              record.memo || '',
+                              shortDetailAddress
                           )
                         : '');
         }
