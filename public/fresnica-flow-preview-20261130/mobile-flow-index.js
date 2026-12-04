@@ -250,9 +250,13 @@
             entry: '点击 Home 账户名称打开共享选择器；选择写入当前账户。',
             entryEn: 'Home → tap the current account name to open the account picker.',
             kind: 'sheet',
-            route: 'mobile-demo-1-1.html',
+            route: 'mobile-demo-1-1.html?picker=account',
             examples: [
-                { label: 'select-error', labelEn: 'select-error', route: 'mobile-demo-1-1.html?scenario=select-error' },
+                {
+                    label: '切换失败',
+                    labelEn: 'Switch failed',
+                    route: 'mobile-demo-1-1.html?picker=account&selection=error',
+                },
             ],
             prerequisite: '',
             prerequisiteEn: '',

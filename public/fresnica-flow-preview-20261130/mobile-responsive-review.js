@@ -101,7 +101,7 @@
             titleEn: 'Switch accounts',
             entry: '点击 Home 账户名称打开共享选择器；选择写入当前账户。',
             entryEn: 'Home → tap the current account name to open the account picker.',
-            route: 'mobile-demo-1-1.html',
+            route: 'mobile-demo-1-1.html?picker=account',
         },
         {
             id: 'AS11',

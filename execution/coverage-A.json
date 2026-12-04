@@ -504,7 +504,7 @@
         "title": "账户切换弹层",
         "owner": "A",
         "surface": "mobile-demo-1-1.html",
-        "route": "mobile-demo-1-1.html",
+        "route": "mobile-demo-1-1.html?picker=account",
         "entry": "首页、Activity 或 dApp 浏览器调用 AccountPickerSheet",
         "entry_action": "点击 Home 账户名称打开共享选择器；选择写入当前账户。",
         "states": [
@@ -518,8 +518,9 @@
         ],
         "state_routes": [
             {
-                "label": "select-error",
-                "route": "mobile-demo-1-1.html?scenario=select-error"
+                "label": "切换失败",
+                "labelEn": "Switch failed",
+                "route": "mobile-demo-1-1.html?picker=account&selection=error"
             }
         ],
         "primary_action": "点击 Home 账户名称打开共享选择器；选择写入当前账户。",

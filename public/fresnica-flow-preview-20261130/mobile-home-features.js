@@ -19,12 +19,30 @@
             scenario: 'ready',
             category,
         });
-    const openAccount = () =>
-        window.FresnicaAccounts?.openPicker({
+    const pickerChanged = () => window.dispatchEvent(new Event('fresnica-flow-20261130:home-picker-change'));
+    const openAccount = () => {
+        const review = new URL(location.href);
+        const picker = window.FresnicaAccounts?.openPicker({
             opener: document.activeElement,
+            reviewSelectionError:
+                page === 'home' &&
+                (review.searchParams.get('selection') === 'error' ||
+                    review.searchParams.get('scenario') === 'select-error'),
             onSelect: renderHome,
             onAdd: () => F.go('mobile-settings-detail.html', { view: 'add-account' }),
+            onClose: () => {
+                if (page !== 'home') return;
+                const current = new URL(location.href);
+                if (current.searchParams.get('audit') === 'AS10') current.searchParams.delete('audit');
+                if (current.searchParams.get('picker') === 'account') current.searchParams.delete('picker');
+                if (current.searchParams.get('selection') === 'error') current.searchParams.delete('selection');
+                if (current.searchParams.get('scenario') === 'select-error') current.searchParams.delete('scenario');
+                if (current.href !== location.href) history.replaceState(null, '', current);
+                pickerChanged();
+            },
         });
+        if (page === 'home' && picker) pickerChanged();
+    };
     const setCategory = (next) => {
         category = next;
         W.closeSheet();
@@ -1020,6 +1038,13 @@
         renderHome();
         if (page === 'asset-details' || W.query.has('openAsset'))
             openAssetDetails(W.query.get('asset') || W.query.get('openAsset') || 'xlm');
+        else if (
+            page === 'home' &&
+            (W.query.get('picker') === 'account' ||
+                W.query.get('audit') === 'AS10' ||
+                W.query.get('scenario') === 'select-error')
+        )
+            openAccount();
     }
     W.watch(
         () => (page === 'manage-assets' ? renderManage() : renderHome()),

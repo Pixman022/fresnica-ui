@@ -17,7 +17,7 @@ data={
 'AS07':('account-backup-verify','context=first',['three-random-distinct-sorted-positions','empty-disabled','mismatch-retained','show-phrase-clears','busy','complete'],'手动输入指定词位；Show phrase 清空答案；成功清除输入并回来源。','Show phrase → AS06/AS17','Home / Accounts'),
 'AS08':('account-backup-pending','',['fresh-passphrase','wrong-passphrase','resume-error','system-auth-repair','same-phrase','verification'],'已经保存为 pending 的账户重新输入口令后继续同一短语；无返回/取消。','none','AS07'),
 'AS09':('lock','',['passphrase','biometric-available','biometric-unavailable','busy','wrong-passphrase','unlock-error','biometric-error','complete'],'输入口令或选择可用生物识别的样例解锁；恢复原路由。','none','stored returnTo'),
-'AS10':('HOME','',['current-network-visible-accounts','count','current','contract-classic-watch-only','empty-name-address','busy','select-error'],'点击 Home 账户名称打开共享选择器；选择写入当前账户。','close → caller','caller refresh'),
+'AS10':('HOME','picker=account',['current-network-visible-accounts','count','current','contract-classic-watch-only','empty-name-address','busy','select-error'],'点击 Home 账户名称打开共享选择器；选择写入当前账户。','close → caller','caller refresh'),
 'AS11':('accounts','',['visible-hidden','copy-error','empty-name-fallback'],'查看账户列表、复制地址或打开账户详情。','Settings','AS12 / AS15'),
 'AS12':('account-details','account=demo-1',['identity-network-visibility','wallet-actions','hidden-no-wallet-actions','last-visible-disabled','visibility-error','copy-error'],'重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。','AS11','Send / Manage assets / AS24'),
 'AS13':('account-details','account=demo-1',['rename-dialog','empty-allowed','saving','rename-error-retains-draft','cancel'],'点击 Rename 打开弹层；空名称可保存。','cancel → AS12','AS12'),
@@ -66,6 +66,7 @@ for aid,(view,q,states,action,back,done) in data.items():
  for test in qa['tests']:
   if any(term in test['name'] for term in groups.get(aid,[])) and test['name'] not in cases:cases.append(test['name'])
  state_routes=[{'label':s,'route':scenario_url(route,s)} for s in scenarios.get(aid,[])]
+ if aid=='AS10':state_routes=[{'label':'切换失败','labelEn':'Switch failed','route':route+'&selection=error'}]
  if aid=='RT01':state_routes=[{'label':'启动错误','route':'mobile-demo-1-1.html?scenario=startup-error'},{'label':'首次完整流程','route':'mobile-demo-1-1.html?scenario=first-use&start=1'},{'label':'锁定','route':'mobile-demo-1-1.html?scenario=locked'},{'label':'待备份','route':'mobile-demo-1-1.html?scenario=pending-backup'}]
  if aid=='RT02':state_routes=[{'label':'Home 空网络','route':'mobile-demo-1-1.html?scenario=empty-network&start=1&tab=home'},{'label':'Activity 空网络','route':'mobile-activity.html?scenario=empty-network&start=1&tab=activity'},{'label':'dApps 可浏览','route':'mobile-dapps.html?scenario=empty-network'}]
  if aid=='AS22':state_routes.append({'label':'iOS 无截屏设置','route':detail('security','platform=ios')})
