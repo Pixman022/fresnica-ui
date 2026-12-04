@@ -243,6 +243,7 @@
         };
         function renderPicker() {
             const rows = options.accounts ? options.accounts() : visible();
+            const currentId = S.activeAccount()?.id;
             host.innerHTML =
                 '<div class="accounts-picker-backdrop" data-picker-close></div><section class="accounts-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="accounts-picker-title"><div class="accounts-picker-heading"><h2 id="accounts-picker-title">' +
                 esc(t('accounts.select.title')) +
@@ -262,30 +263,49 @@
                 esc(t('accounts.select.description')) +
                 '</p><div class="accounts-picker-list">' +
                 rows
-                    .map(
-                        (a) =>
+                    .map((a) => {
+                        const name = label(a, true);
+                        const kind = typeText(a);
+                        const current = currentId === a.id;
+                        const readOnly =
+                            a.identityKind !== 'contract' &&
+                            !a.address?.startsWith('C') &&
+                            (a.type === 'watch-only' || a.canSign === false);
+                        const address = a.address;
+                        const shortAddress =
+                            address.length > 20 ? `${address.slice(0, 10)}…${address.slice(-10)}` : address;
+                        const accessibleName = [name, kind, ...(name === address ? [] : [address])].join(', ');
+                        return (
                             '<button type="button" role="radio" aria-checked="' +
-                            (S.activeAccount()?.id === a.id) +
+                            current +
                             '" aria-label="' +
-                            esc(label(a, true) + ', ' + typeText(a)) +
+                            esc(accessibleName) +
                             '" data-pick-account="' +
                             esc(a.id) +
                             '"' +
                             (busy ? ' disabled' : '') +
                             '><span class="accounts-avatar">' +
                             svg(a.canSign === false ? 'eye' : 'wallet') +
-                            '</span><span><b>' +
-                            esc(label(a, true)) +
-                            '</b><small>' +
-                            esc(a.address) +
-                            '</small><small>' +
-                            esc(typeText(a)) +
-                            '</small></span>' +
-                            (S.activeAccount()?.id === a.id
-                                ? '<em>' + esc(t('accounts.select.current')) + '</em>'
+                            '</span><span class="accounts-picker-identity"><span class="accounts-picker-name-row"><b title="' +
+                            esc(name) +
+                            '">' +
+                            esc(name) +
+                            '</b>' +
+                            (readOnly
+                                ? '<small class="accounts-picker-readonly">' +
+                                  esc(tx('Read-only', '只读', '唯讀')) +
+                                  '</small>'
                                 : '') +
-                            '</button>'
-                    )
+                            (current ? '<em>' + esc(t('accounts.select.current')) + '</em>' : '') +
+                            '</span><small class="accounts-picker-address" title="' +
+                            esc(address) +
+                            '">' +
+                            esc(shortAddress) +
+                            '</small>' +
+                            (readOnly ? '' : '<small>' + esc(kind) + '</small>') +
+                            '</span></button>'
+                        );
+                    })
                     .join('') +
                 '</div>' +
                 errorBox(error ? t('accounts.select.error') : '') +
