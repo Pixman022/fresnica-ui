@@ -133,7 +133,7 @@
         }
         const title = document.createElement('strong');
         title.className = 'review-example-title';
-        title.textContent = selected.row.id + ' · ' + I.tx(selected.row.titleEn, selected.row.title);
+        title.textContent = selected.row.id + ' · ' + catalogue.titleLabel(selected.row);
         panel.setAttribute('aria-label', I.tx('Example review controls', '示例评审设置', '範例評審設定'));
         const nav = document.createElement('nav');
         nav.className = 'review-example-links';

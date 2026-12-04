@@ -343,6 +343,8 @@ async function test(name, fn) {
             ids
         );
         assert.equal(e.doc.querySelector('[data-move], .accounts-inline-sort'), null);
+        assert.equal(e.S.network(), 'mainnet');
+        assert.equal(e.doc.querySelector('.accounts-row-info > small'), null);
         assert.equal(e.doc.querySelectorAll('[data-account-action="copy"]').length, accounts.length);
         assert(e.doc.querySelector('[data-account-action="add"]'));
         e.click('[data-account-action="copy"][data-id="demo-1"]');
@@ -353,8 +355,14 @@ async function test(name, fn) {
             ids
         );
         assert.equal(e.S.activeAccount().id, activeId);
+        assert(e.S.setNetwork('testnet'));
+        assert.deepEqual(
+            [...e.doc.querySelectorAll('.accounts-row-info > small')].map((label) => label.textContent),
+            Array.from(accounts, () => 'Stellar Testnet')
+        );
         e.close();
         e = env('account-details', { query: 'account=demo-1' });
+        assert([...e.doc.querySelectorAll('.accounts-pair-value')].some((value) => value.textContent === 'mainnet'));
         e.click('[data-account-action="rename"]');
         e.input('#account-rename', '');
         e.click('[data-account-action="rename-save"]');
@@ -872,8 +880,10 @@ async function test(name, fn) {
         e.close();
     });
     await test('A native copy resolves in English, Simplified Chinese and Traditional Chinese', async () => {
-        for (const language of ['en', 'zh', 'zh-TW']) {
+        const classicLabel = { en: 'Classic account', zh: '经典账户', 'zh-TW': '經典帳戶' };
+        for (const language of Object.keys(classicLabel)) {
             for (const view of [
+                'accounts',
                 'add-account',
                 'account-create',
                 'account-import-phrase',
@@ -894,6 +904,12 @@ async function test(name, fn) {
                     ),
                     view + ': unresolved dictionary key'
                 );
+                if (view === 'accounts') {
+                    assert.equal(
+                        e.doc.querySelector('.accounts-row-tags .accounts-tag').textContent,
+                        classicLabel[language]
+                    );
+                }
                 e.close();
             }
         }

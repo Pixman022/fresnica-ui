@@ -529,16 +529,18 @@
                                 '"><span class="accounts-avatar">' +
                                 svg(a.canSign === false ? 'eye' : 'wallet') +
                                 '</span><span class="accounts-row-info"><b class="accounts-native-name">' +
-                                esc(label(a)) +
+                                esc(a.name || t('request.accountFallback')) +
                                 '</b><span class="accounts-row-tags"><span class="accounts-tag">' +
-                                esc(a.identityKind || 'classic') +
+                                esc(typeText(a)) +
                                 '</span>' +
                                 (a.hidden
-                                    ? '<span class="accounts-tag">' + esc(tx('Hidden', '已隐藏')) + '</span>'
+                                    ? '<span class="accounts-tag">' + esc(tx('Hidden', '已隐藏', '已隱藏')) + '</span>'
                                     : '') +
-                                '</span><small>' +
-                                esc(a.networkId) +
-                                '</small></span>' +
+                                '</span>' +
+                                (a.networkId === 'testnet'
+                                    ? '<small>' + esc(t('networkManage.name.stellar-testnet')) + '</small>'
+                                    : '') +
+                                '</span>' +
                                 svg('chevron') +
                                 '</a><div class="accounts-address-row"><span class="accounts-address-value">' +
                                 esc(a.address) +
@@ -754,13 +756,13 @@
             '</span><h2>' +
             esc(backupTitle()) +
             '</h2></div>' +
-            note(
-                pending
-                    ? t('onboarding.resumeBackup')
-                    : backupOrigin
-                      ? t('onboarding.backupStoreOffline')
-                      : t('accounts.add.backup.body')
-            ) +
+            (pending
+                ? note(t('onboarding.resumeBackup'))
+                : backupOrigin
+                  ? note(t('onboarding.backupStoreOffline'))
+                  : '<p class="accounts-flow-guidance accounts-backup-guidance">' +
+                    esc(t('accounts.add.backup.body')) +
+                    '</p>') +
             (fail('system-auth-repair') ? note(t('accounts.add.systemAuthRepair')) : '');
         if (pending)
             return (

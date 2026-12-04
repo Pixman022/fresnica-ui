@@ -1225,6 +1225,9 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     opacity: 0.5;
     pointer-events: none;
 }
+.home11-phone.accounts-flow-phone .accounts-backup-guidance {
+    text-align: center;
+}
 .home11-phone.accounts-flow-phone .accounts-backup-hero {
     display: flex;
     flex-direction: column;
