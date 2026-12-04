@@ -1051,30 +1051,30 @@
             ]);
     };
     const swapDetailGroups = (record) => {
+        const notRecorded = W.tx('Not recorded', '未记录', '未記錄');
+        const sent =
+            record.sent ||
+            (record.sentAmount != null && record.sentCode ? `${record.sentAmount} ${record.sentCode}` : '');
+        const received =
+            record.received ||
+            (record.amount !== '' && record.amount != null && record.code ? `${record.amount} ${record.code}` : '');
         const legs = [
-            [
-                'sent',
-                t('activity.detail.actualSent'),
-                record.sent || `${record.sentAmount || '100'} ${record.sentCode || 'XLM'}`,
-                recordAsset(record, true),
-            ],
-            [
-                'received',
-                W.tx('Received', '收款', '收款'),
-                record.received || `${record.amount} ${record.code}`,
-                recordAsset(record),
-            ],
+            ['sent', t('activity.detail.actualSent'), sent, recordAsset(record, true)],
+            ['received', W.tx('Received', '收款', '收款'), received, recordAsset(record)],
         ];
         return legs
             .map(([side, title, amount, asset]) => {
                 const id = `wallet-detail-swap-${side}`;
                 const icon = W.assetArtwork(asset);
-                return `<section class="wallet-card wallet-detail-swap-leg" aria-labelledby="${id}"><div class="wallet-detail-swap-leg-heading"><h3 id="${id}">${esc(title)}</h3><strong>${icon ? `<span class="wallet-detail-swap-leg-icon" aria-hidden="true">${icon}</span>` : ''}<span>${esc(amount)}</span></strong></div>${W.pair(...issuerPair('activity.detail.issuer', asset.issuer))}</section>`;
+                const signed = amount
+                    ? `${side === 'sent' ? '−' : '+'}${amount.replace(/^[+−-]\s*/, '')}`
+                    : notRecorded;
+                return `<section class="wallet-card wallet-detail-swap-leg" aria-labelledby="${id}"><div class="wallet-detail-swap-leg-heading"><h3 id="${id}">${esc(title)}</h3><strong>${icon ? `<span class="wallet-detail-swap-leg-icon" aria-hidden="true">${icon}</span>` : ''}<span>${esc(signed)}</span></strong></div>${W.pair(...issuerPair('activity.detail.issuer', asset.issuer))}</section>`;
             })
             .join('');
     };
     const specializedPairs = (record) => {
-        const participants = compactTransferPairs(record);
+        const participants = record.family === 'swaps' ? [] : compactTransferPairs(record);
         if (record.status === 'rejected') return participants.length ? pairs(participants) : '';
         const asset = recordAsset(record);
         const items = [];

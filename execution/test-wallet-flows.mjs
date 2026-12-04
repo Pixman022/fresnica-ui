@@ -1259,8 +1259,28 @@ async function test(name, run) {
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
     });
-    await test('W45 payment details avoid duplicate asset identity while preserving From and To', async () => {
-        for (const tx of ['received-usdc', 'sent-xlm', 'swapped-xlm', 'failed-payment']) {
+    await test('W45 swap groups signed amounts without duplicate party rows; payments retain From and To', async () => {
+        const swap = await fixture('mobile-transaction-details.html', '?lang=zh&tx=swapped-xlm');
+        const W = swap.w.FresnicaWallet;
+        const legs = [...swap.w.document.querySelectorAll('.wallet-detail-swap-leg')];
+        assert.equal(legs.length, 2);
+        assert.deepEqual(
+            legs.map((leg) => leg.querySelector('h3').textContent),
+            ['发送', '收款']
+        );
+        assert.deepEqual(
+            legs.map((leg) => leg.querySelector('.wallet-detail-swap-leg-heading strong').textContent),
+            ['−150 XLM', '+22.5 USDC']
+        );
+        assert.equal(legs[0].querySelector('.wallet-pair strong').textContent, 'stellar.org');
+        assert.equal(legs[1].querySelector('.wallet-detail-issuer').title, W.issuerA);
+        assert.equal(swap.w.document.querySelectorAll('.wallet-detail-swap-leg-icon svg').length, 2);
+        assert.equal(swap.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
+        assert(!swap.q('.wallet-detail-hero .wallet-amount'));
+        assert(!swap.q('[data-wallet-action="participant-source"]'));
+        assert(!swap.q('[data-wallet-action="participant-destination"]'));
+        swap.clean();
+        for (const tx of ['received-usdc', 'sent-xlm', 'failed-payment']) {
             const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
             const from = f.q('[data-wallet-action="participant-source"]');
             const to = f.q('[data-wallet-action="participant-destination"]');
@@ -1274,34 +1294,15 @@ async function test(name, run) {
             const parties = fromRow.closest('.wallet-card');
             assert.equal(toRow.closest('.wallet-card'), parties);
             assert.equal(parties.children.length, 2);
-            if (tx === 'swapped-xlm') {
-                const W = f.w.FresnicaWallet;
-                const legs = [...f.w.document.querySelectorAll('.wallet-detail-swap-leg')];
-                assert.equal(legs.length, 2);
-                assert.deepEqual(
-                    legs.map((leg) => leg.querySelector('h3').textContent),
-                    ['发送', '收款']
-                );
-                assert.deepEqual(
-                    legs.map((leg) => leg.querySelector('.wallet-detail-swap-leg-heading strong').textContent),
-                    ['150 XLM', '22.5 USDC']
-                );
-                assert.equal(legs[0].querySelector('.wallet-pair strong').textContent, 'stellar.org');
-                assert.equal(legs[1].querySelector('.wallet-detail-issuer').title, W.issuerA);
-                assert.equal(legs[1], parties.previousElementSibling);
-                assert(!f.q('.wallet-detail-hero .wallet-amount'));
+            assert(!f.q('.wallet-detail-swap-leg'));
+            const wallet = f.w.FresnicaWallet;
+            const fields = [...f.w.document.querySelectorAll('.wallet-pair > :first-child')];
+            assert(!fields.some((node) => node.textContent === wallet.t('activity.detail.asset')));
+            assert(!fields.some((node) => node.textContent === wallet.t('activity.detail.issuer')));
+            if (tx !== 'failed-payment') {
+                const identity = f.q('.wallet-detail-hero .wallet-detail-issuer');
+                assert.equal(identity.title, tx === 'sent-xlm' ? 'stellar.org' : wallet.issuerA);
                 assert.equal(f.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
-            } else {
-                assert(!f.q('.wallet-detail-swap-leg'));
-                const W = f.w.FresnicaWallet;
-                const fields = [...f.w.document.querySelectorAll('.wallet-pair > :first-child')];
-                assert(!fields.some((node) => node.textContent === W.t('activity.detail.asset')));
-                assert(!fields.some((node) => node.textContent === W.t('activity.detail.issuer')));
-                if (tx !== 'failed-payment') {
-                    const identity = f.q('.wallet-detail-hero .wallet-detail-issuer');
-                    assert.equal(identity.title, tx === 'sent-xlm' ? 'stellar.org' : W.issuerA);
-                    assert.equal(f.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
-                }
             }
             for (const control of [from, to]) {
                 const full = control.title;
