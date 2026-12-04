@@ -2385,7 +2385,7 @@
                     route: 'mobile-settings-detail.html?view=connected-dapps&review=connected',
                 },
             ],
-            prerequisite: '先在 dApp 网站连接请求选择 Always allow。',
+            prerequisite: '',
             prerequisiteEn: '',
         },
         {
