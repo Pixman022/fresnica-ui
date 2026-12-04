@@ -75,7 +75,7 @@
         const active =
             classic &&
             (a.active !== false || get('activation', false)) &&
-            !['inactive', 'inactive-cached', 'friendbot-error'].includes(state);
+            !['inactive', 'inactive-cached', 'friendbot-error', 'new-wallet'].includes(state);
         const fresh = !['loading', 'stale', 'offline', 'offline-empty', 'inactive-cached', 'error'].includes(state);
         const service = state !== 'unavailable';
         const canAct = canSign && active && fresh;
@@ -109,7 +109,7 @@
         if (!account()) return [];
         if (
             (account().active === false && !get('activation', false)) ||
-            ['inactive', 'inactive-cached', 'friendbot-error'].includes(scenario())
+            ['inactive', 'inactive-cached', 'friendbot-error', 'new-wallet'].includes(scenario())
         )
             return [{ ...baseAssets[0], balance: '0', available: '0' }];
         if (['no-assets', 'empty-assets'].includes(scenario()))

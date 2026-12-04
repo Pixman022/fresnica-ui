@@ -98,6 +98,42 @@ check('Explicit reset clears only new-version state and does not resurrect cache
     assert.equal(settings.language, 'en');
     assert(!d.querySelector('#flow-index-notice').hidden);
 });
+check('Empty personal-list examples hide saved rows without clearing them or leaking review edits', () => {
+    const entries = w.FresnicaFlowIndex.entries();
+    const storage = w.localStorage;
+    const key = 'wallet:mainnet:demo-1:swap-history';
+    const stateFile = fs.readFileSync(path.join(base, 'mobile-preview-state.js'), 'utf8');
+    const prefix = 'fresnica-flow-20261130:';
+    for (const id of ['W23', 'W42', 'DS01', 'DS02', 'DS03']) {
+        const route = entries
+            .find((entry) => entry.id === id)
+            .examples.find(
+                (example) =>
+                    new URL(example.route, dom.window.location.href).searchParams.get('review') === 'empty-personal'
+            )?.route;
+        assert(route, id);
+    }
+    for (const name of ['recent', 'my-dapps', 'tracked-assets', key]) storage.setItem(prefix + name, '[1]');
+    storage.setItem(prefix + 'recentFailure', 'true');
+    storage.setItem(prefix + 'network', '"testnet"');
+    const visit = (query) => {
+        dom.reconfigure({ url: 'http://localhost/fresnica-flow-preview-20261130/mobile-dapps.html' + query });
+        w.eval(stateFile);
+        return w.FresnicaPreviewState;
+    };
+    const empty = visit('?review=empty-personal');
+    assert.equal(empty.network(), 'testnet');
+    assert.equal(empty.get('recentFailure', false), false);
+    for (const name of ['recent', 'my-dapps', 'tracked-assets', key]) {
+        assert.equal(empty.get(name, []).length, 0);
+        assert.equal(empty.set(name, [2]), true);
+        assert.equal(empty.get(name, [])[0], 2);
+        assert.equal(storage.getItem(prefix + name), '[1]');
+    }
+    const normal = visit('');
+    assert.equal(normal.get('recentFailure'), true);
+    for (const name of ['recent', 'my-dapps', 'tracked-assets', key]) assert.equal(normal.get(name)[0], 1);
+});
 assert.deepEqual(errors, []);
 const report = {
     method: 'jsdom actual index DOM, real coverage URLs, scoped storage assertions',

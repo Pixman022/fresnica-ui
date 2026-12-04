@@ -1737,6 +1737,41 @@ async function test(name, run) {
         assert(!f2.q('.wallet-overlay'));
         f2.clean();
     });
+    await test('W01 named new and funded examples isolate the normal wallet and backup session', async () => {
+        const seeds = { accounts: [], 'active-account': 'keep-account', session: { pendingAccountId: 'keep-backup' } };
+        for (const lang of ['zh', 'en']) {
+            for (const scenario of ['new-wallet', 'funded-wallet']) {
+                const f = await fixture(
+                    'mobile-demo-1-1.html',
+                    `?scenario=${scenario}&audit=W01&lang=${lang}&theme=dark`,
+                    seeds,
+                    { hostScripts: true }
+                );
+                const empty = scenario === 'new-wallet';
+                assert.equal(!!f.q('.wallet-inactive'), empty);
+                assert.equal(!!f.q('.phone-list .wallet-native-pinned'), !empty);
+                assert.equal(!!f.q('.phone-list .phone-asset[data-asset="usdc"]'), !empty);
+                assert.equal(f.q('[data-wallet-action="send"]').disabled, empty);
+                assert.equal(f.q('[data-wallet-action="swap"]').disabled, empty);
+                assert.equal(f.q('[data-wallet-action="receive"]').disabled, false);
+                if (empty) {
+                    assert.equal(
+                        f.q('[data-wallet-action="copy-address"]').textContent,
+                        f.w.FresnicaWallet.account().address
+                    );
+                    assert.deepEqual(
+                        Array.from(f.w.FresnicaWallet.assets(), (asset) => [asset.id, asset.balance]),
+                        [['xlm', '0']]
+                    );
+                }
+                assert.equal(f.navigations.length, 0);
+                for (const [key, value] of Object.entries(seeds)) {
+                    assert.deepEqual(JSON.parse(f.w.localStorage.getItem('fresnica-flow-20261130:' + key)), value);
+                }
+                f.clean();
+            }
+        }
+    });
     await test('New inactive account has zero native-only fixture and transaction gates', async () => {
         const f = await fixture('mobile-demo-1-1.html');
         const address = f.w.FresnicaWallet.issuerB;

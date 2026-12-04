@@ -666,6 +666,12 @@
             kind: 'page',
             route: 'mobile-demo-1-1.html',
             examples: [
+                {
+                    label: '新钱包（未入金）',
+                    labelEn: 'New wallet (unfunded)',
+                    route: 'mobile-demo-1-1.html?scenario=new-wallet',
+                },
+                { label: '有资产', labelEn: 'With assets', route: 'mobile-demo-1-1.html?scenario=funded-wallet' },
                 { label: '只读', labelEn: 'Readonly', route: 'mobile-demo-1-1.html?scenario=readonly' },
                 { label: '陈旧', labelEn: 'Stale', route: 'mobile-demo-1-1.html?scenario=stale' },
                 {
@@ -1005,6 +1011,7 @@
             examples: [
                 { label: '只读列表', labelEn: 'Readonly', route: 'mobile-markets.html?scenario=readonly' },
                 { label: '订单加载失败', labelEn: 'Orders error', route: 'mobile-markets.html?scenario=orders-error' },
+                { label: '无挂单', labelEn: 'No open orders', route: 'mobile-markets.html?scenario=orders-empty' },
             ],
             prerequisite: '',
             prerequisiteEn: '',
@@ -1041,6 +1048,11 @@
                     label: '只读持仓',
                     labelEn: 'Readonly',
                     route: 'mobile-demo-1-1.html?category=pools&scenario=readonly',
+                },
+                {
+                    label: '无持仓',
+                    labelEn: 'No positions',
+                    route: 'mobile-demo-1-1.html?category=pools&scenario=pools-empty',
                 },
             ],
             prerequisite: '',
@@ -1120,6 +1132,11 @@
                     labelEn: 'Contract error',
                     route: 'mobile-demo-1-1.html?category=contracts&scenario=contract-error',
                 },
+                {
+                    label: '未跟踪资产',
+                    labelEn: 'No tracked assets',
+                    route: 'mobile-demo-1-1.html?category=contracts&review=empty-personal',
+                },
             ],
             prerequisite: '',
             prerequisiteEn: '',
@@ -1136,6 +1153,7 @@
             examples: [
                 { label: '只读', labelEn: 'Readonly', route: 'mobile-send.html?scenario=readonly' },
                 { label: '请求资产不可用', labelEn: 'Scenario', route: 'mobile-send.html?asset=request-unavailable' },
+                { label: '无可发送资产', labelEn: 'No assets to send', route: 'mobile-send.html?scenario=no-assets' },
             ],
             prerequisite: '',
             prerequisiteEn: '',
@@ -1545,6 +1563,11 @@
                     labelEn: 'History error',
                     route: 'mobile-swap.html?scenario=history-error',
                 },
+                {
+                    label: '无兑换记录',
+                    labelEn: 'No swaps',
+                    route: 'mobile-swap.html?view=history&review=empty-personal',
+                },
             ],
             prerequisite: '',
             prerequisiteEn: '',
@@ -1920,6 +1943,11 @@
                     labelEn: 'recent-load-failed',
                     route: 'mobile-demo-1-1.html?panel=actions&scenario=recent-load-failed',
                 },
+                {
+                    label: '无最近使用',
+                    labelEn: 'No recent apps',
+                    route: 'mobile-demo-1-1.html?panel=actions&review=empty-personal',
+                },
             ],
             prerequisite: '',
             prerequisiteEn: '',
@@ -1958,6 +1986,11 @@
                 { label: 'catalog-error', labelEn: 'catalog-error', route: 'mobile-dapps.html?scenario=catalog-error' },
                 { label: 'catalog-stale', labelEn: 'catalog-stale', route: 'mobile-dapps.html?scenario=catalog-stale' },
                 { label: 'catalog-empty', labelEn: 'catalog-empty', route: 'mobile-dapps.html?scenario=catalog-empty' },
+                {
+                    label: '无个人应用记录',
+                    labelEn: 'No saved or recent apps',
+                    route: 'mobile-dapps.html?review=empty-personal',
+                },
             ],
             prerequisite: '',
             prerequisiteEn: '',
@@ -1977,6 +2010,11 @@
                     label: 'recent-load-failed',
                     labelEn: 'recent-load-failed',
                     route: 'mobile-dapps.html?tab=recent&scenario=recent-load-failed',
+                },
+                {
+                    label: '无最近访问',
+                    labelEn: 'No recent visits',
+                    route: 'mobile-dapps.html?tab=recent&review=empty-personal',
                 },
             ],
             prerequisite: '',
@@ -2922,6 +2960,8 @@
     };
     const labels = {
         默认流程: ['Default', '默认'],
+        '新钱包（未入金）': ['New wallet (unfunded)', '新钱包（未入金）', '新錢包（未入金）'],
+        有资产: ['With assets', '有资产', '有資產'],
         '默认/空列表': ['Current permissions', '当前授权'],
         简体中文: ['Simplified Chinese', '简体中文'],
         繁体中文: ['Traditional Chinese', '繁体中文'],
@@ -2975,7 +3015,7 @@
     };
     const sceneLabel = (item) =>
         labels[item.label]
-            ? local(labels[item.label][0], labels[item.label][1])
+            ? local(...labels[item.label])
             : String(I.locale() === 'en' ? item.labelEn || item.label : item.label).replace(/[_-]/g, ' ');
     // Reuse the generated coverage data on real examples. Do not boot the directory UI there.
     window.FresnicaFlowScenes = Object.freeze({ records, sceneLabel });
