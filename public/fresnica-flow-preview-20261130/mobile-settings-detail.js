@@ -384,6 +384,7 @@
         prompt = C.sheet({
             title: () => t('settings.privacy.avatarConsentTitle'),
             className: 'fc-avatar-consent-overlay',
+            reviewSurface: 'DS26',
             showClose: false,
             body: () =>
                 C.note(t('settings.privacy.accountAvatarsInfo')) +
@@ -571,5 +572,9 @@
         }
     });
     render();
+    const reviewSurface = query.get('reviewSurface');
+    if (view === 'advanced' && reviewSurface === 'DS21')
+        window.FresnicaNetworkSheet.setDeveloperMode(!preferences().developerMode, render);
+    if (view === 'privacy' && reviewSurface === 'DS26') avatarConsent();
     if (view === 'network') window.FresnicaNetworkSheet.renderPage(host, { first: query.get('context') === 'first' });
 })();

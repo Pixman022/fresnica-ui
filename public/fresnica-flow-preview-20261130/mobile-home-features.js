@@ -707,6 +707,14 @@
             footer = button(t('trustlines.add.title'), 'add-asset', 'primary', !caps.canManageAssets);
         }
         W.renderPage(title, content, footer, { back });
+        root.dataset.reviewStage =
+            manage.step === 'result'
+                ? 'W12'
+                : manage.step === 'review'
+                  ? 'W11'
+                  : root.querySelector('.wallet-inline-editor')
+                    ? 'W10'
+                    : 'W09';
         if (manage.step === 'review') {
             W.bindSlide(root, () => {
                 const passphrase = root.querySelector('#wallet-trustline-passphrase')?.value || '';
@@ -1026,7 +1034,11 @@
                 clawback: false,
             });
         else if (action === 'remove' && W.asset(id)) prepareManage('remove', W.asset(id), '0');
-        else renderManage();
+        else {
+            renderManage();
+            if ((W.query.get('reviewSurface') || W.query.get('audit')) === 'W10')
+                root.querySelector('[data-wallet-action="limit"]:not(:disabled)')?.click();
+        }
     } else {
         root.querySelector('.home11-wallet-switch')?.addEventListener('click', openAccount);
         root.querySelector('.home11-wallet-summary')?.addEventListener('click', (event) => {

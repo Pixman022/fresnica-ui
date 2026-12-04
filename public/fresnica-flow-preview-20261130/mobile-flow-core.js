@@ -106,6 +106,7 @@
         const overlay = document.createElement('div');
         overlay.className = 'flow-overlay';
         overlay.dataset.flowCopy = '';
+        if (options.reviewSurface) overlay.dataset.reviewSurface = options.reviewSurface;
         if (options.showPasswordToggle) overlay.classList.add('flow-auth-reveal');
         const inputLabel = options.inputLabel || i18n.t('session.passphrase');
         const description = options.compact

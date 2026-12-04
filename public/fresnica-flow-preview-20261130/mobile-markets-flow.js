@@ -216,6 +216,7 @@
             if (listError) html += note(t(listError), 'error');
         }
         W.renderPage(t('market.orders'), html, footer, { right });
+        root.dataset.reviewStage = 'W17';
     };
     const leave = () => {
         operationEpoch += 1;
@@ -617,6 +618,16 @@
             html = '<div class="wallet-loading" role="status"></div>' + html;
         if (flow.error) html += note(t(flow.error), 'error');
         const target = ensureModal(title, full);
+        target.overlay.dataset.reviewSurface =
+            {
+                'claim-detail': 'W14',
+                'claim-review': 'W15',
+                'claim-result': 'W16',
+                offer: 'W18',
+                pool: 'W20',
+                'market-review': 'W21',
+                'market-result': 'W22',
+            }[flow.kind] || '';
         target.body.innerHTML = html;
         updatePoolEstimate();
         if (flow.busy)
@@ -1005,4 +1016,6 @@
             claimables().filter((item) => item.availability === 'claimable' && item.risk !== 'SPAM').length,
     });
     renderHost();
+    if (page === 'markets' && (W.query.get('reviewSurface') || W.query.get('audit')) === 'W18')
+        root.querySelector('[data-wallet-action="offer-create"]:not(:disabled)')?.click();
 })();

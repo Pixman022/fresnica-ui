@@ -154,6 +154,7 @@
             pickerError = '',
             activeTab = 'contacts';
         const modal = sheet(t('contacts.choose'), { opener: options.opener, onClose: options.onClose });
+        if (options.reviewSurface !== undefined) modal.host.dataset.reviewSurface = options.reviewSurface;
         picker = modal;
         const own = () =>
             S.accounts()
@@ -314,7 +315,10 @@
         });
         scanner = modal;
         modal.host.classList.add('contacts-send-scanner');
-        if (options.purpose !== 'send') modal.host.classList.add('contacts-contact-scanner');
+        if (options.purpose !== 'send') {
+            modal.host.classList.add('contacts-contact-scanner');
+            modal.host.dataset.reviewSurface = 'W49';
+        }
         function render() {
             if (!active) return;
             const torchLabel = t(torch ? 'request.ingress.scan.torchOff' : 'request.ingress.scan.torchOn');
@@ -636,6 +640,7 @@
                     },
                 });
                 deleteDialog.host.classList.add('contacts-delete-overlay');
+                deleteDialog.host.dataset.reviewSurface = 'W48';
                 deleteDialog.host.querySelector('.contacts-shared-heading > button').remove();
                 deleteDialog.title.insertAdjacentHTML(
                     'beforebegin',
@@ -695,6 +700,7 @@
                 editor?.close(reason);
             },
         });
+        modal.host.dataset.reviewSurface = 'W47';
         editor = createEditor(modal.body, {
             ...options,
             onClose: (reason) => {
@@ -735,6 +741,7 @@
         storageErrorDismissed = false;
     function showList() {
         pageEditor = null;
+        content.dataset.reviewStage = 'W46';
         heading.textContent = t('settings.addressBook');
         document.title = 'Fresnica — ' + heading.textContent;
         back.href = './mobile-settings.html';
@@ -811,6 +818,7 @@
             .join('');
     }
     function showEditor(id) {
+        content.dataset.reviewStage = 'W47';
         heading.textContent = t(id ? 'contacts.edit' : 'contacts.add');
         document.title = 'Fresnica — ' + heading.textContent;
         back.href = './mobile-settings-detail.html?view=contacts';
@@ -865,6 +873,11 @@
         pageEditor?.close('expired');
         showList();
     });
-    if (page === 'contact-details') showEditor(query.get('contact'));
-    else showList();
+    if (page === 'contact-details') {
+        const id = query.get('contact');
+        showEditor(id);
+        // An explicit review route opens the prompt only; it never performs a deletion.
+        if ((query.get('reviewSurface') || query.get('audit')) === 'W48' && list().some((person) => person.id === id))
+            content.querySelector('[data-contact-command="ask-delete"]')?.click();
+    } else showList();
 })();

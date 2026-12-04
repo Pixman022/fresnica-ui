@@ -145,6 +145,7 @@
                 opening = false;
             },
         });
+        prompt.el.dataset.reviewSurface = 'DS04';
     }
     function customWebsite() {
         let prompt;
@@ -177,6 +178,7 @@
                 reviewWebsite(url);
             },
         });
+        prompt.el.dataset.reviewSurface = 'DS04';
     }
     function appRows(items, featured = false) {
         return `<div class="${featured ? `fc-featured-grid${items.length < 3 ? ' is-short' : ''}` : 'fc-card'}">${items.map((item) => `<button type="button" class="${featured ? 'fc-featured-app' : 'fc-row fc-dapp-row'}" data-c-action="app:${item.id}"${opening ? ' disabled' : ''}><span class="fc-app-icon ${item.id}" aria-hidden="true">${item.initials}</span><span class="fc-row-copy"><strong>${e(item.name)}</strong><small>${e(tx(...item.description))}</small>${featured ? '' : `<small>${e(new URL(item.url).hostname)}</small>`}</span>${featured ? '' : C.icon('next')}</button>`).join('')}</div>`;
@@ -413,6 +415,7 @@
                 }
             },
         });
+        prompt.el.dataset.reviewSurface = 'DS03';
     }
     function manageRecent() {
         const title = () => t('dapps.catalog.recent');
@@ -451,6 +454,7 @@
                 }
             },
         });
+        prompt.el.dataset.reviewSurface = 'DS03';
     }
     function render() {
         const focus = document.activeElement?.id === 'fc-search';
@@ -526,5 +530,5 @@
         } else if (['fex-browser-unavailable', 'browser-unavailable'].includes(F.scenario()) || !S.activeAccount())
             reviewWebsite(fixed);
         else launchInApp(fixed, null, false);
-    } else if (query.get('tab') === 'recent') manageRecent();
+    } else if (query.get('tab') === 'recent' || query.get('reviewSurface') === 'DS03') manageRecent();
 })();

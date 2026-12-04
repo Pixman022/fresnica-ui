@@ -14,8 +14,10 @@
     const HASH = 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0';
     const host = phone.querySelector('.home11-scroll'),
         header = phone.querySelector('.phone-header');
+    phone.dataset.reviewStage = 'DS05';
     const notificationPanel = document.createElement('section');
     notificationPanel.className = 'fc-notification-panel';
+    notificationPanel.dataset.reviewSurface = 'DS14';
     notificationPanel.hidden = true;
     notificationPanel.setAttribute('aria-labelledby', 'fc-notification-heading');
     host.before(notificationPanel);
@@ -241,6 +243,7 @@
                 connectPrompt = null;
             },
         });
+        prompt.el.dataset.reviewSurface = 'DS08';
         connectPrompt = prompt;
     }
     function ensureConnected(action) {
@@ -347,7 +350,10 @@
                 activeMenu = null;
             },
         });
-        if (activeMenu) activeMenu.el.style.top = `${header.offsetTop + header.offsetHeight}px`;
+        if (activeMenu) {
+            activeMenu.el.dataset.reviewSurface = 'DS06';
+            activeMenu.el.style.top = `${header.offsetTop + header.offsetHeight}px`;
+        }
     }
     function selectAccount() {
         const previous = account()?.id;
@@ -372,6 +378,8 @@
                 invalidate('account');
             },
         });
+        const pickerSurface = phone.querySelector('.accounts-picker-overlay');
+        if (pickerSurface) pickerSurface.dataset.reviewSurface = 'DS06';
     }
     function showDetails() {
         if (!catalog || new URL(catalog.url).origin !== url.origin) return;
@@ -469,6 +477,7 @@
                 }
             },
         });
+        prompt.el.dataset.reviewSurface = 'DS07';
     }
     const reviewShort = (value) => (value.length > 18 ? value.slice(0, 7) + '…' + value.slice(-7) : value);
     function reviewAddress(key, value, name = '') {
@@ -627,6 +636,7 @@
                     }
                     const reviewRevision = request.reviewRevision;
                     authorization = F.requestPassphrase({
+                        reviewSurface: 'DS12',
                         title: tx('Enter App Passphrase', '输入应用密码', '輸入應用程式密碼'),
                         compact: true,
                         showPasswordToggle: true,
@@ -726,6 +736,9 @@
                     if (reason === 'cancelled' && activeRequest === request) finishRequest('rejected');
                 },
             });
+            request.sheet.el.dataset.reviewSurface = { transaction: 'DS09', message: 'DS10', authorization: 'DS11' }[
+                kind
+            ];
             request.sheet.el.addEventListener('change', (event) => {
                 if (event.target.matches('[data-memo-ack]')) {
                     request.memoAcknowledged = event.target.checked;
@@ -830,6 +843,7 @@
                     if (reason === 'cancelled' && activeRequest === request) finishRequest('cancelled');
                 },
             });
+            prompt.el.dataset.reviewSurface = 'DS13';
             request.sheet = prompt;
             request.timer = setTimeout(() => {
                 if (activeRequest === request) finishRequest('cancelled');
@@ -931,6 +945,11 @@
     });
     render();
     const initialRequest = params.get('request');
+    const review = params.get('reviewSurface') || params.get('audit');
+    if (!initialRequest && url && !error) {
+        if (review === 'DS06') showMenu();
+        if (review === 'DS07') showDetails();
+    }
     if (initialRequest)
         setTimeout(() => {
             if (initialRequest === 'connect') connect();
