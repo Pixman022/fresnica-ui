@@ -199,11 +199,6 @@
                     route: 'mobile-settings-detail.html?view=account-backup-pending&scenario=wrong-passphrase',
                 },
                 {
-                    label: 'resume-error',
-                    labelEn: 'resume-error',
-                    route: 'mobile-settings-detail.html?view=account-backup-pending&scenario=resume-error',
-                },
-                {
                     label: 'system-auth-repair',
                     labelEn: 'system-auth-repair',
                     route: 'mobile-settings-detail.html?view=account-backup-pending&scenario=system-auth-repair',
@@ -217,28 +212,11 @@
             group: 'start',
             title: '应用锁定与解锁',
             titleEn: 'Lock and unlock the app',
-            entry: '输入口令或选择可用生物识别的样例解锁；恢复原路由。',
-            entryEn:
-                'App Passphrase stays available; biometrics appear only when the sample device and preference allow it.',
+            entry: '点击解锁返回原页面。',
+            entryEn: 'Tap Unlock to return to the prior screen.',
             kind: 'state',
             route: 'mobile-settings-detail.html?view=lock',
-            examples: [
-                {
-                    label: 'wrong-passphrase',
-                    labelEn: 'wrong-passphrase',
-                    route: 'mobile-settings-detail.html?view=lock&scenario=wrong-passphrase',
-                },
-                {
-                    label: 'biometric-unavailable',
-                    labelEn: 'biometric-unavailable',
-                    route: 'mobile-settings-detail.html?view=lock&scenario=biometric-unavailable',
-                },
-                {
-                    label: 'biometric-error',
-                    labelEn: 'biometric-error',
-                    route: 'mobile-settings-detail.html?view=lock&scenario=biometric-error',
-                },
-            ],
+            examples: [],
             prerequisite: '',
             prerequisiteEn: '',
         },
@@ -636,16 +614,6 @@
             kind: 'page',
             route: 'mobile-settings-detail.html?view=passphrase',
             examples: [
-                {
-                    label: 'pending-transaction',
-                    labelEn: 'pending-transaction',
-                    route: 'mobile-settings-detail.html?view=passphrase&scenario=pending-transaction',
-                },
-                {
-                    label: 'protected-missing',
-                    labelEn: 'protected-missing',
-                    route: 'mobile-settings-detail.html?view=passphrase&scenario=protected-missing',
-                },
                 {
                     label: 'change-error',
                     labelEn: 'change-error',
@@ -1390,11 +1358,6 @@
                     label: 'camera-failed',
                     labelEn: 'camera-failed',
                     route: 'mobile-request.html?view=scan&scenario=camera-failed',
-                },
-                {
-                    label: 'photo-cancelled',
-                    labelEn: 'photo-cancelled',
-                    route: 'mobile-request.html?view=scan&scenario=photo-cancelled',
                 },
                 {
                     label: 'photo-empty',
@@ -2409,7 +2372,7 @@
                 {
                     label: 'connected-revoke-failed',
                     labelEn: 'connected-revoke-failed',
-                    route: 'mobile-settings-detail.html?view=connected-dapps&scenario=connected-revoke-failed',
+                    route: 'mobile-settings-detail.html?view=connected-dapps&scenario=connected-revoke-failed&review=connected',
                 },
                 {
                     label: '空列表',

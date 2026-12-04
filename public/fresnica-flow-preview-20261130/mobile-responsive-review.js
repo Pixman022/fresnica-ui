@@ -90,9 +90,8 @@
             id: 'AS09',
             title: '应用锁定与解锁',
             titleEn: 'Lock and unlock the app',
-            entry: '输入口令或选择可用生物识别的样例解锁；恢复原路由。',
-            entryEn:
-                'App Passphrase stays available; biometrics appear only when the sample device and preference allow it.',
+            entry: '点击解锁返回原页面。',
+            entryEn: 'Tap Unlock to return to the prior screen.',
             route: 'mobile-settings-detail.html?view=lock',
         },
         {

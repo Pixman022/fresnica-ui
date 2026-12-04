@@ -64,7 +64,7 @@
             },
             {
                 "label": "connected-revoke-failed",
-                "route": "mobile-settings-detail.html?view=connected-dapps&scenario=connected-revoke-failed",
+                "route": "mobile-settings-detail.html?view=connected-dapps&scenario=connected-revoke-failed&review=connected",
                 "prerequisites": "先在 dApp 网站连接请求选择 Always allow。"
             },
             { "label": "空列表", "route": "mobile-settings-detail.html?view=connected-dapps&review=empty" },
