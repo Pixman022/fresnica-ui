@@ -1235,7 +1235,6 @@ async function test(name, run) {
         for (const [tx, sign, tone] of [
             ['received-usdc', '+', 'is-positive'],
             ['sent-xlm', '−', 'is-negative'],
-            ['offer-usdc', '', ''],
         ]) {
             const f = await fixture('mobile-transaction-details.html', `?tx=${tx}`);
             const amount = f.q('.wallet-detail-hero .wallet-amount');
@@ -1259,8 +1258,42 @@ async function test(name, run) {
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
     });
-    await test('W45 payment details avoid duplicate asset identity while preserving From and To', async () => {
-        for (const tx of ['received-usdc', 'sent-xlm', 'swapped-xlm', 'failed-payment']) {
+    await test('W45 swap groups signed amounts without duplicate party rows; payments retain From and To', async () => {
+        const swap = await fixture('mobile-transaction-details.html', '?lang=zh&tx=swapped-xlm');
+        const W = swap.w.FresnicaWallet;
+        const legs = [...swap.w.document.querySelectorAll('.wallet-detail-swap-leg')];
+        assert.equal(legs.length, 2);
+        assert.deepEqual(
+            legs.map((leg) => leg.getAttribute('aria-label')),
+            ['发送', '收款']
+        );
+        assert.deepEqual(
+            legs.map((leg) => leg.querySelector('.wallet-detail-swap-value').textContent),
+            ['−150 XLM', '+22.5 USDC']
+        );
+        assert.equal(legs[0].querySelector('.wallet-detail-swap-issuer').textContent, 'stellar.org');
+        assert.equal(legs[1].querySelector('.wallet-detail-issuer').title, W.issuerA);
+        for (const leg of legs) {
+            assert(!leg.classList.contains('wallet-card'));
+            assert(!leg.querySelector('h3, .wallet-pair'));
+            assert(!['发送', '收款', '发行方'].some((label) => leg.textContent.includes(label)));
+        }
+        assert.equal(swap.w.document.querySelectorAll('.wallet-detail-swap-leg-icon svg').length, 2);
+        assert.equal(swap.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
+        assert(!swap.q('.wallet-detail-hero .wallet-amount'));
+        const summary = swap.q('.wallet-detail-hero > .wallet-detail-swap-summary');
+        assert.equal(summary.children.length, 3);
+        const divider = legs[0].nextElementSibling;
+        assert(divider.classList.contains('wallet-detail-swap-divider'));
+        assert.equal(divider.getAttribute('aria-hidden'), 'true');
+        assert(divider.querySelector('svg'));
+        assert.equal(divider.nextElementSibling, legs[1]);
+        assert.equal(summary.nextElementSibling, swap.q('.wallet-detail-status'));
+        assert(!swap.q('.wallet-card .wallet-detail-swap-leg'));
+        assert(!swap.q('[data-wallet-action="participant-source"]'));
+        assert(!swap.q('[data-wallet-action="participant-destination"]'));
+        swap.clean();
+        for (const tx of ['received-usdc', 'sent-xlm', 'failed-payment']) {
             const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
             const from = f.q('[data-wallet-action="participant-source"]');
             const to = f.q('[data-wallet-action="participant-destination"]');
@@ -1274,25 +1307,15 @@ async function test(name, run) {
             const parties = fromRow.closest('.wallet-card');
             assert.equal(toRow.closest('.wallet-card'), parties);
             assert.equal(parties.children.length, 2);
-            if (tx === 'swapped-xlm') {
-                const assets = parties.previousElementSibling;
-                assert(assets.classList.contains('wallet-card'));
-                const issuer = assets.lastElementChild;
-                assert.equal(issuer.firstElementChild.textContent, f.w.FresnicaWallet.t('activity.detail.issuer'));
-                assert.equal(
-                    issuer.previousElementSibling.firstElementChild.textContent,
-                    f.w.FresnicaWallet.t('activity.detail.asset')
-                );
-            } else {
-                const W = f.w.FresnicaWallet;
-                const fields = [...f.w.document.querySelectorAll('.wallet-pair > :first-child')];
-                assert(!fields.some((node) => node.textContent === W.t('activity.detail.asset')));
-                assert(!fields.some((node) => node.textContent === W.t('activity.detail.issuer')));
-                if (tx !== 'failed-payment') {
-                    const identity = f.q('.wallet-detail-hero .wallet-detail-issuer');
-                    assert.equal(identity.title, tx === 'sent-xlm' ? 'stellar.org' : W.issuerA);
-                    assert.equal(f.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
-                }
+            assert(!f.q('.wallet-detail-swap-leg'));
+            const wallet = f.w.FresnicaWallet;
+            const fields = [...f.w.document.querySelectorAll('.wallet-pair > :first-child')];
+            assert(!fields.some((node) => node.textContent === wallet.t('activity.detail.asset')));
+            assert(!fields.some((node) => node.textContent === wallet.t('activity.detail.issuer')));
+            if (tx !== 'failed-payment') {
+                const identity = f.q('.wallet-detail-hero .wallet-detail-issuer');
+                assert.equal(identity.title, tx === 'sent-xlm' ? 'stellar.org' : wallet.issuerA);
+                assert.equal(f.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
             }
             for (const control of [from, to]) {
                 const full = control.title;
@@ -1339,11 +1362,16 @@ async function test(name, run) {
                     'wallet:mainnet:demo-1:activity': [pending],
                 });
                 const badge = f.q('.wallet-detail-hero .wallet-detail-status');
-                assert.equal(badge.dataset.status, status);
-                assert.equal(badge.textContent, label);
                 const amount = f.q('.wallet-detail-hero .wallet-amount');
-                if (status === 'rejected') assert(!amount);
-                else {
+                if (status === 'rejected') {
+                    assert(!amount && !badge);
+                    assert.equal(
+                        f.q('.wallet-detail-hero h2').textContent,
+                        f.w.FresnicaWallet.t('activity.entry.failed')
+                    );
+                } else {
+                    assert.equal(badge.dataset.status, status);
+                    assert.equal(badge.textContent, label);
                     assert(f.q('.wallet-detail-asset-icon'));
                     assert.equal(amount.parentElement, badge.parentElement);
                     if (status === 'submitted') {
@@ -1792,6 +1820,119 @@ async function test(name, run) {
                 if (tx === 'claim-unknown') assert(!f.q('.wallet-amount'));
                 f.clean();
             }
+    });
+    await test('W45 removes repeated fields while retaining unique facts, raw metadata, and actionable roles', async () => {
+        const cases = {
+            'trust-usdc': { once: ['信任账户', '发行方', '限额'] },
+            'offer-usdc': { once: ['40 USDC', '买入资产', '委托价格', '卖出资产发行方'], absent: ['资产', '卖出资产'] },
+            'pool-exit': {
+                once: ['流动性池 ID', '赎回份额', '实际收到储备', '发行方'],
+                reserve: '180 XLM / 25.4 USDC',
+            },
+            'account-create': {
+                once: ['−1.5 XLM', 'stellar.org', '出资方', '创建的账户'],
+                absent: ['初始余额', '资产'],
+            },
+            'contract-call': {
+                once: ['+25 USDC', '发行方', '事件发送方', '事件接收方', '源账户', '函数符号'],
+                absent: ['主机函数'],
+            },
+            'failed-payment': { once: ['操作失败', 'From', 'To'], absent: ['失败'], notice: '不代表已完成的付款' },
+            'claim-created': { once: ['−25 USDC', '创建者', '领取人', '记录的条件'], absent: ['可领取数量', '资产'] },
+            'claim-received': { once: ['+25 USDC', '可领取余额 ID'], absent: ['已领取数量', '资产', '发行方'] },
+            'claim-clawback': { once: ['10 USDC', '可领取余额 ID', '源账户'], absent: ['已收回数量', '资产'] },
+            clawback: { once: ['−12 USDC', '发行方', '持有人'], absent: ['已收回数量', '资产'] },
+            'trust-authorized': { once: ['信任线交易授权', '发行方', '信任方', '资产'], absent: ['历史授权'] },
+            'trust-flags': { once: ['发行方', '信任方', '请求启用的标志', '请求关闭的标志'] },
+            'sponsorship-begin': { once: ['赞助方', '受益方'] },
+            'sponsorship-end': { once: ['赞助方', '受益方'] },
+            'account-merge': { once: ['被合并账户', '接收账户'], absent: ['源账户'] },
+            'contract-create': { once: ['创建合约', '部署者', '源账户'], absent: ['主机函数'] },
+            'contract-constructor': { once: ['通过构造器创建合约', '合约 ID', '源账户'], absent: ['主机函数'] },
+            'contract-upload': { once: ['上传合约代码', '源账户'], absent: ['主机函数'] },
+            'contract-events-unavailable': { once: ['合约调用', '合约 ID', '源账户'], absent: ['主机函数'] },
+            'unsupported-shape': { once: ['不支持的操作', 'invoke_host_function', '源账户'] },
+        };
+        for (const [tx, rules] of Object.entries(cases)) {
+            const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
+            const nodes = [
+                ...f.w.document.querySelectorAll(
+                    '.wallet-detail-hero h2, .wallet-detail-hero .wallet-amount, .wallet-detail-hero .wallet-detail-issuer, .wallet-detail-status, .wallet-pair > *, .wallet-participant small:first-child'
+                ),
+            ];
+            const values = nodes.map((node) => node.textContent.trim());
+            for (const label of rules.once)
+                assert.equal(values.filter((v) => v === label).length, 1, `${tx}: ${label}`);
+            for (const label of rules.absent || []) assert(!values.includes(label), `${tx}: ${label}`);
+            for (const label of ['操作 ID', '操作类型', '时间', '交易哈希'])
+                assert(values.includes(label), `${tx}: ${label}`);
+            if (rules.reserve) assert(values.includes(rules.reserve), tx);
+            if (rules.notice) assert(f.text().includes(rules.notice), tx);
+            if (tx === 'account-merge' || tx === 'claim-created' || tx === 'trust-authorized') {
+                const full = f.q('[data-wallet-action="participant-source"] code').title;
+                f.action('participant-source');
+                assert.equal(f.q('.wallet-overlay .wallet-address-block').textContent, full);
+            }
+            f.clean();
+        }
+    });
+    await test('W45 abbreviates public addresses across all operation details but not IDs or the participant menu', async () => {
+        const coverage = JSON.parse(fs.readFileSync(path.join(__dirname, 'coverage-B.json'), 'utf8'));
+        const routes = new Set(
+            coverage.find(({ id }) => id === 'W45').state_routes.map(({ route }) => route.split('?')[1])
+        );
+        for (const scenario of [
+            'loading',
+            'error',
+            'stale',
+            'offline',
+            'not-found',
+            'not-associated',
+            'external-open-failed',
+        ])
+            routes.add(`tx=received-usdc&scenario=${scenario}`);
+        const address = /\b(?:[GC][A-Z2-7]{55}|M[A-Z2-7]{68})\b/g;
+        const shorten = (full) => `${full.slice(0, 6)}…${full.slice(-6)}`;
+        for (const lang of ['zh', 'en']) {
+            for (const query of routes) {
+                const f = await fixture('mobile-transaction-details.html', `?${query}&lang=${lang}`);
+                const scroll = f.q('.wallet-page-scroll');
+                assert(scroll, query);
+                const walker = f.w.document.createTreeWalker(scroll, f.w.NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode())
+                    assert.equal(
+                        [...node.textContent.matchAll(address)].length,
+                        0,
+                        `${lang} ${query}: ${node.textContent}`
+                    );
+                const displays = scroll.querySelectorAll(
+                    '.wallet-detail-address, .wallet-detail-issuer, .wallet-detail-party, .wallet-participant .wallet-address'
+                );
+                for (const item of displays) {
+                    const full = item.title;
+                    if ([...full.matchAll(address)].length)
+                        assert.equal(item.textContent, full.replace(address, shorten), `${lang} ${query}: ${full}`);
+                }
+                if (f.q('.wallet-detail-hero')) {
+                    assert(scroll.textContent.includes(f.w.FresnicaWallet.recordHash), query);
+                    if (query.includes('tx=sponsorship-revoked'))
+                        assert(scroll.textContent.includes(`USDC:${shorten(f.w.FresnicaWallet.issuerA)}`));
+                    if (query.includes('tx=pool-exit'))
+                        assert(
+                            scroll.textContent.includes(
+                                '54a8be7701dd68e95cb7c7f007c0f4d96c7ad942611eb2c9c9be8ea3a9f24524'
+                            )
+                        );
+                }
+                f.clean();
+            }
+        }
+        const trust = await fixture('mobile-transaction-details.html', '?tx=trust-usdc');
+        const shown = trust.q('.wallet-participant[data-wallet-action="participant-source"] .wallet-address');
+        assert(shown.title && shown.textContent === shorten(shown.title));
+        trust.action('participant-source');
+        assert.equal(trust.q('.wallet-overlay .wallet-address-block').textContent, shown.title);
+        trust.clean();
     });
     await test('W04/W05 retry appears only when asset data needs recovery', async () => {
         for (const asset of ['xlm', 'usdc']) {

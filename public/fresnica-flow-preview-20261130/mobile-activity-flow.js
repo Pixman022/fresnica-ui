@@ -902,7 +902,7 @@
                 choices
                     .map(([value, text, issuer]) => {
                         const content = issuer
-                            ? `<span class="wallet-activity-filter-asset"><strong>${esc(text)}</strong><small title="${esc(issuer)}">${esc(shortIssuer(issuer))}</small></span>`
+                            ? `<span class="wallet-activity-filter-asset"><strong>${esc(text)}</strong><small title="${esc(issuer)}">${esc(shortDetailAddress(issuer))}</small></span>`
                             : `<strong>${esc(text)}</strong>`;
                         const label = issuer
                             ? ` aria-label="${esc(t('request.assetChoiceIssued', { code: text, issuer }))}"`
@@ -1004,9 +1004,21 @@
         });
         renderFilters();
     };
-    const shortIssuer = (issuer) => (issuer.length > 20 ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : issuer);
+    const shortDetailAddress = (issuer) => (issuer.length > 20 ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : issuer);
+    const detailAddressPattern = /\b(?:[GC][A-Z2-7]{55}|M[A-Z2-7]{68})\b/g;
+    const detailAddressText = (value, display = shortDetailAddress(value)) =>
+        `<span class="wallet-detail-address" title="${esc(value)}">${esc(display)}</span>`;
+    const detailAddressPair = (label, address) =>
+        address ? [label, detailAddressText(address), { address: true, html: true }] : [label, address];
+    const detailParameterPair = (label, value) => {
+        const text = String(value ?? '—');
+        const display = text.replace(detailAddressPattern, shortDetailAddress);
+        return display === text
+            ? [label, value, { address: text.length > 40 }]
+            : [label, detailAddressText(text, display), { address: true, html: true }];
+    };
     const issuerText = (issuer) =>
-        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(shortIssuer(issuer))}</span>`;
+        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(shortDetailAddress(issuer))}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
         issuer
@@ -1025,6 +1037,33 @@
             : (record.issuer ?? history?.destinationIssuer);
         return { code, issuer: identity };
     };
+    const detailAmountInRows = (record) => {
+        if (record.family === 'offers') return true;
+        if (record.family === 'pools')
+            return String(record.reserves || '')
+                .split(' / ')
+                .includes(`${record.amount} ${record.code}`);
+        if (record.detailKind !== 'contract' || !['invoke', 'create-v2'].includes(record.host || 'invoke'))
+            return false;
+        const asset = recordAsset(record);
+        return record.events?.some(
+            (event) =>
+                event.code === record.code &&
+                event.direction === record.direction &&
+                String(event.amount) === String(record.amount) &&
+                W.asset(event.code)?.issuer === asset.issuer
+        );
+    };
+    const issuerInParticipants = (record, issuer) => {
+        if (!issuer) return false;
+        return participantLabels(record).some(
+            (label, index) =>
+                ['activity.detail.issuer', 'activity.detail.participant.issuer'].includes(label) &&
+                (index === 0 ? record.source : record.destination) === issuer
+        );
+    };
+    const mergedSourceInParticipants = (record) =>
+        record.type === 'account_merge' && record.source && record.parameters?.account === record.source;
     const heroAmount = (record) => {
         if (record.amount === '') return '';
         const asset = recordAsset(record);
@@ -1033,7 +1072,7 @@
         const tone = direction === 'incoming' ? ' is-positive' : direction === 'outgoing' ? ' is-negative' : '';
         const sign = direction === 'incoming' ? '+' : direction === 'outgoing' ? '−' : '';
         const issuer = W.issuerDisplay(asset);
-        const identity = issuer ? issuerText(issuer) : '';
+        const identity = issuer && !issuerInParticipants(record, asset.issuer) ? issuerText(issuer) : '';
         return `<span class="wallet-detail-asset-icon wallet-claim-asset-icon" aria-hidden="true">${icon}</span><div class="wallet-amount${tone}">${sign}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>${identity}`;
     };
     const compactTransferPairs = (record) => {
@@ -1046,37 +1085,52 @@
             .filter(([, address]) => address)
             .map(([key, address, action]) => [
                 t(key),
-                `<button type="button" class="wallet-detail-party" data-wallet-action="${action}" title="${esc(address)}" aria-label="${esc(t(key) + ': ' + address)}"><span>${esc(address.slice(0, 6))}…${esc(address.slice(-6))}</span>${W.icon('chevron')}</button>`,
+                `<button type="button" class="wallet-detail-party" data-wallet-action="${action}" title="${esc(address)}" aria-label="${esc(t(key) + ': ' + address)}"><span>${esc(shortDetailAddress(address))}</span>${W.icon('chevron')}</button>`,
                 { html: true },
             ]);
     };
-    const specializedPairs = (record) => {
-        const participants = compactTransferPairs(record);
+    const swapDetailGroups = (record) => {
+        const notRecorded = W.tx('Not recorded', '未记录', '未記錄');
+        const sent =
+            record.sent ||
+            (record.sentAmount != null && record.sentCode ? `${record.sentAmount} ${record.sentCode}` : '');
+        const received =
+            record.received ||
+            (record.amount !== '' && record.amount != null && record.code ? `${record.amount} ${record.code}` : '');
+        const legs = [
+            ['sent', t('activity.detail.actualSent'), sent, recordAsset(record, true)],
+            ['received', W.tx('Received', '收款', '收款'), received, recordAsset(record)],
+        ];
+        const groups = legs
+            .map(([side, title, amount, asset]) => {
+                const icon = W.assetArtwork(asset);
+                const signed = amount
+                    ? `${side === 'sent' ? '−' : '+'}${amount.replace(/^[+−-]\s*/, '')}`
+                    : notRecorded;
+                const issuer = asset.issuer
+                    ? issuerText(asset.issuer)
+                    : esc(asset.issuer === '' ? W.issuerDisplay({ code: 'XLM', issuer: '' }) : notRecorded);
+                return `<section class="wallet-detail-swap-leg" aria-label="${esc(title)}"><strong class="wallet-detail-swap-amount${icon ? ' has-icon' : ''}">${icon ? `<span class="wallet-detail-swap-leg-icon" aria-hidden="true">${icon}</span>` : ''}<span class="wallet-detail-swap-value">${esc(signed)}</span></strong><div class="wallet-detail-swap-issuer">${issuer}</div></section>`;
+            })
+            .join(`<div class="wallet-detail-swap-divider" aria-hidden="true">${W.icon('swap')}</div>`);
+        return `<div class="wallet-detail-swap-summary">${groups}</div>`;
+    };
+    const specializedPairs = (record, showHeroAmount, title) => {
+        const participants = record.family === 'swaps' ? [] : compactTransferPairs(record);
         if (record.status === 'rejected') return participants.length ? pairs(participants) : '';
         const asset = recordAsset(record);
         const items = [];
         let explanation = '';
-        if (record.family === 'accounts' && !record.detailKind)
+        if (record.family === 'accounts' && !record.detailKind && !showHeroAmount && record.amount !== '')
             items.push([t('activity.detail.startingBalance'), `${record.amount} ${record.code}`]);
         if (record.family === 'trustlines') items.push([t('activity.detail.limit'), record.limit || '10000']);
-        if (record.family === 'swaps')
-            items.push(
-                [
-                    t('activity.detail.actualSent'),
-                    record.sent || `${record.sentAmount || '100'} ${record.sentCode || 'XLM'}`,
-                ],
-                issuerPair('activity.detail.sourceIssuer', recordAsset(record, true).issuer),
-                [t('activity.detail.actualReceived'), record.received || `${record.amount} ${record.code}`],
-                issuerPair('activity.detail.destinationIssuer', asset?.issuer)
-            );
         if (record.family === 'offers') {
             items.push(
                 [t('activity.detail.offerId'), record.offerId],
-                [t('activity.detail.sellingAsset'), record.code],
+                [t('activity.detail.orderQuantity'), `${record.amount} ${record.code}`],
                 issuerPair('activity.detail.sellingIssuer', asset?.issuer),
                 [t('activity.detail.buyingAsset'), record.buying],
                 issuerPair('activity.detail.buyingIssuer', W.asset(record.buying)?.issuer),
-                [t('activity.detail.orderQuantity'), `${record.amount} ${record.code}`],
                 [t('activity.detail.orderPrice'), record.price]
             );
             explanation += note(t('activity.detail.offerExplanation'));
@@ -1106,49 +1160,33 @@
                 ]
             );
         if (record.detailKind === 'claimable-create') {
-            items.push(
-                [t('activity.detail.claimableQuantity'), `${record.amount} ${record.code}`],
-                [t('activity.detail.creator'), record.source, { address: true }],
-                [t('activity.detail.claimant'), record.destination, { address: true }],
-                [t('activity.detail.condition'), t('activity.predicate.unconditional')]
-            );
+            items.push([t('activity.detail.condition'), t('activity.predicate.unconditional')]);
             explanation += note(t('activity.detail.claimableExplanation'));
         }
-        if (record.detailKind === 'clawback') {
-            items.push(
-                [t('activity.detail.removedQuantity'), `${record.amount} ${record.code}`],
-                [t('activity.detail.holder'), record.destination, { address: true }]
-            );
-            explanation += note(t('activity.detail.clawbackWarning'));
-        }
+        if (record.detailKind === 'clawback') explanation += note(t('activity.detail.clawbackWarning'));
         if (record.detailKind === 'claimable-reference') {
             items.push([t('activity.detail.balanceId'), record.balanceId, { address: true }]);
             if (record.effects && record.amount !== '') {
-                items.push([
-                    t(
-                        record.type === 'claim_claimable_balance'
-                            ? 'activity.detail.claimedQuantity'
-                            : 'activity.detail.removedQuantity'
-                    ),
-                    `${record.amount} ${record.code}`,
-                ]);
+                if (!showHeroAmount)
+                    items.push([
+                        t(
+                            record.type === 'claim_claimable_balance'
+                                ? 'activity.detail.claimedQuantity'
+                                : 'activity.detail.removedQuantity'
+                        ),
+                        `${record.amount} ${record.code}`,
+                    ]);
                 explanation += note(t('activity.detail.effectsEvidence'));
             } else explanation += note(t('activity.detail.amountUnavailableExplanation'));
             if (record.type === 'clawback_claimable_balance') explanation += note(t('activity.detail.clawbackWarning'));
         }
         if (record.detailKind === 'trust-authorization') {
-            items.push(
-                [t('activity.trustControl.trustor'), record.destination, { address: true }],
-                [
-                    t('activity.trustControl.authorization'),
-                    t(`activity.trustControl.authorization.${record.authorization}`),
-                ]
-            );
+            const authorization = t(`activity.trustControl.authorization.${record.authorization}`);
+            if (authorization !== title) items.push([t('activity.trustControl.authorization'), authorization]);
             explanation += note(t('activity.trustControl.explanation'));
         }
         if (record.detailKind === 'trust-flags') {
             items.push(
-                [t('activity.trustControl.trustor'), record.destination, { address: true }],
                 [
                     t('activity.trustControl.setFlags'),
                     record.setFlags.map((flag) => t(`activity.trustControl.flag.${flag}`)).join(' / ') ||
@@ -1162,20 +1200,12 @@
             );
             explanation += note(t('activity.trustControl.explanation'));
         }
-        if (record.detailKind === 'sponsorship') {
-            items.push(
-                [t('activity.sponsorship.sponsor'), record.source, { address: true }],
-                [t('activity.sponsorship.beneficiary'), record.destination, { address: true }]
-            );
-            explanation += note(t('activity.sponsorship.explanation'));
-        }
+        if (record.detailKind === 'sponsorship') explanation += note(t('activity.sponsorship.explanation'));
         if (record.detailKind === 'account-control') {
             items.push(
-                ...Object.entries(record.parameters || {}).map(([key, value]) => [
-                    t(`activity.control.field.${key}`),
-                    value,
-                    { address: String(value).length > 40 },
-                ])
+                ...Object.entries(record.parameters || {})
+                    .filter(([key]) => key !== 'account' || !mergedSourceInParticipants(record))
+                    .map(([key, value]) => detailParameterPair(t(`activity.control.field.${key}`), value))
             );
             explanation += note(t(`activity.control.explanation.${record.type}`));
         }
@@ -1184,23 +1214,19 @@
                 if (record[key] !== undefined) items.push([t(`activity.maintenance.${key}`), record[key]]);
             explanation += note(t(`activity.maintenance.explanation.${record.type}`));
         }
-        if (record.code && record.detailKind !== 'contract') {
-            const paymentHero = record.family === 'payments' && !record.detailKind && record.amount !== '';
-            if (!paymentHero) items.push([t('activity.detail.asset'), record.code]);
-            if (!paymentHero || !W.issuerDisplay(asset)) {
+        if (record.code && record.detailKind !== 'contract' && !['swaps', 'offers'].includes(record.family)) {
+            if (!showHeroAmount && !detailAmountInRows(record)) items.push([t('activity.detail.asset'), record.code]);
+            if (!(showHeroAmount && W.issuerDisplay(asset)) && !issuerInParticipants(record, asset?.issuer))
                 items.push(issuerPair('activity.detail.issuer', asset?.issuer));
-            }
         }
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
-            items.push([
-                t('activity.contract.host'),
-                t(
-                    `activity.entry.contract${host === 'invoke' ? 'Invoke' : host === 'create' ? 'Create' : host === 'create-v2' ? 'Constructor' : 'Upload'}`
-                ),
-            ]);
-            if (record.deployer) items.push([t('activity.contract.deployer'), record.deployer, { address: true }]);
-            if (record.contract) items.push([t('activity.contract.identity'), record.contract, { address: true }]);
+            const hostLabel = t(
+                `activity.entry.contract${host === 'invoke' ? 'Invoke' : host === 'create' ? 'Create' : host === 'create-v2' ? 'Constructor' : 'Upload'}`
+            );
+            if (hostLabel !== title) items.push([t('activity.contract.host'), hostLabel]);
+            if (record.deployer) items.push(detailAddressPair(t('activity.contract.deployer'), record.deployer));
+            if (record.contract) items.push(detailAddressPair(t('activity.contract.identity'), record.contract));
             if (record.function) items.push([t('activity.contract.function'), record.function]);
             explanation += note(t('activity.contract.limitation'));
             if (record.creationOrigin) explanation += note(t('activity.contract.createdIdUnavailable'));
@@ -1218,8 +1244,8 @@
                     );
                     const token = W.asset(event.code);
                     if (W.issuerDisplay(token)) items.push(issuerPair('activity.detail.issuer', token.issuer));
-                    if (event.from) items.push([t('activity.contract.from'), event.from, { address: true }]);
-                    if (event.to) items.push([t('activity.contract.to'), event.to, { address: true }]);
+                    if (event.from) items.push(detailAddressPair(t('activity.contract.from'), event.from));
+                    if (event.to) items.push(detailAddressPair(t('activity.contract.to'), event.to));
                     if (event.routingId) items.push([t('activity.contract.routingId'), event.routingId]);
                 }
         } else if (record.family === 'other' && (!record.detailKind || record.detailKind === 'unsupported'))
@@ -1247,7 +1273,12 @@
                       ? ['activity.detail.creator', 'activity.detail.claimant']
                       : ['payments', 'swaps'].includes(record.family)
                         ? ['activity.detail.participant.sender', 'activity.detail.participant.recipient']
-                        : ['activity.detail.sourceAccount', ''];
+                        : [
+                              mergedSourceInParticipants(record)
+                                  ? 'activity.control.field.account'
+                                  : 'activity.detail.sourceAccount',
+                              '',
+                          ];
     function renderDetails() {
         if (page !== 'transaction-details') return;
         const record = records().find((item) => item.id === W.query.get('tx'));
@@ -1266,7 +1297,22 @@
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
             const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
-            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${heroAmount(record)}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
+            const title =
+                record.detailKind === 'unsupported' && record.title === 'activity.entry.operation'
+                    ? W.tx('Unsupported operation', '不支持的操作', '不支援的操作')
+                    : recordTitle(record);
+            const showHeroAmount = record.amount != null && record.amount !== '' && !detailAmountInRows(record);
+            const summary =
+                record.family === 'swaps' && record.status !== 'rejected'
+                    ? swapDetailGroups(record)
+                    : showHeroAmount
+                      ? heroAmount(record)
+                      : '';
+            const statusBadge =
+                status === 'rejected' && record.title === 'activity.entry.failed'
+                    ? ''
+                    : `<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div>`;
+            content = `<div class="wallet-detail-hero"><h2>${esc(title)}</h2>${summary}${statusBadge}</div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
             if (!caps.fresh)
@@ -1274,7 +1320,7 @@
                     note(t('activity.detail.cache.degraded'), 'warning') +
                     button(t('activity.detail.refresh'), 'refresh-detail', 'quiet');
             content +=
-                specializedPairs(record) +
+                specializedPairs(record, showHeroAmount, title) +
                 pairs([
                     [t('activity.detail.operationId'), record.operationId || '249102570114920500'],
                     [
@@ -1287,7 +1333,15 @@
             const labels = participantLabels(record);
             if (labels[0] !== 'activity.detail.participant.sender')
                 content +=
-                    W.participantCard(record.source, t(labels[0]), 'participant-source') +
+                    W.participantCard(
+                        record.source,
+                        t(labels[0]),
+                        'participant-source',
+                        true,
+                        'none',
+                        '',
+                        shortDetailAddress
+                    ) +
                     (labels[1]
                         ? W.participantCard(
                               record.destination,
@@ -1295,7 +1349,8 @@
                               'participant-destination',
                               true,
                               record.memoType || 'none',
-                              record.memo || ''
+                              record.memo || '',
+                              shortDetailAddress
                           )
                         : '');
         }

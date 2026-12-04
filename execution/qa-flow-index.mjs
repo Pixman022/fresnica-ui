@@ -44,6 +44,24 @@ check('107 applicable entries, eight groups, and no fabricated AS26/W51 route', 
     assert.equal(w.localStorage.getItem(legacyKey), 'original-v3-must-stay');
     assert(w.localStorage.getItem('fresnica-flow-20261130:accounts'));
 });
+check('W45 renders localized example names without changing the fixture routes', () => {
+    const item = d.querySelector('#audit-W45');
+    const scene = w.FresnicaFlowScenes.records.find(({ id }) => id === 'W45');
+    const expected = { en: 'Swap', zh: '兑换', 'zh-TW': '兌換' };
+    assert.equal(scene.examples.length, 33);
+    for (const [lang, swap] of Object.entries(expected)) {
+        d.querySelector(`[data-index-language="${lang}"]`).click();
+        const names = scene.examples.map(w.FresnicaFlowScenes.sceneLabel);
+        assert.equal(new Set(names).size, 33);
+        assert.equal(names[2], swap);
+        assert(!names.includes('swapped xlm'));
+        if (lang === 'en') assert(names.every((label) => /^[A-Z]/.test(label)));
+        else assert(names.every((label) => /[\u3400-\u9fff]/.test(label)));
+        assert.equal(new URL(scene.examples[2].route, w.location.href).searchParams.get('tx'), 'swapped-xlm');
+        assert(item);
+    }
+    d.querySelector('[data-index-language="en"]').click();
+});
 check('Every primary/scenario URL is a real host in this version', () => {
     const entries = w.FresnicaFlowIndex.entries();
     assert(entries.every((entry) => entry.route));

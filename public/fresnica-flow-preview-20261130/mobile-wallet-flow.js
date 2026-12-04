@@ -587,7 +587,9 @@
         shortAddress = false
     ) => {
         const person = identity(address, memoType, memo);
-        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address"${shortAddress ? ` title="${esc(address)}"` : ''}>${esc(shortAddress ? short(address) : address)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
+        const displayAddress =
+            typeof shortAddress === 'function' ? shortAddress(address) : shortAddress ? short(address) : address;
+        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address"${shortAddress ? ` title="${esc(address)}"` : ''}>${esc(displayAddress)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
     };
     const accountParam = query.get('account');
     // Management account parameters identify the viewed record, not the active wallet.
