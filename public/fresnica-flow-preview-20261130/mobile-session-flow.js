@@ -84,6 +84,9 @@
         if (page() === 'lock') return;
         const pending = session.pendingAccountId || S.accounts().find((a) => a.backupStatus === 'pending')?.id;
         if (pending) {
+            // A review interruption must not trap navigation or mark the fixture backed up.
+            // Keep forced recovery for the explicit pending-backup example and full-input mode.
+            if (F.quick() && scenario !== 'pending-backup') return;
             if (!isBackup())
                 move('mobile-settings-detail.html', {
                     view: 'account-backup-pending',

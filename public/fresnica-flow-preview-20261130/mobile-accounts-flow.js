@@ -738,6 +738,20 @@
               ? tx('Back up your recovery phrase', '备份你的恢复短语')
               : t('accounts.add.backup.title');
     }
+    function pendingReviewExit() {
+        if (!F.quick()) return '';
+        const url = new URL('./index.html', location.href);
+        url.searchParams.set('quick', '1');
+        url.searchParams.set('lang', window.FresnicaI18n.chosenLocale());
+        url.searchParams.set('theme', S.settings().themeMode);
+        return (
+            '<a class="settings-detail-cta is-muted" data-review-controls data-account-review-exit href="' +
+            esc(url.href) +
+            '">' +
+            esc(tx('Back to examples', '返回示例目录', '返回範例清單')) +
+            '</a>'
+        );
+    }
     function renderBackup() {
         const pending = page === 'account-backup-pending';
         let html =
@@ -769,7 +783,8 @@
                         '</div>'
                 ) +
                 errorBox(error) +
-                button(tx('Reveal recovery phrase', '显示恢复短语'), 'resume', false, busy || !F.quick())
+                button(tx('Reveal recovery phrase', '显示恢复短语'), 'resume', false, busy || !F.quick()) +
+                pendingReviewExit()
             );
         if (page === 'account-backup')
             return (
