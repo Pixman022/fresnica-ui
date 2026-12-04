@@ -963,6 +963,9 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     padding: 0 12px 12px;
     margin: 0;
 }
+body[data-wallet-page='manage-assets'] .home11-phone .wallet-asset-manage-heading ~ .wallet-inline-actions {
+    padding-top: 12px;
+}
 .home11-phone .wallet-inline-editor {
     padding: 12px;
     border-top: 1px solid var(--native-separator);
