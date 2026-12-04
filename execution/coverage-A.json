@@ -492,9 +492,8 @@
         "entry_action": "点击 Home 账户名称打开共享选择器；选择写入当前账户。",
         "states": [
             "current-network-visible-accounts",
-            "count",
             "current",
-            "contract-classic-watch-only",
+            "contract-watch-only-badges",
             "empty-name-address",
             "busy",
             "select-error"
@@ -516,6 +515,7 @@
             "passed": true,
             "tests": [
                 "AS10 picker returns current-network selection and Memo-free account",
+                "AS10 marks only read-only and contract, with no count or classic label",
                 "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
             ],
             "suite_passed": 26,
@@ -523,12 +523,9 @@
             "runtime_errors": []
         },
         "copy_keys": [
-            "settings.accountCount.one",
-            "settings.accountCount.other",
             "accounts.select.title",
             "accounts.select.description",
             "accounts.select.current",
-            "accounts.select.kind.classic",
             "accounts.select.kind.contract",
             "accounts.select.error",
             "accounts.add.title",

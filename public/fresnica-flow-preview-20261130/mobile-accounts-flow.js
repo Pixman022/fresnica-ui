@@ -254,27 +254,20 @@
                 '>' +
                 svg('close') +
                 '</button></div><p class="accounts-picker-note">' +
-                esc(
-                    t(rows.length === 1 ? 'settings.accountCount.one' : 'settings.accountCount.other', {
-                        count: rows.length,
-                    })
-                ) +
-                '</p><p class="accounts-picker-note">' +
                 esc(t('accounts.select.description')) +
                 '</p><div class="accounts-picker-list">' +
                 rows
                     .map((a) => {
                         const name = label(a, true);
-                        const kind = typeText(a);
                         const current = currentId === a.id;
-                        const readOnly =
-                            a.identityKind !== 'contract' &&
-                            !a.address?.startsWith('C') &&
-                            (a.type === 'watch-only' || a.canSign === false);
+                        const contract = a.identityKind === 'contract' || a.address?.startsWith('C');
+                        const readOnly = !contract && (a.type === 'watch-only' || a.canSign === false);
+                        const kind = contract || readOnly ? typeText(a) : '';
+                        const badge = readOnly ? tx('Read-only', '只读', '唯讀') : kind;
                         const address = a.address;
                         const shortAddress =
                             address.length > 20 ? `${address.slice(0, 10)}…${address.slice(-10)}` : address;
-                        const accessibleName = [name, kind, ...(name === address ? [] : [address])].join(', ');
+                        const accessibleName = [name, kind, name !== address ? address : ''].filter(Boolean).join(', ');
                         return (
                             '<button type="button" role="radio" aria-checked="' +
                             current +
@@ -291,19 +284,13 @@
                             '">' +
                             esc(name) +
                             '</b>' +
-                            (readOnly
-                                ? '<small class="accounts-picker-readonly">' +
-                                  esc(tx('Read-only', '只读', '唯讀')) +
-                                  '</small>'
-                                : '') +
+                            (badge ? '<small class="accounts-picker-kind">' + esc(badge) + '</small>' : '') +
                             (current ? '<em>' + esc(t('accounts.select.current')) + '</em>' : '') +
                             '</span><small class="accounts-picker-address" title="' +
                             esc(address) +
                             '">' +
                             esc(shortAddress) +
-                            '</small>' +
-                            (readOnly ? '' : '<small>' + esc(kind) + '</small>') +
-                            '</span></button>'
+                            '</small></span></button>'
                         );
                     })
                     .join('') +

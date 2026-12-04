@@ -1380,7 +1380,7 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     line-height: 1.4;
     color: var(--native-content-secondary);
 }
-.home11-phone .accounts-picker-list .accounts-picker-readonly {
+.home11-phone .accounts-picker-list .accounts-picker-kind {
     flex: none;
     border: 1px solid var(--native-separator);
     border-radius: 8px;
