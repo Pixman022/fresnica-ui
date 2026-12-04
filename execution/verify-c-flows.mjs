@@ -279,6 +279,20 @@ await test('DS22/24 Mainnet custom node saves without developer and does not swi
     await sleep();
     assert.equal(x.w.FresnicaPreviewState.get('networkNodes').mainnet.length, 1);
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://horizon.stellar.org');
+    const label = (endpoint) =>
+        x.w.document.querySelector(`.fc-node-identity[data-endpoint="${endpoint}"] small`)?.textContent;
+    assert.equal(label('https://horizon.stellar.org'), 'Default node · Current node');
+    assert.equal(label('https://custom.example/horizon'), 'Custom node');
+    x.click('.fc-node-identity[data-endpoint="https://custom.example/horizon"]');
+    x.click('.fc-node-confirm-overlay [data-c-action="confirm"]');
+    await sleep();
+    assert.equal(label('https://horizon.stellar.org'), 'Default node');
+    assert.equal(label('https://custom.example/horizon'), 'Custom node · Current node');
+    x.click('[data-network-action="remove"][data-endpoint="https://custom.example/horizon"]');
+    x.click('.fc-node-confirm-overlay [data-c-action="confirm"]');
+    await sleep();
+    assert.equal(label('https://horizon.stellar.org'), 'Default node · Current node');
+    assert.equal(label('https://custom.example/horizon'), undefined);
     x.close();
 });
 await test('DS23 quick switch uses network radios and shared node rows', async () => {
@@ -313,6 +327,12 @@ await test('DS23 sheet add offers Use now and changes only after confirmation', 
     x.click('.fc-overlay:last-child [data-c-action="use"]');
     await sleep();
     assert.equal(x.w.FresnicaNetworkSheet.selected('mainnet'), 'https://new.example');
+    x.w.FresnicaNetworkSheet.open({ source: 'home' });
+    const label = (endpoint) =>
+        x.w.document.querySelector(`.fc-network-switch-nodes .fc-node-identity[data-endpoint="${endpoint}"] small`)
+            ?.textContent;
+    assert.equal(label('https://horizon.stellar.org'), 'Default node');
+    assert.equal(label('https://new.example'), 'Custom node · Current node');
     x.close();
 });
 await test('DS24 confirmations identify network and node without applying on cancel', () => {
