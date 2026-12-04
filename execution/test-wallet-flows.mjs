@@ -1275,15 +1275,24 @@ async function test(name, run) {
             assert.equal(toRow.closest('.wallet-card'), parties);
             assert.equal(parties.children.length, 2);
             if (tx === 'swapped-xlm') {
-                const assets = parties.previousElementSibling;
-                assert(assets.classList.contains('wallet-card'));
-                const issuer = assets.lastElementChild;
-                assert.equal(issuer.firstElementChild.textContent, f.w.FresnicaWallet.t('activity.detail.issuer'));
-                assert.equal(
-                    issuer.previousElementSibling.firstElementChild.textContent,
-                    f.w.FresnicaWallet.t('activity.detail.asset')
+                const W = f.w.FresnicaWallet;
+                const legs = [...f.w.document.querySelectorAll('.wallet-detail-swap-leg')];
+                assert.equal(legs.length, 2);
+                assert.deepEqual(
+                    legs.map((leg) => leg.querySelector('h3').textContent),
+                    ['发送', '收款']
                 );
+                assert.deepEqual(
+                    legs.map((leg) => leg.querySelector('.wallet-detail-swap-leg-heading strong').textContent),
+                    ['150 XLM', '22.5 USDC']
+                );
+                assert.equal(legs[0].querySelector('.wallet-pair strong').textContent, 'stellar.org');
+                assert.equal(legs[1].querySelector('.wallet-detail-issuer').title, W.issuerA);
+                assert.equal(legs[1], parties.previousElementSibling);
+                assert(!f.q('.wallet-detail-hero .wallet-amount'));
+                assert.equal(f.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
             } else {
+                assert(!f.q('.wallet-detail-swap-leg'));
                 const W = f.w.FresnicaWallet;
                 const fields = [...f.w.document.querySelectorAll('.wallet-pair > :first-child')];
                 assert(!fields.some((node) => node.textContent === W.t('activity.detail.asset')));

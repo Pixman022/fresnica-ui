@@ -1520,6 +1520,45 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.home11-phone .wallet-detail-swap-leg-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px 8px;
+}
+.home11-phone .wallet-detail-swap-leg-heading h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+}
+.home11-phone .wallet-detail-swap-leg-heading strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--native-content-primary);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+.home11-phone .wallet-detail-swap-leg-icon {
+    flex: none;
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+}
+.home11-phone .wallet-detail-swap-leg-icon svg {
+    width: 100%;
+    height: 100%;
+}
+.home11-phone .wallet-detail-swap-leg > .wallet-pair {
+    padding-top: 4px;
+}
 .home11-phone .wallet-detail-party {
     display: inline-flex;
     align-items: center;
