@@ -166,10 +166,6 @@
                 "route": "mobile-request.html?view=scan&scenario=camera-failed"
             },
             {
-                "label": "photo-cancelled",
-                "route": "mobile-request.html?view=scan&scenario=photo-cancelled"
-            },
-            {
                 "label": "photo-empty",
                 "route": "mobile-request.html?view=scan&scenario=photo-empty"
             },
