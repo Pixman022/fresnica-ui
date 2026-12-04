@@ -130,7 +130,7 @@ AS05|Enter a public G/C address. No App Passphrase or recovery phrase is require
 AS06|The backup state after creation. Start verification or test leaving and resuming the flow.
 AS07|Enter the three requested words. Show phrase clears answers and returns to the full phrase.
 AS08|Enter a fresh App Passphrase to resume the same protected backup.
-AS09|App Passphrase stays available; biometrics appear only when the sample device and preference allow it.
+AS09|Tap Unlock to return to the prior screen.
 AS10|Home → tap the current account name to open the account picker.
 AS11|Settings → Accounts. Copy an address or open an account.
 AS12|Account details → Send, Manage assets, recovery material and local account actions.
@@ -251,7 +251,7 @@ def stringify(value):return '; '.join(str(v) for v in value) if isinstance(value
 
 def english_label(label,route):
  if route.endswith('&review=empty'):return 'Empty list'
- if route.endswith('&review=connected'):return 'Connected apps'
+ if route.endswith('&review=connected') and 'scenario=' not in route:return 'Connected apps'
  if label=='待备份优先进入恢复备份':return 'Pending backup opens recovery first'
  if not re.search(r'[\u3400-\u9fff]',label):return label
  values=parse_qs(urlsplit(route).query)

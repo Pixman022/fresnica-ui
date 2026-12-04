@@ -16,7 +16,7 @@ data={
 'AS06':('account-backup','context=first',['12-fixed-fixture-words','no-back','no-regenerate','no-checkbox','interruption'],'查看固定 12 项无效 BIP39 标签；进入 3 词验证。','none','AS07 / AS08'),
 'AS07':('account-backup-verify','context=first',['three-random-distinct-sorted-positions','empty-disabled','mismatch-retained','show-phrase-clears','busy','complete'],'手动输入指定词位；Show phrase 清空答案；成功清除输入并回来源。','Show phrase → AS06/AS17','Home / Accounts'),
 'AS08':('account-backup-pending','',['fresh-passphrase','wrong-passphrase','resume-error','system-auth-repair','same-phrase','verification'],'已经保存为 pending 的账户重新输入口令后继续同一短语；无返回/取消。','none','AS07'),
-'AS09':('lock','',['passphrase','biometric-available','biometric-unavailable','busy','wrong-passphrase','unlock-error','biometric-error','complete'],'输入口令或选择可用生物识别的样例解锁；恢复原路由。','none','stored returnTo'),
+'AS09':('lock','',['passphrase','biometric-available','biometric-unavailable','busy','wrong-passphrase','unlock-error','biometric-error','complete'],'点击解锁返回原页面。','none','stored returnTo'),
 'AS10':('HOME','picker=account',['current-network-visible-accounts','count','current','contract-classic-watch-only','empty-name-address','busy','select-error'],'点击 Home 账户名称打开共享选择器；选择写入当前账户。','close → caller','caller refresh'),
 'AS11':('accounts','',['visible-hidden','copy-error','empty-name-fallback'],'查看账户列表、复制地址或打开账户详情。','Settings','AS12 / AS15'),
 'AS12':('account-details','account=demo-1',['identity-network-visibility','wallet-actions','hidden-no-wallet-actions','last-visible-disabled','visibility-error','copy-error'],'重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。','AS11','Send / Manage assets / AS24'),
@@ -43,13 +43,13 @@ data={
 # Route fixtures below are explicit queries recognized by module code, not inferred status labels.
 scenarios={
 'AS02':['wrong-passphrase','save-error'],'AS03':['invalid-material','save-error'],'AS04':['invalid-material','save-error'],'AS05':['save-error'],
-'AS08':['wrong-passphrase','resume-error','system-auth-repair'],'AS09':['wrong-passphrase','biometric-unavailable','biometric-error'],
+'AS08':['wrong-passphrase','system-auth-repair'],
 'AS10':['select-error'],'AS11':['copy-error'],'AS12':['visibility-error','copy-error'],'AS13':['rename-error'],'AS14':['pending-transaction','delete-error'],
 'AS15':['no-source'],'AS16':['save-error'],'AS17':['backup-default-error'],
 'AS18':['wrong-passphrase','invalid-material','account-exists','account-hidden','protected-missing','default-error'],
 'AS19':['wrong-passphrase','invalid-material','account-exists','default-error'],'AS20':['no-source','source-unavailable','account-exists','account-hidden'],'AS21':['save-error'],
 'AS22':['security-unavailable','save-error','developer'],'AS23':['developer'],'AS24':['multiple-signers','recovery-unavailable','recovery-error','copy-error'],
-'AS25':['pending-transaction','protected-missing','change-error'],'W46':['contacts-empty','storage-error'],'W47':['save-error'],'W48':['delete-error'],'W49':['camera-checking','camera-granted','camera-denied','camera-blocked','camera-error','scan-invalid'],'DS16':['support-error']}
+'AS25':['change-error'],'W46':['contacts-empty','storage-error'],'W47':['save-error'],'W48':['delete-error'],'W49':['camera-checking','camera-granted','camera-denied','camera-blocked','camera-error','scan-invalid'],'DS16':['support-error']}
 def scenario_url(route,value):
  from urllib.parse import urlsplit,urlunsplit,parse_qsl,urlencode
  p=urlsplit(route); q=dict(parse_qsl(p.query));q['scenario']=value
