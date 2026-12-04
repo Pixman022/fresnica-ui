@@ -263,6 +263,8 @@
             'backup.verify.presentationHint':
                 'After writing the phrase down, verify a few word positions before Fresnica marks the backup complete.',
             'backup.verify.start': 'Verify backup',
+            'backup.verify.first.title': 'Verify recovery phrase',
+            'backup.verify.first.body': 'Enter the words at the positions shown below, using your offline backup.',
             'backup.verify.title': 'Verify your recovery phrase',
             'backup.verify.body':
                 'Enter the requested words from your offline backup. The recovery phrase is hidden during verification.',
@@ -2005,6 +2007,8 @@
             'backup.verify.presentationHint':
                 '抄写并离线保存恢复短语后，请验证几个指定位置的单词，Fresnica 才会将备份标记为完成。',
             'backup.verify.start': '验证备份',
+            'backup.verify.first.title': '校验助记词',
+            'backup.verify.first.body': '请根据离线备份，填写下方指定位置的单词。',
             'backup.verify.title': '验证恢复短语',
             'backup.verify.body': '请根据离线备份输入指定位置的单词。验证过程中不会显示完整恢复短语。',
             'backup.verify.wordLabel': '第 {{position}} 个单词',
@@ -3609,6 +3613,8 @@
             'backup.verify.presentationHint':
                 '抄寫並離線保存恢復短語後，請驗證幾個指定位置的單字，Fresnica 才會將備份標記為完成。',
             'backup.verify.start': '驗證備份',
+            'backup.verify.first.title': '驗證助記詞',
+            'backup.verify.first.body': '請根據離線備份，填寫下方指定位置的單字。',
             'backup.verify.title': '驗證恢復短語',
             'backup.verify.body': '請根據離線備份輸入指定位置的單字。驗證過程中不會顯示完整恢復短語。',
             'backup.verify.wordLabel': '第 {{position}} 個單字',

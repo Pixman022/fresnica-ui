@@ -166,6 +166,43 @@ async function test(name, fn) {
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
         e.close();
     });
+    await test('AS07 ordinary first verification has one instruction and retains all controls', async () => {
+        for (const [language, title, instruction] of [
+            [
+                'en',
+                'Verify recovery phrase',
+                'Enter the words at the positions shown below, using your offline backup.',
+            ],
+            ['zh', '校验助记词', '请根据离线备份，填写下方指定位置的单词。'],
+            ['zh-TW', '驗證助記詞', '請根據離線備份，填寫下方指定位置的單字。'],
+        ]) {
+            const e = env('account-backup-verify', { query: 'context=first&lang=' + language });
+            const content = e.doc.querySelector('#settings-detail-content');
+            assert.equal(e.doc.querySelector('#settings-detail-title').textContent, title);
+            assert.equal(content.querySelector('.accounts-backup-hero, .accounts-backup-guidance, h3'), null);
+            const notes = content.querySelectorAll('.accounts-flow-guidance');
+            assert.equal(notes.length, 1);
+            assert.equal(notes[0].textContent, instruction);
+            assert.equal(content.querySelectorAll('label[for^="backup-word-"]').length, 3);
+            assert.equal(content.querySelectorAll('[data-verification-word]').length, 3);
+            assert(content.querySelector('[data-account-action="show-phrase"]'));
+            assert(content.querySelector('[data-account-action="verify-submit"]'));
+            e.close();
+        }
+        for (const context of ['context=add', 'context=first&resume=true']) {
+            const e = env('account-backup-verify', { query: context });
+            assert(e.doc.querySelector('.accounts-backup-hero'));
+            assert.equal(
+                e.doc.querySelector('.accounts-native-form h3').textContent,
+                e.w.FresnicaFlow.t('backup.verify.title')
+            );
+            assert.equal(
+                e.doc.querySelector('.accounts-native-form .accounts-flow-guidance').textContent,
+                e.w.FresnicaFlow.t('backup.verify.body')
+            );
+            e.close();
+        }
+    });
     await test('AS07 direct first-wallet verification retains simulated save failure', async () => {
         const e = env('account-backup-verify', { query: 'context=first&scenario=backup-default-error' });
         [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'fixture answer ' + i));
