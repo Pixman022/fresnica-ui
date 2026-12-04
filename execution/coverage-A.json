@@ -561,24 +561,20 @@
     },
     {
         "audit_id": "AS11",
-        "title": "账户列表与排序",
+        "title": "账户列表",
         "owner": "A",
         "surface": "mobile-settings-detail.html",
         "route": "mobile-settings-detail.html?view=accounts",
         "entry": "Settings → Accounts",
-        "entry_action": "列表内上移/下移持久化；显示完整地址与 identity/network。",
-        "states": ["visible-hidden", "inline-order", "sort-error", "copy-error", "empty-name-fallback"],
+        "entry_action": "查看账户列表、复制地址或打开账户详情。",
+        "states": ["visible-hidden", "copy-error", "empty-name-fallback"],
         "state_routes": [
-            {
-                "label": "sort-error",
-                "route": "mobile-settings-detail.html?view=accounts&scenario=sort-error"
-            },
             {
                 "label": "copy-error",
                 "route": "mobile-settings-detail.html?view=accounts&scenario=copy-error"
             }
         ],
-        "primary_action": "列表内上移/下移持久化；显示完整地址与 identity/network。",
+        "primary_action": "查看账户列表、复制地址或打开账户详情。",
         "back_target": "Settings",
         "completion_target": "AS12 / AS15",
         "status": "implemented_controlled_fixture",
@@ -587,7 +583,7 @@
             "method": "actual host HTML + shared scripts + module scripts in jsdom; isolated fixture storage and navigation recorder",
             "passed": true,
             "tests": [
-                "AS11/13 sort persists and rename accepts an empty label",
+                "AS11/13 account list preserves order without move controls and rename accepts an empty label",
                 "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
             ],
             "suite_passed": 26,
@@ -596,9 +592,6 @@
         },
         "copy_keys": [
             "settings.accounts",
-            "accounts.sort.moveUp",
-            "accounts.sort.moveDown",
-            "accounts.sort.error",
             "common.back",
             "accounts.copy.success",
             "accounts.copy.error",
@@ -719,7 +712,7 @@
             "tests": [
                 "AS13/14 rename and pending-transaction errors preserve existing local records",
                 "A native copy resolves in English, Simplified Chinese and Traditional Chinese",
-                "AS11/13 sort persists and rename accepts an empty label"
+                "AS11/13 account list preserves order without move controls and rename accepts an empty label"
             ],
             "suite_passed": 26,
             "suite_total": 26,

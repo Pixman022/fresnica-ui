@@ -23,7 +23,7 @@ AS07|Verify three word positions
 AS08|Resume a pending backup
 AS09|Lock and unlock the app
 AS10|Switch accounts
-AS11|Account list and ordering
+AS11|Account list
 AS12|Account details and local management
 AS13|Edit an account label
 AS14|Delete a local account record
@@ -132,7 +132,7 @@ AS07|Enter the three requested words. Show phrase clears answers and returns to 
 AS08|Enter a fresh App Passphrase to resume the same protected backup.
 AS09|App Passphrase stays available; biometrics appear only when the sample device and preference allow it.
 AS10|Home → tap the current account name to open the account picker.
-AS11|Settings → Accounts. Reorder in place, copy an address, or open a record.
+AS11|Settings → Accounts. Copy an address or open an account.
 AS12|Account details → Send, Manage assets, recovery material and local account actions.
 AS13|Account details → Edit label. The label may be empty.
 AS14|Account details → Delete from this device → confirm or keep the record.
@@ -276,7 +276,7 @@ for item in mapping:
  entry=stringify(actual.get('entry_action') or actual.get('entry') or item.get('entry'))
  prerequisite='; '.join(dict.fromkeys(filter(None, [stringify(actual.get('prerequisites'))]+[stringify(e.get('prerequisites') or e.get('precondition')) for e in actual.get('examples',[]) if isinstance(e,dict)])))
  prerequisite_en='Some dApp requests first require account connection. Allow once to continue to the requested review.' if aid in ['DS09','DS10','DS11','DS12','DS13','DS14'] else 'Enable Developer Mode in Advanced settings to inspect this page.' if aid=='DS27' else 'The pending-backup scenario opens recovery first through SessionGate, before the node page.' if aid=='DS24' else ''
- rows.append({'id':aid,'group':group_for(aid),'title':item['title'],'titleEn':english[aid],'entry':entry,'entryEn':entries[aid],'kind':kind,'route':route,'examples':examples,'prerequisite':prerequisite,'prerequisiteEn':prerequisite_en})
+ rows.append({'id':aid,'group':group_for(aid),'title':actual['title'] if aid=='AS11' else item['title'],'titleEn':english[aid],'entry':entry,'entryEn':entries[aid],'kind':kind,'route':route,'examples':examples,'prerequisite':prerequisite,'prerequisiteEn':prerequisite_en})
 assert len(rows)==107,len(rows)
 assert not bad,bad
 script=base/'mobile-flow-index.js'
