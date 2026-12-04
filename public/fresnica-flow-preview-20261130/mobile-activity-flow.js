@@ -774,7 +774,9 @@
             (loaded < records().length
                 ? `<div class="wallet-stack">${button(t('activity.loadOlder'), 'load-older', 'quiet')}</div>`
                 : '') +
-            (W.scenario() === 'load-more-error' ? note(t('activity.loadMoreError'), 'error') : '');
+            (W.scenario() === 'load-more-error'
+                ? `<p class="wallet-note wallet-note-error wallet-activity-load-more-error" role="alert">${esc(t('activity.loadMoreError'))}</p>`
+                : '');
     };
     function renderActivity() {
         if (page !== 'activity') return;

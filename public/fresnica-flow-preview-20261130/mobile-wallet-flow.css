@@ -1259,6 +1259,9 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     margin-top: 10px;
     margin-bottom: 6px;
 }
+.home11-phone .wallet-activity-load-more-error {
+    text-align: center;
+}
 .home11-phone .wallet-activity-amount-range {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
