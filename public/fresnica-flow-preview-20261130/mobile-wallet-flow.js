@@ -361,17 +361,18 @@
     const bindSlide = (root, onComplete) => {
         const input = root.querySelector('[data-wallet-slide]');
         if (!input) return;
+        const track = input.parentElement;
         input.addEventListener('input', () => {
-            input.style.setProperty('--slide-progress', `${input.value}%`);
+            track.style.setProperty('--slide-progress', `${input.value}%`);
             if (Number(input.value) >= 95) {
                 input.value = '0';
-                input.style.setProperty('--slide-progress', '0%');
+                track.style.setProperty('--slide-progress', '0%');
                 onComplete();
             }
         });
         input.addEventListener('change', () => {
             input.value = '0';
-            input.style.setProperty('--slide-progress', '0%');
+            track.style.setProperty('--slide-progress', '0%');
         });
     };
     const outcome = () =>

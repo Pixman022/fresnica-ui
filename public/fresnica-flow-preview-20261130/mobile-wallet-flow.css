@@ -614,6 +614,24 @@ body[data-wallet-page='send'] .home11-phone .wallet-account-card .wallet-address
     outline: 2px solid var(--native-content-primary);
     outline-offset: -4px;
 }
+html[data-demo-theme='dark'] .home11-phone .wallet-slide {
+    --wallet-slide-track: #2b2e33;
+    --wallet-slide-thumb: #e7e9ed;
+    --wallet-slide-fill: #1b4b3b;
+    --wallet-slide-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2322252a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E");
+    background: var(--wallet-slide-track)
+        linear-gradient(90deg, var(--wallet-slide-fill) var(--slide-progress, 0%), transparent 0);
+    box-shadow: inset 0 0 0 1px #6b7179;
+    color: var(--native-content-primary);
+}
+html[data-demo-theme='dark'] .home11-phone .wallet-slide input::-webkit-slider-thumb {
+    border-color: transparent;
+    background: var(--wallet-slide-thumb) var(--wallet-slide-arrow) no-repeat center;
+}
+html[data-demo-theme='dark'] .home11-phone .wallet-slide input::-moz-range-thumb {
+    border-color: transparent;
+    background: var(--wallet-slide-thumb) var(--wallet-slide-arrow) no-repeat center;
+}
 .home11-phone .wallet-slide.is-disabled {
     opacity: 0.45;
 }
