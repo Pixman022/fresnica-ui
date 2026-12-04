@@ -695,7 +695,7 @@
                 button(t('trustlines.retry'), 'refresh');
         else {
             content =
-                W.accountCard() +
+                W.accountCard({ hideLabel: true, shortAddress: true }) +
                 (caps.reasonKey ? note(t(caps.reasonKey)) : '') +
                 `<h2 class="wallet-section-title">${esc(t('trustlines.assets.section'))}</h2>`;
             const lines = W.assets().filter((item) => item.kind === 'credit');
@@ -703,7 +703,7 @@
                 ? lines
                       .map(
                           (item) =>
-                              `<section class="wallet-card"><div class="wallet-asset-manage-heading"><strong>${esc(item.code)}</strong><small class="wallet-address">${esc(item.issuer)}</small></div>${W.pair(t('trustlines.asset.balance', { balance: amount(item.balance) }), t('trustlines.asset.limit', { limit: amount(item.limit) }))}<div class="wallet-inline-actions">${button(t('trustlines.asset.setLimit'), 'limit', 'secondary', !caps.canManageAssets, `data-asset="${esc(item.id)}"`)}${button(t('trustlines.asset.remove'), 'remove', 'quiet', !caps.canManageAssets, `data-asset="${esc(item.id)}"`)}</div>${manage.editing === item.id ? `<div class="wallet-inline-editor">${field('wallet-limit', t('trustlines.limit.inputLabel', { code: item.code }), manage.limit, { inputmode: 'decimal', hint: t('trustlines.limit.helper') })}<div class="wallet-inline-actions">${button(t('trustlines.limit.cancel'), 'cancel-limit')}${button(t('trustlines.limit.review'), 'review-limit', 'primary')}</div>${manage.error ? note(t(manage.error), 'error') : ''}</div>` : ''}</section>`
+                              `<section class="wallet-card"><div class="wallet-asset-manage-heading"><strong>${esc(item.code)}</strong><small class="wallet-address" title="${esc(item.issuer)}">${esc(W.short(item.issuer))}</small></div>${W.pair(t('trustlines.asset.balance', { balance: amount(item.balance) }), t('trustlines.asset.limit', { limit: amount(item.limit) }))}<div class="wallet-inline-actions">${button(t('trustlines.asset.setLimit'), 'limit', 'secondary', !caps.canManageAssets, `data-asset="${esc(item.id)}"`)}${button(t('trustlines.asset.remove'), 'remove', 'quiet', !caps.canManageAssets, `data-asset="${esc(item.id)}"`)}</div>${manage.editing === item.id ? `<div class="wallet-inline-editor">${field('wallet-limit', t('trustlines.limit.inputLabel', { code: item.code }), manage.limit, { inputmode: 'decimal', hint: t('trustlines.limit.helper') })}<div class="wallet-inline-actions">${button(t('trustlines.limit.cancel'), 'cancel-limit')}${button(t('trustlines.limit.review'), 'review-limit', 'primary')}</div>${manage.error ? note(t(manage.error), 'error') : ''}</div>` : ''}</section>`
                       )
                       .join('')
                 : note(t('trustlines.assets.emptyMessage'));

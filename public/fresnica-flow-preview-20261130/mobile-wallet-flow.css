@@ -963,6 +963,9 @@ html.preview-immersive .home11-phone .wallet-page-footer {
     padding: 0 12px 12px;
     margin: 0;
 }
+body[data-wallet-page='manage-assets'] .home11-phone .wallet-asset-manage-heading ~ .wallet-inline-actions {
+    padding-top: 12px;
+}
 .home11-phone .wallet-inline-editor {
     padding: 12px;
     border-top: 1px solid var(--native-separator);
@@ -1948,6 +1951,11 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     gap: 4px;
     flex: 2;
     justify-items: end;
+}
+.home11-phone .wallet-send-review-party > strong > b {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: var(--Fresnica-font-weight-medium, 500);
 }
 .home11-phone .wallet-send-review-party > strong > code {
     color: var(--native-content-secondary);
