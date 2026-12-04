@@ -1073,7 +1073,7 @@
                     : esc(asset.issuer === '' ? W.issuerDisplay({ code: 'XLM', issuer: '' }) : notRecorded);
                 return `<section class="wallet-detail-swap-leg" aria-label="${esc(title)}"><strong class="wallet-detail-swap-amount${icon ? ' has-icon' : ''}">${icon ? `<span class="wallet-detail-swap-leg-icon" aria-hidden="true">${icon}</span>` : ''}<span class="wallet-detail-swap-value">${esc(signed)}</span></strong><div class="wallet-detail-swap-issuer">${issuer}</div></section>`;
             })
-            .join('');
+            .join(`<div class="wallet-detail-swap-divider" aria-hidden="true">${W.icon('swap')}</div>`);
         return `<div class="wallet-detail-swap-summary">${groups}</div>`;
     };
     const specializedPairs = (record) => {

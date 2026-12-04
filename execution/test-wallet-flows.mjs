@@ -1283,7 +1283,12 @@ async function test(name, run) {
         assert.equal(swap.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
         assert(!swap.q('.wallet-detail-hero .wallet-amount'));
         const summary = swap.q('.wallet-detail-hero > .wallet-detail-swap-summary');
-        assert.equal(summary.children.length, 2);
+        assert.equal(summary.children.length, 3);
+        const divider = legs[0].nextElementSibling;
+        assert(divider.classList.contains('wallet-detail-swap-divider'));
+        assert.equal(divider.getAttribute('aria-hidden'), 'true');
+        assert(divider.querySelector('svg'));
+        assert.equal(divider.nextElementSibling, legs[1]);
         assert.equal(summary.nextElementSibling, swap.q('.wallet-detail-status'));
         assert(!swap.q('.wallet-card .wallet-detail-swap-leg'));
         assert(!swap.q('[data-wallet-action="participant-source"]'));
