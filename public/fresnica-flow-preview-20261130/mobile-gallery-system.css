@@ -1547,8 +1547,13 @@ html.preview-immersive .review-example-tools {
     display: none;
 }
 @media (min-width: 1080px) {
-    html:not(.preview-immersive) .home11-display:has(> .review-example-tools) {
+    /* Keep the desktop layout type stable as review controls appear and disappear. */
+    html:not(.preview-immersive) .home11-display {
         display: grid;
+        place-items: center;
+        align-content: center;
+    }
+    html:not(.preview-immersive) .home11-display:has(> .review-example-tools) {
         grid-template-columns: minmax(0, 390px) minmax(12rem, 16rem);
         align-content: center;
         align-items: start;
