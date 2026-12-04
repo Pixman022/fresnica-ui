@@ -166,6 +166,43 @@ async function test(name, fn) {
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
         e.close();
     });
+    await test('AS07 ordinary first verification has one instruction and retains all controls', async () => {
+        for (const [language, title, instruction] of [
+            [
+                'en',
+                'Verify recovery phrase',
+                'Enter the words at the positions shown below, using your offline backup.',
+            ],
+            ['zh', '校验助记词', '请根据离线备份，填写下方指定位置的单词。'],
+            ['zh-TW', '驗證助記詞', '請根據離線備份，填寫下方指定位置的單字。'],
+        ]) {
+            const e = env('account-backup-verify', { query: 'context=first&lang=' + language });
+            const content = e.doc.querySelector('#settings-detail-content');
+            assert.equal(e.doc.querySelector('#settings-detail-title').textContent, title);
+            assert.equal(content.querySelector('.accounts-backup-hero, .accounts-backup-guidance, h3'), null);
+            const notes = content.querySelectorAll('.accounts-flow-guidance');
+            assert.equal(notes.length, 1);
+            assert.equal(notes[0].textContent, instruction);
+            assert.equal(content.querySelectorAll('label[for^="backup-word-"]').length, 3);
+            assert.equal(content.querySelectorAll('[data-verification-word]').length, 3);
+            assert(content.querySelector('[data-account-action="show-phrase"]'));
+            assert(content.querySelector('[data-account-action="verify-submit"]'));
+            e.close();
+        }
+        for (const context of ['context=add', 'context=first&resume=true']) {
+            const e = env('account-backup-verify', { query: context });
+            assert(e.doc.querySelector('.accounts-backup-hero'));
+            assert.equal(
+                e.doc.querySelector('.accounts-native-form h3').textContent,
+                e.w.FresnicaFlow.t('backup.verify.title')
+            );
+            assert.equal(
+                e.doc.querySelector('.accounts-native-form .accounts-flow-guidance').textContent,
+                e.w.FresnicaFlow.t('backup.verify.body')
+            );
+            e.close();
+        }
+    });
     await test('AS07 direct first-wallet verification retains simulated save failure', async () => {
         const e = env('account-backup-verify', { query: 'context=first&scenario=backup-default-error' });
         [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'fixture answer ' + i));
@@ -343,6 +380,8 @@ async function test(name, fn) {
             ids
         );
         assert.equal(e.doc.querySelector('[data-move], .accounts-inline-sort'), null);
+        assert.equal(e.S.network(), 'mainnet');
+        assert.equal(e.doc.querySelector('.accounts-row-info > small'), null);
         assert.equal(e.doc.querySelectorAll('[data-account-action="copy"]').length, accounts.length);
         assert(e.doc.querySelector('[data-account-action="add"]'));
         e.click('[data-account-action="copy"][data-id="demo-1"]');
@@ -353,8 +392,14 @@ async function test(name, fn) {
             ids
         );
         assert.equal(e.S.activeAccount().id, activeId);
+        assert(e.S.setNetwork('testnet'));
+        assert.deepEqual(
+            [...e.doc.querySelectorAll('.accounts-row-info > small')].map((label) => label.textContent),
+            Array.from(accounts, () => 'Stellar Testnet')
+        );
         e.close();
         e = env('account-details', { query: 'account=demo-1' });
+        assert([...e.doc.querySelectorAll('.accounts-pair-value')].some((value) => value.textContent === 'mainnet'));
         e.click('[data-account-action="rename"]');
         e.input('#account-rename', '');
         e.click('[data-account-action="rename-save"]');
@@ -872,8 +917,10 @@ async function test(name, fn) {
         e.close();
     });
     await test('A native copy resolves in English, Simplified Chinese and Traditional Chinese', async () => {
-        for (const language of ['en', 'zh', 'zh-TW']) {
+        const classicLabel = { en: 'Classic account', zh: '经典账户', 'zh-TW': '經典帳戶' };
+        for (const language of Object.keys(classicLabel)) {
             for (const view of [
+                'accounts',
                 'add-account',
                 'account-create',
                 'account-import-phrase',
@@ -894,6 +941,12 @@ async function test(name, fn) {
                     ),
                     view + ': unresolved dictionary key'
                 );
+                if (view === 'accounts') {
+                    assert.equal(
+                        e.doc.querySelector('.accounts-row-tags .accounts-tag').textContent,
+                        classicLabel[language]
+                    );
+                }
                 e.close();
             }
         }

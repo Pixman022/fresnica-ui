@@ -2938,7 +2938,7 @@
         'biometric-unavailable': ['Biometrics unavailable', '生物识别不可用'],
         'biometric-error': ['Biometric failure', '生物识别失败'],
         'select-error': ['Selection failure', '选择失败'],
-        'copy-error': ['Copy failure', '复制失败'],
+        'copy-error': ['Copy failure', '复制失败', '複製失敗'],
         'visibility-error': ['Visibility failure', '可见性保存失败'],
         'rename-error': ['Rename failure', '重命名失败'],
         'pending-transaction': ['Pending transaction', '交易尚未完成'],
@@ -2978,8 +2978,9 @@
         labels[item.label]
             ? local(...labels[item.label])
             : String(I.locale() === 'en' ? item.labelEn || item.label : item.label).replace(/[_-]/g, ' ');
+    const titleLabel = (row) => local(row.titleEn || row.title, row.title, row.id === 'AS11' ? '帳戶清單' : row.title);
     // Reuse the generated coverage data on real examples. Do not boot the directory UI there.
-    window.FresnicaFlowScenes = Object.freeze({ records, sceneLabel });
+    window.FresnicaFlowScenes = Object.freeze({ records, sceneLabel, titleLabel });
     if (!document.querySelector('#flow-records')) return;
     function syncUrl() {
         const url = new URL(location.href);
@@ -3079,7 +3080,7 @@
                 '</span><span class="flow-surface-tag">' +
                 esc(text(row.kind || 'state')) +
                 '</span></div><h4>' +
-                esc(local(row.titleEn || row.title, row.title)) +
+                esc(titleLabel(row)) +
                 '</h4><p class="flow-entry-hint">' +
                 esc(entry) +
                 '</p><div class="flow-entry-bottom">' +

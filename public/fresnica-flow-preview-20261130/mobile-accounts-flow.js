@@ -529,16 +529,18 @@
                                 '"><span class="accounts-avatar">' +
                                 svg(a.canSign === false ? 'eye' : 'wallet') +
                                 '</span><span class="accounts-row-info"><b class="accounts-native-name">' +
-                                esc(label(a)) +
+                                esc(a.name || t('request.accountFallback')) +
                                 '</b><span class="accounts-row-tags"><span class="accounts-tag">' +
-                                esc(a.identityKind || 'classic') +
+                                esc(typeText(a)) +
                                 '</span>' +
                                 (a.hidden
-                                    ? '<span class="accounts-tag">' + esc(tx('Hidden', '已隐藏')) + '</span>'
+                                    ? '<span class="accounts-tag">' + esc(tx('Hidden', '已隐藏', '已隱藏')) + '</span>'
                                     : '') +
-                                '</span><small>' +
-                                esc(a.networkId) +
-                                '</small></span>' +
+                                '</span>' +
+                                (a.networkId === 'testnet'
+                                    ? '<small>' + esc(t('networkManage.name.stellar-testnet')) + '</small>'
+                                    : '') +
+                                '</span>' +
                                 svg('chevron') +
                                 '</a><div class="accounts-address-row"><span class="accounts-address-value">' +
                                 esc(a.address) +
@@ -746,22 +748,25 @@
             '</a>'
         );
     }
+    const firstVerification = () => page === 'account-backup-verify' && isFirst && !backupOrigin;
     function renderBackup() {
         const pending = page === 'account-backup-pending';
-        let html =
-            '<div class="accounts-backup-hero"><span class="accounts-avatar">' +
-            svg('shield') +
-            '</span><h2>' +
-            esc(backupTitle()) +
-            '</h2></div>' +
-            note(
-                pending
-                    ? t('onboarding.resumeBackup')
-                    : backupOrigin
-                      ? t('onboarding.backupStoreOffline')
-                      : t('accounts.add.backup.body')
-            ) +
-            (fail('system-auth-repair') ? note(t('accounts.add.systemAuthRepair')) : '');
+        const verifyFirst = firstVerification();
+        const intro = verifyFirst
+            ? ''
+            : '<div class="accounts-backup-hero"><span class="accounts-avatar">' +
+              svg('shield') +
+              '</span><h2>' +
+              esc(backupTitle()) +
+              '</h2></div>' +
+              (pending
+                  ? note(t('onboarding.resumeBackup'))
+                  : backupOrigin
+                    ? note(t('onboarding.backupStoreOffline'))
+                    : '<p class="accounts-flow-guidance accounts-backup-guidance">' +
+                      esc(t('accounts.add.backup.body')) +
+                      '</p>');
+        const html = intro + (fail('system-auth-repair') ? note(t('accounts.add.systemAuthRepair')) : '');
         if (pending)
             return (
                 html +
@@ -809,10 +814,9 @@
             html +
             section(
                 '',
-                '<div class="accounts-native-form"><h3>' +
-                    esc(t('backup.verify.title')) +
-                    '</h3>' +
-                    note(t('backup.verify.body')) +
+                '<div class="accounts-native-form">' +
+                    (verifyFirst ? '' : '<h3>' + esc(t('backup.verify.title')) + '</h3>') +
+                    note(t(verifyFirst ? 'backup.verify.first.body' : 'backup.verify.body')) +
                     challenge
                         .map(
                             (position, i) =>
@@ -864,8 +868,8 @@
                   : t('accounts.add.backup.title'),
             'account-backup-verify': backupOrigin
                 ? 'Fresnica'
-                : isFirst
-                  ? tx('Recovery phrase', '恢复短语')
+                : firstVerification()
+                  ? t('backup.verify.first.title')
                   : t('accounts.add.backup.title'),
             'account-backup-pending': 'Fresnica',
         };

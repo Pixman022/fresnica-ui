@@ -774,7 +774,9 @@
             (loaded < records().length
                 ? `<div class="wallet-stack">${button(t('activity.loadOlder'), 'load-older', 'quiet')}</div>`
                 : '') +
-            (W.scenario() === 'load-more-error' ? note(t('activity.loadMoreError'), 'error') : '');
+            (W.scenario() === 'load-more-error'
+                ? `<p class="wallet-note wallet-note-error wallet-activity-load-more-error" role="alert">${esc(t('activity.loadMoreError'))}</p>`
+                : '');
     };
     function renderActivity() {
         if (page !== 'activity') return;
@@ -871,24 +873,24 @@
                 : '') +
             `<div class="wallet-stack">${button(t('activity.filters.apply'), 'apply-filters', 'primary')}</div>`;
     };
+    const assetFilterChoices = () => {
+        const issuers = new Map();
+        for (const record of records().slice(0, loaded)) {
+            if (!record.code) continue;
+            const { issuer } = recordAsset(record);
+            const address = record.code !== 'XLM' && issuer && W.validAddress(issuer) ? issuer : '';
+            // The filter still matches by code. Only show an issuer when its identity is unambiguous.
+            if (!issuers.has(record.code)) issuers.set(record.code, address);
+            else if (issuers.get(record.code) !== address) issuers.set(record.code, '');
+        }
+        return [['', t('activity.filters.allAssets')], ...[...issuers].map(([code, issuer]) => [code, code, issuer])];
+    };
     const chooseFilter = (name) => {
         const label = t(`activity.filters.${name}`);
         filterSheet.overlay.querySelector('h2').textContent = label;
         filterSheet.overlay.querySelector('[data-activity-filter-back]').hidden = false;
         const options =
-            name === 'type'
-                ? filterTypes.map((key) => [key, t(`activity.filter.${key}`)])
-                : [
-                      ['', t('activity.filters.allAssets')],
-                      ...[
-                          ...new Set(
-                              records()
-                                  .slice(0, loaded)
-                                  .map((item) => item.code)
-                                  .filter(Boolean)
-                          ),
-                      ].map((v) => [v, v]),
-                  ];
+            name === 'type' ? filterTypes.map((key) => [key, t(`activity.filter.${key}`)]) : assetFilterChoices();
         filterSheet.body.innerHTML =
             (name === 'asset'
                 ? `<div class="wallet-search">${W.icon('search')}<input data-filter-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/></div>`
@@ -898,10 +900,15 @@
             const choices = options.filter(([, text]) => text.toLowerCase().includes(query));
             filterSheet.body.querySelector('[data-filter-choices]').innerHTML =
                 choices
-                    .map(
-                        ([value, text]) =>
-                            `<button type="button" class="wallet-list-option" data-filter-choice="${esc(value)}" data-filter-name="${name}"><strong>${esc(text)}</strong>${draft[name] === value ? W.icon('check') : ''}</button>`
-                    )
+                    .map(([value, text, issuer]) => {
+                        const content = issuer
+                            ? `<span class="wallet-activity-filter-asset"><strong>${esc(text)}</strong><small title="${esc(issuer)}">${esc(shortIssuer(issuer))}</small></span>`
+                            : `<strong>${esc(text)}</strong>`;
+                        const label = issuer
+                            ? ` aria-label="${esc(t('request.assetChoiceIssued', { code: text, issuer }))}"`
+                            : '';
+                        return `<button type="button" class="wallet-list-option" data-filter-choice="${esc(value)}" data-filter-name="${name}"${label}>${content}${draft[name] === value ? W.icon('check') : ''}</button>`;
+                    })
                     .join('') || note(t('assets.picker.empty'));
         };
         filterSheet.body.querySelector('[data-filter-search]')?.addEventListener('input', render);
@@ -997,8 +1004,9 @@
         });
         renderFilters();
     };
+    const shortIssuer = (issuer) => (issuer.length > 20 ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : issuer);
     const issuerText = (issuer) =>
-        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(issuer.length > 20 ? issuer.slice(0, 6) + '…' + issuer.slice(-6) : issuer)}</span>`;
+        `<span class="wallet-detail-issuer" title="${esc(issuer)}">${esc(shortIssuer(issuer))}</span>`;
     const issuerPair = (key, issuer) => [
         t(key),
         issuer
