@@ -279,6 +279,57 @@ async function test(name, fn) {
         handle.close();
         e.close();
     });
+    await test('AS10 marks only read-only and contract, with no count or classic label', async () => {
+        const name = 'Long read-only account label';
+        const address = 'GA52TUG4YSKW5BIEGSTHK7O2IHE25HUVZQDAUPRWBI55KMTWUT7BC6ZD';
+        const accounts = [
+            { id: 'read-only', name, address, type: 'watch-only', canSign: false },
+            { id: 'classic', name: 'Classic', address: 'GDY2YNQQNR4SJ7WTSA53MCJ2UTYRYIE2M545LQJD6X25QAO6KWT4QU3C' },
+            {
+                id: 'contract',
+                name: 'Contract',
+                address: 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM',
+                type: 'watch-only',
+                identityKind: 'contract',
+                canSign: false,
+            },
+        ];
+        for (const [lang, current, readOnly] of [
+            ['en', 'Current', 'Read-only'],
+            ['zh', '当前', '只读'],
+            ['zh-TW', '目前', '唯讀'],
+        ]) {
+            const e = env('security', { accounts, query: 'lang=' + lang });
+            const handle = e.w.FresnicaAccounts.openPicker({ onAdd: false });
+            const row = e.doc.querySelector('[data-pick-account="read-only"]');
+            const nameRow = row.querySelector('.accounts-picker-name-row');
+            assert.equal(row.getAttribute('aria-checked'), 'true');
+            assert(row.getAttribute('aria-label').includes(address));
+            assert.equal(nameRow.querySelector('b').textContent, name);
+            assert.equal(nameRow.querySelector('.accounts-picker-kind').textContent, readOnly);
+            assert.equal(nameRow.querySelector('em').textContent, current);
+            const shown = row.querySelector('.accounts-picker-address');
+            assert.equal(shown.textContent, 'GA52TUG4YS…TWUT7BC6ZD');
+            assert.equal(shown.title, address);
+            const notes = e.doc.querySelectorAll('.accounts-picker-note');
+            assert.equal(notes.length, 1);
+            assert.equal(notes[0].textContent, e.w.FresnicaFlow.t('accounts.select.description'));
+            assert.equal(e.doc.querySelectorAll('[data-pick-account]').length, 3);
+            const classic = e.doc.querySelector('[data-pick-account="classic"]');
+            assert.equal(classic.getAttribute('aria-checked'), 'false');
+            assert.equal(classic.getAttribute('aria-label'), 'Classic, ' + accounts[1].address);
+            assert.equal(classic.querySelectorAll('small').length, 1);
+            assert(!classic.querySelector('.accounts-picker-kind'));
+            const contract = e.doc.querySelector('[data-pick-account="contract"]');
+            assert.equal(contract.getAttribute('aria-checked'), 'false');
+            assert.equal(
+                contract.querySelector('.accounts-picker-name-row .accounts-picker-kind').textContent,
+                e.w.FresnicaFlow.t('accounts.select.kind.contract')
+            );
+            handle.close();
+            e.close();
+        }
+    });
     await test('AS11/13 account list preserves order without move controls and rename accepts an empty label', async () => {
         let e = env('accounts');
         const accounts = e.S.accounts().reverse();

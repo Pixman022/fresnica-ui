@@ -1352,7 +1352,7 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
 .home11-phone .accounts-picker-list > button:last-child {
     border-bottom: 0;
 }
-.home11-phone .accounts-picker-list > button > span:nth-child(2) {
+.home11-phone .accounts-picker-identity {
     display: grid;
     gap: 4px;
     min-width: 0;
@@ -1361,16 +1361,37 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
 .home11-phone .accounts-picker-list b {
     font-size: 13px;
     line-height: 1.4;
-    overflow-wrap: anywhere;
+}
+.home11-phone .accounts-picker-name-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+.home11-phone .accounts-picker-name-row b,
+.home11-phone .accounts-picker-address {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .home11-phone .accounts-picker-list small {
     font-size: 11px;
     line-height: 1.4;
     color: var(--native-content-secondary);
-    overflow-wrap: anywhere;
 }
-.home11-phone .accounts-picker-list em {
+.home11-phone .accounts-picker-list .accounts-picker-kind {
+    flex: none;
+    border: 1px solid var(--native-separator);
+    border-radius: 8px;
+    padding: 1px 4px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+.home11-phone .accounts-picker-name-row em {
+    flex: none;
     font-style: normal;
+    white-space: nowrap;
     font-size: 10px;
     font-weight: 650;
     color: var(--native-primary);

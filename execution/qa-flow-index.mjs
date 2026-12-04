@@ -54,6 +54,21 @@ check('Every primary/scenario URL is a real host in this version', () => {
         );
     assert.equal(homeFixture('stale')?.labelEn, 'Cached balances');
     assert(!homeFixture('quote-unavailable'));
+    assert.equal(entries.find((entry) => entry.id === 'AS09').examples.length, 0);
+    const visibleScenarios = (id) =>
+        entries
+            .find((entry) => entry.id === id)
+            .examples.map((example) => new URL(example.route, w.location.href).searchParams.get('scenario'));
+    assert.deepEqual(Array.from(visibleScenarios('AS08')), ['wrong-passphrase', 'system-auth-repair']);
+    assert.deepEqual(Array.from(visibleScenarios('AS25')), ['change-error']);
+    const scan = entries.find((entry) => entry.id === 'W34');
+    assert(!scan.examples.some((example) => example.route.includes('scenario=photo-cancelled')));
+    assert(scan.examples.some((example) => example.route.includes('scenario=photo-empty')));
+    const revokeError = entries
+        .find((entry) => entry.id === 'DS15')
+        .examples.map((example) => new URL(example.route, w.location.href))
+        .find((example) => example.searchParams.get('scenario') === 'connected-revoke-failed');
+    assert.equal(revokeError?.searchParams.get('review'), 'connected');
     for (const entry of entries)
         for (const route of [entry.route, ...entry.examples.map((item) => item.route)]) {
             const url = new URL(route, w.location.href);

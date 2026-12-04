@@ -377,10 +377,6 @@
                 "route": "mobile-settings-detail.html?view=account-backup-pending&scenario=wrong-passphrase"
             },
             {
-                "label": "resume-error",
-                "route": "mobile-settings-detail.html?view=account-backup-pending&scenario=resume-error"
-            },
-            {
                 "label": "system-auth-repair",
                 "route": "mobile-settings-detail.html?view=account-backup-pending&scenario=system-auth-repair"
             }
@@ -435,7 +431,7 @@
         "surface": "mobile-settings-detail.html",
         "route": "mobile-settings-detail.html?view=lock",
         "entry": "已有安全会话被锁定且应用处于前台",
-        "entry_action": "输入口令或选择可用生物识别的样例解锁；恢复原路由。",
+        "entry_action": "点击解锁返回原页面。",
         "states": [
             "passphrase",
             "biometric-available",
@@ -446,21 +442,8 @@
             "biometric-error",
             "complete"
         ],
-        "state_routes": [
-            {
-                "label": "wrong-passphrase",
-                "route": "mobile-settings-detail.html?view=lock&scenario=wrong-passphrase"
-            },
-            {
-                "label": "biometric-unavailable",
-                "route": "mobile-settings-detail.html?view=lock&scenario=biometric-unavailable"
-            },
-            {
-                "label": "biometric-error",
-                "route": "mobile-settings-detail.html?view=lock&scenario=biometric-error"
-            }
-        ],
-        "primary_action": "输入口令或选择可用生物识别的样例解锁；恢复原路由。",
+        "state_routes": [],
+        "primary_action": "点击解锁返回原页面。",
         "back_target": "none",
         "completion_target": "stored returnTo",
         "status": "implemented_controlled_fixture",
@@ -509,9 +492,8 @@
         "entry_action": "点击 Home 账户名称打开共享选择器；选择写入当前账户。",
         "states": [
             "current-network-visible-accounts",
-            "count",
             "current",
-            "contract-classic-watch-only",
+            "contract-watch-only-badges",
             "empty-name-address",
             "busy",
             "select-error"
@@ -533,6 +515,7 @@
             "passed": true,
             "tests": [
                 "AS10 picker returns current-network selection and Memo-free account",
+                "AS10 marks only read-only and contract, with no count or classic label",
                 "A native copy resolves in English, Simplified Chinese and Traditional Chinese"
             ],
             "suite_passed": 26,
@@ -540,12 +523,9 @@
             "runtime_errors": []
         },
         "copy_keys": [
-            "settings.accountCount.one",
-            "settings.accountCount.other",
             "accounts.select.title",
             "accounts.select.description",
             "accounts.select.current",
-            "accounts.select.kind.classic",
             "accounts.select.kind.contract",
             "accounts.select.error",
             "accounts.add.title",
@@ -1586,14 +1566,6 @@
             "complete-locked"
         ],
         "state_routes": [
-            {
-                "label": "pending-transaction",
-                "route": "mobile-settings-detail.html?view=passphrase&scenario=pending-transaction"
-            },
-            {
-                "label": "protected-missing",
-                "route": "mobile-settings-detail.html?view=passphrase&scenario=protected-missing"
-            },
             {
                 "label": "change-error",
                 "route": "mobile-settings-detail.html?view=passphrase&scenario=change-error"
