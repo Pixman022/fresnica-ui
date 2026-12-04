@@ -1520,35 +1520,36 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.home11-phone .wallet-detail-swap-leg-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+.home11-phone .wallet-detail-swap-summary {
+    display: grid;
     gap: 12px;
-    padding: 12px 14px 8px;
+    margin: 16px 0 12px;
 }
-.home11-phone .wallet-detail-swap-leg-heading h3 {
-    margin: 0;
-    font-size: 16px;
-    line-height: 22px;
-    font-weight: 700;
+.home11-phone .wallet-detail-swap-leg {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    text-align: center;
 }
-.home11-phone .wallet-detail-swap-leg-heading strong {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.home11-phone .wallet-detail-swap-amount {
     min-width: 0;
+    max-width: 100%;
     color: var(--native-content-primary);
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 24px;
+    line-height: 30px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
-    text-align: right;
+}
+.home11-phone .wallet-detail-swap-amount.has-icon {
+    display: grid;
+    grid-template-columns: 24px minmax(0, max-content) 24px;
+    align-items: center;
+    gap: 8px;
 }
 .home11-phone .wallet-detail-swap-leg-icon {
-    flex: none;
-    display: inline-flex;
+    display: flex;
     width: 24px;
     height: 24px;
 }
@@ -1556,8 +1557,12 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     width: 100%;
     height: 100%;
 }
-.home11-phone .wallet-detail-swap-leg > .wallet-pair {
-    padding-top: 4px;
+.home11-phone .wallet-detail-swap-issuer {
+    min-width: 0;
+    max-width: 100%;
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    line-height: 18px;
 }
 .home11-phone .wallet-detail-party {
     display: inline-flex;

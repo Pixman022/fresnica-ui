@@ -1062,16 +1062,19 @@
             ['sent', t('activity.detail.actualSent'), sent, recordAsset(record, true)],
             ['received', W.tx('Received', '收款', '收款'), received, recordAsset(record)],
         ];
-        return legs
+        const groups = legs
             .map(([side, title, amount, asset]) => {
-                const id = `wallet-detail-swap-${side}`;
                 const icon = W.assetArtwork(asset);
                 const signed = amount
                     ? `${side === 'sent' ? '−' : '+'}${amount.replace(/^[+−-]\s*/, '')}`
                     : notRecorded;
-                return `<section class="wallet-card wallet-detail-swap-leg" aria-labelledby="${id}"><div class="wallet-detail-swap-leg-heading"><h3 id="${id}">${esc(title)}</h3><strong>${icon ? `<span class="wallet-detail-swap-leg-icon" aria-hidden="true">${icon}</span>` : ''}<span>${esc(signed)}</span></strong></div>${W.pair(...issuerPair('activity.detail.issuer', asset.issuer))}</section>`;
+                const issuer = asset.issuer
+                    ? issuerText(asset.issuer)
+                    : esc(asset.issuer === '' ? W.issuerDisplay({ code: 'XLM', issuer: '' }) : notRecorded);
+                return `<section class="wallet-detail-swap-leg" aria-label="${esc(title)}"><strong class="wallet-detail-swap-amount${icon ? ' has-icon' : ''}">${icon ? `<span class="wallet-detail-swap-leg-icon" aria-hidden="true">${icon}</span>` : ''}<span class="wallet-detail-swap-value">${esc(signed)}</span></strong><div class="wallet-detail-swap-issuer">${issuer}</div></section>`;
             })
             .join('');
+        return `<div class="wallet-detail-swap-summary">${groups}</div>`;
     };
     const specializedPairs = (record) => {
         const participants = record.family === 'swaps' ? [] : compactTransferPairs(record);
@@ -1243,12 +1246,7 @@
                         : 'activity.detail.warning.unsupportedType'
                 )
             );
-        return (
-            (record.family === 'swaps' ? swapDetailGroups(record) : '') +
-            (items.length ? pairs(items) : '') +
-            (participants.length ? pairs(participants) : '') +
-            explanation
-        );
+        return (items.length ? pairs(items) : '') + (participants.length ? pairs(participants) : '') + explanation;
     };
     const participantLabels = (record) =>
         record.family === 'accounts'
@@ -1284,7 +1282,11 @@
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
             const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
-            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${record.family === 'swaps' && record.status !== 'rejected' ? '' : heroAmount(record)}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
+            const summary =
+                record.family === 'swaps' && record.status !== 'rejected'
+                    ? swapDetailGroups(record)
+                    : heroAmount(record);
+            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${summary}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
             if (!caps.fresh)

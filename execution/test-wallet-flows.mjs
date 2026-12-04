@@ -1265,18 +1265,27 @@ async function test(name, run) {
         const legs = [...swap.w.document.querySelectorAll('.wallet-detail-swap-leg')];
         assert.equal(legs.length, 2);
         assert.deepEqual(
-            legs.map((leg) => leg.querySelector('h3').textContent),
+            legs.map((leg) => leg.getAttribute('aria-label')),
             ['发送', '收款']
         );
         assert.deepEqual(
-            legs.map((leg) => leg.querySelector('.wallet-detail-swap-leg-heading strong').textContent),
+            legs.map((leg) => leg.querySelector('.wallet-detail-swap-value').textContent),
             ['−150 XLM', '+22.5 USDC']
         );
-        assert.equal(legs[0].querySelector('.wallet-pair strong').textContent, 'stellar.org');
+        assert.equal(legs[0].querySelector('.wallet-detail-swap-issuer').textContent, 'stellar.org');
         assert.equal(legs[1].querySelector('.wallet-detail-issuer').title, W.issuerA);
+        for (const leg of legs) {
+            assert(!leg.classList.contains('wallet-card'));
+            assert(!leg.querySelector('h3, .wallet-pair'));
+            assert(!['发送', '收款', '发行方'].some((label) => leg.textContent.includes(label)));
+        }
         assert.equal(swap.w.document.querySelectorAll('.wallet-detail-swap-leg-icon svg').length, 2);
         assert.equal(swap.w.document.querySelectorAll('.wallet-detail-issuer').length, 1);
         assert(!swap.q('.wallet-detail-hero .wallet-amount'));
+        const summary = swap.q('.wallet-detail-hero > .wallet-detail-swap-summary');
+        assert.equal(summary.children.length, 2);
+        assert.equal(summary.nextElementSibling, swap.q('.wallet-detail-status'));
+        assert(!swap.q('.wallet-card .wallet-detail-swap-leg'));
         assert(!swap.q('[data-wallet-action="participant-source"]'));
         assert(!swap.q('[data-wallet-action="participant-destination"]'));
         swap.clean();
