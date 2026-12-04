@@ -1216,8 +1216,20 @@
             }
             .home11-phone .home11-account-overview .home11-wallet-summary {
                 width: max-content;
-                max-width: 61.8%;
+                max-width: 100%;
                 gap: 4px;
+            }
+            .home11-phone .home11-account-overview .home11-wallet-name-row {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                min-width: 0;
+            }
+            .home11-phone .home11-account-overview .wallet-account-kind {
+                flex: none;
+                line-height: 14px;
+                padding: 2px 5px;
+                white-space: nowrap;
             }
             .home11-phone .home11-account-overview .home11-wallet-avatar {
                 width: 38px;
@@ -1233,6 +1245,7 @@
                 line-height: 22px;
             }
             .home11-phone .home11-account-overview .home11-wallet-address {
+                font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
                 font-size: 12px;
                 line-height: 17px;
             }
@@ -1333,10 +1346,12 @@
                                                 <path d="M21 11h-4a2 2 0 0 0 0 4h4"></path>
                                                 <path d="M17 13h.01"></path></svg
                                         ></span>
-                                        <span class="home11-wallet-identity"
-                                            ><strong class="home11-wallet-name">SuperWallet</strong
-                                            ><small class="home11-wallet-address">GB3U…EH3W</small></span
-                                        >
+                                        <span class="home11-wallet-identity">
+                                            <span class="home11-wallet-name-row">
+                                                <strong class="home11-wallet-name">SuperWallet</strong>
+                                            </span>
+                                            <small class="home11-wallet-address">GB3U…EH3W</small>
+                                        </span>
                                         <button
                                             type="button"
                                             class="home11-wallet-switch"

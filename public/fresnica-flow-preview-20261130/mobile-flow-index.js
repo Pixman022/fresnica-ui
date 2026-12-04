@@ -672,12 +672,7 @@
                 },
                 { label: '有资产', labelEn: 'With assets', route: 'mobile-demo-1-1.html?scenario=funded-wallet' },
                 { label: '只读', labelEn: 'Readonly', route: 'mobile-demo-1-1.html?scenario=readonly' },
-                { label: '陈旧', labelEn: 'Stale', route: 'mobile-demo-1-1.html?scenario=stale' },
-                {
-                    label: '主网报价不可用',
-                    labelEn: 'Quote unavailable',
-                    route: 'mobile-demo-1-1.html?scenario=quote-unavailable',
-                },
+                { label: '余额待刷新', labelEn: 'Cached balances', route: 'mobile-demo-1-1.html?scenario=stale' },
             ],
             prerequisite: '',
             prerequisiteEn: '',
@@ -2962,6 +2957,7 @@
         return target.href;
     };
     const labels = {
+        余额待刷新: ['Cached balances', '余额待刷新', '餘額待更新'],
         默认流程: ['Default', '默认'],
         '新钱包（未入金）': ['New wallet (unfunded)', '新钱包（未入金）', '新錢包（未入金）'],
         有资产: ['With assets', '有资产', '有資產'],

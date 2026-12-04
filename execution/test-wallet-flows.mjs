@@ -621,6 +621,36 @@ async function test(name, run) {
         assert(!f.q('#wallet-trustline-passphrase'));
         f.clean();
     });
+    await test('W01 keeps the read-only label beside the name and lengthens only the Home address', async () => {
+        const name = 'SuperWallet Long Name for Review';
+        const address = 'GA52TUG4YSKW5BIEGSTHK7O2IHE25HUVZQDAUPRWBI55KMTWUT7BC6ZD';
+        const accounts = [
+            {
+                id: 'long-home-name',
+                name,
+                address,
+                networkId: 'mainnet',
+                active: true,
+                canSign: true,
+            },
+        ];
+        for (const [lang, badge] of [
+            ['en', 'Read-only'],
+            ['zh', '只读'],
+            ['zh-TW', '唯讀'],
+        ]) {
+            const f = await fixture('mobile-demo-1-1.html', `?scenario=readonly&lang=${lang}`, { accounts });
+            const row = f.q('.home11-wallet-name-row');
+            assert.equal(row.querySelector('.home11-wallet-name').textContent, name);
+            assert.equal(row.querySelector('.home11-wallet-name').title, name);
+            assert.equal(row.querySelector('.wallet-account-kind').textContent, badge);
+            const shown = f.q('.home11-wallet-address');
+            assert.equal(shown.textContent, 'GA52TUG4YS…TWUT7BC6ZD');
+            assert.equal(shown.title, address);
+            assert.equal(f.w.FresnicaWallet.short(address), 'GA52TUG…T7BC6ZD');
+            f.clean();
+        }
+    });
     await test('Home original asset presentation, native reserve, contract validation and issuer warning', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?lang=en');
         assert.equal(f.q('.home11-category-trigger').textContent, 'Assets');

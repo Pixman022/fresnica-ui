@@ -47,6 +47,13 @@ check('107 applicable entries, eight groups, and no fabricated AS26/W51 route', 
 check('Every primary/scenario URL is a real host in this version', () => {
     const entries = w.FresnicaFlowIndex.entries();
     assert(entries.every((entry) => entry.route));
+    const home = entries.find((entry) => entry.id === 'W01');
+    const homeFixture = (scenario) =>
+        home.examples.find(
+            (option) => new URL(option.route, w.location.href).searchParams.get('scenario') === scenario
+        );
+    assert.equal(homeFixture('stale')?.labelEn, 'Cached balances');
+    assert(!homeFixture('quote-unavailable'));
     for (const entry of entries)
         for (const route of [entry.route, ...entry.examples.map((item) => item.route)]) {
             const url = new URL(route, w.location.href);
