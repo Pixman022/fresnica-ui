@@ -279,11 +279,29 @@ async function test(name, fn) {
         handle.close();
         e.close();
     });
-    await test('AS11/13 sort persists and rename accepts an empty label', async () => {
+    await test('AS11/13 account list preserves order without move controls and rename accepts an empty label', async () => {
         let e = env('accounts');
-        e.click('[data-move="down"][data-id="demo-1"]');
+        const accounts = e.S.accounts().reverse();
+        e.close();
+        e = env('accounts', { accounts });
+        const ids = Array.from(accounts, (account) => account.id);
+        const activeId = e.S.activeAccount().id;
+        const rows = [...e.doc.querySelectorAll('.accounts-native-card a.accounts-row')];
+        assert.deepEqual(
+            rows.map((row) => new URL(row.href).searchParams.get('account')),
+            ids
+        );
+        assert.equal(e.doc.querySelector('[data-move], .accounts-inline-sort'), null);
+        assert.equal(e.doc.querySelectorAll('[data-account-action="copy"]').length, accounts.length);
+        assert(e.doc.querySelector('[data-account-action="add"]'));
+        e.click('[data-account-action="copy"][data-id="demo-1"]');
         await wait();
-        assert.equal(e.S.accounts()[0].id, 'demo-2');
+        assert.equal(e.clipboard(), accounts.find((account) => account.id === 'demo-1').address);
+        assert.deepEqual(
+            Array.from(e.S.accounts(), (account) => account.id),
+            ids
+        );
+        assert.equal(e.S.activeAccount().id, activeId);
         e.close();
         e = env('account-details', { query: 'account=demo-1' });
         e.click('[data-account-action="rename"]');

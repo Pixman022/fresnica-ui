@@ -1183,36 +1183,6 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     width: 44px;
     height: 44px;
 }
-.home11-phone.accounts-flow-phone .accounts-inline-sort {
-    display: flex;
-    gap: 8px;
-    margin-top: 7px;
-}
-.home11-phone.accounts-flow-phone .accounts-inline-sort button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    flex: 1;
-    min-height: 44px;
-    padding: 8px;
-    border: 1px solid var(--native-separator);
-    border-radius: 10px;
-    background: var(--native-surface);
-    color: var(--native-content-secondary);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.4;
-    cursor: pointer;
-}
-.home11-phone.accounts-flow-phone .accounts-inline-sort svg {
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-}
 .home11-phone.accounts-flow-phone button:disabled {
     opacity: 0.45;
     cursor: not-allowed;
