@@ -666,6 +666,12 @@
             kind: 'page',
             route: 'mobile-demo-1-1.html',
             examples: [
+                {
+                    label: '新钱包（未入金）',
+                    labelEn: 'New wallet (unfunded)',
+                    route: 'mobile-demo-1-1.html?scenario=new-wallet',
+                },
+                { label: '有资产', labelEn: 'With assets', route: 'mobile-demo-1-1.html?scenario=funded-wallet' },
                 { label: '只读', labelEn: 'Readonly', route: 'mobile-demo-1-1.html?scenario=readonly' },
                 { label: '陈旧', labelEn: 'Stale', route: 'mobile-demo-1-1.html?scenario=stale' },
                 {
@@ -2922,6 +2928,8 @@
     };
     const labels = {
         默认流程: ['Default', '默认'],
+        '新钱包（未入金）': ['New wallet (unfunded)', '新钱包（未入金）', '新錢包（未入金）'],
+        有资产: ['With assets', '有资产', '有資產'],
         '默认/空列表': ['Current permissions', '当前授权'],
         简体中文: ['Simplified Chinese', '简体中文'],
         繁体中文: ['Traditional Chinese', '繁体中文'],
@@ -2975,7 +2983,7 @@
     };
     const sceneLabel = (item) =>
         labels[item.label]
-            ? local(labels[item.label][0], labels[item.label][1])
+            ? local(...labels[item.label])
             : String(I.locale() === 'en' ? item.labelEn || item.label : item.label).replace(/[_-]/g, ' ');
     // Reuse the generated coverage data on real examples. Do not boot the directory UI there.
     window.FresnicaFlowScenes = Object.freeze({ records, sceneLabel });

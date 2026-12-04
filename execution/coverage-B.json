@@ -14,6 +14,8 @@
         "completion_target": "Home",
         "states": [
             "ready",
+            "new-wallet",
+            "funded-wallet",
             "loading",
             "error",
             "readonly",
@@ -25,6 +27,16 @@
             "reserve preference"
         ],
         "examples": [
+            {
+                "label": "新钱包（未入金）",
+                "labelEn": "New wallet (unfunded)",
+                "route": "mobile-demo-1-1.html?scenario=new-wallet"
+            },
+            {
+                "label": "有资产",
+                "labelEn": "With assets",
+                "route": "mobile-demo-1-1.html?scenario=funded-wallet"
+            },
             {
                 "label": "只读",
                 "route": "mobile-demo-1-1.html?scenario=readonly"
@@ -39,6 +51,16 @@
             }
         ],
         "state_routes": [
+            {
+                "label": "新钱包（未入金）",
+                "labelEn": "New wallet (unfunded)",
+                "route": "mobile-demo-1-1.html?scenario=new-wallet"
+            },
+            {
+                "label": "有资产",
+                "labelEn": "With assets",
+                "route": "mobile-demo-1-1.html?scenario=funded-wallet"
+            },
             {
                 "label": "只读",
                 "route": "mobile-demo-1-1.html?scenario=readonly"
