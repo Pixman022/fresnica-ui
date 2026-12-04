@@ -126,14 +126,22 @@
         const account = W.account();
         const summaryName = root.querySelector('.home11-wallet-name');
         const summaryAddress = root.querySelector('.home11-wallet-address');
-        if (summaryName) summaryName.textContent = W.accountName();
-        if (summaryAddress) summaryAddress.textContent = W.short(account?.address);
+        if (summaryName) {
+            summaryName.textContent = W.accountName();
+            summaryName.title = account ? summaryName.textContent : '';
+        }
+        if (summaryAddress) {
+            const address = account?.address || '';
+            summaryAddress.textContent =
+                address.length > 20 ? `${address.slice(0, 10)}…${address.slice(-10)}` : address || '—';
+            summaryAddress.title = address;
+        }
         root.querySelector('.wallet-account-kind')?.remove();
         if (account && !caps.canSign) {
             const badge = document.createElement('small');
             badge.className = 'wallet-account-kind';
             badge.textContent = caps.classic ? tx('Read-only', '只读', '唯讀') : tx('Contract', '合约', '合約');
-            root.querySelector('.home11-wallet-summary')?.append(badge);
+            root.querySelector('.home11-wallet-name-row')?.append(badge);
         }
         const network = root.querySelector('[data-home-network-label]');
         if (network) network.textContent = W.networkLabel();

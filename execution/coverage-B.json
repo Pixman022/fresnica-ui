@@ -42,12 +42,9 @@
                 "route": "mobile-demo-1-1.html?scenario=readonly"
             },
             {
-                "label": "陈旧",
+                "label": "余额待刷新",
+                "labelEn": "Cached balances",
                 "route": "mobile-demo-1-1.html?scenario=stale"
-            },
-            {
-                "label": "主网报价不可用",
-                "route": "mobile-demo-1-1.html?scenario=quote-unavailable"
             }
         ],
         "state_routes": [
@@ -66,12 +63,9 @@
                 "route": "mobile-demo-1-1.html?scenario=readonly"
             },
             {
-                "label": "陈旧",
+                "label": "余额待刷新",
+                "labelEn": "Cached balances",
                 "route": "mobile-demo-1-1.html?scenario=stale"
-            },
-            {
-                "label": "主网报价不可用",
-                "route": "mobile-demo-1-1.html?scenario=quote-unavailable"
             }
         ],
         "status": "implemented_controlled_fixture",
