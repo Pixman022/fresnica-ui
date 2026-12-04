@@ -120,7 +120,7 @@ async function test(name, fn) {
         assert(!e.doc.querySelector('a[href*="account-hd"]'));
         e.close();
     });
-    await test('AS02/06/07: optional name, passphrase policy, 12 words, random three positions, mismatch and completion', async () => {
+    await test('AS02/06/07: first wallet confirms three arbitrary nonblank review inputs', async () => {
         const e = env('account-create', { query: 'context=first', accounts: [] });
         const submit = () => e.doc.querySelector('[data-account-action="submit"]');
         assert(submit().disabled);
@@ -145,20 +145,41 @@ async function test(name, fn) {
         e.click('[data-account-action="verify-start"]');
         assert.equal(e.doc.querySelectorAll('[data-verification-word]').length, 3);
         assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 0);
-        [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'wrong'));
-        e.click('[data-account-action="verify-submit"]');
-        assert(e.doc.querySelector('[role="alert"]'));
-        assert.equal(e.doc.querySelector('#backup-word-0').value, 'wrong');
-        const words = e.w.FresnicaAccountUI.words();
-        [...e.doc.querySelectorAll('[data-verification-word]')].forEach((node, i) => {
-            const position = Number(node.getAttribute('aria-label').match(/\d+/)[0]);
-            e.input('#backup-word-' + i, words[position - 1]);
-        });
+        const verify = () => e.doc.querySelector('[data-account-action="verify-submit"]');
+        const arbitrary = ['review sample one', '测试内容', '12345!?'];
+        e.input('#backup-word-0', arbitrary[0]);
+        e.input('#backup-word-1', arbitrary[1]);
+        e.input('#backup-word-2', '  ');
+        assert(verify().disabled);
+        e.input('#backup-word-2', arbitrary[2]);
+        assert(!verify().disabled);
         e.click('[data-account-action="verify-submit"]');
         await wait();
+        for (const value of Object.values({ ...e.w.localStorage, ...e.w.sessionStorage }))
+            assert(arbitrary.every((answer) => !String(value).includes(answer)));
         assert.equal(e.S.accounts()[0].backupStatus, 'confirmed');
         assert.equal(e.S.session().pendingAccountId, null);
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
+        e.close();
+    });
+    await test('AS07 direct first-wallet verification retains simulated save failure', async () => {
+        const e = env('account-backup-verify', { query: 'context=first&scenario=backup-default-error' });
+        [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'fixture answer ' + i));
+        e.click('[data-account-action="verify-submit"]');
+        await wait();
+        assert.equal(e.S.activeAccount().backupStatus, 'pending');
+        assert.equal(e.S.session().pendingAccountId, e.S.activeAccount().id);
+        assert(e.doc.querySelector('#account-resume-passphrase'));
+        assert(e.doc.querySelector('[role="alert"]'));
+        e.close();
+    });
+    await test('AS08 resumed first-wallet backup still rejects arbitrary inputs in strict mode', async () => {
+        const e = env('account-backup-verify', { query: 'context=first&resume=true' });
+        [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'not the displayed word'));
+        e.click('[data-account-action="verify-submit"]');
+        assert(e.doc.querySelector('[role="alert"]'));
+        assert.equal(e.doc.querySelector('#backup-word-0').value, 'not the displayed word');
+        assert.equal(e.navigation.length, 0);
         e.close();
     });
     await test('AS06/08 interruption removes words and requires fresh passphrase', async () => {
@@ -526,6 +547,10 @@ async function test(name, fn) {
             e.click('[data-account-action="submit"]');
             await wait();
             e.click('[data-account-action="verify-start"]');
+            [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'not the displayed word'));
+            e.click('[data-account-action="verify-submit"]');
+            assert(e.doc.querySelector('[role="alert"]'));
+            assert.equal(e.S.accounts().at(-1).backupStatus, 'pending');
             const words = e.w.FresnicaAccountUI.words();
             [...e.doc.querySelectorAll('[data-verification-word]')].forEach((node, i) => {
                 const position = Number(node.getAttribute('aria-label').match(/\d+/)[0]);
