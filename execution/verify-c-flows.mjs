@@ -2,6 +2,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { fullInputTestSource } from './flow-validation-test-runtime.mjs';
 const root = path.resolve('public/fresnica-flow-preview-20261130');
 const reports = [],
     openWindows = new Set();
@@ -17,7 +18,7 @@ function boot(file, params = '', initial = {}) {
         virtualConsole,
     });
     const w = dom.window;
-    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
+
     openWindows.add(w);
     w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     w.navigator.clipboard = { writeText: async () => {} };
@@ -34,7 +35,10 @@ function boot(file, params = '', initial = {}) {
     ]) {
         let source = fs.readFileSync(path.join(root, name), 'utf8');
         if (name === 'mobile-flow-core.js')
-            source = source.replace('location.assign(target.href)', 'window.__lastNavigation=target.href');
+            source = fullInputTestSource(source).replace(
+                'location.assign(target.href)',
+                'window.__lastNavigation=target.href'
+            );
         w.eval(source);
     }
     const module =

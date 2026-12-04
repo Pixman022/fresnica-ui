@@ -12,7 +12,7 @@ vc.on('jsdomError', (error) => {
     if (!error.message.includes('navigation')) errors.push(error.message);
 });
 const dom = new JSDOM(html, {
-    url: 'http://localhost/fresnica-flow-preview-20261130/index.html?lang=en',
+    url: 'http://localhost/fresnica-flow-preview-20261130/index.html?lang=en&quick=0',
     runScripts: 'outside-only',
     pretendToBeVisual: true,
     virtualConsole: vc,
@@ -34,6 +34,7 @@ function check(name, run) {
     checks.push({ name, passed: true });
 }
 check('107 applicable entries, eight groups, and no fabricated AS26/W51 route', () => {
+    assert(!new URL(w.location.href).searchParams.has('quick'));
     assert.equal(w.FresnicaFlowIndex.count, 107);
     assert.equal(d.querySelectorAll('.flow-entry').length, 107);
     assert.equal(d.querySelectorAll('.flow-entry-group').length, 8);
@@ -77,6 +78,7 @@ check('Language/theme controls update copy, ARIA state and destination query', (
     const route = new URL(d.querySelector('[data-flow-route="AS02"]').href);
     assert.equal(route.searchParams.get('lang'), 'zh');
     assert.equal(route.searchParams.get('theme'), 'dark');
+    assert(!route.searchParams.has('quick'));
     d.querySelector('[data-index-language="zh-TW"]').click();
     assert(d.querySelector('#flow-hero-title').textContent.includes('從入口'));
     d.querySelector('[data-index-language="en"]').click();

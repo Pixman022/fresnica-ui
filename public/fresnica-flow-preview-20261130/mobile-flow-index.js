@@ -2955,7 +2955,7 @@
         if (!target.searchParams.has('lang')) target.searchParams.set('lang', I.chosenLocale());
         if (audit) target.searchParams.set('audit', audit);
         target.searchParams.set('theme', theme);
-        target.searchParams.set('quick', params.get('quick') === '0' ? '0' : '1');
+        target.searchParams.delete('quick');
         return target.href;
     };
     const labels = {
@@ -3022,6 +3022,7 @@
     if (!document.querySelector('#flow-records')) return;
     function syncUrl() {
         const url = new URL(location.href);
+        url.searchParams.delete('quick');
         if (group === 'all') url.searchParams.delete('group');
         else url.searchParams.set('group', group);
         if (!search) url.searchParams.delete('q');

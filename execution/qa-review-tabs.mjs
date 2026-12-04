@@ -50,6 +50,7 @@ for (const entry of w.FresnicaFlowScenes.records) {
                 assert.equal(href.searchParams.get('audit'), entry.id);
                 assert.equal(href.searchParams.get('lang'), expected.searchParams.get('lang') || language);
                 assert.equal(href.searchParams.get('theme'), 'dark');
+                assert(!href.searchParams.has('quick'));
                 assert.equal(href.pathname, expected.pathname);
                 for (const [k, v] of expected.searchParams) assert.equal(href.searchParams.get(k), v);
                 if (language === 'en')
