@@ -1949,6 +1949,11 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     flex: 2;
     justify-items: end;
 }
+.home11-phone .wallet-send-review-party > strong > b {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: var(--Fresnica-font-weight-medium, 500);
+}
 .home11-phone .wallet-send-review-party > strong > code {
     color: var(--native-content-secondary);
 }
