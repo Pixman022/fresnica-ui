@@ -258,7 +258,7 @@
                 const iconButton = (action, label, icon, extra = '') =>
                     `<button type="button" class="fc-node-icon" data-network-action="${action}" ${attrs} aria-label="${e(t(label))}: ${e(endpoint)}" ${extra}${busy ? ' disabled' : ''}>${icon}</button>`;
                 const status = [
-                    isSelected ? t('networkManage.defaultNode') : '',
+                    isBuiltin ? t('networkManage.defaultNode') : t('networkManage.customNode'),
                     current ? t('networkHealth.currentNode') : '',
                 ]
                     .filter(Boolean)
