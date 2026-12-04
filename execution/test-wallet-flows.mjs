@@ -1235,7 +1235,6 @@ async function test(name, run) {
         for (const [tx, sign, tone] of [
             ['received-usdc', '+', 'is-positive'],
             ['sent-xlm', '−', 'is-negative'],
-            ['offer-usdc', '', ''],
         ]) {
             const f = await fixture('mobile-transaction-details.html', `?tx=${tx}`);
             const amount = f.q('.wallet-detail-hero .wallet-amount');
@@ -1363,11 +1362,16 @@ async function test(name, run) {
                     'wallet:mainnet:demo-1:activity': [pending],
                 });
                 const badge = f.q('.wallet-detail-hero .wallet-detail-status');
-                assert.equal(badge.dataset.status, status);
-                assert.equal(badge.textContent, label);
                 const amount = f.q('.wallet-detail-hero .wallet-amount');
-                if (status === 'rejected') assert(!amount);
-                else {
+                if (status === 'rejected') {
+                    assert(!amount && !badge);
+                    assert.equal(
+                        f.q('.wallet-detail-hero h2').textContent,
+                        f.w.FresnicaWallet.t('activity.entry.failed')
+                    );
+                } else {
+                    assert.equal(badge.dataset.status, status);
+                    assert.equal(badge.textContent, label);
                     assert(f.q('.wallet-detail-asset-icon'));
                     assert.equal(amount.parentElement, badge.parentElement);
                     if (status === 'submitted') {
@@ -1816,6 +1820,61 @@ async function test(name, run) {
                 if (tx === 'claim-unknown') assert(!f.q('.wallet-amount'));
                 f.clean();
             }
+    });
+    await test('W45 removes repeated fields while retaining unique facts, raw metadata, and actionable roles', async () => {
+        const cases = {
+            'trust-usdc': { once: ['信任账户', '发行方', '限额'] },
+            'offer-usdc': { once: ['40 USDC', '买入资产', '委托价格', '卖出资产发行方'], absent: ['资产', '卖出资产'] },
+            'pool-exit': {
+                once: ['流动性池 ID', '赎回份额', '实际收到储备', '发行方'],
+                reserve: '180 XLM / 25.4 USDC',
+            },
+            'account-create': {
+                once: ['−1.5 XLM', 'stellar.org', '出资方', '创建的账户'],
+                absent: ['初始余额', '资产'],
+            },
+            'contract-call': {
+                once: ['+25 USDC', '发行方', '事件发送方', '事件接收方', '源账户', '函数符号'],
+                absent: ['主机函数'],
+            },
+            'failed-payment': { once: ['操作失败', 'From', 'To'], absent: ['失败'], notice: '不代表已完成的付款' },
+            'claim-created': { once: ['−25 USDC', '创建者', '领取人', '记录的条件'], absent: ['可领取数量', '资产'] },
+            'claim-received': { once: ['+25 USDC', '可领取余额 ID'], absent: ['已领取数量', '资产', '发行方'] },
+            'claim-clawback': { once: ['10 USDC', '可领取余额 ID', '源账户'], absent: ['已收回数量', '资产'] },
+            clawback: { once: ['−12 USDC', '发行方', '持有人'], absent: ['已收回数量', '资产'] },
+            'trust-authorized': { once: ['信任线交易授权', '发行方', '信任方', '资产'], absent: ['历史授权'] },
+            'trust-flags': { once: ['发行方', '信任方', '请求启用的标志', '请求关闭的标志'] },
+            'sponsorship-begin': { once: ['赞助方', '受益方'] },
+            'sponsorship-end': { once: ['赞助方', '受益方'] },
+            'account-merge': { once: ['被合并账户', '接收账户'], absent: ['源账户'] },
+            'contract-create': { once: ['创建合约', '部署者', '源账户'], absent: ['主机函数'] },
+            'contract-constructor': { once: ['通过构造器创建合约', '合约 ID', '源账户'], absent: ['主机函数'] },
+            'contract-upload': { once: ['上传合约代码', '源账户'], absent: ['主机函数'] },
+            'contract-events-unavailable': { once: ['合约调用', '合约 ID', '源账户'], absent: ['主机函数'] },
+            'unsupported-shape': { once: ['不支持的操作', 'invoke_host_function', '源账户'] },
+        };
+        for (const [tx, rules] of Object.entries(cases)) {
+            const f = await fixture('mobile-transaction-details.html', `?lang=zh&tx=${tx}`);
+            const nodes = [
+                ...f.w.document.querySelectorAll(
+                    '.wallet-detail-hero h2, .wallet-detail-hero .wallet-amount, .wallet-detail-hero .wallet-detail-issuer, .wallet-detail-status, .wallet-pair > *, .wallet-participant small:first-child'
+                ),
+            ];
+            const values = nodes.map((node) => node.textContent.trim());
+            for (const label of rules.once)
+                assert.equal(values.filter((v) => v === label).length, 1, `${tx}: ${label}`);
+            for (const label of rules.absent || []) assert(!values.includes(label), `${tx}: ${label}`);
+            for (const label of ['操作 ID', '操作类型', '时间', '交易哈希'])
+                assert(values.includes(label), `${tx}: ${label}`);
+            if (rules.reserve) assert(values.includes(rules.reserve), tx);
+            if (rules.notice) assert(f.text().includes(rules.notice), tx);
+            if (tx === 'account-merge' || tx === 'claim-created' || tx === 'trust-authorized') {
+                const full = f.q('[data-wallet-action="participant-source"] code').title;
+                f.action('participant-source');
+                assert.equal(f.q('.wallet-overlay .wallet-address-block').textContent, full);
+            }
+            f.clean();
+        }
     });
     await test('W45 abbreviates public addresses across all operation details but not IDs or the participant menu', async () => {
         const coverage = JSON.parse(fs.readFileSync(path.join(__dirname, 'coverage-B.json'), 'utf8'));

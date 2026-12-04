@@ -1037,6 +1037,33 @@
             : (record.issuer ?? history?.destinationIssuer);
         return { code, issuer: identity };
     };
+    const detailAmountInRows = (record) => {
+        if (record.family === 'offers') return true;
+        if (record.family === 'pools')
+            return String(record.reserves || '')
+                .split(' / ')
+                .includes(`${record.amount} ${record.code}`);
+        if (record.detailKind !== 'contract' || !['invoke', 'create-v2'].includes(record.host || 'invoke'))
+            return false;
+        const asset = recordAsset(record);
+        return record.events?.some(
+            (event) =>
+                event.code === record.code &&
+                event.direction === record.direction &&
+                String(event.amount) === String(record.amount) &&
+                W.asset(event.code)?.issuer === asset.issuer
+        );
+    };
+    const issuerInParticipants = (record, issuer) => {
+        if (!issuer) return false;
+        return participantLabels(record).some(
+            (label, index) =>
+                ['activity.detail.issuer', 'activity.detail.participant.issuer'].includes(label) &&
+                (index === 0 ? record.source : record.destination) === issuer
+        );
+    };
+    const mergedSourceInParticipants = (record) =>
+        record.type === 'account_merge' && record.source && record.parameters?.account === record.source;
     const heroAmount = (record) => {
         if (record.amount === '') return '';
         const asset = recordAsset(record);
@@ -1045,7 +1072,7 @@
         const tone = direction === 'incoming' ? ' is-positive' : direction === 'outgoing' ? ' is-negative' : '';
         const sign = direction === 'incoming' ? '+' : direction === 'outgoing' ? '−' : '';
         const issuer = W.issuerDisplay(asset);
-        const identity = issuer ? issuerText(issuer) : '';
+        const identity = issuer && !issuerInParticipants(record, asset.issuer) ? issuerText(issuer) : '';
         return `<span class="wallet-detail-asset-icon wallet-claim-asset-icon" aria-hidden="true">${icon}</span><div class="wallet-amount${tone}">${sign}${W.amount(record.amount)} <small>${esc(record.code)}</small></div>${identity}`;
     };
     const compactTransferPairs = (record) => {
@@ -1088,23 +1115,22 @@
             .join(`<div class="wallet-detail-swap-divider" aria-hidden="true">${W.icon('swap')}</div>`);
         return `<div class="wallet-detail-swap-summary">${groups}</div>`;
     };
-    const specializedPairs = (record) => {
+    const specializedPairs = (record, showHeroAmount, title) => {
         const participants = record.family === 'swaps' ? [] : compactTransferPairs(record);
         if (record.status === 'rejected') return participants.length ? pairs(participants) : '';
         const asset = recordAsset(record);
         const items = [];
         let explanation = '';
-        if (record.family === 'accounts' && !record.detailKind)
+        if (record.family === 'accounts' && !record.detailKind && !showHeroAmount && record.amount !== '')
             items.push([t('activity.detail.startingBalance'), `${record.amount} ${record.code}`]);
         if (record.family === 'trustlines') items.push([t('activity.detail.limit'), record.limit || '10000']);
         if (record.family === 'offers') {
             items.push(
                 [t('activity.detail.offerId'), record.offerId],
-                [t('activity.detail.sellingAsset'), record.code],
+                [t('activity.detail.orderQuantity'), `${record.amount} ${record.code}`],
                 issuerPair('activity.detail.sellingIssuer', asset?.issuer),
                 [t('activity.detail.buyingAsset'), record.buying],
                 issuerPair('activity.detail.buyingIssuer', W.asset(record.buying)?.issuer),
-                [t('activity.detail.orderQuantity'), `${record.amount} ${record.code}`],
                 [t('activity.detail.orderPrice'), record.price]
             );
             explanation += note(t('activity.detail.offerExplanation'));
@@ -1134,46 +1160,33 @@
                 ]
             );
         if (record.detailKind === 'claimable-create') {
-            items.push(
-                [t('activity.detail.claimableQuantity'), `${record.amount} ${record.code}`],
-                detailAddressPair(t('activity.detail.creator'), record.source),
-                detailAddressPair(t('activity.detail.claimant'), record.destination),
-                [t('activity.detail.condition'), t('activity.predicate.unconditional')]
-            );
+            items.push([t('activity.detail.condition'), t('activity.predicate.unconditional')]);
             explanation += note(t('activity.detail.claimableExplanation'));
         }
-        if (record.detailKind === 'clawback') {
-            items.push(
-                [t('activity.detail.removedQuantity'), `${record.amount} ${record.code}`],
-                detailAddressPair(t('activity.detail.holder'), record.destination)
-            );
-            explanation += note(t('activity.detail.clawbackWarning'));
-        }
+        if (record.detailKind === 'clawback') explanation += note(t('activity.detail.clawbackWarning'));
         if (record.detailKind === 'claimable-reference') {
             items.push([t('activity.detail.balanceId'), record.balanceId, { address: true }]);
             if (record.effects && record.amount !== '') {
-                items.push([
-                    t(
-                        record.type === 'claim_claimable_balance'
-                            ? 'activity.detail.claimedQuantity'
-                            : 'activity.detail.removedQuantity'
-                    ),
-                    `${record.amount} ${record.code}`,
-                ]);
+                if (!showHeroAmount)
+                    items.push([
+                        t(
+                            record.type === 'claim_claimable_balance'
+                                ? 'activity.detail.claimedQuantity'
+                                : 'activity.detail.removedQuantity'
+                        ),
+                        `${record.amount} ${record.code}`,
+                    ]);
                 explanation += note(t('activity.detail.effectsEvidence'));
             } else explanation += note(t('activity.detail.amountUnavailableExplanation'));
             if (record.type === 'clawback_claimable_balance') explanation += note(t('activity.detail.clawbackWarning'));
         }
         if (record.detailKind === 'trust-authorization') {
-            items.push(detailAddressPair(t('activity.trustControl.trustor'), record.destination), [
-                t('activity.trustControl.authorization'),
-                t(`activity.trustControl.authorization.${record.authorization}`),
-            ]);
+            const authorization = t(`activity.trustControl.authorization.${record.authorization}`);
+            if (authorization !== title) items.push([t('activity.trustControl.authorization'), authorization]);
             explanation += note(t('activity.trustControl.explanation'));
         }
         if (record.detailKind === 'trust-flags') {
             items.push(
-                detailAddressPair(t('activity.trustControl.trustor'), record.destination),
                 [
                     t('activity.trustControl.setFlags'),
                     record.setFlags.map((flag) => t(`activity.trustControl.flag.${flag}`)).join(' / ') ||
@@ -1187,18 +1200,12 @@
             );
             explanation += note(t('activity.trustControl.explanation'));
         }
-        if (record.detailKind === 'sponsorship') {
-            items.push(
-                detailAddressPair(t('activity.sponsorship.sponsor'), record.source),
-                detailAddressPair(t('activity.sponsorship.beneficiary'), record.destination)
-            );
-            explanation += note(t('activity.sponsorship.explanation'));
-        }
+        if (record.detailKind === 'sponsorship') explanation += note(t('activity.sponsorship.explanation'));
         if (record.detailKind === 'account-control') {
             items.push(
-                ...Object.entries(record.parameters || {}).map(([key, value]) =>
-                    detailParameterPair(t(`activity.control.field.${key}`), value)
-                )
+                ...Object.entries(record.parameters || {})
+                    .filter(([key]) => key !== 'account' || !mergedSourceInParticipants(record))
+                    .map(([key, value]) => detailParameterPair(t(`activity.control.field.${key}`), value))
             );
             explanation += note(t(`activity.control.explanation.${record.type}`));
         }
@@ -1207,21 +1214,17 @@
                 if (record[key] !== undefined) items.push([t(`activity.maintenance.${key}`), record[key]]);
             explanation += note(t(`activity.maintenance.explanation.${record.type}`));
         }
-        if (record.code && record.detailKind !== 'contract' && record.family !== 'swaps') {
-            const paymentHero = record.family === 'payments' && !record.detailKind && record.amount !== '';
-            if (!paymentHero) items.push([t('activity.detail.asset'), record.code]);
-            if (!paymentHero || !W.issuerDisplay(asset)) {
+        if (record.code && record.detailKind !== 'contract' && !['swaps', 'offers'].includes(record.family)) {
+            if (!showHeroAmount && !detailAmountInRows(record)) items.push([t('activity.detail.asset'), record.code]);
+            if (!(showHeroAmount && W.issuerDisplay(asset)) && !issuerInParticipants(record, asset?.issuer))
                 items.push(issuerPair('activity.detail.issuer', asset?.issuer));
-            }
         }
         if (record.detailKind === 'contract' || record.contract) {
             const host = record.host || 'invoke';
-            items.push([
-                t('activity.contract.host'),
-                t(
-                    `activity.entry.contract${host === 'invoke' ? 'Invoke' : host === 'create' ? 'Create' : host === 'create-v2' ? 'Constructor' : 'Upload'}`
-                ),
-            ]);
+            const hostLabel = t(
+                `activity.entry.contract${host === 'invoke' ? 'Invoke' : host === 'create' ? 'Create' : host === 'create-v2' ? 'Constructor' : 'Upload'}`
+            );
+            if (hostLabel !== title) items.push([t('activity.contract.host'), hostLabel]);
             if (record.deployer) items.push(detailAddressPair(t('activity.contract.deployer'), record.deployer));
             if (record.contract) items.push(detailAddressPair(t('activity.contract.identity'), record.contract));
             if (record.function) items.push([t('activity.contract.function'), record.function]);
@@ -1270,7 +1273,12 @@
                       ? ['activity.detail.creator', 'activity.detail.claimant']
                       : ['payments', 'swaps'].includes(record.family)
                         ? ['activity.detail.participant.sender', 'activity.detail.participant.recipient']
-                        : ['activity.detail.sourceAccount', ''];
+                        : [
+                              mergedSourceInParticipants(record)
+                                  ? 'activity.control.field.account'
+                                  : 'activity.detail.sourceAccount',
+                              '',
+                          ];
     function renderDetails() {
         if (page !== 'transaction-details') return;
         const record = records().find((item) => item.id === W.query.get('tx'));
@@ -1289,11 +1297,22 @@
             content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
             const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
+            const title =
+                record.detailKind === 'unsupported' && record.title === 'activity.entry.operation'
+                    ? W.tx('Unsupported operation', '不支持的操作', '不支援的操作')
+                    : recordTitle(record);
+            const showHeroAmount = record.amount != null && record.amount !== '' && !detailAmountInRows(record);
             const summary =
                 record.family === 'swaps' && record.status !== 'rejected'
                     ? swapDetailGroups(record)
-                    : heroAmount(record);
-            content = `<div class="wallet-detail-hero"><h2>${esc(recordTitle(record))}</h2>${summary}<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div></div>`;
+                    : showHeroAmount
+                      ? heroAmount(record)
+                      : '';
+            const statusBadge =
+                status === 'rejected' && record.title === 'activity.entry.failed'
+                    ? ''
+                    : `<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div>`;
+            content = `<div class="wallet-detail-hero"><h2>${esc(title)}</h2>${summary}${statusBadge}</div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
             if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
             if (!caps.fresh)
@@ -1301,7 +1320,7 @@
                     note(t('activity.detail.cache.degraded'), 'warning') +
                     button(t('activity.detail.refresh'), 'refresh-detail', 'quiet');
             content +=
-                specializedPairs(record) +
+                specializedPairs(record, showHeroAmount, title) +
                 pairs([
                     [t('activity.detail.operationId'), record.operationId || '249102570114920500'],
                     [
