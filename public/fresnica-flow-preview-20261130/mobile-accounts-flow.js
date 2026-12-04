@@ -1143,8 +1143,11 @@
     }
     async function confirmBackup() {
         if (busy || (!F.quick() && answers.some((value) => !value.trim()))) return;
+        // Initial wallet creation in this preview uses display fixtures, not recovery material.
+        // Verify only that the review inputs are filled; retain strict matching for add/resume.
         if (
             !F.quick() &&
+            (!isFirst || backupOrigin) &&
             !challenge.every((position, i) => answers[i].trim().toLowerCase() === WORDS[position].toLowerCase())
         ) {
             showError(t('backup.verify.mismatch'));
