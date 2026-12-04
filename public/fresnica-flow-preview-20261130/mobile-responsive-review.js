@@ -105,10 +105,10 @@
         },
         {
             id: 'AS11',
-            title: '账户列表与排序',
-            titleEn: 'Account list and ordering',
-            entry: '列表内上移/下移持久化；显示完整地址与 identity/network。',
-            entryEn: 'Settings → Accounts. Reorder in place, copy an address, or open a record.',
+            title: '账户列表',
+            titleEn: 'Account list',
+            entry: '查看账户列表、复制地址或打开账户详情。',
+            entryEn: 'Settings → Accounts. Copy an address or open an account.',
             route: 'mobile-settings-detail.html?view=accounts',
         },
         {
