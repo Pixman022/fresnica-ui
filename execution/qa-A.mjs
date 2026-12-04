@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import assert from 'node:assert/strict';
+import { fullInputTestSource } from './flow-validation-test-runtime.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const base = path.resolve(__dirname, '../public/fresnica-flow-preview-20261130');
 const files = ['mobile-flow-i18n.js', 'mobile-preview-state.js', 'mobile-flow-core.js'];
@@ -25,7 +26,7 @@ function env(view, options = {}) {
     });
     const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: vc });
     const w = dom.window;
-    w.sessionStorage.setItem('fresnica-flow-20261130:quick-review', '0');
+
     w.TextEncoder = TextEncoder;
     w.TextDecoder = TextDecoder;
     let clipboard = '';
@@ -47,7 +48,10 @@ function env(view, options = {}) {
         }
         return realTimeout(callback, ms, ...args);
     };
-    files.forEach((name) => w.eval(fs.readFileSync(path.join(base, name), 'utf8')));
+    files.forEach((name) => {
+        const source = fs.readFileSync(path.join(base, name), 'utf8');
+        w.eval(name === 'mobile-flow-core.js' && !options.quick ? fullInputTestSource(source) : source);
+    });
     const S = w.FresnicaPreviewState;
     if (options.accounts !== undefined) S.saveAccounts(options.accounts);
     if (options.session) S.saveSession(options.session);
@@ -275,11 +279,29 @@ async function test(name, fn) {
         handle.close();
         e.close();
     });
-    await test('AS11/13 sort persists and rename accepts an empty label', async () => {
+    await test('AS11/13 account list preserves order without move controls and rename accepts an empty label', async () => {
         let e = env('accounts');
-        e.click('[data-move="down"][data-id="demo-1"]');
+        const accounts = e.S.accounts().reverse();
+        e.close();
+        e = env('accounts', { accounts });
+        const ids = Array.from(accounts, (account) => account.id);
+        const activeId = e.S.activeAccount().id;
+        const rows = [...e.doc.querySelectorAll('.accounts-native-card a.accounts-row')];
+        assert.deepEqual(
+            rows.map((row) => new URL(row.href).searchParams.get('account')),
+            ids
+        );
+        assert.equal(e.doc.querySelector('[data-move], .accounts-inline-sort'), null);
+        assert.equal(e.doc.querySelectorAll('[data-account-action="copy"]').length, accounts.length);
+        assert(e.doc.querySelector('[data-account-action="add"]'));
+        e.click('[data-account-action="copy"][data-id="demo-1"]');
         await wait();
-        assert.equal(e.S.accounts()[0].id, 'demo-2');
+        assert.equal(e.clipboard(), accounts.find((account) => account.id === 'demo-1').address);
+        assert.deepEqual(
+            Array.from(e.S.accounts(), (account) => account.id),
+            ids
+        );
+        assert.equal(e.S.activeAccount().id, activeId);
         e.close();
         e = env('account-details', { query: 'account=demo-1' });
         e.click('[data-account-action="rename"]');
@@ -488,7 +510,8 @@ async function test(name, fn) {
         for (const file of ['mobile-demo-1-1.html', 'mobile-activity.html', 'mobile-settings-detail.html']) {
             const e = env(file === 'mobile-settings-detail.html' ? 'account-create' : 'none', {
                 file,
-                query: 'quick=1&context=first',
+                query: 'context=first',
+                quick: true,
                 session: { pendingAccountId: 'demo-1', networkConfirmed: false, onboardingFixture: true },
             });
             e.S.saveAccounts(
@@ -505,7 +528,7 @@ async function test(name, fn) {
             assert.equal(JSON.stringify(e.S.accounts()), before);
             e.close();
         }
-        const e = env('none', { file: 'mobile-demo-1-1.html', query: 'quick=1&scenario=pending-backup' });
+        const e = env('none', { file: 'mobile-demo-1-1.html', query: 'scenario=pending-backup', quick: true });
         e.w.eval(fs.readFileSync(path.join(base, 'mobile-session-flow.js'), 'utf8'));
         await wait(20);
         assert.equal(e.navigation.at(-1).params.view, 'account-backup-pending');
@@ -517,13 +540,14 @@ async function test(name, fn) {
     });
     await test('Pending review exit preserves locale/theme, while resume errors and full-input gate remain', async () => {
         const e = env('account-backup-pending', {
-            query: 'quick=1&lang=zh&scenario=resume-error',
+            query: 'lang=zh&scenario=resume-error',
+            quick: true,
             settings: { themeMode: 'dark' },
         });
         const exit = e.doc.querySelector('[data-account-review-exit]');
         const target = new URL(exit.href);
         assert.equal(target.pathname.split('/').at(-1), 'index.html');
-        assert.equal(target.searchParams.get('quick'), '1');
+        assert(!target.searchParams.has('quick'));
         assert.equal(target.searchParams.get('theme'), 'dark');
         assert.equal(target.searchParams.get('lang'), 'zh');
         assert(!target.searchParams.has('scenario'));
@@ -533,7 +557,7 @@ async function test(name, fn) {
         assert.equal(e.doc.querySelectorAll('.accounts-backup-word').length, 0);
         assert(e.doc.querySelector('[data-account-review-exit]'));
         e.close();
-        const strict = env('account-backup-pending', { query: 'quick=0' });
+        const strict = env('account-backup-pending');
         assert(!strict.doc.querySelector('[data-account-review-exit]'));
         assert(strict.doc.querySelector('[data-account-action="resume"]').disabled);
         strict.close();
@@ -841,7 +865,7 @@ async function test(name, fn) {
         e.close();
     });
     await test('Quick review: empty creation, backup verification, and password change remain navigable', async () => {
-        let e = env('account-create', { query: 'context=first&quick=1', accounts: [] });
+        let e = env('account-create', { query: 'context=first&quick=0', quick: true, accounts: [] });
         e.click('[data-account-action="submit"]');
         await wait();
         assert.equal(e.S.accounts().length, 1);
@@ -853,17 +877,17 @@ async function test(name, fn) {
         assert.equal(e.S.accounts()[0].backupStatus, 'confirmed');
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
         e.close();
-        e = env('account-import-phrase', { query: 'context=first&quick=1', accounts: [] });
+        e = env('account-import-phrase', { query: 'context=first', quick: true, accounts: [] });
         e.click('[data-account-action="submit"]');
         await wait();
         assert.equal(e.S.accounts().length, 1);
         e.close();
-        e = env('passphrase', { query: 'quick=1' });
+        e = env('passphrase', { quick: true });
         e.click('[data-security-action="change"]');
         await wait();
         assert.equal(e.S.session().locked, false);
         e.close();
-        e = env('lock', { query: 'quick=1&scenario=wrong-passphrase', session: { locked: true } });
+        e = env('lock', { query: 'scenario=wrong-passphrase', quick: true, session: { locked: true } });
         assert.equal(e.doc.querySelector('#security-unlock'), null);
         assert.equal(e.doc.querySelector('[data-security-action="biometric"]'), null);
         assert.equal(e.doc.querySelector('.security-flow-phone .security-footnote'), null);

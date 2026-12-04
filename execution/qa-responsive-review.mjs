@@ -15,7 +15,7 @@ vc.on('jsdomError', (error) => {
     if (!error.message.includes('navigation')) errors.push(error.message);
 });
 const dom = new JSDOM(html, {
-    url: 'http://localhost/fresnica-flow-preview-20261130/responsive-review.html?entry=AS06&width=320&lang=en&theme=light',
+    url: 'http://localhost/fresnica-flow-preview-20261130/responsive-review.html?entry=AS06&width=320&lang=en&theme=light&quick=0',
     runScripts: 'outside-only',
     pretendToBeVisual: true,
     virtualConsole: vc,
@@ -59,6 +59,8 @@ check('Language and theme are carried into the same-origin frame URL', () => {
     d.querySelector('[data-review-language="zh"]').click();
     d.querySelector('button[data-review-theme="dark"]').click();
     const url = new URL(frame.src);
+    assert(!url.searchParams.has('quick'));
+    assert(!new URL(w.location.href).searchParams.has('quick'));
     assert.equal(url.origin, w.location.origin);
     assert.equal(url.searchParams.get('lang'), 'zh');
     assert.equal(url.searchParams.get('theme'), 'dark');

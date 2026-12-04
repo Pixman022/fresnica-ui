@@ -17,8 +17,6 @@
         chevron: '<path d="m9 18 6-6-6-6"/>',
         copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
         shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
-        up: '<path d="m6 15 6-6 6 6"/>',
-        down: '<path d="m6 9 6 6 6-6"/>',
         close: '<path d="m6 6 12 12M6 18 18 6"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
@@ -509,7 +507,7 @@
             errorBox(error) +
             accounts
                 .map(
-                    (a, i) =>
+                    (a) =>
                         '<div class="accounts-native-card' +
                         (a.hidden ? ' is-hidden' : '') +
                         '">' +
@@ -537,21 +535,7 @@
                                 iconButton('copy', t('accounts.copy.action'), 'copy', 'data-id="' + esc(a.id) + '"') +
                                 '</div>'
                         ) +
-                        '<div class="accounts-inline-sort"><button type="button" data-move="up" data-id="' +
-                        esc(a.id) +
-                        '"' +
-                        (busy || i === 0 ? ' disabled' : '') +
-                        '>' +
-                        svg('up') +
-                        esc(t('accounts.sort.moveUp')) +
-                        '</button><button type="button" data-move="down" data-id="' +
-                        esc(a.id) +
-                        '"' +
-                        (busy || i === accounts.length - 1 ? ' disabled' : '') +
-                        '>' +
-                        svg('down') +
-                        esc(t('accounts.sort.moveDown')) +
-                        '</button></div></div>'
+                        '</div>'
                 )
                 .join('') +
             button(t('accounts.add.title'), 'add')
@@ -741,7 +725,6 @@
     function pendingReviewExit() {
         if (!F.quick()) return '';
         const url = new URL('./index.html', location.href);
-        url.searchParams.set('quick', '1');
         url.searchParams.set('lang', window.FresnicaI18n.chosenLocale());
         url.searchParams.set('theme', S.settings().themeMode);
         return (
@@ -1227,22 +1210,6 @@
         if (!content.querySelector('[data-account-action="submit"]')?.disabled) submitForm();
     });
     phone.addEventListener('click', async (event) => {
-        const move = event.target.closest('[data-move]');
-        if (move && !busy) {
-            busy = true;
-            error = '';
-            const list = S.accounts();
-            const i = list.findIndex((a) => a.id === move.dataset.id);
-            const j = i + (move.dataset.move === 'up' ? -1 : 1);
-            render();
-            await busyDelay();
-            busy = false;
-            if (j < 0 || j >= list.length) return;
-            [list[i], list[j]] = [list[j], list[i]];
-            if (fail('sort-error', 'save-error') || !S.saveAccounts(list)) error = t('accounts.sort.error');
-            render();
-            return;
-        }
         const node = event.target.closest('[data-account-action]');
         if (!node || node.disabled) return;
         const action = node.dataset.accountAction;

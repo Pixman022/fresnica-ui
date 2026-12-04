@@ -260,18 +260,13 @@
         {
             id: 'AS11',
             group: 'accounts',
-            title: '账户列表与排序',
-            titleEn: 'Account list and ordering',
-            entry: '列表内上移/下移持久化；显示完整地址与 identity/network。',
-            entryEn: 'Settings → Accounts. Reorder in place, copy an address, or open a record.',
+            title: '账户列表',
+            titleEn: 'Account list',
+            entry: '查看账户列表、复制地址或打开账户详情。',
+            entryEn: 'Settings → Accounts. Copy an address or open an account.',
             kind: 'page',
             route: 'mobile-settings-detail.html?view=accounts',
             examples: [
-                {
-                    label: 'sort-error',
-                    labelEn: 'sort-error',
-                    route: 'mobile-settings-detail.html?view=accounts&scenario=sort-error',
-                },
                 {
                     label: 'copy-error',
                     labelEn: 'copy-error',
@@ -2955,7 +2950,7 @@
         if (!target.searchParams.has('lang')) target.searchParams.set('lang', I.chosenLocale());
         if (audit) target.searchParams.set('audit', audit);
         target.searchParams.set('theme', theme);
-        target.searchParams.set('quick', params.get('quick') === '0' ? '0' : '1');
+        target.searchParams.delete('quick');
         return target.href;
     };
     const labels = {
@@ -2976,7 +2971,6 @@
         'biometric-unavailable': ['Biometrics unavailable', '生物识别不可用'],
         'biometric-error': ['Biometric failure', '生物识别失败'],
         'select-error': ['Selection failure', '选择失败'],
-        'sort-error': ['Sort failure', '排序失败'],
         'copy-error': ['Copy failure', '复制失败'],
         'visibility-error': ['Visibility failure', '可见性保存失败'],
         'rename-error': ['Rename failure', '重命名失败'],
@@ -3022,6 +3016,7 @@
     if (!document.querySelector('#flow-records')) return;
     function syncUrl() {
         const url = new URL(location.href);
+        url.searchParams.delete('quick');
         if (group === 'all') url.searchParams.delete('group');
         else url.searchParams.set('group', group);
         if (!search) url.searchParams.delete('q');
