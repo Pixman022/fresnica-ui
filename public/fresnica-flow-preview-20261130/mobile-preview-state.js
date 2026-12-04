@@ -3,9 +3,15 @@
     const prefix = 'fresnica-flow-20261130:';
     const memory = new Map();
     const clone = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+    // Empty-state tabs start with clean personal lists on each visit. Review edits stay
+    // in this document; neither switching tabs nor adding a sample clears saved lists.
+    const emptyPersonal = new URLSearchParams(location.search).get('review') === 'empty-personal';
+    const transientLists = new Set(['recent', 'recentFailure', 'my-dapps', 'tracked-assets']);
+    const transient = (key) =>
+        emptyPersonal && (transientLists.has(key) || /^wallet:[^:]+:[^:]+:swap-history$/.test(key));
     const get = (key, fallback = null) => {
         try {
-            const raw = localStorage.getItem(prefix + key);
+            const raw = transient(key) ? null : localStorage.getItem(prefix + key);
             if (raw !== null) return JSON.parse(raw);
         } catch {
             /* Render fixtures even when storage is unavailable. */
@@ -16,7 +22,7 @@
     const set = (key, value, type = key) => {
         if (/passphrase|private.?key|mnemonic.?input|secret.?key/i.test(key)) return false;
         try {
-            localStorage.setItem(prefix + key, JSON.stringify(value));
+            if (!transient(key)) localStorage.setItem(prefix + key, JSON.stringify(value));
             memory.set(key, clone(value));
         } catch {
             return false;

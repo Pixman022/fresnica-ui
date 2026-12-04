@@ -93,6 +93,11 @@
             {
                 "label": "catalog-empty",
                 "route": "mobile-dapps.html?scenario=catalog-empty"
+            },
+            {
+                "label": "无个人应用记录",
+                "labelEn": "No saved or recent apps",
+                "route": "mobile-dapps.html?review=empty-personal"
             }
         ]
     },
@@ -159,6 +164,11 @@
             {
                 "label": "recent-load-failed",
                 "route": "mobile-dapps.html?tab=recent&scenario=recent-load-failed"
+            },
+            {
+                "label": "无最近访问",
+                "labelEn": "No recent visits",
+                "route": "mobile-dapps.html?tab=recent&review=empty-personal"
             }
         ]
     },

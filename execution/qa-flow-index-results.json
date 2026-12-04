@@ -20,10 +20,14 @@
         {
             "name": "Explicit reset clears only new-version state and does not resurrect cached preferences",
             "passed": true
+        },
+        {
+            "name": "Empty personal-list examples hide saved rows without clearing them or leaking review edits",
+            "passed": true
         }
     ],
     "runtimeErrors": [],
     "entryCount": 107,
-    "exampleCount": 302,
+    "exampleCount": 310,
     "visualQa": "pending root browser verification"
 }

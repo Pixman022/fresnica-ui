@@ -310,6 +310,11 @@
             {
                 "label": "recent-load-failed",
                 "route": "mobile-demo-1-1.html?panel=actions&scenario=recent-load-failed"
+            },
+            {
+                "label": "无最近使用",
+                "labelEn": "No recent apps",
+                "route": "mobile-demo-1-1.html?panel=actions&review=empty-personal"
             }
         ],
         "copy_keys": [
