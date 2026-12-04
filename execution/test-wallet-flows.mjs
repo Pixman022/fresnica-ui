@@ -131,6 +131,43 @@ async function test(name, run) {
                 f.clean();
             }
     });
+    await test('W01 and AS10 review tabs follow the visible Home and account picker', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?lang=en&theme=dark', {}, { hostScripts: true });
+        const title = () => f.q('.review-example-title').textContent;
+        assert.match(title(), /^W01/);
+        assert(!f.q('.accounts-picker-overlay'));
+        f.click('.home11-wallet-switch');
+        assert.match(title(), /^AS10/);
+        assert(f.q('.accounts-picker-overlay'));
+        const links = [...f.w.document.querySelectorAll('.review-example-tools a')];
+        assert.equal(links.length, 2);
+        const failure = new URL(links[1].href);
+        assert.equal(failure.searchParams.get('picker'), 'account');
+        assert.equal(failure.searchParams.get('selection'), 'error');
+        f.click('.accounts-picker-sheet button[data-picker-close]');
+        assert.match(title(), /^W01/);
+        assert(!f.q('.accounts-picker-overlay'));
+        f.clean();
+
+        const empty = await fixture(
+            'mobile-demo-1-1.html',
+            '?picker=account&selection=error&audit=AS10&scenario=new-wallet&lang=en&theme=dark',
+            {},
+            { hostScripts: true }
+        );
+        assert.match(empty.q('.review-example-title').textContent, /^AS10/);
+        assert(empty.q('.accounts-picker-sheet [role="alert"]'));
+        assert.equal(empty.q('.review-example-tools [aria-current="page"]').textContent, 'Switch failed');
+        empty.click('.accounts-picker-sheet button[data-picker-close]');
+        assert.match(empty.q('.review-example-title').textContent, /^W01/);
+        assert.equal(empty.q('.review-example-tools [aria-current="page"]').textContent, 'New wallet (unfunded)');
+        const remaining = new URL(empty.w.location.href).searchParams;
+        assert.equal(remaining.get('scenario'), 'new-wallet');
+        assert.equal(remaining.get('lang'), 'en');
+        assert.equal(remaining.get('theme'), 'dark');
+        assert(!remaining.has('picker') && !remaining.has('selection') && !remaining.has('audit'));
+        empty.clean();
+    });
     await test('Send paying account label does not repeat the account name', async () => {
         for (const [lang, label] of [
             ['en', 'Paying account'],

@@ -28,6 +28,14 @@ for (const entry of w.FresnicaFlowScenes.records) {
         dom.reconfigure({ url: url.href });
         // Remount as in normal navigation; avoid carrying prior gallery chrome or event listeners.
         w.document.querySelector('[data-review-controls]')?.remove();
+        const phone = w.document.querySelector('.home11-phone');
+        phone.replaceChildren();
+        w.document.body.dataset.walletPage = url.pathname.endsWith('/mobile-demo-1-1.html') ? 'home' : '';
+        if (entry.id === 'AS10') {
+            const picker = w.document.createElement('div');
+            picker.className = 'accounts-picker-overlay';
+            phone.append(picker);
+        }
         w.localStorage.setItem('fresnica-flow-20261130:language', language);
         w.eval(script);
         const panel = w.document.querySelector('[data-review-controls]');

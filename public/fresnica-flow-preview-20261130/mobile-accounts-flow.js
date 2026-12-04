@@ -225,13 +225,14 @@
         host.dataset.flowCopy = '';
         let active = true,
             busy = false,
-            error = '';
+            error = options.reviewSelectionError === true;
         const opener = options.opener || document.activeElement;
         const close = () => {
             if (!active) return;
             active = false;
             host.remove();
             window.removeEventListener('fresnica-flow-20261130:state', invalidate);
+            window.removeEventListener('fresnica-flow-20261130:language-change', renderPicker);
             window.removeEventListener('blur', close);
             if (opener?.isConnected) opener.focus();
             options.onClose?.();
@@ -287,7 +288,7 @@
                     )
                     .join('') +
                 '</div>' +
-                errorBox(error) +
+                errorBox(error ? t('accounts.select.error') : '') +
                 (options.onAdd !== false
                     ? '<button type="button" class="accounts-picker-add" data-picker-add' +
                       (busy ? ' disabled' : '') +
@@ -313,17 +314,19 @@
             const row = event.target.closest('[data-pick-account]');
             if (!row || busy) return;
             busy = true;
-            error = '';
+            error = false;
             renderPicker();
             await busyDelay();
             if (!active) return;
             const selected = options.selectAccount
                 ? options.selectAccount(row.dataset.pickAccount)
-                : !fail('select-error', 'default-error', 'save-error') && S.setActiveAccount(row.dataset.pickAccount);
+                : !options.reviewSelectionError &&
+                  !fail('select-error', 'default-error', 'save-error') &&
+                  S.setActiveAccount(row.dataset.pickAccount);
             if (!selected) {
                 if (!active) return;
                 busy = false;
-                error = t('accounts.select.error');
+                error = true;
                 renderPicker();
                 return;
             }
@@ -353,6 +356,7 @@
         renderPicker();
         host.querySelector('button')?.focus();
         window.addEventListener('fresnica-flow-20261130:state', invalidate);
+        window.addEventListener('fresnica-flow-20261130:language-change', renderPicker);
         window.addEventListener('blur', close);
         picker = { close };
         return picker;
