@@ -1328,13 +1328,13 @@ await test('DS11 contract review emphasizes amount and retains all authorization
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
     assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
     assert.equal(dialog.querySelector('[data-c-close]'), null);
-    x.click('.fc-sign-review-actions [data-c-action="reject"]');
-    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
-    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
-    const notice = x.w.document.querySelector('[data-review-surface="DS11"] .fc-sign-auth-notice');
+    const notice = dialog.querySelector('.fc-sign-auth-notice');
     assert(notice?.classList.contains('fc-website-fallback-note'));
     assert.equal(notice.textContent, x.w.FresnicaFlow.t('dapps.signAuth.notice'));
     assert(!notice.classList.contains('warning'));
+    x.click('.fc-sign-review-actions [data-c-action="reject"]');
+    assert.equal(doc.querySelector('.fc-sign-review-overlay'), null);
+    assert.equal(doc.querySelector('#flow-auth-passphrase'), null);
     x.close();
 });
 await test('DS09 all supported operation schemas have specific fields', () => {
