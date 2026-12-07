@@ -170,22 +170,16 @@
                 }));
         const failed = fail('storage-error', 'contact-error');
         const people = () => (failed ? [] : list()).map((person) => ({ ...person, kind: 'contact' }));
-        const item = (person) =>
-            '<button type="button" class="contacts-recipient-row" data-recipient="' +
-            esc(person.kind + ':' + person.id) +
-            '">' +
-            avatar(person.name) +
-            '<span><b>' +
-            esc(person.name) +
-            '</b><small title="' +
-            esc(person.address) +
-            '">' +
-            esc(options.formatAddress ? options.formatAddress(person.address) : person.address) +
-            '</small>' +
-            (person.memo
-                ? '<small>' + esc(t('send.memo.type.' + person.memoType)) + ': ' + esc(person.memo) + '</small>'
-                : '') +
-            '</span></button>';
+        const item = (person) => {
+            const inlineId = options.reviewSurface === 'W26' && person.memoType === 'id' && person.memo;
+            const memo = person.memo
+                ? `<small>${esc(t('send.memo.type.' + person.memoType))}: ${esc(person.memo)}</small>`
+                : '';
+            const name = inlineId
+                ? `<span class="contacts-recipient-name"><b title="${esc(person.name)}">${esc(person.name)}</b> ${memo}</span>`
+                : `<b>${esc(person.name)}</b>`;
+            return `<button type="button" class="contacts-recipient-row" data-recipient="${esc(person.kind + ':' + person.id)}">${avatar(person.name)}<span>${name}<small title="${esc(person.address)}">${esc(options.formatAddress ? options.formatAddress(person.address) : person.address)}</small>${inlineId ? '' : memo}</span></button>`;
+        };
         const tabs = options.tabs
             ? `<div class="contacts-recipient-tabs" role="tablist" aria-label="${esc(t('contacts.choose'))}"><button type="button" id="recipient-tab-contacts" role="tab" aria-selected="true" aria-controls="recipient-tab-panel" data-recipient-tab="contacts">${esc(t('settings.addressBook'))}</button><button type="button" id="recipient-tab-accounts" role="tab" aria-selected="false" aria-controls="recipient-tab-panel" tabindex="-1" data-recipient-tab="accounts">${esc(t('settings.accounts'))}</button></div>`
             : '';

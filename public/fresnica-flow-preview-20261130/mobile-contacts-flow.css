@@ -1009,6 +1009,22 @@
     color: var(--native-content-secondary);
     overflow-wrap: anywhere;
 }
+.home11-phone.contacts-flow-phone .contacts-recipient-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+.home11-phone.contacts-flow-phone .contacts-recipient-name b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.home11-phone.contacts-flow-phone .contacts-recipient-name small {
+    flex: none;
+    white-space: nowrap;
+}
 .home11-phone.contacts-flow-phone .contacts-recipient-row:focus-visible {
     outline: 2px solid var(--native-primary);
     outline-offset: -2px;

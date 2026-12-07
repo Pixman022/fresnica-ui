@@ -297,9 +297,12 @@ async function test(name, run) {
         assert(f.q('#wallet-send-destination'));
         f.action('contacts');
         const contact = f.q('[data-recipient="contact:exchange"]');
-        assert.equal(contact.querySelector('small').textContent, f.w.FresnicaWallet.short(address));
-        assert.equal(contact.querySelector('small').title, address);
-        assert(contact.textContent.includes('001234'));
+        const heading = contact.querySelector('.contacts-recipient-name');
+        assert.equal(heading.querySelector('b').textContent, 'Exchange');
+        assert.equal(heading.querySelector('small').textContent, 'ID: 001234');
+        assert.equal(heading.nextElementSibling.textContent, f.w.FresnicaWallet.short(address));
+        assert.equal(heading.nextElementSibling.title, address);
+        assert.equal(contact.textContent.split('001234').length, 2);
         assert.equal(f.q('[data-recipient-tab="contacts"]').getAttribute('aria-selected'), 'true');
         assert(!f.q('[data-recipient^="account:"]'));
         f.input('[data-recipient-search]', address);
