@@ -384,7 +384,7 @@
             showClose: false,
             body: () =>
                 C.note(t('settings.privacy.accountAvatarsInfo')) +
-                C.note(t('settings.privacy.avatarConsentDetail')) +
+                F.disclosure(t('settings.privacy.avatarConsentDetail')) +
                 `<div class="fc-actions">${C.button('cancel', t('settings.privacy.avatarConsentCancel'), 'quiet')}${C.button('accept', t('settings.privacy.avatarConsentAccept'))}</div>`,
             onAction(action) {
                 if (action === 'cancel') prompt.close();

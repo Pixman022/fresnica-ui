@@ -310,7 +310,7 @@
                     [t('swap.preview.expires'), new Date(q.expires).toLocaleString()],
                 ]) +
                 `<details class="wallet-market-review-details wallet-swap-review-details"><summary class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</summary>${details}</details>` +
-                note(t('swap.execution.authorizationNotice')) +
+                F.disclosure(t('swap.execution.authorizationNotice')) +
                 pendingNotice() +
                 (draft.error ? note(draft.error, 'error') : '') +
                 button(t('swap.preview.requote'), 'requote', 'quiet');
