@@ -609,6 +609,7 @@
             watch = page === 'account-watch-only',
             phrase = page === 'account-import-phrase',
             derive = page === 'account-hd';
+        const firstMnemonicImport = isFirst && phrase;
         const newPassphrase = !hasProtected();
         const intro = create
             ? t(
@@ -698,6 +699,7 @@
                         t('accounts.add.confirmPassphrasePlaceholder'),
                         { type: 'password' }
                     ) +
+                    (firstMnemonicImport ? note(t('security.policy.keys')) : '') +
                     '<div data-passphrase-guidance></div><p class="accounts-flow-guidance" data-passphrase-count></p><p class="accounts-flow-guidance" data-passphrase-match></p>';
         }
         const action = isFirst
@@ -725,7 +727,7 @@
             errorBox(error) +
             '</div>' +
             button(action, 'submit', false, busy) +
-            (!watch ? note(t('security.policy.keys')) : '')
+            (!watch && !(firstMnemonicImport && newPassphrase) ? note(t('security.policy.keys')) : '')
         );
     }
     function backupTitle() {
@@ -987,10 +989,11 @@
                 node.innerHTML = guidance(value('account-passphrase'), shortAccepted);
                 if (focused) node.querySelector('[data-short-risk]')?.focus();
             }
-            content.querySelector('[data-passphrase-count]').textContent = t('onboarding.passphraseCount', {
-                count: assessment.count,
-                minimum: 15,
-            });
+            const count = content.querySelector('[data-passphrase-count]');
+            count.hidden = isFirst && page === 'account-import-phrase' && assessment.count === 0;
+            count.textContent = count.hidden
+                ? ''
+                : t('onboarding.passphraseCount', { count: assessment.count, minimum: 15 });
             content.querySelector('[data-passphrase-match]').textContent =
                 value('account-confirm') && value('account-confirm') === value('account-passphrase')
                     ? t('onboarding.confirmationMatches')
