@@ -750,13 +750,15 @@ async function test(name, run) {
         assert.equal(review.querySelector('.wallet-send-issuer').textContent, 'stellar.org');
         const reviewDetails = f.q('.wallet-swap-review-details');
         assert(!reviewDetails.open);
-        assert(reviewDetails.textContent.includes(W.account().address));
-        assert(reviewDetails.textContent.includes(W.asset('usdc').issuer));
+        assert.equal(reviewDetails.textContent.split(W.account().address).length, 2);
+        assert(!reviewDetails.textContent.includes(W.asset('usdc').issuer));
+        assert.equal(review.querySelectorAll('.wallet-send-issuer').length, 2);
         assert(reviewDetails.textContent.includes('XLM → USDC'));
         assert(f.text().includes('30.1485 USDC'));
         assert(f.text().includes('0.5%'));
         assert(f.text().includes('0.00001 XLM'));
-        assert(f.text().includes(W.t('swap.execution.safePreview')));
+        assert(!f.text().includes(W.t('swap.execution.safePreview')));
+        assert(!f.q('[data-wallet-action="pending-history"]'));
         assert(f.text().includes(W.t('swap.execution.authorizationNotice')));
         assert(f.q('[data-wallet-action="requote"]'));
         f.slide();
@@ -856,9 +858,22 @@ async function test(name, run) {
         assert(f.q('.wallet-swap-review-summary'));
         f.clean();
     });
-    await test('W39 exact receive review preserves maximum pay and full identity', async () => {
+    await test('W39 exact receive review preserves maximum pay and asset identity without inline history', async () => {
         const f = await fixture('mobile-swap.html', '?asset=usdc&lang=zh');
         const W = f.w.FresnicaWallet;
+        W.set('swap-history', [
+            {
+                id: 'confirmed-review-history',
+                pay: '10',
+                receive: '3',
+                source: 'XLM',
+                sourceIssuer: '',
+                destination: 'USDC',
+                destinationIssuer: W.issuerA,
+                status: 'confirmed',
+                time: new Date().toISOString(),
+            },
+        ]);
         f.input('#wallet-swap-receive', '100');
         f.action('quote');
         await sleep(280);
@@ -869,7 +884,10 @@ async function test(name, run) {
         assert.equal(amounts[1].textContent, '100 XLM');
         assert(f.text().includes(W.t('swap.preview.maxSend')));
         assert(f.text().includes('30.15 USDC'));
-        assert(f.q('.wallet-swap-review-details').textContent.includes(W.asset('usdc').issuer));
+        assert(!f.q('.wallet-swap-review-details').textContent.includes(W.asset('usdc').issuer));
+        assert.equal(summary.querySelector('.wallet-send-issuer').title, W.asset('usdc').issuer);
+        assert(!f.q('.wallet-swap-history-record'));
+        assert(!f.q('[data-wallet-action="pending-history"]'));
         const style = f.w.document.createElement('style');
         style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
         f.w.document.head.append(style);
@@ -878,6 +896,21 @@ async function test(name, run) {
             assert.equal(f.w.getComputedStyle(line).flexWrap, 'nowrap');
             assert.equal(f.w.getComputedStyle(line.querySelector('.wallet-amount')).whiteSpace, 'nowrap');
         }
+        f.clean();
+    });
+    await test('W39 pending blocker links to the existing W42 record without repeating the warning', async () => {
+        const f = await fixture('mobile-swap.html', '?scenario=pending&lang=zh');
+        const W = f.w.FresnicaWallet;
+        f.action('quote');
+        await sleep(280);
+        f.action('review');
+        assert(!f.q('.wallet-swap-review-summary'));
+        assert.equal(f.text().split(W.t('swap.error.pending')).length, 2);
+        assert(!f.q('.wallet-swap-history-record'));
+        f.action('pending-history');
+        assert.equal(f.q('.wallet-page-header h1').textContent, '兑换历史');
+        assert(f.q('[data-swap-record="pending-swap"] > summary'));
+        assert(f.q('[data-wallet-action="check-history"]'));
         f.clean();
     });
     await test('W42 history groups records with asset identity and checks the original pending record', async () => {
