@@ -466,7 +466,16 @@ await test('W33 recognized payment displays exact asset, amount, address and opt
         a.close();
     }
 });
-await test('W34 scanner retains torch, photos and uses the same recognized request layout', async () => {
+await test('W34 centers scan status titles and retains torch, photos and recognized request layout', async () => {
+    const checkCentered = (app) => {
+        const d = app.w.document;
+        const style = d.createElement('style');
+        style.textContent = fs.readFileSync(path.join(root, 'mobile-request-flow.css'), 'utf8');
+        d.head.append(style);
+        const title = d.querySelector('.request-result h2');
+        assert(title);
+        assert.equal(app.w.getComputedStyle(title).textAlign, 'center');
+    };
     const a = await app('mobile-request.html?view=scan&from=actions&lang=zh');
     try {
         const d = a.w.document;
@@ -480,6 +489,7 @@ await test('W34 scanner retains torch, photos and uses the same recognized reque
         assert(d.querySelector('.request-scanner.is-lit'));
         assert(d.querySelector('.request-scan-control[data-request-action="photo"] svg'));
         d.querySelector('[data-fixture-scan="payment"]').click();
+        checkCentered(a);
         assert(d.querySelector('.request-recognized-symbol svg'));
         assert(d.querySelector('.request-payment-summary .stellar-xlm-logo'));
         assert.equal(d.querySelector('.request-payment-summary .wallet-claim-issuer').textContent, 'stellar.org');
@@ -498,6 +508,7 @@ await test('W34 scanner retains torch, photos and uses the same recognized reque
     try {
         await delay(330);
         const d = denied.w.document;
+        checkCentered(denied);
         assert(d.querySelector('.request-result').textContent.includes('Camera permission needed'));
         assert(d.querySelector('[data-request-action="retry"]'));
         assert(d.querySelector('[data-request-action="photo"]'));
