@@ -634,6 +634,9 @@ html[data-demo-theme='dark'] .home11-phone .wallet-slide {
         linear-gradient(90deg, var(--wallet-slide-fill) var(--slide-progress, 0%), transparent 0);
     color: var(--native-content-primary);
 }
+body[data-wallet-page='send'] .home11-phone .wallet-slide {
+    box-shadow: none;
+}
 .home11-phone .wallet-slide.is-disabled {
     opacity: 0.45;
 }
