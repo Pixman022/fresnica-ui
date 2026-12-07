@@ -890,3 +890,40 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     color: var(--native-content-secondary);
     font-size: 12px;
 }
+
+.home11-phone .fc-browser-menu-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: var(--native-background);
+}
+.home11-phone .fc-browser-menu-nav button {
+    color: var(--native-content-primary);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    min-height: 56px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    padding: 4px 1px;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+.home11-phone .fc-browser-menu-nav svg {
+    width: 19px;
+    height: 19px;
+}
+.home11-phone .fc-browser-menu-nav button:disabled {
+    opacity: 0.42;
+    cursor: default;
+}
+.home11-phone .fc-browser-menu-nav button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
+}

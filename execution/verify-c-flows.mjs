@@ -688,7 +688,8 @@ await test('DS08 allow once is ephemeral, always saves origin/account/network tr
     x.click('.fc-overlay [data-c-action="once"]');
     assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
     assert.ok(x.text().includes('Connected for public'));
-    x.click('[data-browser-action="reload"]');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-browser-menu-nav [data-browser-action="reload"]');
     assert.ok(x.text().includes('Wallet not connected'));
     x.click('[data-browser-action="connect"]');
     x.click('.fc-overlay [data-c-action="always"]');
@@ -1005,26 +1006,40 @@ await test('Android browser fallback is shared and only offers a direct external
     assert(!invalid.w.document.querySelector('[data-c-action="android-outside"]'));
     invalid.close();
 });
-await test('DS05 native browser header owns every tool and shows current catalog identity and network', () => {
+await test('DS05 compact header shows origin and exposes navigation in the DS06 menu', () => {
     const x = boot('mobile-dapp-browser.html', '?catalog=orbit');
     const doc = x.w.document;
     const header = doc.querySelector('.phone-header');
     assert.deepEqual(
         [...header.querySelectorAll('[data-browser-action]')].map((node) => node.dataset.browserAction),
-        ['back', 'forward', 'reload', 'menu', 'close']
+        ['menu', 'close']
     );
-    assert.equal(header.querySelector('.fc-browser-tools').children.length, 5);
+    assert.equal(header.querySelector('.fc-browser-tools').children.length, 2);
     assert.equal(header.querySelector('.fc-browser-tools').lastElementChild.dataset.browserAction, 'close');
     assert.equal(header.firstElementChild.className, 'fc-browser-identity');
     assert.equal(header.querySelector('.fc-browser-heading strong').textContent, 'Orbit Swap');
     assert.equal(header.querySelector('.fc-browser-heading small').textContent, 'orbit.example');
     assert(header.querySelector('.fc-browser-app-icon'));
     assert(header.querySelector('.fc-browser-network-dot:not(.is-testnet)'));
-    assert(header.querySelector('[data-browser-action="back"]').disabled);
-    assert(header.querySelector('[data-browser-action="forward"]').disabled);
     assert(!doc.querySelector('.fc-browser-toolbar'));
+    const menuButton = () => header.querySelector('[data-browser-action="menu"]');
+    assert.equal(menuButton().getAttribute('aria-expanded'), 'false');
+    x.click('[data-browser-action="menu"]');
+    assert.equal(menuButton().getAttribute('aria-expanded'), 'true');
+    const nav = () => doc.querySelector('.fc-browser-menu-nav');
+    assert.deepEqual(
+        [...nav().querySelectorAll('[data-browser-action]')].map((item) => item.dataset.browserAction),
+        ['back', 'forward', 'reload']
+    );
+    assert(nav().querySelector('[data-browser-action="back"]').disabled);
+    assert(nav().querySelector('[data-browser-action="forward"]').disabled);
+    x.click('[data-browser-action="menu"]');
     x.click('[data-browser-action="site-next"]');
-    assert(!header.querySelector('[data-browser-action="back"]').disabled);
+    x.click('[data-browser-action="menu"]');
+    assert(!nav().querySelector('[data-browser-action="back"]').disabled);
+    x.click('.fc-browser-menu-nav [data-browser-action="back"]');
+    assert.equal(menuButton().getAttribute('aria-expanded'), 'false');
+    assert.equal(doc.activeElement, menuButton());
     x.click('[data-browser-action="close"]');
     assert.ok(x.w.__lastNavigation.includes('mobile-dapps.html'));
     x.close();
@@ -1046,9 +1061,11 @@ await test('DS05 browser history is functional and origin change clears one-docu
     x.click('[data-browser-action="site-next"]');
     assert.equal(x.w.document.querySelector('.fc-browser-heading strong').textContent, 'atlas.example');
     assert.ok(x.text().includes('Wallet not connected'));
-    x.click('[data-browser-action="back"]');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-browser-menu-nav [data-browser-action="back"]');
     assert.equal(x.w.document.querySelector('.fc-browser-heading strong').textContent, 'orbit.example');
-    x.click('[data-browser-action="forward"]');
+    x.click('[data-browser-action="menu"]');
+    x.click('.fc-browser-menu-nav [data-browser-action="forward"]');
     assert.equal(x.w.document.querySelector('.fc-browser-heading strong').textContent, 'atlas.example');
     x.close();
 });
@@ -1058,7 +1075,7 @@ await test('DS06 connection menu has no close icon and reuses the Home account p
     x.click('[data-browser-action="menu"]');
     const menu = doc.querySelector('.fc-browser-menu-overlay');
     assert.ok(menu);
-    assert.ok(menu.textContent.includes('https://orbit.example'));
+    assert.equal(menu.querySelector('.fc-browser-menu-identity small').textContent, 'orbit.example');
     assert.equal(menu.querySelector('[data-c-close]'), null);
     assert.equal(menu.querySelector('[data-c-action="disconnect"]'), null);
     assert.ok(menu.querySelector('[data-c-action="accounts"]'));
