@@ -256,3 +256,21 @@
     flex: 1;
     text-align: center;
 }
+
+/* Explanatory copy next to a confirmation, not a warning or a blocking error. */
+.home11-phone .flow-disclosure-note {
+    margin: 10px 0 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--native-background);
+    color: var(--native-content-secondary);
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.home11-phone .flow-c > .flow-disclosure-note,
+.home11-phone .wallet-page-scroll > .flow-disclosure-note,
+.home11-phone .wallet-home-category .flow-disclosure-note {
+    background: var(--native-surface);
+}

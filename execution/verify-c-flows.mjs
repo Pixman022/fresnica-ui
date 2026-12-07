@@ -401,7 +401,11 @@ await test('DS25/26 avatar consent separate, version2 saved and not repeated', (
     const dialog = x.w.document.querySelector('.fc-avatar-consent-overlay');
     assert.ok(dialog);
     assert.equal(dialog.querySelector('[data-c-close]'), null);
-    assert.equal(dialog.querySelectorAll('.fc-sheet-content > .fc-note').length, 2);
+    assert.equal(dialog.querySelectorAll('.fc-sheet-content > .fc-note').length, 1);
+    assert.equal(
+        dialog.querySelector('.flow-disclosure-note').textContent,
+        x.w.FresnicaFlow.t('settings.privacy.avatarConsentDetail')
+    );
     assert.equal(dialog.querySelector('.fc-actions [data-c-action="accept"]').textContent, 'Enable avatars');
     assert.ok(dialog.querySelector('.fc-actions [data-c-action="cancel"]'));
     assert.ok(dialog.textContent.includes('horizon.stellarcn.org'));
@@ -839,7 +843,7 @@ await test('DS13 review retains contract identity, privacy notice and read-only 
     assert.ok(content.children[0].matches('.fc-review-message-identity'));
     assert.equal(content.children[0].querySelector('strong').textContent, 'Orbit Swap');
     assert.ok(content.children[1].matches('.fc-sign-review-meta'));
-    assert.ok(content.children[2].matches('.fc-note.warning'));
+    assert.ok(content.children[2].matches('.flow-disclosure-note'));
     assert.ok(content.children[2].textContent.includes('No transaction is sent or signed.'));
     const rows = [...content.children[1].querySelectorAll('.fc-pair')];
     assert.equal(rows.length, 3);
@@ -1218,7 +1222,7 @@ await test('DS09 review retains matching app identity, complete metadata and pai
     assert.ok(content.children[0].matches('.fc-sign-review-operation'));
     assert.ok(content.children[1].matches('.fc-sign-review-identity'));
     assert.ok(content.children[2].matches('.fc-sign-review-meta'));
-    assert.ok(content.children[3].matches('.fc-note'));
+    assert.ok(content.children[3].matches('.flow-disclosure-note'));
     assert.equal(dialog.querySelector('.fc-sign-payment-amount').textContent, '2.5 XLM');
     assert(dialog.querySelector('.fc-review-asset-icon'));
     assert.equal(dialog.querySelector('.fc-review-asset-issuer').textContent, 'stellar.org');
@@ -1275,7 +1279,7 @@ await test('DS10 message review prioritizes exact quoted payload and preserves a
     assert.ok(content.children[0].matches('.fc-review-message-identity'));
     assert.ok(content.children[1].matches('.fc-sign-review-operation'));
     assert.ok(content.children[2].matches('.fc-sign-review-meta'));
-    assert.ok(content.children[3].matches('.fc-note'));
+    assert.ok(content.children[3].matches('.flow-disclosure-note'));
     assert.equal(dialog.querySelector('.fc-message-payload').textContent, JSON.stringify(message));
     assert.equal(
         dialog.querySelector('.fc-review-address code').textContent,
@@ -1329,7 +1333,7 @@ await test('DS11 contract review emphasizes amount and retains all authorization
     assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
     assert.equal(dialog.querySelector('[data-c-close]'), null);
     const notice = dialog.querySelector('.fc-sign-auth-notice');
-    assert(notice?.classList.contains('fc-website-fallback-note'));
+    assert(notice?.classList.contains('flow-disclosure-note'));
     assert.equal(notice.textContent, x.w.FresnicaFlow.t('dapps.signAuth.notice'));
     assert(!notice.classList.contains('warning'));
     x.click('.fc-sign-review-actions [data-c-action="reject"]');

@@ -303,6 +303,7 @@
         tx: i18n.tx,
         locale: i18n.locale,
         esc,
+        disclosure: (text, className = '') => `<p class="flow-disclosure-note ${esc(className)}">${esc(text)}</p>`,
         go,
         home: () => go('./mobile-demo-1-1.html'),
         scenario,
