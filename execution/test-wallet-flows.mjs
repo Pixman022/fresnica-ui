@@ -2256,6 +2256,7 @@ async function test(name, run) {
         assert.equal(cards[1].querySelector('.wallet-send-issuer').textContent, 'stellar.org');
         assert(!f.q('.wallet-account-card'));
         assert(f.q('.wallet-page-header [data-wallet-action="settings"]').disabled);
+        assert(!f.q('.wallet-page-header [data-wallet-action="history"]'));
         f.input('#wallet-swap-pay', '25');
         f.action('quote');
         await sleep(280);
