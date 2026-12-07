@@ -2066,6 +2066,23 @@ async function test(name, run) {
         assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         f.clean();
     });
+    await test('W50 keeps the own-wallet label beside the name and addresses on a separate row', async () => {
+        const f = await fixture('mobile-transaction-details.html', '?tx=sent-xlm&reviewSurface=W50&lang=zh');
+        const wallet = f.w.FresnicaWallet;
+        const selector = '.wallet-participant-name-line';
+        const card = f.w.document.createElement('div');
+        card.innerHTML = wallet.participantCard(wallet.account().address, 'Account', 'participant-source');
+        for (const row of [card.querySelector(selector), f.q('.wallet-participant-menu-copy ' + selector)]) {
+            assert(row);
+            assert.equal(row.querySelector('strong').textContent, wallet.account().name);
+            assert.equal(row.querySelector('small').textContent, '我的钱包');
+            assert.equal(row.nextElementSibling.tagName, 'CODE');
+            assert.equal(row.parentElement.textContent.split('我的钱包').length, 2);
+        }
+        card.innerHTML = wallet.participantCard(wallet.issuerA, 'Account', 'participant-source');
+        assert(!card.querySelector(selector));
+        f.clean();
+    });
     await test('Home fiat toggle is mainnet-only, reserve preference independent', async () => {
         const f = await fixture('mobile-demo-1-1.html');
         const before = f.q('.wallet-native-amount').textContent;
@@ -2171,6 +2188,26 @@ async function test(name, run) {
         assert.equal(f.w.FresnicaWallet.assets()[0].balance, '0');
         assert(!f.w.FresnicaWallet.capabilities().canSend);
         f.clean();
+    });
+    await test('DS01 shortens only the read-only Swap hint and does not enable signing', async () => {
+        for (const [lang, copy] of [
+            ['zh', '无法签名'],
+            ['en', 'Cannot sign'],
+            ['zh-TW', '無法簽名'],
+        ]) {
+            const f = await fixture(
+                'mobile-demo-1-1.html',
+                '?panel=actions&scenario=read-only&lang=' + lang,
+                {},
+                { hostScripts: true }
+            );
+            const swap = f.q('[data-actions-action="swap"]');
+            assert(swap.disabled);
+            assert.equal(swap.querySelector('small').textContent, copy);
+            assert.notEqual(f.w.FresnicaFlow.t('nav.accountReadOnly'), copy);
+            assert(!f.q('[data-actions-action="scan"]').disabled);
+            f.clean();
+        }
     });
     await test('Actions suggestions share the four-column Recent layout and scan remains separate', async () => {
         const recent = [

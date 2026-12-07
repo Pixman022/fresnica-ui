@@ -213,6 +213,22 @@
     color: var(--native-content-secondary);
     font-size: 11px;
 }
+.home11-phone .wallet-participant-name-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+.home11-phone .wallet-participant-name-line strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+.home11-phone .wallet-participant-name-line small {
+    flex: none;
+    white-space: nowrap;
+}
 .home11-phone .wallet-participant-menu-icon {
     display: grid;
     flex: none;
