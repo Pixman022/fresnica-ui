@@ -558,7 +558,7 @@ await test('W35 external request uses recognized layout and a separate Continue 
         a.close();
     }
 });
-await test('All external-link blocked states do not offer Continue', async () => {
+await test('All external-link blocked states center their title and do not offer Continue', async () => {
     for (const scenario of ['invalid', 'unsupported', 'network-mismatch', 'no-account', 'account-ineligible']) {
         const a = await app('mobile-request.html?view=external&scenario=' + scenario);
         try {
@@ -567,6 +567,11 @@ await test('All external-link blocked states do not offer Continue', async () =>
                     .querySelector('.home11-phone')
                     .textContent.includes(a.w.FresnicaFlow.t('request.deepLink.blocked.' + scenario))
             );
+            const d = a.w.document;
+            const style = d.createElement('style');
+            style.textContent = fs.readFileSync(path.join(root, 'mobile-request-flow.css'), 'utf8');
+            d.head.append(style);
+            assert.equal(a.w.getComputedStyle(d.querySelector('.request-result h2')).textAlign, 'center');
             assert.equal(a.w.document.querySelector('[data-request-action="continue"]'), null);
         } finally {
             a.close();

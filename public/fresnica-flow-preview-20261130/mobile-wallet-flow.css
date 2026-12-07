@@ -119,6 +119,9 @@
     flex: 1;
     min-width: 0;
 }
+.home11-phone .wallet-state-title {
+    text-align: center;
+}
 .home11-phone .wallet-section-title {
     font-size: 16px;
     line-height: 22px;
@@ -630,6 +633,9 @@ html[data-demo-theme='dark'] .home11-phone .wallet-slide {
     background: var(--wallet-slide-track)
         linear-gradient(90deg, var(--wallet-slide-fill) var(--slide-progress, 0%), transparent 0);
     color: var(--native-content-primary);
+}
+body[data-wallet-page='send'] .home11-phone .wallet-slide {
+    box-shadow: none;
 }
 .home11-phone .wallet-slide.is-disabled {
     opacity: 0.45;
@@ -1187,6 +1193,10 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     border-top: 1px solid var(--native-separator);
     padding-top: 8px;
     margin-bottom: 0;
+}
+.home11-phone .wallet-swap-amount-card > .wallet-send-issuer + .wallet-swap-available {
+    border-top: 0;
+    margin-top: 0;
 }
 .home11-phone .wallet-swap-direction {
     display: grid;

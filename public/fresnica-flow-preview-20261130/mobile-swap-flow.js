@@ -34,6 +34,11 @@
     const decimal = (value) => Number(value.toFixed(7)).toString();
     const unresolved = () =>
         W.get('swap-history', []).some((item) => ['uncertain', 'submitting'].includes(item.status));
+    const pendingNotice = () =>
+        unresolved()
+            ? note(t('swap.error.pending'), 'warning') +
+              button(W.tx('View pending swaps', '查看待核查交易', '查看待核查交易'), 'pending-history', 'quiet')
+            : '';
     const clearQuote = () => {
         settingsSheet?.close();
         quoteEpoch += 1;
@@ -119,9 +124,9 @@
             (status === 'uncertain' ? button(historyTitle(), 'history') : '')
         );
     }
-    function historyMarkup(inline = false) {
+    function historyMarkup() {
         const history = W.get('swap-history', []);
-        if (!history.length) return inline ? '' : note(W.tx('No swap history', '暂无兑换记录', '暫無兌換記錄'));
+        if (!history.length) return note(W.tx('No swap history', '暂无兑换记录', '暫無兌換記錄'));
         let previousDate = '';
         const statusLabels = {
             confirmed: W.tx('Success', '成功', '成功'),
@@ -151,12 +156,7 @@
                 return `${dateHeading}<details class="wallet-card wallet-swap-history-record" data-swap-record="${esc(item.id)}"><summary><span class="wallet-swap-history-meta"><time>${esc(time)}</time><span class="wallet-swap-history-status${pending ? ' is-pending' : ''}">${esc(status)}</span></span>${amountSummary(historyAsset(item, 'source'), item.pay, payLabel, confirmed ? '−' : '')}${amountSummary(historyAsset(item, 'destination'), item.receive, receiveLabel, confirmed ? '+' : '')}<span class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</span></summary>${pairs(rows)}</details>`;
             })
             .join('');
-        const checkLabel = t(checking ? 'swap.history.checking' : 'swap.history.check');
-        return (
-            (inline ? `<h2 class="wallet-section-title">${esc(historyTitle())}</h2>` : '') +
-            records +
-            (inline && unresolved() ? button(checkLabel, 'check-history', 'secondary', checking) : '')
-        );
+        return records;
     }
     function amountCard(asset, paying) {
         const label = paying ? W.tx('Pay', '支付', '支付') : W.tx('Receive', '接收', '接收');
@@ -302,7 +302,7 @@
                     draft.busy || !caps.canSwap
                 );
             if (draft.error) content += note(draft.error, 'error');
-            if (unresolved()) content += note(t('swap.error.pending'), 'warning');
+            content += pendingNotice();
         } else if (draft.step === 'review') {
             title = t('swap.preview.exactReview');
             back = 'home';
@@ -317,14 +317,7 @@
                 amountSummary(destination, q.receive, W.tx('Receive', '接收', '接收'));
             const details = pairs([
                 [t('swap.preview.mode'), t(`swap.preview.${draft.mode}`)],
-                [t('swap.preview.from'), W.account().address, { address: true }],
-                [t('swap.preview.to'), W.account().address, { address: true }],
-                [t('swap.preview.source'), `${source.code} · ${W.issuerDisplay(source)}`, { address: !!source.issuer }],
-                [
-                    t('swap.preview.destination'),
-                    `${destination.code} · ${W.issuerDisplay(destination)}`,
-                    { address: !!destination.issuer },
-                ],
+                [t('swap.preview.account'), W.account().address, { address: true }],
                 [t('swap.preview.path'), pathText()],
             ]);
             content =
@@ -339,12 +332,10 @@
                     [t('swap.preview.expires'), new Date(q.expires).toLocaleString()],
                 ]) +
                 `<details class="wallet-market-review-details wallet-swap-review-details"><summary class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</summary>${details}</details>` +
-                note(t('swap.execution.safePreview')) +
                 note(t('swap.execution.authorizationNotice')) +
-                (unresolved() ? note(t('swap.error.pending'), 'error') : '') +
+                pendingNotice() +
                 (draft.error ? note(draft.error, 'error') : '') +
-                button(t('swap.preview.requote'), 'requote', 'quiet') +
-                historyMarkup(true);
+                button(t('swap.preview.requote'), 'requote', 'quiet');
             footer = W.slider(t('swap.execution.slide'), draft.busy || unresolved());
         } else if (draft.step === 'result') {
             title = W.tx('Swap result', '兑换结果', '兌換結果');
@@ -564,6 +555,14 @@
             draft.step = 'history';
             render();
         },
+        'pending-history': () => {
+            if (!unresolved()) return;
+            draft.error = '';
+            draft.step = 'history';
+            render();
+            const pending = root.querySelector('.wallet-swap-history-record:has(.is-pending) > summary');
+            pending?.focus();
+        },
         'choose-source': () => {
             values();
             W.openAssetPicker({
@@ -651,7 +650,7 @@
                 return;
             }
             if (unresolved()) {
-                draft.error = t('swap.error.pending');
+                draft.error = '';
                 render();
                 return;
             }

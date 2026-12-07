@@ -1288,13 +1288,13 @@
         if (state === 'loading')
             content = `<div class="wallet-loading"></div>${note(t('activity.detail.loadingMessage'))}`;
         else if (!caps.classic)
-            content = `<h2>${esc(t('activity.detail.unsupportedAccountTitle'))}</h2>${note(t('activity.detail.unsupportedAccountMessage'))}`;
+            content = `<h2 class="wallet-state-title">${esc(t('activity.detail.unsupportedAccountTitle'))}</h2>${note(t('activity.detail.unsupportedAccountMessage'))}`;
         else if (state === 'not-associated')
-            content = `<h2>${esc(t('activity.detail.notAssociatedTitle'))}</h2>${note(t('activity.detail.notAssociatedMessage'))}`;
+            content = `<h2 class="wallet-state-title">${esc(t('activity.detail.notAssociatedTitle'))}</h2>${note(t('activity.detail.notAssociatedMessage'))}`;
         else if (state === 'error')
-            content = `<h2>${esc(t('activity.detail.errorTitle'))}</h2>${note(t('activity.detail.errorMessage'))}${button(t('activity.retry'), 'refresh-detail')}`;
+            content = `<h2 class="wallet-state-title">${esc(t('activity.detail.errorTitle'))}</h2>${note(t('activity.detail.errorMessage'))}${button(t('activity.retry'), 'refresh-detail')}`;
         else if (!record || state === 'not-found')
-            content = `<h2>${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
+            content = `<h2 class="wallet-state-title">${esc(t('activity.detail.notFoundTitle'))}</h2>${note(t('activity.detail.notFoundMessage'))}`;
         else {
             const status = ['submitted', 'rejected'].includes(record.status) ? record.status : 'uncertain';
             const title =

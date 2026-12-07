@@ -165,8 +165,6 @@
     line-height: 1.35;
     font-weight: 600;
     margin: 0 0 2px;
-}
-.home11-phone[data-request-view='scan'] .request-result h2 {
     text-align: center;
 }
 .home11-phone .request-recognized {
