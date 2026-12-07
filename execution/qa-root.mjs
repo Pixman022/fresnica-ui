@@ -244,7 +244,7 @@ await test('W31 receive identity and full address remain copyable', async () => 
         const W = a.w.FresnicaWallet;
         const address = W.account().address;
         assert.equal(d.querySelector('.request-receive-identity strong').textContent, W.accountName());
-        assert.equal(d.querySelector('.request-network').textContent, W.networkLabel());
+        assert(!d.querySelector('.request-network'));
         assert.equal(d.querySelector('.request-address code').textContent, address);
         assert(d.querySelector('.request-address [data-request-copy-address] svg'));
         assert(d.querySelector('.request-qr').getAttribute('aria-label').includes(address));
