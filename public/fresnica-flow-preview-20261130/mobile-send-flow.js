@@ -96,7 +96,7 @@
             content =
                 W.accountCard({ label: t('send.form.from'), shortAddress: true }) +
                 `<div class="wallet-field"><label>${esc(t('send.form.asset'))}</label><button type="button" class="wallet-asset-selector wallet-send-asset" data-wallet-action="choose-asset"${W.assets().length < 2 ? ' disabled' : ''}><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><span><strong>${esc(asset.code)}</strong>${identity ? `<small title="${esc(identity)}">${esc(W.short(identity))}</small>` : ''}</span></span>${W.icon('down')}</button></div>` +
-                `<div class="wallet-field"><label for="wallet-send-amount">${esc(t('send.form.amount'))}</label><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="wallet-send-amount" name="wallet-send-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}"/><strong>${esc(asset.code)}</strong></div>${amountIssuer(asset)}<div class="wallet-send-available"><small>${esc(t('assets.availability.available'))}</small><strong>${esc(W.amount(asset.available))} ${esc(asset.code)}</strong>${button(t('send.form.max'), 'send-max', 'quiet', !caps.canSend || !asset.authorized || !W.validAmount(asset.available))}</div></div><small>${esc(t('send.form.amountHint'))}</small></div>`;
+                `<div class="wallet-field"><label for="wallet-send-amount">${esc(t('send.form.amount'))}</label><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="wallet-send-amount" name="wallet-send-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}"/><strong>${esc(asset.code)}</strong></div><div class="wallet-send-available"><small>${esc(t('assets.availability.available'))}</small><strong>${esc(W.amount(asset.available))} ${esc(asset.code)}</strong>${button(t('send.form.max'), 'send-max', 'quiet', !caps.canSend || !asset.authorized || !W.validAmount(asset.available))}</div></div><small>${esc(t('send.form.amountHint'))}</small></div>`;
             if (!caps.fresh) content += note(t('assets.availability.refreshRequired'), 'warning');
             if (draft.message)
                 content += `<h2 class="wallet-section-title">${esc(t('send.request.context'))}</h2>${note(draft.message)}${note(t('send.request.untrusted'))}`;
@@ -290,6 +290,7 @@
         currentValues();
         W.openAssetPicker({
             selected: draft.assetId,
+            compact: true,
             onPick: (asset) => {
                 draft.assetId = asset.id;
                 draft.amount = '';

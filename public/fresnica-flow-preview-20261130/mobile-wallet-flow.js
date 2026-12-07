@@ -314,6 +314,7 @@
         onPick,
         purpose = 'send',
         candidates = assets(),
+        compact = false,
         label = t('send.form.asset'),
         reviewSurface = document.body.dataset.walletPage === 'send' ? 'W06' : '',
     }) => {
@@ -334,7 +335,12 @@
                 ? matches
                       .map((item) => {
                           const disabled = purpose === 'send' && (!item.authorized || Number(item.available) <= 0);
-                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(item.code)}</strong><small>${esc(issuerDisplay(item) || '—')}</small><small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
+                          const issuer = issuerDisplay(item);
+                          const identity =
+                              compact && issuer
+                                  ? `<small title="${esc(issuer)}">${esc(short(issuer))}</small>`
+                                  : `<small>${esc(issuer || '—')}</small>`;
+                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(item.code)}</strong>${identity}<small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${compact ? '' : esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
                       })
                       .join('')
                 : note(t('assets.picker.empty'));
