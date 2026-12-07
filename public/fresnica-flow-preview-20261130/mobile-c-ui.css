@@ -178,6 +178,21 @@
     overflow-wrap: anywhere;
     white-space: pre-wrap;
 }
+.home11-phone .fc-general-estimate-value {
+    display: grid;
+    gap: 4px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-general-estimate-value strong {
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+}
+.home11-phone .fc-general-estimate-value small {
+    color: var(--native-content-secondary);
+    font-size: 12px;
+    line-height: 1.4;
+}
 .home11-phone .fc-mono {
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 12px;
