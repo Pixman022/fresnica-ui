@@ -391,7 +391,7 @@ async function test(name, run) {
             failed.clean();
         }
     });
-    await test('W28 payment summary retains exact details behind a collapsed disclosure', async () => {
+    await test('W28/W29 payment summary avoids duplicating party and issuer addresses', async () => {
         const f = await fixture('mobile-send.html', '?lang=zh&asset=usdc&amount=10');
         const W = f.w.FresnicaWallet;
         const asset = W.asset('usdc');
@@ -413,9 +413,13 @@ async function test(name, run) {
         assert(f.text().includes('0.00001 XLM'));
         const details = f.q('.wallet-send-review-details');
         assert(!details.open);
-        assert(details.textContent.includes(W.account().address));
-        assert(details.textContent.includes(recipient.address));
-        assert(details.textContent.includes(asset.issuer));
+        assert.equal(from.querySelector('code').title, W.account().address);
+        assert.equal(to.querySelector('code').title, recipient.address);
+        assert(!details.querySelector('.wallet-address'));
+        assert(!details.textContent.includes(W.account().address));
+        assert(!details.textContent.includes(recipient.address));
+        assert(!details.textContent.includes(asset.issuer));
+        assert(details.textContent.includes('到期时间'));
         assert(details.textContent.includes('Payment'));
         f.click('.wallet-send-review-details summary');
         assert(details.open);
