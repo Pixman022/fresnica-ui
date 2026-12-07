@@ -119,6 +119,9 @@
     flex: 1;
     min-width: 0;
 }
+.home11-phone .wallet-state-title {
+    text-align: center;
+}
 .home11-phone .wallet-section-title {
     font-size: 16px;
     line-height: 22px;

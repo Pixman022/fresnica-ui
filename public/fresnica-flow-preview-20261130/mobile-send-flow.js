@@ -80,17 +80,17 @@
         if (W.scenario() === 'loading') {
             content = `<div class="wallet-loading" role="status" aria-label="${esc(t('send.loading.balances'))}"></div>${note(t('send.loading.balances'))}`;
         } else if (!caps.classic) {
-            content = `<h2 class="wallet-section-title">${esc(tx('Send unavailable', '无法发送', '無法傳送'))}</h2>${note(tx('Classic payment Send is not applied to contract accounts.', '经典支付发送不适用于合约账户。', '經典支付傳送不適用於合約帳戶。'))}`;
+            content = `<h2 class="wallet-section-title wallet-state-title">${esc(tx('Send unavailable', '无法发送', '無法傳送'))}</h2>${note(tx('Classic payment Send is not applied to contract accounts.', '经典支付发送不适用于合约账户。', '經典支付傳送不適用於合約帳戶。'))}`;
         } else if (!caps.active) {
-            content = `<h2 class="wallet-section-title">${esc(tx('Account not activated', '账户未激活', '帳戶尚未啟用'))}</h2>${note(tx('This Stellar account must exist on Testnet before it can send a payment.', '此 Stellar 账户必须先存在于测试网上，才能发送付款。', '此 Stellar 帳戶必須先存在於測試網上，才能傳送付款。'))}`;
+            content = `<h2 class="wallet-section-title wallet-state-title">${esc(tx('Account not activated', '账户未激活', '帳戶尚未啟用'))}</h2>${note(tx('This Stellar account must exist on Testnet before it can send a payment.', '此 Stellar 账户必须先存在于测试网上，才能发送付款。', '此 Stellar 帳戶必須先存在於測試網上，才能傳送付款。'))}`;
         } else if (W.scenario() === 'error') {
-            content = `<h2 class="wallet-section-title">${esc(tx('Unable to load account balances', '无法加载账户余额', '無法載入帳戶餘額'))}</h2>${note(genericError(), 'error')}`;
+            content = `<h2 class="wallet-section-title wallet-state-title">${esc(tx('Unable to load account balances', '无法加载账户余额', '無法載入帳戶餘額'))}</h2>${note(genericError(), 'error')}`;
         } else if (!asset) {
             content = note(t('send.request.assetUnavailable'), 'error');
         } else if (!caps.canSign && draft.step !== 'result') {
             content = note(t('send.result.watch-only.description'));
         } else if (['no-assets', 'empty-assets'].includes(W.scenario())) {
-            content = `<h2 class="wallet-section-title">${esc(tx('No assets available', '没有可用资产', '沒有可用資產'))}</h2>${note(tx('No displayable balance is available for this account.', '此账户没有可显示的余额。', '此帳戶沒有可顯示的餘額。'))}`;
+            content = `<h2 class="wallet-section-title wallet-state-title">${esc(tx('No assets available', '没有可用资产', '沒有可用資產'))}</h2>${note(tx('No displayable balance is available for this account.', '此账户没有可显示的余额。', '此帳戶沒有可顯示的餘額。'))}`;
         } else if (draft.step === 'details') {
             const identity = W.issuerDisplay(asset);
             content =
