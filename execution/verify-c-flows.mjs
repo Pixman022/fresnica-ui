@@ -959,6 +959,51 @@ await test('DS04 external browser failure retains review and does not record a v
     assert.ok(x.w.document.querySelector('.fc-overlay'));
     x.close();
 });
+await test('Android browser fallback is shared and only offers a direct external handoff', () => {
+    for (const route of [
+        '?scannedUrl=https%3A%2F%2Fpublic.example&scenario=browser-unavailable',
+        '?openFex=1&scenario=fex-browser-unavailable',
+    ]) {
+        const x = boot('mobile-dapps.html', route);
+        assert(x.w.document.querySelector('.fc-website-fallback-note[role="status"]'));
+        assert(!x.w.document.querySelector('.fc-overlay [data-c-action="inside"]'));
+        assert(
+            !x.w.document.querySelector('.fc-website-fallback [data-c-action="outside"]').classList.contains('quiet')
+        );
+        assert.equal(x.w.FresnicaPreviewState.permissions().length, 0);
+        x.close();
+    }
+    const own = boot('mobile-dapp-browser.html', '?platform=android&scenario=android-unavailable');
+    const doc = own.w.document;
+    assert(doc.querySelector('.fc-browser-fallback .fc-website-fallback-note'));
+    assert(!doc.querySelector('.fc-website'));
+    assert(!doc.querySelector('[data-browser-action="connect"]'));
+    assert(!doc.querySelector('[data-browser-action="transaction"]'));
+    let target;
+    const newWindow = {
+        opener: own.w,
+        location: {
+            replace(value) {
+                target = value;
+            },
+        },
+    };
+    own.w.open = () => null;
+    own.click('[data-c-action="android-outside"]');
+    assert(doc.querySelector('.fc-browser-fallback-error [role="alert"]'));
+    own.w.open = () => newWindow;
+    own.click('[data-c-action="android-outside"]');
+    assert.equal(newWindow.opener, null);
+    assert.equal(target, 'https://orbit.example/swap');
+    assert.equal(own.w.FresnicaPreviewState.permissions().length, 0);
+    own.close();
+    const invalid = boot(
+        'mobile-dapp-browser.html',
+        '?platform=android&scenario=android-unavailable&url=http%3A%2F%2Flocalhost'
+    );
+    assert(!invalid.w.document.querySelector('[data-c-action="android-outside"]'));
+    invalid.close();
+});
 await test('DS05 native browser header owns every tool and shows current catalog identity and network', () => {
     const x = boot('mobile-dapp-browser.html', '?catalog=orbit');
     const doc = x.w.document;

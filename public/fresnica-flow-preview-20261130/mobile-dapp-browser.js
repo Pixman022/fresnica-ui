@@ -93,7 +93,7 @@
     if (permission()) readAccess = true;
     if (launch) S.set('dappLaunch', null);
     if (!url || !account() || scenario() === 'browser-unavailable') error = t('dapps.browser.unavailable');
-    if (androidUnavailable) error = t('dapps.browser.androidUnavailable');
+    if (androidUnavailable) error = t('dapps.browser.unavailable');
     function finishRequest(status, message) {
         const request = activeRequest;
         activeRequest = null;
@@ -170,6 +170,13 @@
             : '';
         if (!url || error || invalidated) {
             header.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="close" aria-label="${e(t('common.back'))}">${C.icon('back')}</button><h1 class="secondary-title">${e(t('nav.dapps'))}</h1>`;
+            if (androidUnavailable && url && account() && !invalidated) {
+                host.innerHTML = `<section class="fc-browser-fallback">
+                    <div class="fc-browser-fallback-origin"><span class="fc-browser-app-icon">${C.icon('globe')}</span><strong>${e(url.hostname)}</strong><small>${e(url.href)}</small></div>
+                    ${C.browserFallback('android-outside')}
+                </section>`;
+                return;
+            }
             host.innerHTML = `<div class="fc-empty">${C.icon('globe')}<div>${e(error || t('dapps.browser.unavailable'))}</div></div>${C.button('close', t('common.back'), 'quiet')}`;
             return;
         }
@@ -881,9 +888,17 @@
     phone.addEventListener('click', (event) => {
         const action =
             event.target.closest('[data-browser-action]')?.dataset.browserAction ||
-            event.target.closest('[data-c-action="close"]')?.dataset.cAction;
+            event.target.closest('[data-c-action="close"],[data-c-action="android-outside"]')?.dataset.cAction;
         if (!action) return;
         if (action === 'close') closeBrowser();
+        if (action === 'android-outside' && androidUnavailable && url && account() && !invalidated) {
+            event.preventDefault();
+            if (!F.openExternal(url.href) && !host.querySelector('.fc-browser-fallback-error'))
+                host.querySelector('.fc-website-fallback')?.insertAdjacentHTML(
+                    'beforeend',
+                    '<div class="fc-browser-fallback-error">' + C.note(t('dapps.website.failed'), 'error') + '</div>'
+                );
+        }
         if (action === 'menu') showMenu();
         if (action === 'connect') connect();
         if (['transaction', 'message', 'authorization'].includes(action)) signRequest(action);

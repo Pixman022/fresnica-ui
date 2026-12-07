@@ -381,3 +381,31 @@ html:has(.fc-overlay) .preview-fullscreen-toggle {
         transition: none;
     }
 }
+
+.home11-phone .fc-website-fallback {
+    display: grid;
+    gap: 12px;
+    margin-top: 8px;
+}
+.home11-phone .fc-website-fallback-note {
+    display: grid;
+    gap: 4px;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: var(--native-background);
+    color: var(--native-content-primary);
+}
+.home11-phone .fc-website-fallback-note strong {
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 600;
+}
+.home11-phone .fc-website-fallback-note p {
+    margin: 0;
+    color: var(--native-content-secondary);
+    font-size: 13px;
+    line-height: 1.45;
+}
+.home11-phone .fc-website-fallback > .fc-button {
+    margin: 0;
+}
