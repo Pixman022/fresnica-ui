@@ -735,6 +735,9 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     margin: 0;
     color: var(--native-content-secondary);
 }
+.home11-phone .fc-dapp-detail-overlay .fc-detail-intro-copy {
+    text-align: center;
+}
 .home11-phone .fc-dapp-detail-overlay .fc-detail-icon {
     width: 60px;
     height: 60px;

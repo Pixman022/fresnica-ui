@@ -1153,6 +1153,9 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     assert(detail.querySelector('.fc-sheet-head [data-c-action="refresh"] + [data-c-close]'));
     assert.equal(detail.querySelectorAll('.fc-detail-group .fc-pair').length, 2);
     assert.ok(detail.querySelector('.fc-detail-icon'));
+    assert.equal(detail.querySelectorAll('.fc-detail-intro-copy').length, 1);
+    assert(detail.querySelector('.fc-detail-intro-copy').textContent.startsWith('Explore public Stellar assets'));
+    assert(!detail.querySelector('.fc-detail-cached-footer .fc-detail-intro-copy'));
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
     assert.equal(detail.querySelector('a'), null);
     const cachedFooter = detail.querySelector('.fc-detail-cached-footer');
@@ -1184,6 +1187,7 @@ await test('DS07 offline details retain origin, trust notice and share without r
     assert.ok(detail.textContent.includes('https://orbit.example'));
     assert.ok(detail.textContent.includes('not an endorsement'));
     assert.ok(detail.querySelector('[data-c-action="share-details"]'));
+    assert.equal(detail.querySelectorAll('.fc-detail-intro-copy').length, 2);
     assert.equal(detail.querySelector('[data-c-action="refresh"]'), null);
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 0);
     x.close();

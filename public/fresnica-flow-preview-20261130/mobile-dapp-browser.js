@@ -423,17 +423,18 @@
                     'Stellar asset tools and public project information.',
                     'Stellar 资产工具和公开项目信息。',
                     'Stellar 資產工具與公開專案資訊。'
-                )
+                ),
+                'fc-detail-intro-copy'
             );
             if (state === 'loading')
                 return (
                     intro +
                     fallback +
-                    `<p class="fc-detail-value" role="status">${e(t('dapps.details.loading'))}</p>` +
+                    `<p class="fc-detail-value fc-detail-intro-copy" role="status">${e(t('dapps.details.loading'))}</p>` +
                     share
                 );
             if (state === 'error' || state === 'unavailable')
-                return intro + fallback + C.note(t('dapps.details.unavailable')) + share;
+                return intro + fallback + C.note(t('dapps.details.unavailable'), 'fc-detail-intro-copy') + share;
             const website = scenario() === 'details-url-changed' ? 'https://project.example' : url.origin;
             const links = [
                 ['dapps.details.website', website],
@@ -448,7 +449,8 @@
                         'Explore public Stellar assets, liquidity and payments. Review every wallet request separately.',
                         '探索公开的 Stellar 资产、流动性与支付，并逐次审阅钱包请求。',
                         '探索公開的 Stellar 資產、流動性與付款，並逐次審閱錢包請求。'
-                    )
+                    ),
+                    'fc-detail-intro-copy'
                 ) +
                 `<div class="fc-card fc-detail-group">${C.pair(t('dapps.details.developer'), catalog.name + ' contributors')}${C.pair(t('dapps.details.networks'), catalog.networks.map(N.name).join(' / '))}</div>` +
                 '<div class="fc-card fc-detail-links">' +
