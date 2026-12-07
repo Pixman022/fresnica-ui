@@ -555,14 +555,6 @@
             route: 'mobile-swap.html',
         },
         {
-            id: 'W42',
-            title: '兑换历史与提交核查',
-            titleEn: 'Swap history and submission status',
-            entry: '独立历史视图或Swap内嵌区；无记录不补假记录；uncertain/submitting点Check pending，更新同一记录。',
-            entryEn: 'Swap → history. Inspect an operation or refresh its submission status.',
-            route: 'mobile-swap.html?view=history',
-        },
-        {
             id: 'W43',
             title: '交易活动列表',
             titleEn: 'Activity list',

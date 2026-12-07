@@ -25,20 +25,42 @@
     };
     let auth = null;
     let settingsSheet = null;
-    let checking = false;
     let quoteEpoch = 0;
     const rate = () => {
         const values = { xlm: 0.3, usdc: 1, aqua: 0.001, eurc: 1.08 };
         return (values[draft.source] || 1) / (values[draft.destination] || 1);
     };
     const decimal = (value) => Number(value.toFixed(7)).toString();
-    const unresolved = () =>
-        W.get('swap-history', []).some((item) => ['uncertain', 'submitting'].includes(item.status));
+    const pendingRecord = () => W.get('activity', []).find(W.pendingSwap);
+    const openActivityDetails = (id) =>
+        F.go('mobile-transaction-details.html', {
+            tx: id,
+            audit: 'W45',
+            scenario: ['history-error', 'reconcile-error'].includes(W.scenario()) ? 'reconcile-error' : 'ready',
+        });
     const pendingNotice = () =>
-        unresolved()
+        pendingRecord()
             ? note(t('swap.error.pending'), 'warning') +
-              button(W.tx('View pending swaps', '查看待核查交易', '查看待核查交易'), 'pending-history', 'quiet')
+              button(W.tx('View activity details', '查看活动详情', '查看活動詳情'), 'pending-activity', 'quiet')
             : '';
+    W.migrateSwapActivity();
+    // Previously shared history URLs now open Activity, not a separate Swap surface.
+    if (W.query.get('view') === 'history') {
+        if (W.scenario() === 'pending')
+            F.go('mobile-transaction-details.html', {
+                tx: 'pending-swap',
+                audit: 'W45',
+                scenario: 'pending',
+                review: 'swap-check-example',
+            });
+        else
+            F.go('mobile-activity.html', {
+                audit: 'W43',
+                scenario: W.query.get('review') === 'empty-personal' ? 'empty' : 'ready',
+            });
+        return;
+    }
+    if (W.scenario() === 'pending') W.ensurePendingSwapExample();
     const clearQuote = () => {
         settingsSheet?.close();
         quoteEpoch += 1;
@@ -72,8 +94,6 @@
         if (!identity) return '';
         return `<code class="wallet-address wallet-send-issuer" title="${esc(identity)}">${esc(W.short(identity))}</code>`;
     };
-    const historyTitle = () => W.tx('Swap history', '兑换历史', '兌換歷史');
-    const historyAsset = (item, side) => ({ code: item[side], issuer: item[side + 'Issuer'] });
     const displayAmount = (value) =>
         String(value).replace(/^\d+/, (whole) => whole.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
     function amountSummary(asset, value, label, sign = '') {
@@ -121,42 +141,10 @@
         return (
             `<div class="wallet-result wallet-result-swap wallet-result-${esc(status)}"><span class="wallet-result-symbol">${W.icon(symbol)}</span><h2>${esc(heading)}</h2>${advice}</div><section class="wallet-swap-result-summary">${summary}</section>` +
             details +
-            (status === 'uncertain' ? button(historyTitle(), 'history') : '')
+            (status === 'uncertain'
+                ? button(W.tx('View activity details', '查看活动详情', '查看活動詳情'), 'pending-activity', 'quiet')
+                : '')
         );
-    }
-    function historyMarkup() {
-        const history = W.get('swap-history', []);
-        if (!history.length) return note(W.tx('No swap history', '暂无兑换记录', '暫無兌換記錄'));
-        let previousDate = '';
-        const statusLabels = {
-            confirmed: W.tx('Success', '成功', '成功'),
-            rejected: W.tx('Failed', '失败', '失敗'),
-            uncertain: W.tx('Pending check', '待核查', '待核查'),
-            submitting: W.tx('Processing', '处理中', '處理中'),
-        };
-        const records = history
-            .map((item) => {
-                const date = new Date(item.time);
-                const hasDate = Number.isFinite(date.getTime());
-                const day = hasDate ? date.toLocaleDateString(F.locale()) : '—';
-                const timeOptions = { hour: '2-digit', minute: '2-digit' };
-                const time = hasDate ? date.toLocaleTimeString(F.locale(), timeOptions) : '—';
-                const dateHeading = day === previousDate ? '' : `<h3 class="wallet-section-title">${esc(day)}</h3>`;
-                previousDate = day;
-                const pending = ['submitting', 'uncertain'].includes(item.status);
-                const confirmed = item.status === 'confirmed';
-                const [payLabel, receiveLabel] = swapLabels(confirmed);
-                const rows = [
-                    [W.tx('Status', '状态', '狀態'), t(`swap.history.state.${item.status}`)],
-                    [t('swap.history.hash'), item.hash, { address: true }],
-                ];
-                if (item.status === 'confirmed') rows.push([t('swap.history.ledger'), item.ledger || '58420319']);
-                if (item.status === 'rejected') rows.push([t('swap.result.code'), item.code || 'tx_failed']);
-                const status = statusLabels[item.status] || t(`swap.history.state.${item.status}`);
-                return `${dateHeading}<details class="wallet-card wallet-swap-history-record" data-swap-record="${esc(item.id)}"><summary><span class="wallet-swap-history-meta"><time>${esc(time)}</time><span class="wallet-swap-history-status${pending ? ' is-pending' : ''}">${esc(status)}</span></span>${amountSummary(historyAsset(item, 'source'), item.pay, payLabel, confirmed ? '−' : '')}${amountSummary(historyAsset(item, 'destination'), item.receive, receiveLabel, confirmed ? '+' : '')}<span class="wallet-market-group"><span>${esc(t('market.resultDetails'))}</span>${W.icon('down')}</span></summary>${pairs(rows)}</details>`;
-            })
-            .join('');
-        return records;
     }
     function amountCard(asset, paying) {
         const label = paying ? W.tx('Pay', '支付', '支付') : W.tx('Receive', '接收', '接收');
@@ -238,20 +226,10 @@
         let title = t('swap.preview.title');
         let back = 'home';
         let right = '';
-        if (draft.step === 'history') {
-            title = historyTitle();
-            const checkLabel = t(checking ? 'swap.history.checking' : 'swap.history.check');
-            right = headerAction(checkLabel, 'check-history', 'refresh', checking || !unresolved());
-            content =
-                historyMarkup() +
-                (checking ? note(t('swap.history.checking')) : '') +
-                (draft.error ? note(draft.error, 'error') : '');
-        } else if (!caps.canSign || !caps.active || !caps.classic) {
+        if (!caps.canSign || !caps.active || !caps.classic) {
             content = W.accountCard({ hideName: true }) + note(t(caps.reasonKey || 'nav.accountUnavailable'));
         } else if (draft.step === 'source') {
             title = t('actions.swap.choose');
-            const historyLabel = esc(t('swap.history.title'));
-            right = `<button type="button" class="wallet-icon-button" data-wallet-action="history" aria-label="${historyLabel}" title="${historyLabel}">${W.icon('history')}</button>`;
             if (W.scenario() === 'loading')
                 content += `<div class="wallet-loading" role="status" aria-label="${esc(t('swap.preview.loading'))}"></div>`;
             else if (!caps.fresh || W.scenario() === 'unavailable')
@@ -275,7 +253,7 @@
         } else if (['error', 'offline-empty', 'unavailable'].includes(W.scenario())) {
             content = note(t('swap.error.general'), 'error') + button(t('swap.preview.retryAssets'), 'retry');
         } else if (draft.step === 'form') {
-            right = `<div class="wallet-swap-header-actions">${headerAction(t('swap.settings.open'), 'settings', 'filter', !draft.quote || draft.busy)}${headerAction(t('swap.history.title'), 'history', 'history')}</div>`;
+            right = `<div class="wallet-swap-header-actions">${headerAction(t('swap.settings.open'), 'settings', 'filter', !draft.quote || draft.busy)}</div>`;
             content =
                 amountCard(source, true) +
                 `<div class="wallet-swap-direction"><button type="button" class="wallet-icon-button" data-wallet-action="switch" aria-label="${esc(t('swap.form.switchAssets'))}">${W.icon('swap')}</button></div>` +
@@ -336,7 +314,7 @@
                 pendingNotice() +
                 (draft.error ? note(draft.error, 'error') : '') +
                 button(t('swap.preview.requote'), 'requote', 'quiet');
-            footer = W.slider(t('swap.execution.slide'), draft.busy || unresolved());
+            footer = W.slider(t('swap.execution.slide'), draft.busy || pendingRecord());
         } else if (draft.step === 'result') {
             title = W.tx('Swap result', '兑换结果', '兌換結果');
             content = resultMarkup(source, destination) + (draft.error ? note(draft.error, 'error') : '');
@@ -349,7 +327,6 @@
             form: 'W37',
             review: 'W39',
             result: 'W41',
-            history: 'W42',
         }[draft.step];
         root.querySelector('#wallet-swap-pay')?.addEventListener('input', (event) => {
             draft.pay = event.target.value;
@@ -433,40 +410,8 @@
             if (openReviewSettings) openSettings();
         }, 250);
     };
-    const checkHistory = () => {
-        if (checking || !unresolved()) return;
-        checking = true;
-        render();
-        const captured = F.contextKey();
-        setTimeout(() => {
-            if (captured !== F.contextKey()) {
-                checking = false;
-                return;
-            }
-            if (W.scenario() === 'history-error') draft.error = t('swap.error.historyUnavailable');
-            else {
-                const recovering = W.get('swap-history', [])
-                    .filter((item) => ['submitting', 'uncertain'].includes(item.status))
-                    .map((item) => item.id);
-                W.set(
-                    'swap-history',
-                    W.get('swap-history', []).map((item) =>
-                        recovering.includes(item.id) ? { ...item, status: 'confirmed', ledger: '58420319' } : item
-                    )
-                );
-                W.set(
-                    'activity',
-                    W.get('activity', []).map((item) =>
-                        recovering.includes(item.id) ? { ...item, status: 'submitted' } : item
-                    )
-                );
-            }
-            checking = false;
-            render();
-        }, 300);
-    };
     function authorize() {
-        if (auth || unresolved()) return;
+        if (auth || pendingRecord()) return;
         if (!draft.quote || Date.now() >= Date.parse(draft.quote.expires)) {
             draft.step = 'form';
             clearQuote();
@@ -514,30 +459,12 @@
                         status: draft.outcome === 'submitted' ? 'confirmed' : draft.outcome,
                         time: new Date().toISOString(),
                     };
-                    W.set('swap-history', [item, ...W.get('swap-history', [])].slice(0, 10));
+                    const previous = W.get('activity', []);
+                    const latest = [W.swapActivity(item), ...previous];
+                    // Never discard a pending record that still has to be recoverable.
                     W.set(
                         'activity',
-                        [
-                            {
-                                id: draft.recordId,
-                                family: 'swaps',
-                                status: draft.outcome,
-                                amount: draft.quote.receive,
-                                code: W.asset(draft.destination).code,
-                                issuer: item.destinationIssuer,
-                                sentIssuer: item.sourceIssuer,
-                                sent: `${draft.quote.pay} ${W.asset(draft.source).code}`,
-                                sentAmount: draft.quote.pay,
-                                sentCode: W.asset(draft.source).code,
-                                received: `${draft.quote.receive} ${W.asset(draft.destination).code}`,
-                                direction: 'incoming',
-                                source: W.account().address,
-                                destination: W.account().address,
-                                time: item.time,
-                                hash: W.recordHash,
-                            },
-                            ...W.get('activity', []),
-                        ].slice(0, 50)
+                        latest.filter((entry, index) => index < 50 || W.pendingSwap(entry))
                     );
                 }
                 render();
@@ -551,17 +478,9 @@
             draft.step = 'form';
             render();
         },
-        history: () => {
-            draft.step = 'history';
-            render();
-        },
-        'pending-history': () => {
-            if (!unresolved()) return;
-            draft.error = '';
-            draft.step = 'history';
-            render();
-            const pending = root.querySelector('.wallet-swap-history-record:has(.is-pending) > summary');
-            pending?.focus();
+        'pending-activity': () => {
+            const id = draft.step === 'result' ? draft.recordId : pendingRecord()?.id;
+            if (id) openActivityDetails(id);
         },
         'choose-source': () => {
             values();
@@ -649,7 +568,7 @@
                 render();
                 return;
             }
-            if (unresolved()) {
+            if (pendingRecord()) {
                 draft.error = '';
                 render();
                 return;
@@ -663,7 +582,6 @@
             clearQuote();
             render();
         },
-        'check-history': checkHistory,
         'copy-hash': async () => {
             const ok = await F.copy(W.recordHash);
             if (ok) F.notify(t('swap.result.copiedHash'));
@@ -685,22 +603,6 @@
         },
         retry: () => F.go('mobile-swap.html', { scenario: 'ready', entry: W.query.get('entry') || '' }),
     });
-    if (W.query.get('view') === 'history') draft.step = 'history';
-    if (W.scenario() === 'pending' && !W.get('swap-history', []).length)
-        W.set('swap-history', [
-            {
-                id: 'pending-swap',
-                hash: W.recordHash,
-                pay: '100',
-                receive: '15',
-                source: 'XLM',
-                sourceIssuer: '',
-                destination: 'USDC',
-                destinationIssuer: W.issuerA,
-                status: 'uncertain',
-                time: new Date().toISOString(),
-            },
-        ]);
     let settingsLocaleState;
     const languageEvent = 'fresnica-flow-20261130:language-change';
     window.addEventListener(
@@ -721,6 +623,7 @@
             if (!settingsSheet) render();
         },
         () => {
+            W.migrateSwapActivity();
             auth?.close();
             auth = null;
             draft.step = 'form';

@@ -1505,35 +1505,6 @@
             prerequisiteEn: '',
         },
         {
-            id: 'W42',
-            group: 'swap',
-            title: '兑换历史与提交核查',
-            titleEn: 'Swap history and submission status',
-            entry: '独立历史视图或Swap内嵌区；无记录不补假记录；uncertain/submitting点Check pending，更新同一记录。',
-            entryEn: 'Swap → history. Inspect an operation or refresh its submission status.',
-            kind: 'state',
-            route: 'mobile-swap.html?view=history',
-            examples: [
-                {
-                    label: '明确预置未决样例',
-                    labelEn: 'Pending',
-                    route: 'mobile-swap.html?view=history&scenario=pending',
-                },
-                {
-                    label: '核查失败入口（先完成一次Swap）',
-                    labelEn: 'History error',
-                    route: 'mobile-swap.html?scenario=history-error',
-                },
-                {
-                    label: '无兑换记录',
-                    labelEn: 'No swaps',
-                    route: 'mobile-swap.html?view=history&review=empty-personal',
-                },
-            ],
-            prerequisite: '',
-            prerequisiteEn: '',
-        },
-        {
             id: 'W43',
             group: 'swap',
             title: '交易活动列表',
@@ -1587,6 +1558,16 @@
                     label: 'swapped-xlm',
                     labelEn: 'swapped-xlm',
                     route: 'mobile-transaction-details.html?tx=swapped-xlm',
+                },
+                {
+                    label: '兑换待核查',
+                    labelEn: 'Pending swap',
+                    route: 'mobile-transaction-details.html?tx=pending-swap&scenario=pending&review=swap-check-example',
+                },
+                {
+                    label: '兑换核查失败',
+                    labelEn: 'Swap status check failed',
+                    route: 'mobile-transaction-details.html?tx=pending-swap&scenario=reconcile-error&review=swap-check-example',
                 },
                 { label: 'trust-usdc', labelEn: 'trust-usdc', route: 'mobile-transaction-details.html?tx=trust-usdc' },
                 { label: 'offer-usdc', labelEn: 'offer-usdc', route: 'mobile-transaction-details.html?tx=offer-usdc' },

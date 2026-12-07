@@ -79,7 +79,6 @@ W38|Slippage and route settings
 W39|Review a Swap
 W40|Authorize a Swap
 W41|Swap result
-W42|Swap history and submission status
 W43|Activity list
 W44|Activity filters
 W45|Operation details
@@ -188,7 +187,6 @@ W38|Swap → settings → slippage and route options.
 W39|An available quote → review amounts, minimum received, route and fees.
 W40|Swap review → fresh App Passphrase → authorization.
 W41|Complete Swap review and authorization to reach its controlled result.
-W42|Swap → history. Inspect an operation or refresh its submission status.
 W43|Activity → search, refresh, load older records or open an operation.
 W44|Activity → category, asset, amount and hidden-activity controls.
 W45|Activity → an operation. Scenario entries use explicit operation fixtures.
@@ -230,6 +228,7 @@ DS30|Settings → About. Project, wallet tagline and current network.'''.splitli
  key,value=line.split('|',1);entries[key]=value
 
 rows=[];bad=[]
+retired={'W42'}
 def validate_route(route,aid):
  if not isinstance(route,str) or not route:return False
  p=urlsplit(route)
@@ -262,7 +261,7 @@ def english_label(label,route):
 
 for item in mapping:
  aid=item['id']
- if aid in ['AS26','W51']:continue
+ if aid in {'AS26','W51'} | retired:continue
  actual=coverage.get(aid,{})
  route=actual.get('route')
  if route and not validate_route(route,aid):route=None
@@ -277,7 +276,7 @@ for item in mapping:
  prerequisite='; '.join(dict.fromkeys(filter(None, [stringify(actual.get('prerequisites'))]+[stringify(e.get('prerequisites') or e.get('precondition')) for e in actual.get('examples',[]) if isinstance(e,dict)])))
  prerequisite_en='Some dApp requests first require account connection. Allow once to continue to the requested review.' if aid in ['DS09','DS10','DS11','DS12','DS13','DS14'] else 'Enable Developer Mode in Advanced settings to inspect this page.' if aid=='DS27' else 'The pending-backup scenario opens recovery first through SessionGate, before the node page.' if aid=='DS24' else ''
  rows.append({'id':aid,'group':group_for(aid),'title':actual['title'] if aid=='AS11' else item['title'],'titleEn':english[aid],'entry':entry,'entryEn':entries[aid],'kind':kind,'route':route,'examples':examples,'prerequisite':prerequisite,'prerequisiteEn':prerequisite_en})
-assert len(rows)==107,len(rows)
+assert len(rows)==106,len(rows)
 assert not bad,bad
 script=base/'mobile-flow-index.js'
 s=script.read_text();block='/* COVERAGE_DATA_START */\n    const records = '+json.dumps(rows,ensure_ascii=False,separators=(',',':'))+';\n    /* COVERAGE_DATA_END */'

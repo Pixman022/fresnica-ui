@@ -758,7 +758,7 @@ async function test(name, run) {
         assert(f.text().includes('0.5%'));
         assert(f.text().includes('0.00001 XLM'));
         assert(!f.text().includes(W.t('swap.execution.safePreview')));
-        assert(!f.q('[data-wallet-action="pending-history"]'));
+        assert(!f.q('[data-wallet-action="pending-activity"]'));
         assert(f.text().includes(W.t('swap.execution.authorizationNotice')));
         assert(f.q('[data-wallet-action="requote"]'));
         f.slide();
@@ -775,7 +775,7 @@ async function test(name, run) {
         f.click('[data-auth-close]');
         assert(!f.q('[data-auth-form]'));
         assert(f.q('.wallet-swap-review-summary'));
-        assert.equal(W.get('swap-history', []).length, 0);
+        assert.equal(W.get('activity', []).length, 0);
         f.slide();
         assert.equal(f.q('#flow-auth-passphrase').value, '');
         f.input('#flow-auth-passphrase', 'local fixture phrase');
@@ -808,9 +808,9 @@ async function test(name, run) {
         await sleep();
         assert(f.externals[0].includes('/tx/'));
         assert.equal(f.navigations.length, 0);
-        const record = W.get('swap-history', [])[0];
-        assert.equal(record.sourceIssuer, '');
-        assert.equal(record.destinationIssuer, W.asset('usdc').issuer);
+        const record = W.get('activity', [])[0];
+        assert.equal(record.sentIssuer, '');
+        assert.equal(record.issuer, W.asset('usdc').issuer);
         f.clean();
     });
     await test('W41 unsigned amounts for unconfirmed and failed swaps', async () => {
@@ -853,7 +853,7 @@ async function test(name, run) {
         assert.equal(f.q('#flow-auth-passphrase').value, '');
         assert.equal(f.q('#flow-auth-passphrase').type, 'password');
         assert.equal(f.q('.flow-auth-toggle').getAttribute('aria-pressed'), 'false');
-        assert.equal(W.get('swap-history', []).length, 0);
+        assert.equal(W.get('activity', []).length, 0);
         f.click('[data-auth-close]');
         assert(f.q('.wallet-swap-review-summary'));
         f.clean();
@@ -861,8 +861,8 @@ async function test(name, run) {
     await test('W39 exact receive review preserves maximum pay and asset identity without inline history', async () => {
         const f = await fixture('mobile-swap.html', '?asset=usdc&lang=zh');
         const W = f.w.FresnicaWallet;
-        W.set('swap-history', [
-            {
+        W.set('activity', [
+            W.swapActivity({
                 id: 'confirmed-review-history',
                 pay: '10',
                 receive: '3',
@@ -872,7 +872,7 @@ async function test(name, run) {
                 destinationIssuer: W.issuerA,
                 status: 'confirmed',
                 time: new Date().toISOString(),
-            },
+            }),
         ]);
         f.input('#wallet-swap-receive', '100');
         f.action('quote');
@@ -887,7 +887,7 @@ async function test(name, run) {
         assert(!f.q('.wallet-swap-review-details').textContent.includes(W.asset('usdc').issuer));
         assert.equal(summary.querySelector('.wallet-send-issuer').title, W.asset('usdc').issuer);
         assert(!f.q('.wallet-swap-history-record'));
-        assert(!f.q('[data-wallet-action="pending-history"]'));
+        assert(!f.q('[data-wallet-action="pending-activity"]'));
         const style = f.w.document.createElement('style');
         style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
         f.w.document.head.append(style);
@@ -898,7 +898,7 @@ async function test(name, run) {
         }
         f.clean();
     });
-    await test('W39 pending blocker links to the existing W42 record without repeating the warning', async () => {
+    await test('W39 blocker and legacy history links open Activity rather than Swap history', async () => {
         const f = await fixture('mobile-swap.html', '?scenario=pending&lang=zh');
         const W = f.w.FresnicaWallet;
         f.input('#wallet-swap-pay', '25');
@@ -907,59 +907,72 @@ async function test(name, run) {
         f.action('review');
         assert(!f.q('.wallet-swap-review-summary'));
         assert.equal(f.text().split(W.t('swap.error.pending')).length, 2);
-        assert(!f.q('.wallet-swap-history-record'));
-        f.action('pending-history');
-        assert.equal(f.q('.wallet-page-header h1').textContent, '兑换历史');
-        assert(f.q('[data-swap-record="pending-swap"] > summary'));
-        assert(f.q('[data-wallet-action="check-history"]'));
+        assert(!f.q('[data-wallet-action="history"]'));
+        f.action('pending-activity');
+        assert.equal(f.navigations[0].file, 'mobile-transaction-details.html');
+        assert.equal(f.navigations[0].params.tx, 'pending-swap');
         f.clean();
-    });
-    await test('W42 history groups records with asset identity and checks the original pending record', async () => {
-        const f = await fixture('mobile-swap.html', '?view=history&scenario=pending&lang=zh');
-        const W = f.w.FresnicaWallet;
-        const initial = W.get('swap-history', [])[0];
-        assert.equal(f.q('.wallet-page-header h1').textContent, '兑换历史');
-        assert(!f.q('.wallet-account-card'));
-        assert(f.q('.wallet-page-header [data-wallet-action="check-history"] svg'));
-        const record = f.q('.wallet-swap-history-record');
-        assert(!record.open);
-        assert(record.querySelector('.stellar-xlm-logo'));
-        const identities = [...record.querySelectorAll('.wallet-send-issuer')];
-        assert.equal(identities.length, 2);
-        assert.equal(identities[0].title, 'stellar.org');
-        assert.equal(identities[1].title, W.issuerA);
-        const pendingAmounts = record.querySelectorAll('.wallet-amount');
-        assert(!pendingAmounts[0].textContent.startsWith('−'));
-        assert(!pendingAmounts[1].textContent.startsWith('+'));
-        record.open = true;
-        assert(record.textContent.includes(initial.hash));
-        f.action('check-history');
-        await sleep(330);
-        const updated = W.get('swap-history', []);
-        assert.equal(updated.length, 1);
-        assert.equal(updated[0].id, initial.id);
-        assert.equal(updated[0].status, 'confirmed');
-        assert.equal(updated[0].destinationIssuer, W.issuerA);
-        const amounts = f.q('.wallet-swap-history-record').querySelectorAll('.wallet-amount');
-        assert(amounts[0].textContent.startsWith('−'));
-        assert(amounts[1].textContent.startsWith('+'));
-        assert(f.q('[data-wallet-action="check-history"]').disabled);
-        const style = f.w.document.createElement('style');
-        style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
-        f.w.document.head.append(style);
-        for (const amount of amounts) {
-            assert.equal(f.w.getComputedStyle(amount).whiteSpace, 'nowrap');
-            assert.equal(f.w.getComputedStyle(amount.querySelector('small')).fontSize, '12px');
+        for (const scenario of ['ready', 'pending']) {
+            const old = await fixture('mobile-swap.html', '?view=history&scenario=' + scenario);
+            assert.equal(
+                old.navigations[0].file,
+                scenario === 'pending' ? 'mobile-transaction-details.html' : 'mobile-activity.html'
+            );
+            assert.equal(old.w.FresnicaWallet.get('activity', []).length, 0);
+            old.clean();
         }
-        W.set('swap-history', [{ ...initial, destinationIssuer: undefined, sourceIssuer: undefined }]);
-        f.w.dispatchEvent(new f.w.Event('fresnica-flow-20261130:state'));
-        assert(f.q('.wallet-swap-unknown-issuer'));
-        assert(!f.q('.wallet-swap-history-record .wallet-send-issuer'));
+    });
+    await test('W45 checks only the original swap record and migrates older data without duplicates', async () => {
+        const legacy = {
+            id: 'legacy-pending',
+            hash: 'original-hash',
+            pay: '100',
+            receive: '15',
+            source: 'XLM',
+            sourceIssuer: '',
+            destination: 'USDC',
+            destinationIssuer: 'original-issuer',
+            status: 'uncertain',
+            time: new Date().toISOString(),
+        };
+        const other = { ...legacy, id: 'second-pending', hash: 'second-hash' };
+        const key = 'wallet:mainnet:demo-1:';
+        const seed = {
+            [key + 'swap-history']: [legacy, other],
+            [key + 'activity']: [{ id: legacy.id, family: 'swaps', status: 'uncertain' }],
+        };
+        const f = await fixture('mobile-transaction-details.html', '?tx=legacy-pending&lang=zh', seed);
+        const W = f.w.FresnicaWallet;
+        assert.equal(W.get('activity', []).length, 2);
+        assert.equal(W.get('swap-history', []).length, 0);
+        assert.equal(f.q('[data-status="uncertain"]').dataset.status, 'uncertain');
+        assert(f.text().includes('original-hash'));
+        f.action('check-swap');
+        assert(f.q('[data-wallet-action="check-swap"]').disabled);
+        await sleep(330);
+        const updated = W.get('activity', []);
+        assert.equal(updated.length, 2);
+        assert.equal(updated.find((row) => row.id === legacy.id).status, 'submitted');
+        assert.equal(updated.find((row) => row.id === legacy.id).hash, 'original-hash');
+        assert.equal(updated.find((row) => row.id === legacy.id).issuer, 'original-issuer');
+        assert.equal(updated.find((row) => row.id === other.id).status, 'uncertain');
+        assert(!f.q('[data-wallet-action="check-swap"]'));
+        assert(f.q('[data-status="submitted"]'));
         f.clean();
-        const empty = await fixture('mobile-swap.html', '?view=history&lang=zh');
-        assert(!empty.q('.wallet-swap-history-record'));
-        assert(empty.text().includes('暂无兑换记录'));
-        empty.clean();
+        const failed = await fixture(
+            'mobile-transaction-details.html',
+            '?tx=pending-swap&scenario=reconcile-error&review=swap-check-example&lang=zh',
+            seed
+        );
+        failed.action('check-swap');
+        await sleep(330);
+        assert(failed.text().includes('暂时无法核查这笔交易'));
+        assert.equal(failed.w.FresnicaWallet.get('activity', [])[0].status, 'uncertain');
+        assert.deepEqual(
+            JSON.parse(failed.w.localStorage.getItem('fresnica-flow-20261130:' + key + 'activity')),
+            seed[key + 'activity']
+        );
+        failed.clean();
     });
     await test('Shared wallet search fields place the search icon inside the input', async () => {
         for (const [file, open, selector, clear] of [
@@ -2199,11 +2212,11 @@ async function test(name, run) {
         assert.equal(testnet.q('.actions-flow-suggestions').querySelectorAll('button').length, 2);
         testnet.clean();
     });
-    await test('W36 source selection displays exact spendable amounts, asset identity and history action', async () => {
+    await test('W36 source selection displays exact spendable amounts and asset identity without a history action', async () => {
         const f = await fixture('mobile-swap.html', '?entry=actions&lang=zh');
         const W = f.w.FresnicaWallet;
         assert.equal(f.q('.wallet-page-header h1').textContent, W.t('actions.swap.choose'));
-        assert(f.q('.wallet-page-header [data-wallet-action="history"] svg'));
+        assert(!f.q('.wallet-page-header [data-wallet-action="history"]'));
         assert(!f.q('.wallet-page-scroll [data-wallet-action="history"]'));
         assert(f.q('.wallet-swap-source-head').textContent.includes(W.t('swap.form.spendable')));
         const xlm = f.q('.wallet-swap-source-row[data-asset="xlm"]');
@@ -2237,10 +2250,6 @@ async function test(name, run) {
         assert(f.q('#wallet-swap-pay'));
         assert(f.q('[data-wallet-action="choose-source"]').textContent.includes('USDC'));
         f.clean();
-        const history = await fixture('mobile-swap.html', '?entry=actions');
-        history.action('history');
-        assert.equal(history.q('.home11-phone').dataset.walletState, 'history');
-        history.clean();
         const empty = await fixture('mobile-swap.html', '?entry=actions&scenario=empty-assets');
         assert(!empty.q('.wallet-swap-source-row'));
         assert(empty.q('[data-wallet-action="retry"]'));
@@ -2256,6 +2265,7 @@ async function test(name, run) {
         assert.equal(cards[1].querySelector('.wallet-send-issuer').textContent, 'stellar.org');
         assert(!f.q('.wallet-account-card'));
         assert(f.q('.wallet-page-header [data-wallet-action="settings"]').disabled);
+        assert(!f.q('.wallet-page-header [data-wallet-action="history"]'));
         f.input('#wallet-swap-pay', '25');
         f.action('quote');
         await sleep(280);

@@ -63,6 +63,70 @@
     const contextStorage = (key) => `wallet:${context().networkId}:${context().accountId || 'none'}:${key}`;
     const get = (key, fallback) => S.get(contextStorage(key), fallback);
     const set = (key, value) => S.set(contextStorage(key), value);
+    const pendingSwap = (item) => item?.family === 'swaps' && ['uncertain', 'submitting'].includes(item.status);
+    const swapActivity = ({
+        id,
+        hash,
+        pay,
+        receive,
+        source,
+        sourceIssuer,
+        destination,
+        destinationIssuer,
+        status,
+        time,
+        ledger,
+        code,
+    }) => ({
+        id,
+        family: 'swaps',
+        status: status === 'confirmed' ? 'submitted' : status,
+        amount: receive,
+        code: destination,
+        issuer: destinationIssuer,
+        sentIssuer: sourceIssuer,
+        sent: `${pay} ${source}`,
+        sentAmount: pay,
+        sentCode: source,
+        received: `${receive} ${destination}`,
+        direction: 'incoming',
+        source: account()?.address,
+        destination: account()?.address,
+        time,
+        hash,
+        ledger,
+        resultCode: code,
+    });
+    const migrateSwapActivity = () => {
+        const legacy = get('swap-history', []);
+        if (!legacy.length) return;
+        const rows = new Map(get('activity', []).map((item) => [item.id, item]));
+        for (const item of legacy) {
+            const migrated = swapActivity(item);
+            const existing = rows.get(item.id);
+            rows.set(item.id, existing ? { ...migrated, ...existing } : migrated);
+        }
+        if (set('activity', [...rows.values()])) set('swap-history', []);
+    };
+    const ensurePendingSwapExample = () => {
+        const rows = get('activity', []);
+        if (rows.some((item) => item.id === 'pending-swap')) return;
+        set('activity', [
+            swapActivity({
+                id: 'pending-swap',
+                hash: recordHash,
+                pay: '100',
+                receive: '15',
+                source: 'XLM',
+                sourceIssuer: '',
+                destination: 'USDC',
+                destinationIssuer: issuerA,
+                status: 'uncertain',
+                time: new Date().toISOString(),
+            }),
+            ...rows,
+        ]);
+    };
     const capabilities = () => {
         const a = account();
         const state = scenario();
@@ -622,6 +686,10 @@
         networkLabel,
         get,
         set,
+        pendingSwap,
+        swapActivity,
+        migrateSwapActivity,
+        ensurePendingSwapExample,
         capabilities,
         assets,
         asset,

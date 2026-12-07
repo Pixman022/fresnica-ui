@@ -2364,77 +2364,6 @@
         "external_semantics": "Explorer uses root openExternal with network-specific public URL. True only means browser accepted opening; fixture hash is not asserted to exist and no chain query is performed."
     },
     {
-        "audit_id": "W42",
-        "id": "W42",
-        "title": "兑换历史与提交核查",
-        "owner": "B",
-        "surface": "mobile-swap.html",
-        "kind": "swap route historyOnly 状态及复用内嵌区",
-        "route": "mobile-swap.html?view=history",
-        "entry": "Actions 来源选择页的历史按钮；兑换过程/结果下方历史区",
-        "entry_action": "独立历史视图或Swap内嵌区；无记录不补假记录；uncertain/submitting点Check pending，更新同一记录。",
-        "primary_action": "独立历史视图或Swap内嵌区；无记录不补假记录；uncertain/submitting点Check pending，更新同一记录。",
-        "back_target": "Home",
-        "completion_target": "Home",
-        "states": ["empty history", "confirmed", "rejected", "uncertain", "submitting", "checking", "history-error"],
-        "examples": [
-            {
-                "label": "明确预置未决样例",
-                "route": "mobile-swap.html?view=history&scenario=pending"
-            },
-            {
-                "label": "核查失败入口（先完成一次Swap）",
-                "route": "mobile-swap.html?scenario=history-error"
-            },
-            {
-                "label": "无兑换记录",
-                "labelEn": "No swaps",
-                "route": "mobile-swap.html?view=history&review=empty-personal"
-            }
-        ],
-        "state_routes": [
-            {
-                "label": "明确预置未决样例",
-                "route": "mobile-swap.html?view=history&scenario=pending"
-            },
-            {
-                "label": "核查失败入口（先完成一次Swap）",
-                "route": "mobile-swap.html?scenario=history-error"
-            },
-            {
-                "label": "无兑换记录",
-                "labelEn": "No swaps",
-                "route": "mobile-swap.html?view=history&review=empty-personal"
-            }
-        ],
-        "status": "implemented_controlled_fixture",
-        "visual_qa": "pending root integrated browser verification",
-        "verification": {
-            "method": "isolated actual HTML + shared state/i18n/core + A APIs + B modules evaluated in jsdom; native values and user events asserted; no server or browser launched by B",
-            "passed": true,
-            "tests": ["Swap quote invalidation, explicit review, independent auth, result and Explorer"],
-            "suite_passed": 23,
-            "suite_total": 23,
-            "runtime_errors": []
-        },
-        "copy_keys": ["swap.history.title", "swap.history.check", "swap.history.checking"],
-        "evidence": [
-            "public/fresnica-flow-preview-20261130/mobile-swap-flow.js",
-            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.js",
-            "public/fresnica-flow-preview-20261130/mobile-wallet-flow.css",
-            "execution/test-wallet-flows.mjs",
-            "execution/wallet-dom-test-results.json"
-        ],
-        "native_evidence": [
-            "src/features/swap/ActionsSwapEntry.tsx",
-            "src/features/swap/SwapPreviewScreen.tsx",
-            "src/features/swap/swapSubmissionProductFlow.ts"
-        ],
-        "document_difference": [
-            "受控本地 UI 样例，不连接报价、Horizon/RPC、真实签名、提交、系统认证或链上核查；结果只更新本地演示记录。"
-        ]
-    },
-    {
         "audit_id": "W43",
         "id": "W43",
         "title": "交易活动列表",
@@ -2606,6 +2535,14 @@
         ],
         "examples": [
             {
+                "label": "兑换核查失败",
+                "route": "mobile-transaction-details.html?tx=pending-swap&scenario=reconcile-error&review=swap-check-example"
+            },
+            {
+                "label": "兑换待核查",
+                "route": "mobile-transaction-details.html?tx=pending-swap&scenario=pending&review=swap-check-example"
+            },
+            {
                 "label": "received-usdc",
                 "route": "mobile-transaction-details.html?tx=received-usdc"
             },
@@ -2739,6 +2676,14 @@
             }
         ],
         "state_routes": [
+            {
+                "label": "兑换核查失败",
+                "route": "mobile-transaction-details.html?tx=pending-swap&scenario=reconcile-error&review=swap-check-example"
+            },
+            {
+                "label": "兑换待核查",
+                "route": "mobile-transaction-details.html?tx=pending-swap&scenario=pending&review=swap-check-example"
+            },
             {
                 "label": "received-usdc",
                 "route": "mobile-transaction-details.html?tx=received-usdc"
