@@ -901,6 +901,7 @@ async function test(name, run) {
     await test('W39 pending blocker links to the existing W42 record without repeating the warning', async () => {
         const f = await fixture('mobile-swap.html', '?scenario=pending&lang=zh');
         const W = f.w.FresnicaWallet;
+        f.input('#wallet-swap-pay', '25');
         f.action('quote');
         await sleep(280);
         f.action('review');
