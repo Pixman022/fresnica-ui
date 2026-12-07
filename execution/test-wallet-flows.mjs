@@ -2189,6 +2189,26 @@ async function test(name, run) {
         assert(!f.w.FresnicaWallet.capabilities().canSend);
         f.clean();
     });
+    await test('DS01 shortens only the read-only Swap hint and does not enable signing', async () => {
+        for (const [lang, copy] of [
+            ['zh', '无法签名'],
+            ['en', 'Cannot sign'],
+            ['zh-TW', '無法簽名'],
+        ]) {
+            const f = await fixture(
+                'mobile-demo-1-1.html',
+                '?panel=actions&scenario=read-only&lang=' + lang,
+                {},
+                { hostScripts: true }
+            );
+            const swap = f.q('[data-actions-action="swap"]');
+            assert(swap.disabled);
+            assert.equal(swap.querySelector('small').textContent, copy);
+            assert.notEqual(f.w.FresnicaFlow.t('nav.accountReadOnly'), copy);
+            assert(!f.q('[data-actions-action="scan"]').disabled);
+            f.clean();
+        }
+    });
     await test('Actions suggestions share the four-column Recent layout and scan remains separate', async () => {
         const recent = [
             { origin: 'https://orbit.example', url: 'https://orbit.example/swap', networkId: 'mainnet', openedAt: 2 },
