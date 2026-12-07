@@ -412,8 +412,12 @@
         const detailsTitle = () => tx('App details', '应用详情', '應用詳情');
         const body = () => {
             const intro = `<div class="fc-detail-identity"><span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span><strong>${e(catalog.name)}</strong><p class="fc-detail-origin">${e(url.origin)}</p></div>`;
-            const trustNotice = C.note(t('dapps.details.untrusted'));
-            const share = trustNotice + C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
+            const trust = t('dapps.details.untrusted');
+            const shareButton = C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
+            const share =
+                state === 'cached'
+                    ? `<div class="fc-website-fallback fc-detail-cached-footer">${C.statusCard(t('dapps.details.cached'), trust)}${shareButton}</div>`
+                    : C.note(trust) + shareButton;
             const fallback = C.note(
                 tx(
                     'Stellar asset tools and public project information.',
@@ -439,7 +443,6 @@
             ];
             return (
                 intro +
-                (state === 'cached' ? C.note(t('dapps.details.cached'), 'warning') : '') +
                 C.note(
                     tx(
                         'Explore public Stellar assets, liquidity and payments. Review every wallet request separately.',

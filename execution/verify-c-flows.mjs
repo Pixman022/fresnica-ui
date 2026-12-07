@@ -1155,11 +1155,21 @@ await test('DS07 details appear only for matching catalog origin and have no lau
     assert.ok(detail.querySelector('.fc-detail-icon'));
     assert.equal(detail.querySelectorAll('.fc-detail-link').length, 4);
     assert.equal(detail.querySelector('a'), null);
+    const cachedFooter = detail.querySelector('.fc-detail-cached-footer');
+    assert(cachedFooter);
+    assert.equal(cachedFooter.previousElementSibling.classList.contains('fc-detail-links'), true);
+    assert.equal(
+        cachedFooter.querySelector('[role="status"] strong').textContent,
+        'Saved details — may be out of date'
+    );
+    assert(cachedFooter.querySelector('[role="status"] p').textContent.includes('not an endorsement'));
+    assert(cachedFooter.querySelector('[data-c-action="share-details"].quiet'));
     assert.ok(detail.querySelector('[data-c-action="share-details"].quiet'));
     assert.equal(detail.querySelector('[data-c-action="inside"]'), null);
     x.click('.fc-overlay [data-c-action="refresh"]');
     await sleep();
     assert.ok(!x.w.document.querySelector('.fc-overlay').textContent.includes('Saved details'));
+    assert.equal(x.w.document.querySelector('.fc-detail-cached-footer'), null);
     x.close();
     const y = connectedBrowser();
     y.click('[data-browser-action="menu"]');

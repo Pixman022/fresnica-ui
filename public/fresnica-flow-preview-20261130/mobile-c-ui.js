@@ -41,8 +41,10 @@
         `<div class="fc-pair"><span>${e(label)}</span><strong${mono ? ' class="fc-mono"' : ''}>${e(value ?? '—')}</strong></div>`;
     const note = (text, kind = '') =>
         `<p class="fc-note ${kind}"${kind === 'error' ? ' role="alert"' : ''}>${e(text)}</p>`;
+    const statusCard = (title, detail) =>
+        `<div class="fc-website-fallback-note" role="status"><strong>${e(title)}</strong><p>${e(detail)}</p></div>`;
     const browserFallback = (action, { opening = false } = {}) =>
-        `<div class="fc-website-fallback"><div class="fc-website-fallback-note" role="status"><strong>${e(F.tx('In-app browser unavailable on Android', 'Android 内置浏览器暂不可用', 'Android 內建瀏覽器暫不可用'))}</strong><p>${e(F.tx('Wallet connection and signing aren’t available in your device browser.', '系统浏览器不支持钱包连接或签名。', '系統瀏覽器不支援錢包連接或簽名。'))}</p></div>${button(action, F.t(opening ? 'dapps.website.opening' : 'dapps.website.confirm'), '', opening)}</div>`;
+        `<div class="fc-website-fallback">${statusCard(F.tx('In-app browser unavailable on Android', 'Android 内置浏览器暂不可用', 'Android 內建瀏覽器暫不可用'), F.tx('Wallet connection and signing aren’t available in your device browser.', '系统浏览器不支持钱包连接或签名。', '系統瀏覽器不支援錢包連接或簽名。'))}${button(action, F.t(opening ? 'dapps.website.opening' : 'dapps.website.confirm'), '', opening)}</div>`;
     const field = (id, label, value = '', type = 'text', placeholder = '') =>
         `<label class="fc-field" for="${e(id)}"><span>${e(label)}</span><input id="${e(id)}" type="${e(type)}" value="${e(value)}" placeholder="${e(placeholder)}" autocomplete="off" spellcheck="false"></label>`;
     // Mirrors externalDappUrl.ts: typed URLs may promote a bare public domain;
@@ -193,5 +195,16 @@
         requestAnimationFrame(() => overlay.querySelector('input,button')?.focus());
         return handle;
     }
-    window.FresnicaC = Object.freeze({ icon, button, row, pair, note, field, sheet, publicWebsite, browserFallback });
+    window.FresnicaC = Object.freeze({
+        icon,
+        button,
+        row,
+        pair,
+        note,
+        field,
+        sheet,
+        publicWebsite,
+        browserFallback,
+        statusCard,
+    });
 })();
