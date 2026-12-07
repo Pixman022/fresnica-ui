@@ -9,12 +9,6 @@
     overflow: hidden;
     shape-rendering: crispEdges;
 }
-.home11-phone .request-network {
-    text-align: center;
-    color: var(--native-content-secondary);
-    font-size: 14px;
-    margin: 0;
-}
 .home11-phone .request-receive-identity {
     display: grid;
     justify-items: center;
@@ -46,6 +40,9 @@
 .home11-phone .request-address > button {
     flex: none;
     color: var(--native-content-secondary);
+}
+.home11-phone [data-request-create] {
+    margin-top: 16px;
 }
 .home11-phone .request-asset-control {
     position: relative;

@@ -147,14 +147,10 @@
             back = 'back-recipient';
             const from = tx('From', '付款方', '付款方');
             const to = tx('To', '收款方', '收款方');
-            const issuer = W.issuerDisplay(asset);
             const source = W.account()?.address;
             const recipient = W.identity(draft.destination, draft.memoType, draft.memo);
             const details = pairs([
                 [tx('Operation', '操作', '操作'), W.scenario() === 'create-account' ? 'CreateAccount' : 'Payment'],
-                [from, source, { address: true }],
-                [to, draft.destination, { address: true }],
-                ...(issuer ? [[tx('Issuer', '发行方', '發行方'), issuer, { address: !!asset.issuer }]] : []),
                 [tx('Expires', '到期时间', '到期時間'), new Date(draft.expires).toLocaleString()],
             ]);
             content =

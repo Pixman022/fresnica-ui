@@ -188,7 +188,7 @@
         receiveSheet = W.sheet({
             title: t('receive.title'),
             id: 'receive',
-            content: `<div class="request-receive-identity"><strong>${e(W.accountName(account))}</strong><p class="request-network">${e(W.networkLabel())}</p></div>${qr(account.address, t('receive.qr.accessibility', { address: account.address }))}<div class="request-address"><code class="wallet-address">${e(account.address)}</code><button type="button" class="wallet-icon-button" data-request-copy-address title="${e(t('request.copy'))}" aria-label="${e(t('request.copy'))}">${W.icon('copy')}</button></div><p class="flow-error" role="alert" data-receive-error></p><button type="button" class="wallet-button wallet-button-primary" data-request-create>${e(t('receive.createRequestLink'))}</button>`,
+            content: `<div class="request-receive-identity"><strong>${e(W.accountName(account))}</strong></div>${qr(account.address, t('receive.qr.accessibility', { address: account.address }))}<div class="request-address"><code class="wallet-address">${e(account.address)}</code><button type="button" class="wallet-icon-button" data-request-copy-address title="${e(t('request.copy'))}" aria-label="${e(t('request.copy'))}">${W.icon('copy')}</button></div><p class="flow-error" role="alert" data-receive-error></p><button type="button" class="wallet-button wallet-button-primary" data-request-create>${e(t('receive.createRequestLink'))}</button>`,
             onClose(reason) {
                 controller.abort();
                 receiveSheet = null;

@@ -297,9 +297,12 @@ async function test(name, run) {
         assert(f.q('#wallet-send-destination'));
         f.action('contacts');
         const contact = f.q('[data-recipient="contact:exchange"]');
-        assert.equal(contact.querySelector('small').textContent, f.w.FresnicaWallet.short(address));
-        assert.equal(contact.querySelector('small').title, address);
-        assert(contact.textContent.includes('001234'));
+        const heading = contact.querySelector('.contacts-recipient-name');
+        assert.equal(heading.querySelector('b').textContent, 'Exchange');
+        assert.equal(heading.querySelector('small').textContent, 'ID: 001234');
+        assert.equal(heading.nextElementSibling.textContent, f.w.FresnicaWallet.short(address));
+        assert.equal(heading.nextElementSibling.title, address);
+        assert.equal(contact.textContent.split('001234').length, 2);
         assert.equal(f.q('[data-recipient-tab="contacts"]').getAttribute('aria-selected'), 'true');
         assert(!f.q('[data-recipient^="account:"]'));
         f.input('[data-recipient-search]', address);
@@ -388,7 +391,7 @@ async function test(name, run) {
             failed.clean();
         }
     });
-    await test('W28 payment summary retains exact details behind a collapsed disclosure', async () => {
+    await test('W28/W29 payment summary avoids duplicating party and issuer addresses', async () => {
         const f = await fixture('mobile-send.html', '?lang=zh&asset=usdc&amount=10');
         const W = f.w.FresnicaWallet;
         const asset = W.asset('usdc');
@@ -410,9 +413,13 @@ async function test(name, run) {
         assert(f.text().includes('0.00001 XLM'));
         const details = f.q('.wallet-send-review-details');
         assert(!details.open);
-        assert(details.textContent.includes(W.account().address));
-        assert(details.textContent.includes(recipient.address));
-        assert(details.textContent.includes(asset.issuer));
+        assert.equal(from.querySelector('code').title, W.account().address);
+        assert.equal(to.querySelector('code').title, recipient.address);
+        assert(!details.querySelector('.wallet-address'));
+        assert(!details.textContent.includes(W.account().address));
+        assert(!details.textContent.includes(recipient.address));
+        assert(!details.textContent.includes(asset.issuer));
+        assert(details.textContent.includes('到期时间'));
         assert(details.textContent.includes('Payment'));
         f.click('.wallet-send-review-details summary');
         assert(details.open);
