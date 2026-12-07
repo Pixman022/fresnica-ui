@@ -1194,6 +1194,10 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
     padding-top: 8px;
     margin-bottom: 0;
 }
+.home11-phone .wallet-swap-amount-card > .wallet-send-issuer + .wallet-swap-available {
+    border-top: 0;
+    margin-top: 0;
+}
 .home11-phone .wallet-swap-direction {
     display: grid;
     place-items: center;
