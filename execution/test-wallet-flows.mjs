@@ -228,7 +228,7 @@ async function test(name, run) {
         const box = f.q('.wallet-send-amount-box');
         assert(box.querySelector('#wallet-send-amount'));
         assert(box.querySelector('.wallet-send-available'));
-        assert.equal(box.querySelector('.wallet-send-issuer').textContent, 'stellar.org');
+        assert(!box.querySelector('.wallet-send-issuer'));
         assert.equal(f.q('.wallet-send-asset-identity small').textContent, 'stellar.org');
         assert.equal(f.w.FresnicaWallet.asset('xlm').issuer, '');
         assert.equal(f.q('[data-wallet-action="send-max"]').textContent, '全部');
@@ -236,15 +236,26 @@ async function test(name, run) {
         f.action('send-max');
         assert.equal(f.q('#wallet-send-amount').value, available);
         f.action('choose-asset');
+        const W = f.w.FresnicaWallet;
+        const usdc = W.asset('usdc');
+        const pickerRow = f.q('[data-wallet-pick="usdc"]');
+        const [pickerIssuer, pickerAvailable] = pickerRow.querySelectorAll('small');
+        assert.equal(pickerIssuer.textContent, W.short(usdc.issuer));
+        assert.equal(pickerIssuer.title, usdc.issuer);
+        assert.equal(pickerAvailable.textContent, `${W.t('home.asset.available')}: ${W.amount(usdc.available)}`);
+        assert.equal(pickerRow.lastElementChild.textContent, '');
+        f.input('[data-wallet-asset-search]', usdc.issuer);
+        assert(f.q('[data-wallet-pick="usdc"]'));
+        assert(!f.q('[data-wallet-pick="xlm"]'));
         f.click('[data-wallet-pick="usdc"]');
         assert(f.q('.wallet-send-asset .lucide-circle-dollar-sign'));
         assertAssetAlignment();
         assert.equal(f.w.getComputedStyle(f.q('.wallet-send-asset-identity small')).whiteSpace, 'nowrap');
         const issuer = f.w.FresnicaWallet.asset('usdc').issuer;
-        const amountIssuer = f.q('.wallet-send-amount-box > .wallet-send-issuer');
-        assert.equal(amountIssuer.textContent, f.w.FresnicaWallet.short(issuer));
-        assert.equal(amountIssuer.title, issuer);
-        assert.equal(amountIssuer.previousElementSibling.className, 'wallet-send-amount-entry');
+        const assetIssuer = f.q('.wallet-send-asset-identity small');
+        assert.equal(assetIssuer.textContent, W.short(issuer));
+        assert.equal(assetIssuer.title, issuer);
+        assert(!f.q('.wallet-send-amount-box .wallet-send-issuer'));
         assert.equal(f.q('#wallet-send-amount').value, '');
         f.action('send-max');
         assert.equal(f.q('#wallet-send-amount').value, f.w.FresnicaWallet.asset('usdc').available);
@@ -413,7 +424,7 @@ async function test(name, run) {
         assert(f.q('[data-wallet-slide]'));
         f.clean();
     });
-    await test('W24-W30 preserve the selected issuer below the amount and simplify Send authorization', async () => {
+    await test('W25-W30 preserve the issuer in summaries and simplify Send authorization', async () => {
         const f = await fixture('mobile-send.html', '?lang=zh&asset=usdc&amount=10');
         const W = f.w.FresnicaWallet;
         const asset = W.asset('usdc');
@@ -435,7 +446,7 @@ async function test(name, run) {
             assert.equal(row.textContent, W.short(asset.issuer));
             assert.equal(row.title, asset.issuer);
         };
-        checkIssuer('.wallet-send-amount-box > .wallet-send-issuer');
+        assert(!f.q('.wallet-send-amount-box .wallet-send-issuer'));
         f.action('to-recipient');
         checkSummary('.wallet-send-recipient-summary');
         checkIssuer('.wallet-send-recipient-summary > .wallet-amount + .wallet-send-issuer');
