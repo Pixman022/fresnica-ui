@@ -2066,6 +2066,24 @@ async function test(name, run) {
         assert(!f.q('.wallet-participant-menu [data-wallet-action="cancel"]'));
         f.clean();
     });
+    await test('W50 keeps the own-wallet label beside the name and addresses on a separate row', async () => {
+        const f = await fixture('mobile-transaction-details.html', '?tx=sent-xlm&reviewSurface=W50&lang=zh');
+        const wallet = f.w.FresnicaWallet;
+        const selector = '.wallet-participant-name-line';
+        for (const container of [
+            '.wallet-participant[data-wallet-action="participant-source"]',
+            '.wallet-participant-menu-copy',
+        ]) {
+            const row = f.q(container + ' ' + selector);
+            assert(row);
+            assert.equal(row.querySelector('strong').textContent, wallet.account().name);
+            assert.equal(row.querySelector('small').textContent, '我的钱包');
+            assert.equal(row.nextElementSibling.tagName, 'CODE');
+            assert.equal(row.parentElement.textContent.split('我的钱包').length, 2);
+        }
+        assert(!f.q('.wallet-participant[data-wallet-action="participant-destination"] ' + selector));
+        f.clean();
+    });
     await test('Home fiat toggle is mainnet-only, reserve preference independent', async () => {
         const f = await fixture('mobile-demo-1-1.html');
         const before = f.q('.wallet-native-amount').textContent;

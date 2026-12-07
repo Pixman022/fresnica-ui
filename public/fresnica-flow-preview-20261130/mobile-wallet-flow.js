@@ -552,15 +552,22 @@
         const own = S.accounts().filter(
             (item) => item.address === address && !item.hidden && item.identityKind === 'classic' && item.name
         );
+        const isOwn = !display && own.length === 1;
         return {
             found,
-            name: display?.name || (own.length === 1 ? own[0].name : ''),
+            isOwn,
+            name: display?.name || (isOwn ? own[0].name : ''),
             label: display
                 ? t(found ? 'contacts.source.contact' : 'contacts.source.addressOnly')
-                : own.length === 1
+                : isOwn
                   ? t('contacts.source.account')
                   : '',
         };
+    };
+    const participantName = (person) => {
+        if (!person.name) return '';
+        if (!person.isOwn) return `<strong>${esc(person.name)}</strong>`;
+        return `<span class="wallet-participant-name-line"><strong title="${esc(person.name)}">${esc(person.name)}</strong><small>${esc(person.label)}</small></span>`;
     };
     const participant = (address, { editable = true, memoType = 'none', memo = '', reviewSurface } = {}) => {
         const person = identity(address, memoType, memo);
@@ -582,7 +589,7 @@
         const modal = sheet({
             reviewSurface,
             title: person.name || tx('Account address', '账户地址', '帳戶地址'),
-            content: `<div class="wallet-participant-menu"><div class="wallet-participant-menu-identity"><span class="wallet-participant-menu-icon">${icon('wallet')}</span><div class="wallet-participant-menu-copy">${person.name ? `<strong>${esc(person.name)}</strong>` : ''}${person.label ? note(person.label) : ''}${memo ? `<small>${esc(t(`send.memo.type.${memoType}`))}: ${esc(memo)}</small>` : ''}<code class="wallet-address wallet-address-block">${esc(address)}</code></div></div><div class="wallet-participant-menu-actions">${copy}${share}</div>${edit}<div data-participant-error>${failed ? note(t('contacts.error.storage'), 'error') : ''}</div></div>`,
+            content: `<div class="wallet-participant-menu"><div class="wallet-participant-menu-identity"><span class="wallet-participant-menu-icon">${icon('wallet')}</span><div class="wallet-participant-menu-copy">${participantName(person)}${person.label && !person.isOwn ? note(person.label) : ''}${memo ? `<small>${esc(t(`send.memo.type.${memoType}`))}: ${esc(memo)}</small>` : ''}<code class="wallet-address wallet-address-block">${esc(address)}</code></div></div><div class="wallet-participant-menu-actions">${copy}${share}</div>${edit}<div data-participant-error>${failed ? note(t('contacts.error.storage'), 'error') : ''}</div></div>`,
         });
         const error = () => {
             if (modal.overlay.isConnected)
@@ -662,7 +669,7 @@
         const person = identity(address, memoType, memo);
         const displayAddress =
             typeof shortAddress === 'function' ? shortAddress(address) : shortAddress ? short(address) : address;
-        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${person.name ? `<strong>${esc(person.name)}</strong>` : ''}<code class="wallet-address"${shortAddress ? ` title="${esc(address)}"` : ''}>${esc(displayAddress)}</code>${person.label ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
+        return `<button type="button" class="wallet-participant" data-wallet-action="${esc(action)}" data-editable="${editable}"><span><small>${esc(label)}</small>${participantName(person)}<code class="wallet-address"${shortAddress ? ` title="${esc(address)}"` : ''}>${esc(displayAddress)}</code>${person.label && !person.isOwn ? `<small>${esc(person.label)}</small>` : ''}</span>${icon('chevron')}</button>`;
     };
     const accountParam = query.get('account');
     // Management account parameters identify the viewed record, not the active wallet.
