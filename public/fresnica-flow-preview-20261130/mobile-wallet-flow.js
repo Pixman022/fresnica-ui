@@ -315,6 +315,8 @@
         purpose = 'send',
         candidates = assets(),
         compact = false,
+        showBalances = true,
+        onClose,
         label = t('send.form.asset'),
         reviewSurface = document.body.dataset.walletPage === 'send' ? 'W06' : '',
     }) => {
@@ -324,6 +326,7 @@
             id: 'assets',
             reviewSurface,
             stack: true,
+            onClose,
             content: `<div class="wallet-search">${icon('search')}<input data-wallet-asset-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/><button type="button" class="wallet-icon-button" data-wallet-clear-asset aria-label="${esc(t('assets.picker.clear'))}">${icon('close')}</button></div><div data-wallet-asset-results></div><div class="wallet-stack">${button(t('common.cancel'), 'cancel-picker')}</div>`,
         });
         const input = modal.body.querySelector('input');
@@ -340,7 +343,7 @@
                               compact && issuer
                                   ? `<small title="${esc(issuer)}">${esc(short(issuer))}</small>`
                                   : `<small>${esc(issuer || '—')}</small>`;
-                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(item.code)}</strong>${identity}<small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${compact ? '' : esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
+                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(item.code)}</strong>${identity}${showBalances ? `<small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>` : ''}${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${compact || !showBalances ? '' : esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
                       })
                       .join('')
                 : note(t('assets.picker.empty'));

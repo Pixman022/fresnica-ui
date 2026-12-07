@@ -251,7 +251,8 @@
     let uri = '',
         validation = '',
         lastCode = '',
-        linkSheet = null;
+        linkSheet = null,
+        assetPicker = null;
     const assetWarning = () => ['request-assets-failed', 'asset-read-failed'].includes(F.scenario());
     const assets = () =>
         assetWarning()
@@ -318,6 +319,11 @@
         const asset = chosen();
         const identity = W.issuerDisplay(asset);
         const issuer = identity ? `<small title="${e(identity)}">${e(W.short(identity))}</small>` : '';
+        const assetContent = `<span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || e(asset?.code.slice(0, 2) || '')}</span><span><strong id="request-asset-value">${e(asset?.code || '—')}</strong>${issuer}</span></span>`;
+        const assetControl =
+            assets().length > 1
+                ? `<button type="button" id="request-asset" class="wallet-asset-selector wallet-send-asset" data-request-action="choose-asset" data-asset-id="${e(asset?.id || '')}" aria-haspopup="dialog" aria-labelledby="request-asset-label request-asset-value">${assetContent}${W.icon('down')}</button>`
+                : `<span id="request-asset" class="wallet-asset-selector wallet-send-asset" data-asset-id="${e(asset?.id || '')}">${assetContent}</span>`;
         const amountField = draft.fixed
             ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div>${identity ? `<code class="wallet-address wallet-send-issuer" title="${e(identity)}">${e(W.short(identity))}</code>` : ''}</div><small>${e(t('request.amount.hint'))}</small></div>`
             : '';
@@ -327,12 +333,7 @@
                 : `<label class="wallet-field" for="request-message"><span>${e(tx('Message (optional)', '留言（选填）', '留言（選填）'))}</span><textarea id="request-message" rows="3" placeholder="${e(t('request.message.placeholder'))}" aria-describedby="request-message-hint">${e(draft.message)}</textarea><small id="request-message-hint">${e(t('request.message.hint'))}</small></label>`;
         return (
             W.accountCard({ label: tx('Receiving account', '收款账户', '收款帳戶'), shortAddress: true }) +
-            `<label class="wallet-field"><span>${e(t('request.asset'))}</span><div class="request-asset-control"><span class="wallet-asset-selector wallet-send-asset" aria-hidden="true"><span class="wallet-send-asset-identity"><span class="wallet-claim-asset-icon">${W.assetArtwork(asset) || e(asset?.code.slice(0, 2) || '')}</span><span><strong>${e(asset?.code || '—')}</strong>${issuer}</span></span>${W.icon('down')}</span><select id="request-asset">${assets()
-                .map(
-                    (item) =>
-                        `<option value="${e(item.id)}"${item.id === asset?.id ? ' selected' : ''}>${e(item.code + ' · ' + W.short(W.issuerDisplay(item)))}</option>`
-                )
-                .join('')}</select></div></label>` +
+            `<div class="wallet-field"><label id="request-asset-label" for="request-asset">${e(t('request.asset'))}</label><div class="request-asset-control">${assetControl}</div></div>` +
             (assetWarning() ? note(t('request.asset.warning'), 'warning') : '') +
             `<fieldset class="request-fieldset"><legend>${e(t('request.amount'))}</legend><div class="request-segments"><button type="button" data-request-action="open-amount" aria-pressed="${!draft.fixed}">${e(tx('No fixed amount', '不限金额', '不限金額'))}</button><button type="button" data-request-action="fixed-amount" aria-pressed="${draft.fixed}">${e(t('request.amount.fixed'))}</button></div>${amountField}</fieldset>` +
             W.select(
@@ -639,11 +640,6 @@
         }
     });
     root.addEventListener('change', (event) => {
-        if (event.target.id === 'request-asset') {
-            draft.assetId = event.target.value;
-            render();
-            root.querySelector('#request-asset')?.focus();
-        }
         if (event.target.id === 'request-memo-type') {
             draft.memoType = event.target.value;
             draft.memo = '';
@@ -662,6 +658,32 @@
         if (action === 'open-amount' || action === 'fixed-amount') {
             draft.fixed = action === 'fixed-amount';
             render();
+        }
+        if (action === 'choose-asset' && view === 'form' && receiveEligible() && !S.session().locked && !assetPicker) {
+            const captured = F.contextKey();
+            assetPicker = W.openAssetPicker({
+                selected: chosen()?.id,
+                candidates: assets(),
+                purpose: 'receive',
+                compact: true,
+                showBalances: false,
+                label: t('request.asset'),
+                onClose: () => {
+                    assetPicker = null;
+                },
+                onPick: (item) => {
+                    if (
+                        captured !== F.contextKey() ||
+                        !receiveEligible() ||
+                        S.session().locked ||
+                        !assets().some((entry) => entry.id === item?.id)
+                    )
+                        return;
+                    draft.assetId = item.id;
+                    render();
+                    root.querySelector('#request-asset')?.focus();
+                },
+            });
         }
         if (action === 'paste') {
             view = 'paste';
@@ -727,8 +749,12 @@
         );
     });
     window.addEventListener('fresnica-flow-20261130:state', () => {
-        if (S.session().locked) linkSheet?.close('expired');
+        if (S.session().locked) {
+            linkSheet?.close('expired');
+            assetPicker?.close('expired');
+        }
         if (context === F.contextKey()) return;
+        assetPicker?.close('expired');
         epoch++;
         context = F.contextKey();
         result = null;
@@ -747,13 +773,18 @@
     document.addEventListener('visibilitychange', () => {
         suspended = document.hidden;
         if (suspended) {
+            assetPicker?.close('expired');
             epoch++;
             photoBusy = false;
         } else if (view === 'scan' && !result) beginScan();
     });
-    window.addEventListener('fresnica-flow-20261130:language-change', render);
+    window.addEventListener('fresnica-flow-20261130:language-change', () => {
+        assetPicker?.close('expired');
+        render();
+    });
     window.addEventListener('pagehide', () => {
         linkSheet?.close('expired');
+        assetPicker?.close('expired');
         epoch++;
         draft.memo = '';
         draft.message = '';

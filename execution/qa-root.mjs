@@ -281,9 +281,20 @@ await test('W32 request layout preserves asset identity, exact amount, link and 
         assert(!d.querySelector('.request-import'));
         assert(d.querySelector('.request-asset-control .stellar-xlm-logo'));
         assert(!d.querySelector('#request-amount'));
-        const select = d.querySelector('#request-asset');
-        select.value = 'usdc';
-        select.dispatchEvent(new a.w.Event('change', { bubbles: true }));
+        d.querySelector('#request-asset').click();
+        const picker = d.querySelector('.wallet-sheet[aria-labelledby="wallet-sheet-title-assets"]');
+        assert(picker.querySelector('[data-wallet-asset-search]'));
+        const pick = picker.querySelector('[data-wallet-pick="usdc"]');
+        assert(pick);
+        assert.equal(pick.querySelectorAll('small').length, 1);
+        assert.equal(pick.querySelector('small').textContent, W.short(W.asset('usdc').issuer));
+        assert.equal(picker.querySelector('[data-wallet-pick="xlm"] > span:last-child').textContent, '');
+        picker.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
+        assert.equal(d.querySelector('#request-asset').dataset.assetId, 'xlm');
+        d.querySelector('#request-asset').click();
+        d.querySelector('[data-wallet-pick="usdc"]').click();
+        assert(!d.querySelector('#wallet-sheet-title-assets'));
+        assert.equal(d.activeElement.id, 'request-asset');
         const asset = W.asset('usdc');
         assert(d.querySelector('.request-asset-control .lucide-circle-dollar-sign'));
         assert.equal(d.querySelector('.wallet-send-asset-identity small').textContent, W.short(asset.issuer));
@@ -309,7 +320,7 @@ await test('W32 request layout preserves asset identity, exact amount, link and 
         d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
         assert(!d.querySelector('.request-uri'));
         assert.equal(d.querySelector('#request-amount').value, '25');
-        assert.equal(d.querySelector('#request-asset').value, 'usdc');
+        assert.equal(d.querySelector('#request-asset').dataset.assetId, 'usdc');
         const updatedAmount = d.querySelector('#request-amount');
         updatedAmount.value = '30';
         updatedAmount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
@@ -455,7 +466,16 @@ await test('W33 recognized payment displays exact asset, amount, address and opt
         a.close();
     }
 });
-await test('W34 scanner retains torch, photos and uses the same recognized request layout', async () => {
+await test('W34 centers scan status titles and retains torch, photos and recognized request layout', async () => {
+    const checkCentered = (app) => {
+        const d = app.w.document;
+        const style = d.createElement('style');
+        style.textContent = fs.readFileSync(path.join(root, 'mobile-request-flow.css'), 'utf8');
+        d.head.append(style);
+        const title = d.querySelector('.request-result h2');
+        assert(title);
+        assert.equal(app.w.getComputedStyle(title).textAlign, 'center');
+    };
     const a = await app('mobile-request.html?view=scan&from=actions&lang=zh');
     try {
         const d = a.w.document;
@@ -469,6 +489,7 @@ await test('W34 scanner retains torch, photos and uses the same recognized reque
         assert(d.querySelector('.request-scanner.is-lit'));
         assert(d.querySelector('.request-scan-control[data-request-action="photo"] svg'));
         d.querySelector('[data-fixture-scan="payment"]').click();
+        checkCentered(a);
         assert(d.querySelector('.request-recognized-symbol svg'));
         assert(d.querySelector('.request-payment-summary .stellar-xlm-logo'));
         assert.equal(d.querySelector('.request-payment-summary .wallet-claim-issuer').textContent, 'stellar.org');
@@ -487,6 +508,7 @@ await test('W34 scanner retains torch, photos and uses the same recognized reque
     try {
         await delay(330);
         const d = denied.w.document;
+        checkCentered(denied);
         assert(d.querySelector('.request-result').textContent.includes('Camera permission needed'));
         assert(d.querySelector('[data-request-action="retry"]'));
         assert(d.querySelector('[data-request-action="photo"]'));
