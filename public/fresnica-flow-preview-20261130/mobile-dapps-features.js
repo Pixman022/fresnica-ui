@@ -127,7 +127,7 @@
             if (inAppUnavailable) return identity + C.browserFallback('outside', { opening });
             return (
                 identity +
-                C.note(t('dapps.website.reviewNotice')) +
+                F.disclosure(t('dapps.website.reviewNotice')) +
                 C.button('inside', t('dapps.website.openInAppShort')) +
                 outside
             );

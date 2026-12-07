@@ -107,7 +107,7 @@
         );
         return (
             note(t('assets.contract.explanation')) +
-            note(t('assets.contract.privacy')) +
+            F.disclosure(t('assets.contract.privacy')) +
             `<div class="wallet-contract-track">${field('wallet-contract-id', t('assets.contract.id'), '', { placeholder: 'C…' })}${button(t('assets.contract.track'), 'track-contract', 'primary', !F.quick())}</div>` +
             '<div id="wallet-contract-error" role="alert"></div>' +
             (rows.length
@@ -673,7 +673,7 @@
                         t(manage.asset.clawback ? 'trustlines.state.enabled' : 'trustlines.state.disabled'),
                     ],
                 ]) +
-                note(t('trustlines.authorization.description')) +
+                F.disclosure(t('trustlines.authorization.description')) +
                 field('wallet-trustline-passphrase', t('trustlines.authorization.appPassphrase'), '', {
                     type: 'password',
                     placeholder: t('trustlines.authorization.appPassphrasePlaceholder'),

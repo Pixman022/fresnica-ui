@@ -215,7 +215,7 @@
             body: () => {
                 const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
                 const name = listed?.name || url.hostname;
-                return `<div class="fc-connect-hero"><span class="fc-website-logo" aria-hidden="true">${e(name[0].toUpperCase())}</span><h3>${e(name)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-account-card"><div class="fc-connect-account"><small>${e(tx('Account to connect', '连接账户', '連接帳戶'))}</small><div class="fc-connect-account-row"><span class="fc-connect-account-icon">${C.icon('wallet')}</span><span class="fc-row-copy"><strong>${e(account()?.name || '')}</strong><details class="fc-connect-address fc-review-address fc-mono"><summary><span>${e(reviewShort(address()))}</span>${C.icon('next')}</summary><code>${e(address())}</code></details></span></div></div></div><div class="fc-connect-hint">${C.note(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`;
+                return `<div class="fc-connect-hero"><span class="fc-website-logo" aria-hidden="true">${e(name[0].toUpperCase())}</span><h3>${e(name)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-account-card"><div class="fc-connect-account"><small>${e(tx('Account to connect', '连接账户', '連接帳戶'))}</small><div class="fc-connect-account-row"><span class="fc-connect-account-icon">${C.icon('wallet')}</span><span class="fc-row-copy"><strong>${e(account()?.name || '')}</strong><details class="fc-connect-address fc-review-address fc-mono"><summary><span>${e(reviewShort(address()))}</span>${C.icon('next')}</summary><code>${e(address())}</code></details></span></div></div></div><div class="fc-connect-hint">${F.disclosure(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`;
             },
             onAction(action) {
                 if (!['once', 'always'].includes(action)) return;
@@ -573,13 +573,13 @@
                 `<div class="fc-review-message-identity">${identity}</div>` +
                 `<section class="fc-sign-review-operation"><h3 class="fc-operation-title">${e(t('dapps.signMessage.payload'))}</h3><pre class="fc-message-payload">${e(JSON.stringify(message))}</pre></section>` +
                 `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${pair('dapps.permission.network', network())}</div>` +
-                C.note(t('dapps.signMessage.notice'));
+                F.disclosure(t('dapps.signMessage.notice'));
         } else if (request.kind === 'authorization') {
             body =
                 `<section class="fc-sign-review-operation">${reviewAmount(t('dapps.sign.supplyCollateral'), '2.5', 'USDC', '', CONTRACT)}</section>` +
                 identity +
                 `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.permission.network', network())}${pair('dapps.signAuth.function', 'supply_collateral')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
-                `<div class="fc-website-fallback-note fc-sign-auth-notice"><p>${e(t('dapps.signAuth.notice'))}</p></div>`;
+                F.disclosure(t('dapps.signAuth.notice'), 'fc-sign-auth-notice');
         } else {
             const operation = operationBody(request.operation);
             const summary = operation ?? reviewAmount(t('dapps.sign.payment') + ' 1', '2.5', 'XLM');
@@ -588,10 +588,7 @@
                 `<section class="fc-sign-review-operation">${summary}</section>` +
                 identity +
                 `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${recipient}${pair('dapps.permission.network', network())}${pair('dapps.sign.fee', '0.00001 XLM')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}<details class="fc-review-technical"><summary>${e(tx('Transaction details', '交易详情', '交易詳情'))}${C.icon('next')}</summary>${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
-                C.note(
-                    t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'),
-                    request.operation === 'trustline' ? 'warning' : ''
-                );
+                F.disclosure(t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'));
             if (request.memoRequired) body += C.note(t('dapps.sign.memoRequired'), 'error');
             if (request.memoUnchecked)
                 body +=
@@ -804,7 +801,7 @@
                 body: () =>
                     `<div class="fc-review-message-identity">${reviewIdentity()}</div>` +
                     `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('assets.contract.id', CONTRACT)}${reviewAddress('dapps.sign.source', address(), account()?.name)}${C.pair(t('dapps.permission.network'), network())}</div>` +
-                    C.note(t('assets.contract.privacy'), 'warning') +
+                    F.disclosure(t('assets.contract.privacy')) +
                     `<div class="fc-sign-review-actions">${C.button('cancel', t('common.cancel'), 'quiet')}${C.button('track', t('dapps.contract.confirm'))}</div>`,
                 onAction(action) {
                     if (action === 'cancel') {
