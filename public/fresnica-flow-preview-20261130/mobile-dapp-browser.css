@@ -62,13 +62,16 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     gap: 4px;
 }
 .home11-phone.fc-browser-phone .phone-header .fc-icon-button {
+    box-sizing: border-box;
     width: 32px;
     height: 36px;
-    padding: 6px;
+    padding: 0;
     border-radius: 18px;
     background: var(--native-background);
 }
 .home11-phone.fc-browser-phone .phone-header .fc-icon-button svg {
+    display: block;
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
 }
@@ -81,6 +84,21 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     align-items: center;
     justify-content: center;
     gap: 3px;
+}
+/* Compact the slots, not the glyphs, when the actual preview phone is narrow. */
+.home11-phone.fc-browser-phone {
+    container-type: inline-size;
+}
+@container (max-width: 300px) {
+    .home11-phone.fc-browser-phone .phone-header .fc-browser-tools {
+        gap: 2px;
+    }
+    .home11-phone.fc-browser-phone .phone-header .fc-browser-tools .fc-icon-button {
+        width: 28px;
+    }
+    .home11-phone.fc-browser-phone .phone-header .fc-browser-tools .fc-browser-network-tool {
+        width: 34px;
+    }
 }
 .home11-phone .fc-browser-network-dot {
     flex: none;
@@ -479,13 +497,12 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 .home11-phone .fc-connect-origin {
     user-select: text;
 }
-.home11-phone .fc-connect-network {
+.home11-phone .fc-connect-account-card {
     border: 1px solid var(--native-border);
     border-radius: 12px;
 }
 .home11-phone .fc-connect-account {
     padding: 12px 14px;
-    border-bottom: 1px solid var(--native-separator);
 }
 .home11-phone .fc-connect-account > small {
     color: var(--native-content-secondary);
@@ -717,6 +734,9 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     margin: 0;
     color: var(--native-content-secondary);
 }
+.home11-phone .fc-dapp-detail-overlay .fc-detail-intro-copy {
+    text-align: center;
+}
 .home11-phone .fc-dapp-detail-overlay .fc-detail-icon {
     width: 60px;
     height: 60px;
@@ -847,4 +867,65 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 }
 .home11-phone .fc-review-message-identity .fc-sign-review-identity > span {
     align-items: center;
+}
+
+.home11-phone .fc-browser-fallback .fc-website-fallback-note {
+    background: var(--native-surface);
+}
+.home11-phone .fc-browser-fallback-origin {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.home11-phone .fc-browser-fallback-origin .fc-browser-app-icon {
+    width: 40px;
+    height: 40px;
+}
+.home11-phone .fc-browser-fallback-origin .fc-browser-app-icon svg {
+    width: 20px;
+    height: 20px;
+}
+.home11-phone .fc-browser-fallback-origin small {
+    color: var(--native-content-secondary);
+    font-size: 12px;
+}
+
+.home11-phone .fc-browser-menu-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: var(--native-background);
+}
+.home11-phone .fc-browser-menu-nav button {
+    color: var(--native-content-primary);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    min-height: 56px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    padding: 4px 1px;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+.home11-phone .fc-browser-menu-nav svg {
+    width: 19px;
+    height: 19px;
+}
+.home11-phone .fc-browser-menu-nav button:disabled {
+    opacity: 0.42;
+    cursor: default;
+}
+.home11-phone .fc-browser-menu-nav button:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: -2px;
 }

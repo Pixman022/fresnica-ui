@@ -115,8 +115,23 @@
     }
     function reviewWebsite(url, item) {
         let prompt;
-        const body = () =>
-            `<div class="fc-website-review-identity"><span class="fc-app-icon">${C.icon('globe')}</span><h3 class="fc-origin-title">${e(url.hostname)}</h3><div class="fc-website-review-url">${e(url.href)}</div></div>${C.note(t('dapps.website.reviewNotice'))}${['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario()) ? C.note(t('dapps.browser.androidUnavailable'), 'warning') : C.button('inside', t('dapps.website.openInAppShort'))}${C.button('outside', opening ? t('dapps.website.opening') : t('dapps.website.confirm'), 'quiet', opening)}`;
+        const inAppUnavailable = ['browser-unavailable', 'fex-browser-unavailable'].includes(F.scenario());
+        const body = () => {
+            const identity = `<div class="fc-website-review-identity"><span class="fc-app-icon">${C.icon('globe')}</span><h3 class="fc-origin-title">${e(url.hostname)}</h3><div class="fc-website-review-url">${e(url.href)}</div></div>`;
+            const outside = C.button(
+                'outside',
+                opening ? t('dapps.website.opening') : t('dapps.website.confirm'),
+                'quiet',
+                opening
+            );
+            if (inAppUnavailable) return identity + C.browserFallback('outside', { opening });
+            return (
+                identity +
+                C.note(t('dapps.website.reviewNotice')) +
+                C.button('inside', t('dapps.website.openInAppShort')) +
+                outside
+            );
+        };
         prompt = C.sheet({
             title: () => t('dapps.website.unreviewed'),
             body: body,

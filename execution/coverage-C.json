@@ -320,6 +320,11 @@
                 "route": "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap&scenario=browser-unavailable"
             },
             {
+                "label": "Android 内置浏览器不可用",
+                "labelEn": "Android browser unavailable",
+                "route": "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap&platform=android&scenario=android-unavailable"
+            },
+            {
                 "label": "browser-origin-change",
                 "route": "mobile-dapp-browser.html?url=https%3A%2F%2Forbit.example%2Fswap&scenario=browser-origin-change"
             }

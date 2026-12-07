@@ -24,6 +24,7 @@
     [host, header, notificationPanel].forEach((x) => (x.dataset.flowCopy = ''));
     host.classList.add('flow-c');
     const scenario = () => F.scenario();
+    const displayUrl = (value) => value.replace(/^https:\/\//i, '');
     const urlValid = (value) => C.publicWebsite(value, { promoteBareDomain: false, allowHash: true });
     let url = urlValid(params.get('url') || 'https://orbit.example/swap');
     let history = url ? [url.href] : [],
@@ -93,7 +94,7 @@
     if (permission()) readAccess = true;
     if (launch) S.set('dappLaunch', null);
     if (!url || !account() || scenario() === 'browser-unavailable') error = t('dapps.browser.unavailable');
-    if (androidUnavailable) error = t('dapps.browser.androidUnavailable');
+    if (androidUnavailable) error = t('dapps.browser.unavailable');
     function finishRequest(status, message) {
         const request = activeRequest;
         activeRequest = null;
@@ -170,15 +171,23 @@
             : '';
         if (!url || error || invalidated) {
             header.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="close" aria-label="${e(t('common.back'))}">${C.icon('back')}</button><h1 class="secondary-title">${e(t('nav.dapps'))}</h1>`;
+            if (androidUnavailable && url && account() && !invalidated) {
+                host.innerHTML = `<section class="fc-browser-fallback">
+                    <div class="fc-browser-fallback-origin"><span class="fc-browser-app-icon">${C.icon('globe')}</span><strong>${e(url.hostname)}</strong><small>${e(displayUrl(url.href))}</small></div>
+                    ${C.browserFallback('android-outside')}
+                </section>`;
+                return;
+            }
             host.innerHTML = `<div class="fc-empty">${C.icon('globe')}<div>${e(error || t('dapps.browser.unavailable'))}</div></div>${C.button('close', t('common.back'), 'quiet')}`;
             return;
         }
         const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
-        const siteTitle = listed?.name || url.origin;
+        const displayOrigin = displayUrl(url.origin);
+        const siteTitle = listed?.name || displayOrigin;
         const tool = (action, glyph, disabled = false) =>
             `<button type="button" class="fc-icon-button" data-browser-action="${action}" aria-label="${e(t('dapps.browser.' + action))}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}</button>`;
-        const identity = `<div class="fc-browser-identity">${listed ? `<span class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</span>` : ''}<div class="fc-browser-heading"><strong title="${e(siteTitle)}">${e(siteTitle)}</strong>${siteTitle !== url.origin ? `<small title="${e(url.origin)}">${e(url.origin)}</small>` : ''}</div></div>`;
-        header.innerHTML = `${identity}<div class="fc-browser-tools">${tool('back', 'back', position === 0)}${tool('forward', 'next', position >= history.length - 1)}${tool('reload', 'reload')}<button type="button" class="fc-icon-button fc-browser-network-tool" data-browser-action="menu" aria-label="${e(t('dapps.browser.connection') + ' · ' + network())}"><span class="fc-browser-network-dot${S.network() === 'testnet' ? ' is-testnet' : ''}" aria-hidden="true"></span>${C.icon('more')}</button>${tool('close', 'close')}</div>`;
+        const identity = `<div class="fc-browser-identity">${listed ? `<span class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</span>` : ''}<div class="fc-browser-heading"><strong title="${e(siteTitle)}">${e(siteTitle)}</strong>${listed && siteTitle !== displayOrigin ? `<small title="${e(displayOrigin)}">${e(displayOrigin)}</small>` : ''}</div></div>`;
+        header.innerHTML = `${identity}<div class="fc-browser-tools"><button type="button" class="fc-icon-button fc-browser-network-tool" data-browser-action="menu" aria-haspopup="dialog" aria-expanded="${!!activeMenu}" aria-label="${e(tx('More browser options', '更多浏览器选项', '更多瀏覽器選項') + ' · ' + network())}"><span class="fc-browser-network-dot${S.network() === 'testnet' ? ' is-testnet' : ''}" aria-hidden="true"></span>${C.icon('more')}</button>${tool('close', 'close')}</div>`;
         const connected = readAccess && !!account();
         const websiteTitle = catalog && new URL(catalog.url).origin === url.origin ? catalog.name : url.hostname;
         host.innerHTML = `<section class="fc-website"><div class="fc-website-masthead"><span class="fc-website-logo">${e(websiteTitle[0].toUpperCase())}</span><strong>${e(websiteTitle)}</strong><span class="fc-tag">${e(network())}</span></div><div class="fc-website-hero"><span class="fc-website-eyebrow">STELLAR</span><h2>${e(tx('Your assets. More possibilities.', '你的资产，更多可能。', '你的資產，更多可能。'))}</h2><p>${e(tx('Explore swaps, payments and contract assets.', '探索兑换、支付与合约资产。', '探索兌換、付款與合約資產。'))}</p></div><div class="fc-site-connection"><span class="fc-health-dot ${connected ? 'healthy' : ''}"></span><span>${e(t(connected ? 'dapps.browser.connectedRead' : 'dapps.browser.disconnected'))}</span></div>${connected ? `<p class="fc-site-address fc-mono">${e(address())}</p>` : C.button('connect', tx('Connect wallet', '连接钱包', '連接錢包')).replace('data-c-action', 'data-browser-action')}<div class="fc-site-actions">${siteAction('transaction', 'arrow', tx('Transfer assets', '转移资产', '轉移資產'), tx('Review a Stellar payment', '审阅 Stellar 付款', '審閱 Stellar 付款'))}${siteAction('message', 'shield', tx('Verify ownership', '验证账户所有权', '驗證帳戶所有權'), tx('Sign a message to sign in', '签署登录消息', '簽署登入訊息'))}${siteAction('authorization', 'document', tx('Authorize collateral', '授权抵押', '授權抵押'), tx('Review a contract action', '审阅合约操作', '審閱合約操作'))}${siteAction('track', 'plus', tx('Track a contract token', '跟踪合约代币', '追蹤合約代幣'), tx('Add to your wallet’s read-only list', '加入钱包只读列表', '加入錢包唯讀清單'))}${isAndroid ? siteAction('notification', 'info', tx('Payment notification', '付款通知', '付款通知'), tx('Show one system notification', '显示一条系统通知', '顯示一則系統通知')) : ''}</div>${result ? `<p class="fc-site-result" role="status">${e(result)}</p>` : ''}${uncertainRecovery()}<a href="#" data-browser-action="site-next" class="fc-site-link">${e(tx('Explore project information', '了解项目详情', '了解專案詳情'))} ${C.icon('arrow')}</a></section>`;
@@ -206,7 +215,7 @@
             body: () => {
                 const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
                 const name = listed?.name || url.hostname;
-                return `<div class="fc-connect-hero"><span class="fc-website-logo" aria-hidden="true">${e(name[0].toUpperCase())}</span><h3>${e(name)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-network"><div class="fc-connect-account"><small>${e(tx('Account to connect', '连接账户', '連接帳戶'))}</small><div class="fc-connect-account-row"><span class="fc-connect-account-icon">${C.icon('wallet')}</span><span class="fc-row-copy"><strong>${e(account()?.name || '')}</strong><details class="fc-connect-address fc-review-address fc-mono"><summary><span>${e(reviewShort(address()))}</span>${C.icon('next')}</summary><code>${e(address())}</code></details></span></div></div>${C.pair(t('dapps.permission.network'), network())}</div><div class="fc-connect-hint">${C.note(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`;
+                return `<div class="fc-connect-hero"><span class="fc-website-logo" aria-hidden="true">${e(name[0].toUpperCase())}</span><h3>${e(name)}</h3><p class="fc-connect-origin">${e(url.origin)}</p>${C.note(t('dapps.permission.connectMessage'))}</div><div class="fc-connect-account-card"><div class="fc-connect-account"><small>${e(tx('Account to connect', '连接账户', '連接帳戶'))}</small><div class="fc-connect-account-row"><span class="fc-connect-account-icon">${C.icon('wallet')}</span><span class="fc-row-copy"><strong>${e(account()?.name || '')}</strong><details class="fc-connect-address fc-review-address fc-mono"><summary><span>${e(reviewShort(address()))}</span>${C.icon('next')}</summary><code>${e(address())}</code></details></span></div></div></div><div class="fc-connect-hint">${C.note(t('dapps.permission.manageHint'))}</div><div class="fc-connect-actions">${C.button('once', t('dapps.permission.allowOnce'), 'quiet')}${C.button('always', t('dapps.permission.allowAlways'))}</div>`;
             },
             onAction(action) {
                 if (!['once', 'always'].includes(action)) return;
@@ -261,6 +270,8 @@
         }
         const menuRow = (action, glyph, label, detail = '', disabled = false) =>
             `<button type="button" class="fc-browser-menu-row" data-c-action="${action}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}<span class="fc-row-copy"><strong>${e(label)}</strong>${detail}</span>${C.icon('next')}</button>`;
+        const navigation = (action, glyph, label, disabled = false) =>
+            `<button type="button" data-browser-action="${action}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}<span>${e(label)}</span></button>`;
         const menuBody = () => {
             const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
             const name = listed?.name || url.hostname;
@@ -274,8 +285,9 @@
                 ? menuRow('accounts', 'wallet', current?.name || t('dapps.browser.switchAccount'), accountDetail, busy)
                 : `<div class="fc-browser-menu-row">${C.icon('wallet')}<span class="fc-row-copy"><strong>${e(current?.name || t('dapps.browser.switchAccount'))}</strong>${accountDetail}</span></div>`;
             return (
-                `<div class="fc-browser-menu-identity"><span class="fc-browser-app-icon" aria-hidden="true">${e(name[0].toUpperCase())}</span><span class="fc-row-copy"><strong>${e(name)}</strong><small>${e(url.origin)}</small></span></div>` +
+                `<div class="fc-browser-menu-identity"><span class="fc-browser-app-icon" aria-hidden="true">${e(name[0].toUpperCase())}</span><span class="fc-row-copy"><strong>${e(name)}</strong>${name !== displayUrl(url.origin) ? `<small>${e(displayUrl(url.origin))}</small>` : ''}</span></div>` +
                 `<div class="fc-browser-menu-state"><span class="fc-health-dot${readAccess ? ' healthy' : ''}"></span>${e(tx(readAccess ? 'Connected' : 'Not connected', readAccess ? '已连接' : '未连接', readAccess ? '已連線' : '未連線'))}</div>` +
+                `<div class="fc-browser-menu-nav" role="group" aria-label="${e(tx('Page navigation', '网页导航', '網頁導覽'))}">${navigation('back', 'back', tx('Back', '返回', '返回'), position === 0)}${navigation('forward', 'next', t('dapps.browser.forward'), position >= history.length - 1)}${navigation('reload', 'reload', t('dapps.browser.reload'))}</div>` +
                 `<div class="fc-card fc-browser-menu-group">${accountRow}${menuRow('network', 'globe', network(), '', busy)}</div>` +
                 `<div class="fc-card fc-browser-menu-group">${listed ? menuRow('about', 'info', t('dapps.browser.about')) : ''}${menuRow('share', 'share', t('dapps.browser.shareOrigin'))}</div>` +
                 (readAccess
@@ -348,9 +360,11 @@
             },
             onClose() {
                 activeMenu = null;
+                header.querySelector('[data-browser-action="menu"]')?.setAttribute('aria-expanded', 'false');
             },
         });
         if (activeMenu) {
+            header.querySelector('[data-browser-action="menu"]')?.setAttribute('aria-expanded', 'true');
             activeMenu.el.dataset.reviewSurface = 'DS06';
             activeMenu.el.style.top = `${header.offsetTop + header.offsetHeight}px`;
         }
@@ -398,24 +412,29 @@
         const detailsTitle = () => tx('App details', '应用详情', '應用詳情');
         const body = () => {
             const intro = `<div class="fc-detail-identity"><span class="fc-website-logo fc-detail-icon" aria-hidden="true">${e(catalog.name[0])}</span><strong>${e(catalog.name)}</strong><p class="fc-detail-origin">${e(url.origin)}</p></div>`;
-            const trustNotice = C.note(t('dapps.details.untrusted'));
-            const share = trustNotice + C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
+            const trust = t('dapps.details.untrusted');
+            const shareButton = C.button('share-details', t('dapps.browser.shareOrigin'), 'quiet');
+            const share =
+                state === 'cached'
+                    ? `<div class="fc-website-fallback fc-detail-cached-footer">${C.statusCard(t('dapps.details.cached'), trust)}${shareButton}</div>`
+                    : C.note(trust) + shareButton;
             const fallback = C.note(
                 tx(
                     'Stellar asset tools and public project information.',
                     'Stellar 资产工具和公开项目信息。',
                     'Stellar 資產工具與公開專案資訊。'
-                )
+                ),
+                'fc-detail-intro-copy'
             );
             if (state === 'loading')
                 return (
                     intro +
                     fallback +
-                    `<p class="fc-detail-value" role="status">${e(t('dapps.details.loading'))}</p>` +
+                    `<p class="fc-detail-value fc-detail-intro-copy" role="status">${e(t('dapps.details.loading'))}</p>` +
                     share
                 );
             if (state === 'error' || state === 'unavailable')
-                return intro + fallback + C.note(t('dapps.details.unavailable')) + share;
+                return intro + fallback + C.note(t('dapps.details.unavailable'), 'fc-detail-intro-copy') + share;
             const website = scenario() === 'details-url-changed' ? 'https://project.example' : url.origin;
             const links = [
                 ['dapps.details.website', website],
@@ -425,13 +444,13 @@
             ];
             return (
                 intro +
-                (state === 'cached' ? C.note(t('dapps.details.cached'), 'warning') : '') +
                 C.note(
                     tx(
                         'Explore public Stellar assets, liquidity and payments. Review every wallet request separately.',
                         '探索公开的 Stellar 资产、流动性与支付，并逐次审阅钱包请求。',
                         '探索公開的 Stellar 資產、流動性與付款，並逐次審閱錢包請求。'
-                    )
+                    ),
+                    'fc-detail-intro-copy'
                 ) +
                 `<div class="fc-card fc-detail-group">${C.pair(t('dapps.details.developer'), catalog.name + ' contributors')}${C.pair(t('dapps.details.networks'), catalog.networks.map(N.name).join(' / '))}</div>` +
                 '<div class="fc-card fc-detail-links">' +
@@ -560,7 +579,7 @@
                 `<section class="fc-sign-review-operation">${reviewAmount(t('dapps.sign.supplyCollateral'), '2.5', 'USDC', '', CONTRACT)}</section>` +
                 identity +
                 `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.permission.network', network())}${pair('dapps.signAuth.function', 'supply_collateral')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
-                C.note(t('dapps.signAuth.notice'), 'warning');
+                `<div class="fc-website-fallback-note fc-sign-auth-notice"><p>${e(t('dapps.signAuth.notice'))}</p></div>`;
         } else {
             const operation = operationBody(request.operation);
             const summary = operation ?? reviewAmount(t('dapps.sign.payment') + ' 1', '2.5', 'XLM');
@@ -881,9 +900,17 @@
     phone.addEventListener('click', (event) => {
         const action =
             event.target.closest('[data-browser-action]')?.dataset.browserAction ||
-            event.target.closest('[data-c-action="close"]')?.dataset.cAction;
+            event.target.closest('[data-c-action="close"],[data-c-action="android-outside"]')?.dataset.cAction;
         if (!action) return;
         if (action === 'close') closeBrowser();
+        if (action === 'android-outside' && androidUnavailable && url && account() && !invalidated) {
+            event.preventDefault();
+            if (!F.openExternal(url.href) && !host.querySelector('.fc-browser-fallback-error'))
+                host.querySelector('.fc-website-fallback')?.insertAdjacentHTML(
+                    'beforeend',
+                    '<div class="fc-browser-fallback-error">' + C.note(t('dapps.website.failed'), 'error') + '</div>'
+                );
+        }
         if (action === 'menu') showMenu();
         if (action === 'connect') connect();
         if (['transaction', 'message', 'authorization'].includes(action)) signRequest(action);
@@ -891,6 +918,8 @@
         if (action === 'notification') notifyRequest();
         if (action === 'notification-allow') answerNotification(true);
         if (action === 'notification-cancel') answerNotification(false);
+        const fromNavigationMenu = event.target.closest('.fc-browser-menu-nav');
+        if (fromNavigationMenu && ['back', 'forward', 'reload'].includes(action)) activeMenu?.close();
         if (action === 'reload') {
             invalidate('document');
             result = '';
@@ -910,6 +939,7 @@
             readAccess = permission();
             render();
         }
+        if (fromNavigationMenu && event.detail === 0) header.querySelector('[data-browser-action="menu"]')?.focus();
         if (action === 'site-next') {
             event.preventDefault();
             navigate(
