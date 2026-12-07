@@ -34,7 +34,7 @@ function check(name, action) {
     checks.push({ name, passed: true });
 }
 const frame = d.querySelector('#review-frame');
-check('15 real host files and 107 entry presets are loaded without rewriting the child document', () => {
+check('15 real host files and 106 entry presets are loaded without rewriting the child document', () => {
     assert.equal(w.FresnicaResponsiveReview.hosts().length, 15);
     assert.equal(d.querySelectorAll('#review-host option').length, 15);
     for (const file of w.FresnicaResponsiveReview.hosts()) assert(fs.existsSync(path.join(base, file)));
@@ -85,7 +85,7 @@ const report = {
     widthPresets: [320, 360, 390, 393, 430, 768, 1280],
     iframeHeight: 900,
     hostCount: 15,
-    pagePresetCount: 107,
+    pagePresetCount: 106,
     method: 'jsdom routing and sizing attributes; actual viewport geometry is reserved for root browser measurements',
     visualQa: 'pending root CUA measurement',
 };

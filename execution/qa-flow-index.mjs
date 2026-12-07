@@ -33,13 +33,14 @@ function check(name, run) {
     run();
     checks.push({ name, passed: true });
 }
-check('107 applicable entries, eight groups, and no fabricated AS26/W51 route', () => {
+check('106 applicable entries, eight groups, and no fabricated AS26/W51 route', () => {
     assert(!new URL(w.location.href).searchParams.has('quick'));
-    assert.equal(w.FresnicaFlowIndex.count, 107);
-    assert.equal(d.querySelectorAll('.flow-entry').length, 107);
+    assert.equal(w.FresnicaFlowIndex.count, 106);
+    assert.equal(d.querySelectorAll('.flow-entry').length, 106);
     assert.equal(d.querySelectorAll('.flow-entry-group').length, 8);
     assert(!d.querySelector('#audit-AS26'));
     assert(!d.querySelector('#audit-W51'));
+    assert(!d.querySelector('#audit-W42'));
     assert(d.querySelector('[data-copy="scopeBody"]').textContent.includes('AS26'));
     assert.equal(w.localStorage.getItem(legacyKey), 'original-v3-must-stay');
     assert(w.localStorage.getItem('fresnica-flow-20261130:accounts'));
@@ -48,11 +49,11 @@ check('W45 renders localized example names without changing the fixture routes',
     const item = d.querySelector('#audit-W45');
     const scene = w.FresnicaFlowScenes.records.find(({ id }) => id === 'W45');
     const expected = { en: 'Swap', zh: '兑换', 'zh-TW': '兌換' };
-    assert.equal(scene.examples.length, 33);
+    assert.equal(scene.examples.length, 35);
     for (const [lang, swap] of Object.entries(expected)) {
         d.querySelector(`[data-index-language="${lang}"]`).click();
         const names = scene.examples.map(w.FresnicaFlowScenes.sceneLabel);
-        assert.equal(new Set(names).size, 33);
+        assert.equal(new Set(names).size, 35);
         assert.equal(names[2], swap);
         assert(!names.includes('swapped xlm'));
         if (lang === 'en') assert(names.every((label) => /^[A-Z]/.test(label)));
@@ -102,12 +103,12 @@ check('ID search, clear and group filter retain the relevant real entries', () =
     assert.equal(d.querySelectorAll('.flow-entry').length, 1);
     assert(d.querySelector('#audit-AS25'));
     d.querySelector('#flow-clear-search').click();
-    assert.equal(d.querySelectorAll('.flow-entry').length, 107);
+    assert.equal(d.querySelectorAll('.flow-entry').length, 106);
     d.querySelector('[data-flow-group="contacts"]').click();
     assert.equal(d.querySelectorAll('.flow-entry').length, 4);
     assert(d.querySelector('#audit-W49'));
     d.querySelector('[data-flow-group="all"]').click();
-    assert.equal(d.querySelectorAll('.flow-entry').length, 107);
+    assert.equal(d.querySelectorAll('.flow-entry').length, 106);
 });
 check('Language/theme controls update copy, ARIA state and destination query', () => {
     d.querySelector('[data-index-language="zh"]').click();
@@ -143,10 +144,9 @@ check('Explicit reset clears only new-version state and does not resurrect cache
 check('Empty personal-list examples hide saved rows without clearing them or leaking review edits', () => {
     const entries = w.FresnicaFlowIndex.entries();
     const storage = w.localStorage;
-    const key = 'wallet:mainnet:demo-1:swap-history';
     const stateFile = fs.readFileSync(path.join(base, 'mobile-preview-state.js'), 'utf8');
     const prefix = 'fresnica-flow-20261130:';
-    for (const id of ['W23', 'W42', 'DS01', 'DS02', 'DS03']) {
+    for (const id of ['W23', 'DS01', 'DS02', 'DS03']) {
         const route = entries
             .find((entry) => entry.id === id)
             .examples.find(
@@ -155,7 +155,7 @@ check('Empty personal-list examples hide saved rows without clearing them or lea
             )?.route;
         assert(route, id);
     }
-    for (const name of ['recent', 'my-dapps', 'tracked-assets', key]) storage.setItem(prefix + name, '[1]');
+    for (const name of ['recent', 'my-dapps', 'tracked-assets']) storage.setItem(prefix + name, '[1]');
     storage.setItem(prefix + 'recentFailure', 'true');
     storage.setItem(prefix + 'network', '"testnet"');
     const visit = (query) => {
@@ -166,7 +166,7 @@ check('Empty personal-list examples hide saved rows without clearing them or lea
     const empty = visit('?review=empty-personal');
     assert.equal(empty.network(), 'testnet');
     assert.equal(empty.get('recentFailure', false), false);
-    for (const name of ['recent', 'my-dapps', 'tracked-assets', key]) {
+    for (const name of ['recent', 'my-dapps', 'tracked-assets']) {
         assert.equal(empty.get(name, []).length, 0);
         assert.equal(empty.set(name, [2]), true);
         assert.equal(empty.get(name, [])[0], 2);
@@ -174,14 +174,14 @@ check('Empty personal-list examples hide saved rows without clearing them or lea
     }
     const normal = visit('');
     assert.equal(normal.get('recentFailure'), true);
-    for (const name of ['recent', 'my-dapps', 'tracked-assets', key]) assert.equal(normal.get(name)[0], 1);
+    for (const name of ['recent', 'my-dapps', 'tracked-assets']) assert.equal(normal.get(name)[0], 1);
 });
 assert.deepEqual(errors, []);
 const report = {
     method: 'jsdom actual index DOM, real coverage URLs, scoped storage assertions',
     checks,
     runtimeErrors: errors,
-    entryCount: 107,
+    entryCount: 106,
     exampleCount: w.FresnicaFlowIndex.entries().reduce((count, row) => count + row.examples.length, 0),
     visualQa: 'pending root browser verification',
 };

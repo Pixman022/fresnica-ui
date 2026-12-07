@@ -5,10 +5,13 @@
     const clone = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
     // Empty-state tabs start with clean personal lists on each visit. Review edits stay
     // in this document; neither switching tabs nor adding a sample clears saved lists.
-    const emptyPersonal = new URLSearchParams(location.search).get('review') === 'empty-personal';
+    const review = new URLSearchParams(location.search).get('review');
+    const emptyPersonal = review === 'empty-personal';
+    const swapCheckExample = review === 'swap-check-example';
     const transientLists = new Set(['recent', 'recentFailure', 'my-dapps', 'tracked-assets']);
     const transient = (key) =>
-        emptyPersonal && (transientLists.has(key) || /^wallet:[^:]+:[^:]+:swap-history$/.test(key));
+        (emptyPersonal && transientLists.has(key)) ||
+        (swapCheckExample && /^wallet:[^:]+:[^:]+:(activity|swap-history)$/.test(key));
     const get = (key, fallback = null) => {
         try {
             const raw = transient(key) ? null : localStorage.getItem(prefix + key);

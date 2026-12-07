@@ -6,6 +6,11 @@
     const { F, S, t, esc, button, pairs, note } = W;
     const root = W.phone();
     const page = document.body.dataset.walletPage;
+    W.migrateSwapActivity();
+    if (['pending', 'reconcile-error'].includes(W.scenario()) && W.query.get('tx') === 'pending-swap')
+        W.ensurePendingSwapExample();
+    let checking = false;
+    let checkError = false;
     const defaultFilters = () => ({
         type: 'all',
         direction: '',
@@ -1030,11 +1035,7 @@
     ];
     const recordAsset = (record, sent = false) => {
         const code = sent ? record.sentCode || record.sent?.split(' ')[1] : record.code;
-        const history =
-            record.family === 'swaps' ? W.get('swap-history', []).find((item) => item.id === record.id) : null;
-        const identity = sent
-            ? (record.sentIssuer ?? history?.sourceIssuer)
-            : (record.issuer ?? history?.destinationIssuer);
+        const identity = sent ? record.sentIssuer : record.issuer;
         return { code, issuer: identity };
     };
     const detailAmountInRows = (record) => {
@@ -1314,7 +1315,30 @@
                     : `<div class="wallet-detail-status" data-status="${status}">${esc(t(`activity.detail.status.${status}`))}</div>`;
             content = `<div class="wallet-detail-hero"><h2>${esc(title)}</h2>${summary}${statusBadge}</div>`;
             if (record.status === 'rejected') content += note(t('activity.detail.failed'), 'warning');
-            if (record.status === 'uncertain') content += note(t('swap.result.description.uncertain'), 'warning');
+            if (record.status === 'uncertain' || W.pendingSwap(record))
+                content += note(t('swap.result.description.uncertain'), 'warning');
+            if (
+                W.pendingSwap(record) &&
+                W.get('activity', []).some((item) => item.id === record.id && W.pendingSwap(item))
+            ) {
+                if (checkError)
+                    content += note(
+                        W.tx(
+                            'Unable to check this transaction. Try again.',
+                            '暂时无法核查这笔交易，请重试。',
+                            '暫時無法核查這筆交易，請重試。'
+                        ),
+                        'error'
+                    );
+                content += button(
+                    checking
+                        ? W.tx('Checking transaction…', '正在核查交易…', '正在核查交易…')
+                        : W.tx('Check transaction status', '核对未决交易', '核對未決交易'),
+                    'check-swap',
+                    'quiet',
+                    checking
+                );
+            }
             if (!caps.fresh)
                 content +=
                     note(t('activity.detail.cache.degraded'), 'warning') +
@@ -1327,6 +1351,9 @@
                         t('activity.detail.operationType'),
                         record.type || (record.family === 'swaps' ? 'path_payment_strict_send' : 'payment'),
                     ],
+                    ...(record.family === 'swaps' && record.status === 'submitted' && record.ledger
+                        ? [[t('swap.history.ledger'), record.ledger]]
+                        : []),
                     [t('activity.detail.occurredAt'), new Date(record.time).toLocaleString()],
                     [t('activity.detail.transactionHash'), record.hash, { address: true }],
                 ]);
@@ -1357,6 +1384,34 @@
         W.renderPage(t('activity.detail.title'), content, '', { back: 'activity-back' });
     }
     W.bindActions(root, {
+        'check-swap': () => {
+            const id = W.query.get('tx');
+            if (
+                page !== 'transaction-details' ||
+                checking ||
+                !W.get('activity', []).some((item) => item.id === id && W.pendingSwap(item))
+            )
+                return;
+            const captured = F.contextKey();
+            checking = true;
+            checkError = false;
+            renderDetails();
+            setTimeout(() => {
+                if (captured !== F.contextKey()) return;
+                checking = false;
+                if (['reconcile-error', 'history-error'].includes(W.scenario())) checkError = true;
+                else
+                    W.set(
+                        'activity',
+                        W.get('activity', []).map((item) =>
+                            item.id === id && W.pendingSwap(item)
+                                ? { ...item, status: 'submitted', ledger: '58420319' }
+                                : item
+                        )
+                    );
+                renderDetails();
+            }, 300);
+        },
         accounts: () => F.go('mobile-settings-detail.html', { view: 'accounts' }),
         filters: openFilters,
         'clear-search': () => {
@@ -1419,6 +1474,8 @@
     W.watch(
         () => (page === 'activity' ? renderActivity() : renderDetails()),
         () => {
+            checking = false;
+            checkError = false;
             filters = defaultFilters();
             search = '';
             loaded = 8;
