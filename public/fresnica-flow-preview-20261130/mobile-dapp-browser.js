@@ -24,6 +24,7 @@
     [host, header, notificationPanel].forEach((x) => (x.dataset.flowCopy = ''));
     host.classList.add('flow-c');
     const scenario = () => F.scenario();
+    const displayUrl = (value) => value.replace(/^https:\/\//i, '');
     const urlValid = (value) => C.publicWebsite(value, { promoteBareDomain: false, allowHash: true });
     let url = urlValid(params.get('url') || 'https://orbit.example/swap');
     let history = url ? [url.href] : [],
@@ -172,7 +173,7 @@
             header.innerHTML = `<button type="button" class="fc-icon-button" data-browser-action="close" aria-label="${e(t('common.back'))}">${C.icon('back')}</button><h1 class="secondary-title">${e(t('nav.dapps'))}</h1>`;
             if (androidUnavailable && url && account() && !invalidated) {
                 host.innerHTML = `<section class="fc-browser-fallback">
-                    <div class="fc-browser-fallback-origin"><span class="fc-browser-app-icon">${C.icon('globe')}</span><strong>${e(url.hostname)}</strong><small>${e(url.href)}</small></div>
+                    <div class="fc-browser-fallback-origin"><span class="fc-browser-app-icon">${C.icon('globe')}</span><strong>${e(url.hostname)}</strong><small>${e(displayUrl(url.href))}</small></div>
                     ${C.browserFallback('android-outside')}
                 </section>`;
                 return;
@@ -181,10 +182,11 @@
             return;
         }
         const listed = catalog && new URL(catalog.url).origin === url.origin ? catalog : null;
-        const siteTitle = listed?.name || url.origin;
+        const displayOrigin = displayUrl(url.origin);
+        const siteTitle = listed?.name || displayOrigin;
         const tool = (action, glyph, disabled = false) =>
             `<button type="button" class="fc-icon-button" data-browser-action="${action}" aria-label="${e(t('dapps.browser.' + action))}"${disabled ? ' disabled' : ''}>${C.icon(glyph)}</button>`;
-        const identity = `<div class="fc-browser-identity">${listed ? `<span class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</span>` : ''}<div class="fc-browser-heading"><strong title="${e(siteTitle)}">${e(siteTitle)}</strong>${siteTitle !== url.origin ? `<small title="${e(url.origin)}">${e(url.origin)}</small>` : ''}</div></div>`;
+        const identity = `<div class="fc-browser-identity">${listed ? `<span class="fc-browser-app-icon" aria-hidden="true">${e(listed.name.trim().slice(0, 2).toUpperCase())}</span>` : ''}<div class="fc-browser-heading"><strong title="${e(siteTitle)}">${e(siteTitle)}</strong>${listed && siteTitle !== displayOrigin ? `<small title="${e(displayOrigin)}">${e(displayOrigin)}</small>` : ''}</div></div>`;
         header.innerHTML = `${identity}<div class="fc-browser-tools">${tool('back', 'back', position === 0)}${tool('forward', 'next', position >= history.length - 1)}${tool('reload', 'reload')}<button type="button" class="fc-icon-button fc-browser-network-tool" data-browser-action="menu" aria-label="${e(t('dapps.browser.connection') + ' · ' + network())}"><span class="fc-browser-network-dot${S.network() === 'testnet' ? ' is-testnet' : ''}" aria-hidden="true"></span>${C.icon('more')}</button>${tool('close', 'close')}</div>`;
         const connected = readAccess && !!account();
         const websiteTitle = catalog && new URL(catalog.url).origin === url.origin ? catalog.name : url.hostname;

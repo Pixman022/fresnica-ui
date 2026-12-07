@@ -976,6 +976,7 @@ await test('Android browser fallback is shared and only offers a direct external
     const own = boot('mobile-dapp-browser.html', '?platform=android&scenario=android-unavailable');
     const doc = own.w.document;
     assert(doc.querySelector('.fc-browser-fallback .fc-website-fallback-note'));
+    assert.equal(doc.querySelector('.fc-browser-fallback-origin small').textContent, 'orbit.example/swap');
     assert(!doc.querySelector('.fc-website'));
     assert(!doc.querySelector('[data-browser-action="connect"]'));
     assert(!doc.querySelector('[data-browser-action="transaction"]'));
@@ -1016,7 +1017,7 @@ await test('DS05 native browser header owns every tool and shows current catalog
     assert.equal(header.querySelector('.fc-browser-tools').lastElementChild.dataset.browserAction, 'close');
     assert.equal(header.firstElementChild.className, 'fc-browser-identity');
     assert.equal(header.querySelector('.fc-browser-heading strong').textContent, 'Orbit Swap');
-    assert.equal(header.querySelector('.fc-browser-heading small').textContent, 'https://orbit.example');
+    assert.equal(header.querySelector('.fc-browser-heading small').textContent, 'orbit.example');
     assert(header.querySelector('.fc-browser-app-icon'));
     assert(header.querySelector('.fc-browser-network-dot:not(.is-testnet)'));
     assert(header.querySelector('[data-browser-action="back"]').disabled);
@@ -1029,7 +1030,7 @@ await test('DS05 native browser header owns every tool and shows current catalog
     x.close();
     const manual = boot('mobile-dapp-browser.html', '?url=https://public.example/path', { network: 'testnet' });
     const manualHeader = manual.w.document.querySelector('.phone-header');
-    assert.equal(manualHeader.querySelector('.fc-browser-heading strong').textContent, 'https://public.example');
+    assert.equal(manualHeader.querySelector('.fc-browser-heading strong').textContent, 'public.example');
     assert(!manualHeader.querySelector('.fc-browser-app-icon'));
     assert(manualHeader.querySelector('.fc-browser-network-dot.is-testnet'));
     manual.close();
@@ -1043,12 +1044,12 @@ await test('DS05 native browser header owns every tool and shows current catalog
 await test('DS05 browser history is functional and origin change clears one-document read access', () => {
     const x = connectedBrowser('?scenario=browser-origin-change');
     x.click('[data-browser-action="site-next"]');
-    assert.ok(x.text().includes('https://atlas.example'));
+    assert.equal(x.w.document.querySelector('.fc-browser-heading strong').textContent, 'atlas.example');
     assert.ok(x.text().includes('Wallet not connected'));
     x.click('[data-browser-action="back"]');
-    assert.ok(x.text().includes('https://orbit.example'));
+    assert.equal(x.w.document.querySelector('.fc-browser-heading strong').textContent, 'orbit.example');
     x.click('[data-browser-action="forward"]');
-    assert.ok(x.text().includes('https://atlas.example'));
+    assert.equal(x.w.document.querySelector('.fc-browser-heading strong').textContent, 'atlas.example');
     x.close();
 });
 await test('DS06 connection menu has no close icon and reuses the Home account picker', async () => {
