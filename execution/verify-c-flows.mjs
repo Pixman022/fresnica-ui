@@ -671,7 +671,8 @@ await test('DS08 connects using native layout and dismisses without a grant', ()
         dialog.querySelector('.fc-connect-account .fc-row-copy strong').textContent,
         x.w.FresnicaPreviewState.activeAccount().name
     );
-    assert.equal(dialog.querySelectorAll('.fc-connect-network .fc-pair').length, 1);
+    assert(dialog.querySelector('.fc-connect-account-card .fc-connect-account'));
+    assert.equal(dialog.querySelectorAll('.fc-connect-account-card .fc-pair').length, 0);
     assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="once"].quiet'));
     assert.ok(dialog.querySelector('.fc-connect-actions [data-c-action="always"]:not(.quiet)'));
     assert.equal(dialog.querySelector('[data-c-action="cancel"]'), null);

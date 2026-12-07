@@ -497,13 +497,12 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
 .home11-phone .fc-connect-origin {
     user-select: text;
 }
-.home11-phone .fc-connect-network {
+.home11-phone .fc-connect-account-card {
     border: 1px solid var(--native-border);
     border-radius: 12px;
 }
 .home11-phone .fc-connect-account {
     padding: 12px 14px;
-    border-bottom: 1px solid var(--native-separator);
 }
 .home11-phone .fc-connect-account > small {
     color: var(--native-content-secondary);
