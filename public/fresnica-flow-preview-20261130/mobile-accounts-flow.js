@@ -184,7 +184,9 @@
         (options.multiline
             ? '<textarea id="' +
               id +
-              '" rows="3" autocomplete="off" spellcheck="false" placeholder="' +
+              '" rows="3" autocomplete="off" spellcheck="false"' +
+              (options.hint ? ' aria-describedby="' + id + '-hint"' : '') +
+              ' placeholder="' +
               esc(placeholder) +
               '">' +
               esc(options.value || '') +
@@ -200,6 +202,7 @@
               '" ' +
               (options.inputmode ? 'inputmode="' + options.inputmode + '"' : '') +
               '>') +
+        (options.hint ? '<p class="accounts-flow-guidance" id="' + id + '-hint">' + esc(options.hint) + '</p>' : '') +
         '</div>';
     const button = (title, action, muted = false, disabled = false) =>
         '<button type="button" class="settings-detail-cta' +
@@ -620,7 +623,7 @@
                         : 'accounts.add.create.existingPassphraseIntro'
               )
             : phrase
-              ? t(isFirst ? 'onboarding.importMnemonicDescription' : 'accounts.add.importMnemonic.intro')
+              ? t('accounts.add.importMnemonic.intro')
               : derive
                 ? t('accounts.add.deriveHd.intro')
                 : t(
@@ -641,7 +644,16 @@
                 'account-material',
                 t('accounts.add.import.mnemonic'),
                 t('accounts.add.import.mnemonicPlaceholder'),
-                { multiline: true }
+                {
+                    multiline: true,
+                    hint: firstMnemonicImport
+                        ? tx(
+                              'Enter the recovery words in their original order.',
+                              '按原顺序输入助记词',
+                              '依原順序輸入助記詞'
+                          )
+                        : '',
+                }
             );
         if (!create && !watch && !phrase && !derive)
             fields += field('account-material', t('accounts.add.import.secret'), 'S...', { type: 'password' });
@@ -718,7 +730,7 @@
                             : 'accounts.add.importSecret.action'
               );
         return (
-            note(intro) +
+            (firstMnemonicImport ? '' : note(intro)) +
             section(
                 '',
                 '<form class="accounts-native-form" id="account-form" autocomplete="off">' + fields + '</form>'
