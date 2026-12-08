@@ -114,20 +114,21 @@
     outline-offset: -2px;
 }
 .home11-phone.accounts-flow-phone .accounts-hero {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 44px;
     align-items: center;
-    gap: 8px;
-    padding: 20px 16px;
-    text-align: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    text-align: left;
     border: 1px solid var(--native-separator);
     border-radius: 16px;
     background: var(--native-surface);
 }
 .home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar {
-    width: 49px;
-    height: 49px;
-    border-radius: 15px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
 }
 .home11-phone.accounts-flow-phone .accounts-hero .accounts-avatar svg {
     width: 25px;
@@ -166,18 +167,18 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 32px;
-    height: 32px;
-    padding: 7px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     border: 0;
     border-radius: 9px;
     background: transparent;
-    color: var(--native-content-secondary);
+    color: var(--native-primary);
     cursor: pointer;
 }
 .home11-phone.accounts-flow-phone .accounts-rename-button svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     stroke: currentColor;
     stroke-width: 1.8;
     fill: none;
@@ -215,25 +216,30 @@
     overflow-wrap: anywhere;
 }
 .home11-phone.accounts-flow-phone .accounts-address-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
     align-items: center;
     gap: 10px;
     min-height: 55px;
-    padding: 12px 13px;
+    padding: 12px 10px 12px 13px;
 }
-.home11-phone.accounts-flow-phone .accounts-address-row .accounts-pair-label {
-    flex: none;
+.home11-phone.accounts-flow-phone .accounts-address-content {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-address-content .accounts-pair-label {
+    font-size: 12px;
 }
 .home11-phone.accounts-flow-phone .accounts-address-value {
-    flex: 1;
     min-width: 0;
-    text-align: right;
+    text-align: left;
     overflow-wrap: anywhere;
     word-break: break-all;
     white-space: normal;
     color: var(--native-content-primary);
     font:
-        500 10.5px/1.5 ui-monospace,
+        500 11.5px/1.5 ui-monospace,
         SFMono-Regular,
         Consolas,
         monospace;
@@ -1261,15 +1267,12 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     white-space: normal;
 }
 .home11-phone.accounts-flow-phone .accounts-hero h2 {
-    font-size: 18px;
+    min-width: 0;
     margin: 0;
-    overflow-wrap: anywhere;
-}
-.home11-phone.accounts-flow-phone .accounts-hero .settings-detail-cta {
-    width: auto;
-    min-height: 44px;
-    margin: 0;
-    padding: 8px 14px;
+    overflow: hidden;
+    font-size: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .home11-phone.accounts-flow-phone .accounts-choice {
     min-height: 76px;

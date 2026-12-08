@@ -471,7 +471,7 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         e = env('account-details', { query: 'account=demo-1' });
         assert.deepEqual(
             [...e.doc.querySelectorAll('.accounts-pair-label')].map((label) => label.textContent),
-            ['Identity', 'Visibility']
+            ['Account type', 'Visibility', 'Wallet address']
         );
         assert.equal(e.S.network(), 'mainnet');
         e.click('[data-account-action="copy"]');
@@ -512,6 +512,30 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         await wait();
         assert.equal(e.S.security().screenshotProtection, false);
         assert(e.doc.querySelector('[data-security-action="save"]').disabled);
+        e.close();
+    });
+    await test('AS23 updates the open screenshot warning language without changing protection', async () => {
+        const e = env('security', { query: 'platform=android&scenario=developer&lang=zh' });
+        const toggle = '[data-security-toggle="screenshotProtection"]';
+        e.click(toggle);
+        const overlay = e.doc.querySelector('.settings-detail-sheet-overlay');
+        const title = overlay.querySelector('#settings-detail-dialog-title');
+        assert.equal(title.textContent, '允许截屏');
+        e.w.FresnicaI18n.setLocale('en');
+        assert(!overlay.hidden);
+        assert.equal(title.textContent, 'Allow screenshots');
+        assert.equal(
+            overlay.querySelector('.security-footnote').textContent,
+            e.w.FresnicaFlow.t('security.settings.captureWarning')
+        );
+        assert.equal(overlay.querySelector('[data-security-action="cancel-capture"]').textContent, 'Cancel');
+        assert.equal(overlay.querySelector('.settings-detail-sheet-close').getAttribute('aria-label'), 'Close');
+        e.w.FresnicaI18n.setLocale('zh-TW');
+        assert.equal(title.textContent, '允許截圖');
+        e.click('[data-security-action="cancel-capture"]');
+        assert(overlay.hidden);
+        assert.equal(e.doc.querySelector(toggle).getAttribute('aria-checked'), 'true');
+        assert.notEqual(e.S.security().screenshotProtection, false);
         e.close();
     });
     await test('AS24 recovery reveal, copy and 60-second hiding', async () => {
@@ -909,6 +933,60 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
             }
             e.close();
         }
+    });
+    await test('AS12 preserves the full address and AS13 follows language changes without losing its draft', async () => {
+        const e = env('account-details', { query: 'account=demo-1&lang=zh&scenario=rename-error' });
+        const hero = e.doc.querySelector('.accounts-hero');
+        const edit = hero.querySelector('[data-account-action="rename"]');
+        assert(edit.querySelector('svg'));
+        assert.equal(edit.getAttribute('aria-label'), '编辑名称');
+        const card = hero.nextElementSibling;
+        assert.equal(card.querySelectorAll('.accounts-pair').length, 2);
+        assert.equal(card.querySelector('.accounts-pair-value').textContent, '经典账户');
+        assert.equal(
+            card.querySelector('.accounts-address-content .accounts-address-value').textContent,
+            e.S.accounts()[0].address
+        );
+        e.click('[data-account-action="rename"]');
+        const draft = e.input('#account-rename', 'Draft stays');
+        e.w.FresnicaI18n.setLocale('en');
+        assert.equal(e.doc.querySelector('#settings-detail-dialog-title').textContent, 'Edit account label');
+        assert.equal(e.doc.querySelector('label[for="account-rename"]').textContent, 'Account label');
+        assert.equal(draft.placeholder, 'Optional label');
+        assert.equal(draft.value, 'Draft stays');
+        assert.equal(e.doc.querySelector('.settings-detail-sheet-close').getAttribute('aria-label'), 'Close');
+        assert.equal(e.doc.querySelector('[data-account-action="rename-save"]').textContent, 'Save label');
+        e.click('[data-account-action="rename-save"]');
+        await wait();
+        assert.equal(
+            e.doc.querySelector('[data-dialog-error] [role="alert"]').textContent,
+            'Unable to update the account label. Try again.'
+        );
+        e.w.FresnicaI18n.setLocale('zh-TW');
+        assert.equal(e.doc.querySelector('#settings-detail-dialog-title').textContent, '編輯帳戶名稱');
+        assert.equal(
+            e.doc.querySelector('[data-dialog-error] [role="alert"]').textContent,
+            '無法更新帳戶名稱，請再試一次。'
+        );
+        assert.equal(draft.value, 'Draft stays');
+        e.close();
+    });
+    await test('AS14 translates an open confirmation and its specific error without deleting a record', async () => {
+        const e = env('account-details', { query: 'account=demo-1&lang=zh&scenario=pending-transaction' });
+        e.click('[data-account-action="remove"]');
+        e.w.FresnicaI18n.setLocale('en');
+        assert.equal(e.doc.querySelector('#settings-detail-dialog-title').textContent, 'Delete local wallet record?');
+        assert.equal(e.doc.querySelector('[data-account-action="remove-confirm"]').textContent, 'Delete local record');
+        assert.equal(e.doc.querySelector('[data-account-action="dialog-close"]').textContent, 'Keep account');
+        e.click('[data-account-action="remove-confirm"]');
+        await wait();
+        e.w.FresnicaI18n.setLocale('zh');
+        assert.equal(
+            e.doc.querySelector('[data-dialog-error] [role="alert"]').textContent,
+            e.w.FresnicaFlow.t('accounts.delete.pendingError')
+        );
+        assert.equal(e.S.accounts().length, 2);
+        e.close();
     });
     await test('AS13/14 rename and pending-transaction errors preserve existing local records', async () => {
         let e = env('account-details', { query: 'account=demo-1&scenario=rename-error' });
