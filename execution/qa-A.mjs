@@ -409,7 +409,11 @@ async function test(name, fn) {
         );
         e.close();
         e = env('account-details', { query: 'account=demo-1' });
-        assert([...e.doc.querySelectorAll('.accounts-pair-value')].some((value) => value.textContent === 'mainnet'));
+        assert.deepEqual(
+            [...e.doc.querySelectorAll('.accounts-pair-label')].map((label) => label.textContent),
+            ['Identity', 'Visibility']
+        );
+        assert.equal(e.S.network(), 'mainnet');
         e.click('[data-account-action="copy"]');
         await wait();
         assert.equal(e.clipboard(), e.S.accounts().find((account) => account.id === 'demo-1').address);

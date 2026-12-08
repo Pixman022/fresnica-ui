@@ -19,7 +19,7 @@ data={
 'AS09':('lock','',['passphrase','biometric-available','biometric-unavailable','busy','wrong-passphrase','unlock-error','biometric-error','complete'],'点击解锁返回原页面。','none','stored returnTo'),
 'AS10':('HOME','picker=account',['current-network-visible-accounts','current','contract-watch-only-badges','empty-name-address','busy','select-error'],'点击 Home 账户名称打开共享选择器；选择写入当前账户。','close → caller','caller refresh'),
 'AS11':('accounts','',['visible-hidden','empty-name-fallback'],'查看账户列表；点整行打开账户详情。','Settings','AS12 / AS15'),
-'AS12':('account-details','account=demo-1',['identity-network-visibility','wallet-actions','hidden-no-wallet-actions','last-visible-disabled','visibility-error','copy-error'],'重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。','AS11','Send / Manage assets / AS24'),
+'AS12':('account-details','account=demo-1',['identity-visibility','wallet-actions','hidden-no-wallet-actions','last-visible-disabled','visibility-error','copy-error'],'重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。','AS11','Send / Manage assets / AS24'),
 'AS13':('account-details','account=demo-1',['rename-dialog','empty-allowed','saving','rename-error-retains-draft','cancel'],'点击 Rename 打开弹层；空名称可保存。','cancel → AS12','AS12'),
 'AS14':('account-details','account=demo-1',['delete-dialog','deleting','pending-transaction','visible-required','delete-error','last-account-first-use'],'点击 Remove；仅本地删除。最后本地账户允许删除；有其他全隐藏账户时阻止。','cancel → AS12','Settings / first-use'),
 'AS15':('add-account','context=add',['five-methods','hd-source-available','no-source'],'已有钱包五个直接入口；无合格助记词来源时 HD 禁用。','Accounts / Home','selected form'),
