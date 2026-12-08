@@ -1629,6 +1629,11 @@ async function test(name, run) {
         assert(row.querySelector('.wallet-order-asset-icon .stellar-xlm-logo'));
         const icons = row.querySelectorAll('.wallet-order-asset-icon');
         assert.equal(f.w.getComputedStyle(icons[1]).marginLeft, '-16px');
+        const pair = row.querySelector('.wallet-order-main');
+        assert.equal(f.w.getComputedStyle(pair).display, 'flex');
+        assert.equal(f.w.getComputedStyle(pair).alignItems, 'center');
+        assert.equal(pair.firstElementChild, icons[0].parentElement);
+        assert(pair.lastElementChild.classList.contains('wallet-order-copy'));
         const amountLine = row.querySelector('.wallet-order-amount-line');
         assert.equal(amountLine.firstElementChild.textContent, 'USDC → XLM');
         assert.equal(amountLine.lastElementChild.textContent, '40');

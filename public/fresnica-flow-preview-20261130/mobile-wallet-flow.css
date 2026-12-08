@@ -1715,7 +1715,7 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
 .home11-phone .wallet-send-summary > .wallet-send-issuer {
     grid-column: 1 / -1;
 }
-.home11-phone .wallet-order-row > .wallet-order-main,
+.home11-phone .wallet-order-row > span.wallet-order-main,
 .home11-phone .wallet-pool-row > .wallet-order-main {
     display: flex;
     align-items: center;
