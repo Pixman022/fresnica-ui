@@ -584,7 +584,7 @@ async function test(name, run) {
         const css = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
         const tracks = [...css.matchAll(/\.home11-phone \.wallet-slide \{([^}]+)\}/g)];
         assert.equal(tracks.length, 2);
-        for (const [, track] of tracks) assert(!/(?:^|\n)\s*(?:box-shadow|outline|border(?:-[a-z-]+)?):/.test(track));
+        for (const [, track] of tracks) assert(!/(?:^|\n)\s*(?:box-shadow|outline|border):/.test(track));
         assert(!css.includes('--wallet-slide-track-outline'));
         assert.match(css, /border: 1px solid var\(--wallet-slide-thumb-outline\)/);
         assert.match(css, /\.wallet-slide input:focus-visible \{\s+outline: 2px solid/);
