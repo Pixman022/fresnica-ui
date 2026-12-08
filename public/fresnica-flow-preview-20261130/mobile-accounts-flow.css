@@ -1274,18 +1274,8 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     text-align: center;
 }
 .home11-phone.accounts-flow-phone .accounts-backup-hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
     text-align: center;
     padding: 18px 4px 8px;
-}
-.home11-phone.accounts-flow-phone .accounts-backup-hero .accounts-avatar {
-    width: 48px;
-    height: 48px;
-    background: var(--native-background);
-    color: var(--native-content-secondary);
 }
 .home11-phone.accounts-flow-phone .accounts-backup-hero h2 {
     font-size: 20px;

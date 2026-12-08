@@ -178,6 +178,25 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
         e.close();
     });
+    await test('Creation backup headings have no standalone decoration and retain their controls', async () => {
+        for (const [view, query, action] of [
+            ['account-backup', 'context=first', 'verify-start'],
+            ['account-backup', 'context=add', 'verify-start'],
+            ['account-backup', 'context=first&resume=true', 'verify-start'],
+            ['account-backup-pending', 'context=first', 'resume'],
+            ['account-backup-pending', 'context=add', 'resume'],
+            ['account-backup-verify', 'context=add', 'verify-submit'],
+            ['account-backup-verify', 'context=first&resume=true', 'verify-submit'],
+        ]) {
+            const e = env(view, { query, quick: true });
+            const hero = e.doc.querySelector('.accounts-backup-hero');
+            assert(hero.querySelector('h2').textContent.trim());
+            assert.equal(hero.children.length, 1);
+            assert.equal(hero.querySelector('svg, .accounts-avatar'), null);
+            assert(e.doc.querySelector('[data-account-action="' + action + '"]'));
+            e.close();
+        }
+    });
     await test('AS07 ordinary first verification has one instruction and retains all controls', async () => {
         for (const [language, title, instruction] of [
             [

@@ -16,7 +16,6 @@
         eye: '<path d="M2 12s3-6 10-6 10 6 10 6-3 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
         chevron: '<path d="m9 18 6-6-6-6"/>',
         copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
-        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
         close: '<path d="m6 6 12 12M6 18 18 6"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
@@ -749,9 +748,7 @@
         const verifyFirst = firstVerification();
         const intro = verifyFirst
             ? ''
-            : '<div class="accounts-backup-hero"><span class="accounts-avatar">' +
-              svg('shield') +
-              '</span><h2>' +
+            : '<div class="accounts-backup-hero"><h2>' +
               esc(backupTitle()) +
               '</h2></div>' +
               (pending
