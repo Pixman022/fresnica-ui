@@ -236,12 +236,23 @@ async function test(name, run) {
         f.action('send-max');
         assert.equal(f.q('#wallet-send-amount').value, available);
         f.action('choose-asset');
+        const w06 = f.q('[data-review-surface="W06"]');
+        assert(w06.querySelector('.wallet-sheet-header [data-wallet-dismiss]'));
+        assert(!w06.querySelector('[data-wallet-action="cancel-picker"]'));
+        f.click('[data-review-surface="W06"] .wallet-sheet-header [data-wallet-dismiss]');
+        assert(!f.q('[data-wallet-asset-search]'));
+        f.action('choose-asset');
         const W = f.w.FresnicaWallet;
         const usdc = W.asset('usdc');
         const pickerRow = f.q('[data-wallet-pick="usdc"]');
         const [pickerIssuer, pickerAvailable] = pickerRow.querySelectorAll('small');
         assert.equal(pickerIssuer.textContent, W.short(usdc.issuer));
         assert.equal(pickerIssuer.title, usdc.issuer);
+        const inlineIdentity = pickerRow.querySelector('.wallet-picker-issuer-inline');
+        assert.equal(inlineIdentity.querySelector('strong').textContent, usdc.code);
+        assert.equal(inlineIdentity.querySelector('small'), pickerIssuer);
+        assert.equal(f.w.getComputedStyle(pickerIssuer).whiteSpace, 'nowrap');
+        assert(!f.q('[data-wallet-pick="xlm"] .wallet-picker-issuer-inline'));
         assert.equal(pickerAvailable.textContent, `${W.t('home.asset.available')}: ${W.amount(usdc.available)}`);
         assert.equal(pickerRow.lastElementChild.textContent, '');
         f.input('[data-wallet-asset-search]', usdc.issuer);
@@ -568,6 +579,15 @@ async function test(name, run) {
         assert(!f.q('[data-auth-form]'));
         assert(f.q('#wallet-send-amount'));
         f.clean();
+    });
+    await test('The shared authorization slider has no track outline but retains the thumb and keyboard focus ring', async () => {
+        const css = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
+        const tracks = [...css.matchAll(/\.home11-phone \.wallet-slide \{([^}]+)\}/g)];
+        assert.equal(tracks.length, 2);
+        for (const [, track] of tracks) assert(!/(?:^|\n)\s*(?:box-shadow|outline|border):/.test(track));
+        assert(!css.includes('--wallet-slide-track-outline'));
+        assert.match(css, /border: 1px solid var\(--wallet-slide-thumb-outline\)/);
+        assert.match(css, /\.wallet-slide input:focus-visible \{\s+outline: 2px solid/);
     });
     await test('Trustline add review requires inline phrase and persists only local asset', async () => {
         const f = await fixture(
@@ -1490,6 +1510,11 @@ async function test(name, run) {
         const style = f.w.document.createElement('style');
         style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
         f.w.document.head.append(style);
+        const identity = usdc.querySelector('.wallet-claim-identity');
+        assert.equal(f.w.getComputedStyle(identity).display, 'flex');
+        assert.equal(f.w.getComputedStyle(identity).alignItems, 'center');
+        assert(identity.firstElementChild.classList.contains('wallet-claim-asset-icon'));
+        assert(identity.lastElementChild.classList.contains('wallet-claim-identity-copy'));
         assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontWeight, '700');
         assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontSize, '16px');
         f.action('claim-detail');
@@ -1511,7 +1536,7 @@ async function test(name, run) {
         assertSummary(f.w.FresnicaWallet.short(f.w.FresnicaWallet.issuerA));
         assert(!f.q('.wallet-sheet-body').textContent.includes(f.w.FresnicaWallet.issuerA));
         assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-claim-issuer').length, 1);
-        assert(f.q('#wallet-market-passphrase'));
+        assert(!f.q('#wallet-market-passphrase'));
         assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-amount').length, 1);
         f.clean();
     });
@@ -1527,11 +1552,14 @@ async function test(name, run) {
         f.action('claim-prepare');
         await sleep(290);
         assert(f.q('.wallet-overlay-modal'));
-        assert(f.q('#wallet-market-passphrase'));
+        assert(!f.q('#wallet-market-passphrase'));
         assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'Claim review starts at its warning and asset');
         f.q('.wallet-sheet-body').scrollTop = 120;
         f.slide();
-        assert.equal(f.q('.wallet-sheet-body').scrollTop, 120, 'Review validation retains the reading position');
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 120, 'Opening authorization retains the reading position');
+        assert(f.q('#flow-auth-passphrase'));
+        f.q('#flow-auth-passphrase').dispatchEvent(new f.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        assert(!f.q('#flow-auth-passphrase') && f.q('.wallet-overlay-modal'));
         f.click('.wallet-overlay-modal [data-wallet-dismiss][aria-label]');
         assert(!f.q('.wallet-overlay'));
         assert(f.q('[data-wallet-category="claimable"]'));
@@ -1543,13 +1571,15 @@ async function test(name, run) {
         f.click('.wallet-overlay-modal [data-wallet-dismiss][aria-label]');
         f.clean();
     });
-    await test('Claimable inline authorization and uncertain reconciliation mutate once', async () => {
+    await test('Claimable action-time authorization and uncertain reconciliation mutate once', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?category=claimable&scenario=uncertain');
         f.action('claim-detail');
         f.action('claim-prepare');
         await sleep(290);
-        f.input('#wallet-market-passphrase', 'local fixture phrase');
         f.slide();
+        assert.equal(f.w.FresnicaWallet.get('claimed', []).length, 0);
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
         await sleep(290);
         assert(f.q('.wallet-result-uncertain'));
         f.action('market-check');
@@ -1558,6 +1588,23 @@ async function test(name, run) {
         assert.equal(f.w.FresnicaWallet.get('claimed', []).length, 1);
         f.action('market-close');
         assert(!f.q('.wallet-overlay'));
+        f.clean();
+    });
+    await test('W15 rejected or cancelled demo authorization does not claim a balance', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=claimable&scenario=wrong-passphrase');
+        f.action('claim-detail');
+        f.action('claim-prepare');
+        await sleep(290);
+        assert(!f.q('#wallet-market-passphrase'));
+        f.slide();
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+        assert(f.q('#flow-auth-error').textContent);
+        assert.equal(f.q('#flow-auth-passphrase').value, '');
+        assert.equal(f.w.FresnicaWallet.get('claimed', []).length, 0);
+        f.click('[data-auth-close]');
+        assert(f.q('.wallet-overlay-modal [data-wallet-slide]'));
+        assert(!f.q('#flow-auth-passphrase'));
         f.clean();
     });
     await test('SDEX list presents account name first, asset icons and decimal prices', async () => {
@@ -1582,6 +1629,11 @@ async function test(name, run) {
         assert(row.querySelector('.wallet-order-asset-icon .stellar-xlm-logo'));
         const icons = row.querySelectorAll('.wallet-order-asset-icon');
         assert.equal(f.w.getComputedStyle(icons[1]).marginLeft, '-16px');
+        const pair = row.querySelector('.wallet-order-main');
+        assert.equal(f.w.getComputedStyle(pair).display, 'flex');
+        assert.equal(f.w.getComputedStyle(pair).alignItems, 'center');
+        assert.equal(pair.firstElementChild, icons[0].parentElement);
+        assert(pair.lastElementChild.classList.contains('wallet-order-copy'));
         const amountLine = row.querySelector('.wallet-order-amount-line');
         assert.equal(amountLine.firstElementChild.textContent, 'USDC → XLM');
         assert.equal(amountLine.lastElementChild.textContent, '40');
