@@ -507,6 +507,22 @@ body[data-wallet-page='send'] .home11-phone .wallet-account-card .wallet-address
     color: var(--native-content-secondary);
     overflow-wrap: anywhere;
 }
+.home11-phone .wallet-list-option .wallet-picker-issuer-inline {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+.home11-phone .wallet-list-option .wallet-picker-issuer-inline strong {
+    flex: none;
+    white-space: nowrap;
+}
+.home11-phone .wallet-list-option .wallet-picker-issuer-inline small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .home11-phone .wallet-list-option > span:last-child {
     font-size: 13px;
     line-height: 1.5;

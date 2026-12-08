@@ -242,6 +242,11 @@ async function test(name, run) {
         const [pickerIssuer, pickerAvailable] = pickerRow.querySelectorAll('small');
         assert.equal(pickerIssuer.textContent, W.short(usdc.issuer));
         assert.equal(pickerIssuer.title, usdc.issuer);
+        const inlineIdentity = pickerRow.querySelector('.wallet-picker-issuer-inline');
+        assert.equal(inlineIdentity.querySelector('strong').textContent, usdc.code);
+        assert.equal(inlineIdentity.querySelector('small'), pickerIssuer);
+        assert.equal(f.w.getComputedStyle(pickerIssuer).whiteSpace, 'nowrap');
+        assert(!f.q('[data-wallet-pick="xlm"] .wallet-picker-issuer-inline'));
         assert.equal(pickerAvailable.textContent, `${W.t('home.asset.available')}: ${W.amount(usdc.available)}`);
         assert.equal(pickerRow.lastElementChild.textContent, '');
         f.input('[data-wallet-asset-search]', usdc.issuer);

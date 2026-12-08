@@ -407,7 +407,12 @@
                               compact && issuer
                                   ? `<small title="${esc(issuer)}">${esc(short(issuer))}</small>`
                                   : `<small>${esc(issuer || '—')}</small>`;
-                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span><strong>${esc(item.code)}</strong>${identity}${showBalances ? `<small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>` : ''}${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${compact || !showBalances ? '' : esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
+                          const name = `<strong>${esc(item.code)}</strong>`;
+                          const assetIdentity =
+                              reviewSurface === 'W06' && item.issuer
+                                  ? `<span class="wallet-picker-issuer-inline">${name}<small title="${esc(issuer)}">${esc(short(issuer))}</small></span>`
+                                  : name + identity;
+                          return `<button class="wallet-list-option" data-wallet-pick="${esc(item.id)}"${disabled ? ' disabled' : ''}><span>${assetIdentity}${showBalances ? `<small>${esc(t('home.asset.available'))}: ${esc(amount(item.available))}</small>` : ''}${disabled ? `<small>${esc(t(!item.authorized ? 'assets.availability.send.unauthorized' : 'assets.availability.send.no-available-balance'))}</small>` : ''}</span><span>${compact || !showBalances ? '' : esc(amount(item.balance))}${item.id === selected ? icon('check') : ''}</span></button>`;
                       })
                       .join('')
                 : note(t('assets.picker.empty'));
