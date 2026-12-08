@@ -720,8 +720,7 @@
             '<div data-account-error>' +
             errorBox(error) +
             '</div>' +
-            button(action, 'submit', false, busy) +
-            (derive ? note(t('security.policy.keys')) : '')
+            button(action, 'submit', false, busy)
         );
     }
     function backupTitle() {
