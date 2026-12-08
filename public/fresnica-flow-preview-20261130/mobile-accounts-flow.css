@@ -1116,6 +1116,12 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     margin: 10px 1px 14px;
     overflow-wrap: anywhere;
 }
+.home11-phone.accounts-flow-phone .accounts-passphrase-notes > .accounts-flow-guidance {
+    margin-bottom: 12px;
+}
+.home11-phone.accounts-flow-phone .accounts-passphrase-notes [data-passphrase-guidance] > :first-child {
+    margin-top: 0;
+}
 .home11-phone.accounts-flow-phone .accounts-flow-error,
 .home11-phone .accounts-picker-sheet .accounts-flow-error {
     padding: 11px 12px;

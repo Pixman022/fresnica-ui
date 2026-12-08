@@ -613,8 +613,8 @@
             phrase = page === 'account-import-phrase',
             derive = page === 'account-hd';
         const firstMnemonicImport = isFirst && phrase;
-        const firstCredentialImport = isFirst && !create && !watch && !derive;
         const newPassphrase = !hasProtected();
+        const showsPassphraseGuidance = !watch && !derive && newPassphrase;
         const intro = create
             ? t(
                   isFirst
@@ -704,7 +704,7 @@
                 ),
                 { type: 'password' }
             );
-            if (newPassphrase && !derive)
+            if (showsPassphraseGuidance)
                 fields +=
                     field(
                         'account-confirm',
@@ -712,8 +712,10 @@
                         t('accounts.add.confirmPassphrasePlaceholder'),
                         { type: 'password' }
                     ) +
-                    (firstCredentialImport ? note(t('security.policy.keys')) : '') +
-                    '<div data-passphrase-guidance></div><p class="accounts-flow-guidance" data-passphrase-count></p><p class="accounts-flow-guidance" data-passphrase-match></p>';
+                    '<div class="accounts-passphrase-notes">' +
+                    note(t('security.policy.keys')) +
+                    '<div data-passphrase-guidance></div></div>' +
+                    '<p class="accounts-flow-guidance" data-passphrase-count></p><p class="accounts-flow-guidance" data-passphrase-match></p>';
         }
         const action = isFirst
             ? watch
@@ -740,7 +742,7 @@
             errorBox(error) +
             '</div>' +
             button(action, 'submit', false, busy) +
-            (!watch && !(firstCredentialImport && newPassphrase) ? note(t('security.policy.keys')) : '')
+            (!watch && !showsPassphraseGuidance ? note(t('security.policy.keys')) : '')
         );
     }
     function backupTitle() {
