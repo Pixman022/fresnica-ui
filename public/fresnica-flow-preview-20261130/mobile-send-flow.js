@@ -120,7 +120,7 @@
                     id: 'wallet-send-memo-type',
                     label: t('send.form.memo'),
                     value: draft.memoType,
-                    fieldClass: 'wallet-field wallet-send-memo-dropdown',
+                    fieldClass: 'wallet-field wallet-memo-dropdown',
                 }) +
                 (draft.memoType === 'none'
                     ? note(

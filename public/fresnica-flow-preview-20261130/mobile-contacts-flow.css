@@ -230,10 +230,10 @@
     font-size: 12px;
     outline-offset: 2px;
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-select {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-select {
     position: relative;
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -251,22 +251,21 @@
     font-weight: 500;
     cursor: pointer;
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
-    .contacts-memo-trigger:hover:not(:disabled),
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-trigger:hover:not(:disabled),
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown)
     .contacts-memo-trigger[aria-expanded='true'] {
     border-color: var(--native-primary);
     background: var(--Fresnica-surface-high, var(--native-surface-raised));
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger:focus-visible {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-trigger:focus-visible {
     outline: 2px solid var(--Fresnica-semantic-focus-ring, var(--native-primary));
     outline-offset: 2px;
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger:disabled {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-trigger:disabled {
     cursor: not-allowed;
     opacity: 0.5;
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger svg {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-trigger svg {
     width: 16px;
     height: 16px;
     flex: none;
@@ -276,12 +275,12 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown)
     .contacts-memo-trigger[aria-expanded='true']
     svg {
     transform: rotate(180deg);
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-options {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-options {
     position: absolute;
     z-index: 8;
     top: calc(100% + 6px);
@@ -297,15 +296,13 @@
     box-shadow: none;
     color: var(--native-content-primary);
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown)
     .contacts-memo-select[data-open-up]
     .contacts-memo-options {
     top: auto;
     bottom: calc(100% + 6px);
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
-    .contacts-memo-options
-    [role='option'] {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown) .contacts-memo-options [role='option'] {
     display: flex;
     align-items: center;
     min-height: 44px;
@@ -315,15 +312,15 @@
     font-weight: 500;
     cursor: pointer;
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown)
     .contacts-memo-options
     [role='option']:hover,
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown)
     .contacts-memo-options
     [role='option'][data-current] {
     background: color-mix(in srgb, var(--native-primary) 12%, transparent);
 }
-:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-memo-dropdown)
     .contacts-memo-options
     [role='option'][aria-selected='true'] {
     background: var(--native-primary);

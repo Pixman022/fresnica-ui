@@ -383,12 +383,19 @@
     }
     const memoTypes = ['none', 'text', 'id', 'hash', 'return'];
     let memoSelectSequence = 0;
-    function memoDropdown({ id, label: labelText, value, disabled: isDisabled, fieldClass }) {
+    function memoDropdown({
+        id,
+        label: labelText,
+        value,
+        disabled: isDisabled,
+        fieldClass,
+        optionLabel = (type) => t('send.memo.type.' + type),
+    }) {
         const memoMenuId = `contacts-memo-options-${++memoSelectSequence}`;
         const labelId = memoMenuId + '-label';
         const valueId = memoMenuId + '-value';
         const label = esc(labelText);
-        const text = (type) => esc(t('send.memo.type.' + type));
+        const text = (type) => esc(optionLabel(type));
         const disabled = isDisabled ? ' disabled' : '';
         return `<div class="${esc(fieldClass)}" data-contact-memo-select><label id="${labelId}" for="${esc(id)}">${label}</label><div class="contacts-memo-select"><button id="${esc(id)}" type="button" class="contacts-memo-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${memoMenuId}" aria-labelledby="${labelId} ${valueId}" value="${esc(value)}" data-memo-type="${esc(value)}"${disabled}><span id="${valueId}">${text(value)}</span>${svg('chevronDown')}</button><div id="${memoMenuId}" class="contacts-memo-options" role="listbox" aria-labelledby="${labelId}" hidden>${memoTypes
             .map(
