@@ -547,15 +547,10 @@
         "surface": "mobile-settings-detail.html",
         "route": "mobile-settings-detail.html?view=accounts",
         "entry": "Settings → Accounts",
-        "entry_action": "查看账户列表、复制地址或打开账户详情。",
-        "states": ["visible-hidden", "copy-error", "empty-name-fallback"],
-        "state_routes": [
-            {
-                "label": "copy-error",
-                "route": "mobile-settings-detail.html?view=accounts&scenario=copy-error"
-            }
-        ],
-        "primary_action": "查看账户列表、复制地址或打开账户详情。",
+        "entry_action": "查看账户列表；点整行打开账户详情。",
+        "states": ["visible-hidden", "empty-name-fallback"],
+        "state_routes": [],
+        "primary_action": "查看账户列表；点整行打开账户详情。",
         "back_target": "Settings",
         "completion_target": "AS12 / AS15",
         "status": "implemented_controlled_fixture",
@@ -571,13 +566,7 @@
             "suite_total": 26,
             "runtime_errors": []
         },
-        "copy_keys": [
-            "settings.accounts",
-            "common.back",
-            "accounts.copy.success",
-            "accounts.copy.error",
-            "accounts.copy.action"
-        ],
+        "copy_keys": ["settings.accounts", "common.back"],
         "evidence": [
             "public/fresnica-flow-preview-20261130/mobile-accounts-flow.js",
             "execution/qa-A-results.json",
@@ -588,7 +577,7 @@
             "src/features/accounts/CopyAddressButton.tsx",
             "src/app/navigation/SettingsStackNavigator.tsx"
         ],
-        "document_difference": ["受控 UI 样例；不生成真实助记词/密钥，不进行真实认证或交易。"]
+        "document_difference": ["按评审决定移除列表复制，完整地址仍可在 AS12 复制。"]
     },
     {
         "audit_id": "AS12",

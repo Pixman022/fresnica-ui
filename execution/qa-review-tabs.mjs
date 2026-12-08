@@ -118,7 +118,8 @@ for (const host of hosts) {
     assert(markup.includes('./mobile-review-tabs.js') && markup.includes('./mobile-flow-index.js'), host);
 }
 assert.equal(hosts.size, 15);
-assert.equal(grouped, 93);
+assert.equal(grouped, 92);
+assert.equal(w.FresnicaFlowScenes.records.find(({ id }) => id === 'AS11').examples.length, 0);
 console.log(
     JSON.stringify({
         entries: w.FresnicaFlowScenes.records.length,

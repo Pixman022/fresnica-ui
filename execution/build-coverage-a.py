@@ -18,7 +18,7 @@ data={
 'AS08':('account-backup-pending','',['fresh-passphrase','wrong-passphrase','resume-error','system-auth-repair','same-phrase','verification'],'已经保存为 pending 的账户重新输入口令后继续同一短语；无返回/取消。','none','AS07'),
 'AS09':('lock','',['passphrase','biometric-available','biometric-unavailable','busy','wrong-passphrase','unlock-error','biometric-error','complete'],'点击解锁返回原页面。','none','stored returnTo'),
 'AS10':('HOME','picker=account',['current-network-visible-accounts','current','contract-watch-only-badges','empty-name-address','busy','select-error'],'点击 Home 账户名称打开共享选择器；选择写入当前账户。','close → caller','caller refresh'),
-'AS11':('accounts','',['visible-hidden','copy-error','empty-name-fallback'],'查看账户列表、复制地址或打开账户详情。','Settings','AS12 / AS15'),
+'AS11':('accounts','',['visible-hidden','empty-name-fallback'],'查看账户列表；点整行打开账户详情。','Settings','AS12 / AS15'),
 'AS12':('account-details','account=demo-1',['identity-network-visibility','wallet-actions','hidden-no-wallet-actions','last-visible-disabled','visibility-error','copy-error'],'重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。','AS11','Send / Manage assets / AS24'),
 'AS13':('account-details','account=demo-1',['rename-dialog','empty-allowed','saving','rename-error-retains-draft','cancel'],'点击 Rename 打开弹层；空名称可保存。','cancel → AS12','AS12'),
 'AS14':('account-details','account=demo-1',['delete-dialog','deleting','pending-transaction','visible-required','delete-error','last-account-first-use'],'点击 Remove；仅本地删除。最后本地账户允许删除；有其他全隐藏账户时阻止。','cancel → AS12','Settings / first-use'),
@@ -44,7 +44,7 @@ data={
 scenarios={
 'AS02':['wrong-passphrase','save-error'],'AS03':['invalid-material','save-error'],'AS04':['invalid-material','save-error'],'AS05':['save-error'],
 'AS08':['wrong-passphrase','system-auth-repair'],
-'AS10':['select-error'],'AS11':['copy-error'],'AS12':['visibility-error','copy-error'],'AS13':['rename-error'],'AS14':['pending-transaction','delete-error'],
+'AS10':['select-error'],'AS12':['visibility-error','copy-error'],'AS13':['rename-error'],'AS14':['pending-transaction','delete-error'],
 'AS15':['no-source'],'AS16':['save-error'],'AS17':['backup-default-error'],
 'AS18':['wrong-passphrase','invalid-material','account-exists','account-hidden','protected-missing','default-error'],
 'AS19':['wrong-passphrase','invalid-material','account-exists','default-error'],'AS20':['no-source','source-unavailable','account-exists','account-hidden'],'AS21':['save-error'],
@@ -76,7 +76,8 @@ for r in rows:
   r['copy_keys']=[key for key in r['copy_keys'] if key not in {'settings.accountCount.one','settings.accountCount.other','accounts.select.kind.classic'}]
  if r['audit_id']=='AS11':
   r['title']='账户列表'
-  r['copy_keys']=[key for key in r['copy_keys'] if not key.startswith('accounts.sort.')]
+  r['document_difference']=['按评审决定移除列表复制，完整地址仍可在 AS12 复制。']
+  r['copy_keys']=[key for key in r['copy_keys'] if not key.startswith(('accounts.sort.', 'accounts.copy.'))]
  if r['audit_id']=='AS24':r['document_difference']+=['浏览器剪贴板清除受权限支持限制；只在读取结果仍为本组件样例文本时清除。','multiple-signers 是局部受控场景，公开签名器地址不代表真实链上权限。']
  if r['audit_id']=='W47':r['document_difference']+=['网页分享演示为公开 SEP-7 URI 面板及 Copy link，不启动 OS Share 或向外发送信息。']
  if r['audit_id']=='RT02':r['document_difference']+=['修正规划文档概述：Classic 账户在各网络投影；只有 Contract 保留网络范围。空网络场景是独立样例账户分区，正常分区不变。']

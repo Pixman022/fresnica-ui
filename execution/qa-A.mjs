@@ -382,11 +382,21 @@ async function test(name, fn) {
         assert.equal(e.doc.querySelector('[data-move], .accounts-inline-sort'), null);
         assert.equal(e.S.network(), 'mainnet');
         assert.equal(e.doc.querySelector('.accounts-row-info > small'), null);
-        assert.equal(e.doc.querySelectorAll('[data-account-action="copy"]').length, accounts.length);
+        assert.equal(e.doc.querySelectorAll('[data-account-action="copy"]').length, 0);
         assert(e.doc.querySelector('[data-account-action="add"]'));
-        e.click('[data-account-action="copy"][data-id="demo-1"]');
-        await wait();
-        assert.equal(e.clipboard(), accounts.find((account) => account.id === 'demo-1').address);
+        for (const [index, row] of rows.entries()) {
+            const address = accounts[index].address;
+            assert(row.querySelector('.accounts-list-heading .accounts-native-name'));
+            assert(row.querySelector('.accounts-list-heading .accounts-row-tags'));
+            assert.equal(
+                row.querySelector('.accounts-list-address-wide').textContent,
+                `${address.slice(0, 10)}…${address.slice(-10)}`
+            );
+            assert.equal(
+                row.querySelector('.accounts-list-address-narrow').textContent,
+                `${address.slice(0, 7)}…${address.slice(-7)}`
+            );
+        }
         assert.deepEqual(
             Array.from(e.S.accounts(), (account) => account.id),
             ids
@@ -400,6 +410,9 @@ async function test(name, fn) {
         e.close();
         e = env('account-details', { query: 'account=demo-1' });
         assert([...e.doc.querySelectorAll('.accounts-pair-value')].some((value) => value.textContent === 'mainnet'));
+        e.click('[data-account-action="copy"]');
+        await wait();
+        assert.equal(e.clipboard(), e.S.accounts().find((account) => account.id === 'demo-1').address);
         e.click('[data-account-action="rename"]');
         e.input('#account-rename', '');
         e.click('[data-account-action="rename-save"]');
