@@ -391,7 +391,7 @@
             reviewSurface,
             stack: true,
             onClose,
-            content: `<div class="wallet-search">${icon('search')}<input data-wallet-asset-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/><button type="button" class="wallet-icon-button" data-wallet-clear-asset aria-label="${esc(t('assets.picker.clear'))}">${icon('close')}</button></div><div data-wallet-asset-results></div><div class="wallet-stack">${button(t('common.cancel'), 'cancel-picker')}</div>`,
+            content: `<div class="wallet-search">${icon('search')}<input data-wallet-asset-search aria-label="${esc(t('assets.picker.search'))}" placeholder="${esc(t('assets.picker.search'))}"/><button type="button" class="wallet-icon-button" data-wallet-clear-asset aria-label="${esc(t('assets.picker.clear'))}">${icon('close')}</button></div><div data-wallet-asset-results></div>${reviewSurface === 'W06' ? '' : `<div class="wallet-stack">${button(t('common.cancel'), 'cancel-picker')}</div>`}`,
         });
         const input = modal.body.querySelector('input');
         const render = () => {

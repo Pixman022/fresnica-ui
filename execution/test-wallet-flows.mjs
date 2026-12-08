@@ -236,6 +236,12 @@ async function test(name, run) {
         f.action('send-max');
         assert.equal(f.q('#wallet-send-amount').value, available);
         f.action('choose-asset');
+        const w06 = f.q('[data-review-surface="W06"]');
+        assert(w06.querySelector('.wallet-sheet-header [data-wallet-dismiss]'));
+        assert(!w06.querySelector('[data-wallet-action="cancel-picker"]'));
+        f.click('[data-review-surface="W06"] .wallet-sheet-header [data-wallet-dismiss]');
+        assert(!f.q('[data-wallet-asset-search]'));
+        f.action('choose-asset');
         const W = f.w.FresnicaWallet;
         const usdc = W.asset('usdc');
         const pickerRow = f.q('[data-wallet-pick="usdc"]');
