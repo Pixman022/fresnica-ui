@@ -235,6 +235,8 @@
     }
     if (!isRequest) return;
     const root = W.phone();
+    const { memoDropdown, bindMemoDropdown } = window.FresnicaContacts;
+    let closeMemoMenu = () => {};
     const generalScan = query.get('from') === 'actions';
     const draft = { assetId: 'xlm', fixed: false, amount: '', memoType: 'none', memo: '', message: '' };
     let view = ['paste', 'scan', 'external'].includes(query.get('view')) ? query.get('view') : 'form';
@@ -336,12 +338,13 @@
             `<div class="wallet-field"><label id="request-asset-label" for="request-asset">${e(t('request.asset'))}</label><div class="request-asset-control">${assetControl}</div></div>` +
             (assetWarning() ? note(t('request.asset.warning'), 'warning') : '') +
             `<fieldset class="request-fieldset"><legend>${e(t('request.amount'))}</legend><div class="request-segments"><button type="button" data-request-action="open-amount" aria-pressed="${!draft.fixed}">${e(tx('No fixed amount', '不限金额', '不限金額'))}</button><button type="button" data-request-action="fixed-amount" aria-pressed="${draft.fixed}">${e(t('request.amount.fixed'))}</button></div>${amountField}</fieldset>` +
-            W.select(
-                'request-memo-type',
-                t('request.memo'),
-                draft.memoType,
-                ['none', 'text', 'id', 'hash', 'return'].map((type) => [type, t('request.memo.type.' + type)])
-            ) +
+            memoDropdown({
+                id: 'request-memo-type',
+                label: t('request.memo'),
+                value: draft.memoType,
+                fieldClass: 'wallet-field wallet-memo-dropdown',
+                optionLabel: (type) => t('request.memo.type.' + type),
+            }) +
             (draft.memoType === 'none'
                 ? ''
                 : W.field('request-memo', t('request.memo.input.' + draft.memoType), draft.memo, {
@@ -427,6 +430,7 @@
         return `<div class="request-result"><h2>${e(t('request.ingress.permission.' + permission + '.title'))}</h2>${note(t('request.ingress.permission.' + permission + '.body'))}${['denied', 'blocked', 'error'].includes(permission) ? button(t('request.ingress.retry'), 'retry') : ''}${photo}${permission === 'blocked' ? button(t('request.ingress.permission.settings'), 'settings', 'quiet') : ''}</div>`;
     }
     function render() {
+        closeMemoMenu();
         linkSheet?.close();
         let title = t('request.title');
         let right = '';
@@ -452,6 +456,15 @@
             footer = button(tx('Continue to payment', '继续付款', '繼續付款'), 'continue', 'primary', busy);
         }
         W.renderPage(title, content, footer, { back: 'request-back', right });
+        closeMemoMenu = bindMemoDropdown(root.querySelector('#request-memo-type'), (type) => {
+            if (type !== draft.memoType) {
+                draft.memoType = type;
+                draft.memo = '';
+                if (type === 'none') draft.message = '';
+                render();
+            }
+            root.querySelector('#request-memo-type')?.focus();
+        });
         root.dataset.requestView = view;
         root.querySelector('[data-wallet-action="request-back"]')?.setAttribute(
             'aria-label',
@@ -639,14 +652,6 @@
             refreshValidation();
         }
     });
-    root.addEventListener('change', (event) => {
-        if (event.target.id === 'request-memo-type') {
-            draft.memoType = event.target.value;
-            draft.memo = '';
-            if (draft.memoType === 'none') draft.message = '';
-            render();
-        }
-    });
     root.addEventListener('click', async (event) => {
         if (event.target.closest('[data-wallet-action="request-back"]')) {
             closeIngress();
@@ -783,6 +788,7 @@
         render();
     });
     window.addEventListener('pagehide', () => {
+        closeMemoMenu();
         linkSheet?.close('expired');
         assetPicker?.close('expired');
         epoch++;

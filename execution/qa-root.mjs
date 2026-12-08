@@ -215,8 +215,9 @@ await test('Request QR encodes public value and over-capacity output retains usa
         assert(R.qr(address, 'address').includes('<svg'));
         assert(R.qr(address, 'address').includes('role="img"'));
         const memoType = a.w.document.querySelector('#request-memo-type');
-        memoType.value = 'text';
-        memoType.dispatchEvent(new a.w.Event('change', { bubbles: true }));
+        memoType.click();
+        assert.equal(memoType.getAttribute('role'), 'combobox');
+        a.w.document.querySelector('[data-contact-memo-option="text"]').click();
         const memo = a.w.document.querySelector('#request-memo');
         memo.value = 'Lunch';
         memo.dispatchEvent(new a.w.Event('input', { bubbles: true }));
@@ -340,21 +341,25 @@ await test('W32 hides and removes the public message when Memo is None', async (
             control.value = value;
             control.dispatchEvent(new a.w.Event(type, { bubbles: true }));
         };
+        const choose = (value) => {
+            d.querySelector('#request-memo-type').click();
+            d.querySelector('[data-contact-memo-option="' + value + '"]').click();
+        };
         assert(!d.querySelector('#request-message'));
-        set('#request-memo-type', 'text', 'change');
+        choose('text');
         assert(d.querySelector('#request-message'));
         set('#request-memo', 'Lunch', 'input');
         set('#request-message', 'Public context', 'input');
         d.querySelector('[data-request-action="confirm"]').click();
         assert(d.querySelector('.request-uri').textContent.includes('msg='));
         d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
-        set('#request-memo-type', 'none', 'change');
+        choose('none');
         assert(!d.querySelector('#request-message'));
         assert(!d.querySelector('#request-memo'));
         d.querySelector('[data-request-action="confirm"]').click();
         assert(!d.querySelector('.request-uri').textContent.includes('msg='));
         d.querySelector('.wallet-sheet-header [data-wallet-dismiss]').click();
-        set('#request-memo-type', 'text', 'change');
+        choose('text');
         assert.equal(d.querySelector('#request-message').value, '');
         assert.equal(a.diagnostics.length, 0, a.diagnostics.join('\n'));
     } finally {

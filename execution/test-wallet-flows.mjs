@@ -274,6 +274,40 @@ async function test(name, run) {
         assert(f.q('#wallet-send-destination'));
         f.clean();
     });
+    await test('Send uses shared Memo menu without changing recipient or memo validation', async () => {
+        const f = await fixture('mobile-send.html', '?amount=10&reviewSurface=W25');
+        const address = f.w.FresnicaWallet.issuerB;
+        f.input('#wallet-send-destination', address);
+        const trigger = () => f.q('#wallet-send-memo-type');
+        const press = (key) =>
+            trigger().dispatchEvent(new f.w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        assert.equal(trigger().getAttribute('role'), 'combobox');
+        f.click('#wallet-send-memo-type');
+        const list = f.q('#' + trigger().getAttribute('aria-controls'));
+        assert(!list.hidden);
+        assert.equal(list.querySelectorAll('[role="option"]').length, 5);
+        press('Escape');
+        assert(list.hidden);
+        f.click('#wallet-send-memo-type');
+        press('ArrowDown');
+        press('Enter');
+        assert.equal(trigger().value, 'text');
+        assert.equal(f.q('#wallet-send-destination').value, address);
+        assert.equal(f.w.document.activeElement, trigger());
+        f.input('#wallet-send-memo', 'x'.repeat(29));
+        f.action('to-review');
+        await sleep();
+        assert(f.q('#wallet-send-memo'));
+        assert.equal(f.q('#wallet-send-memo').value, 'x'.repeat(29));
+        f.click('#wallet-send-memo-type');
+        f.click('[data-contact-memo-option="text"]');
+        assert.equal(f.q('#wallet-send-memo').value, 'x'.repeat(29));
+        f.click('#wallet-send-memo-type');
+        f.click('[data-contact-memo-option="id"]');
+        assert.equal(f.q('#wallet-send-memo').value, '');
+        assert.equal(f.q('#wallet-send-memo').inputMode, 'numeric');
+        f.clean();
+    });
     await test('Send amount validation, contact Memo reset, independent auth cancel and submitted result', async () => {
         const f = await fixture('mobile-send.html');
         f.input('#wallet-send-amount', '1.00000001');
