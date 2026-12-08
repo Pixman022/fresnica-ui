@@ -383,6 +383,111 @@
     }
     const memoTypes = ['none', 'text', 'id', 'hash', 'return'];
     let memoSelectSequence = 0;
+    function memoDropdown({ id, label: labelText, value, disabled: isDisabled, fieldClass }) {
+        const memoMenuId = `contacts-memo-options-${++memoSelectSequence}`;
+        const labelId = memoMenuId + '-label';
+        const valueId = memoMenuId + '-value';
+        const label = esc(labelText);
+        const text = (type) => esc(t('send.memo.type.' + type));
+        const disabled = isDisabled ? ' disabled' : '';
+        return `<div class="${esc(fieldClass)}" data-contact-memo-select><label id="${labelId}" for="${esc(id)}">${label}</label><div class="contacts-memo-select"><button id="${esc(id)}" type="button" class="contacts-memo-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${memoMenuId}" aria-labelledby="${labelId} ${valueId}" value="${esc(value)}" data-memo-type="${esc(value)}"${disabled}><span id="${valueId}">${text(value)}</span>${svg('chevronDown')}</button><div id="${memoMenuId}" class="contacts-memo-options" role="listbox" aria-labelledby="${labelId}" hidden>${memoTypes
+            .map(
+                (type) =>
+                    `<div id="${memoMenuId}-${type}" role="option" aria-selected="${value === type}" data-contact-memo-option="${type}">${text(type)}</div>`
+            )
+            .join('')}</div></div></div>`;
+    }
+    function bindMemoDropdown(trigger, onChange) {
+        if (!trigger) return () => {};
+        const wrapper = trigger.parentElement;
+        let closeMemoMenu = () => {};
+        let highlightMemo = () => {};
+        let activeMemo = 0;
+        function openMemoMenu() {
+            const wrapper = trigger.parentElement;
+            const menu = wrapper.querySelector('[role="listbox"]');
+            const choices = [...menu.querySelectorAll('[role="option"]')];
+            const reposition = () => {
+                const rect = trigger.getBoundingClientRect();
+                const scrollport = trigger.closest(
+                    '.contacts-shared-body, .settings-detail-scroll, .wallet-page-scroll'
+                );
+                const bounds = scrollport?.getBoundingClientRect();
+                const top = Math.max(8, bounds?.top || 0);
+                const bottom = Math.min(window.innerHeight - 8, bounds?.bottom || window.innerHeight);
+                const below = bottom - rect.bottom - 6;
+                const above = rect.top - top - 6;
+                const opensUp = below < menu.scrollHeight && above > below;
+                wrapper.toggleAttribute('data-open-up', opensUp);
+                menu.style.maxHeight = Math.max(44, Math.min(240, opensUp ? above : below)) + 'px';
+            };
+            const outside = (event) => {
+                if (!wrapper.contains(event.target)) closeMemoMenu();
+            };
+            trigger.setAttribute('aria-expanded', 'true');
+            menu.hidden = false;
+            reposition();
+            highlightMemo = (index) => {
+                activeMemo = (index + choices.length) % choices.length;
+                choices.forEach((choice, i) => choice.toggleAttribute('data-current', i === activeMemo));
+                trigger.setAttribute('aria-activedescendant', choices[activeMemo].id);
+                const menuRect = menu.getBoundingClientRect();
+                const optionRect = choices[activeMemo].getBoundingClientRect();
+                if (optionRect.top < menuRect.top) menu.scrollTop -= menuRect.top - optionRect.top;
+                if (optionRect.bottom > menuRect.bottom) menu.scrollTop += optionRect.bottom - menuRect.bottom;
+            };
+            closeMemoMenu = () => {
+                document.removeEventListener('pointerdown', outside);
+                window.removeEventListener('resize', reposition);
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.removeAttribute('aria-activedescendant');
+                menu.hidden = true;
+                closeMemoMenu = () => {};
+                highlightMemo = () => {};
+            };
+            document.addEventListener('pointerdown', outside);
+            window.addEventListener('resize', reposition);
+            highlightMemo(Math.max(0, memoTypes.indexOf(trigger.value)));
+        }
+        function chooseMemo(type) {
+            if (!memoTypes.includes(type) || trigger.disabled) return;
+            closeMemoMenu();
+            onChange(type);
+        }
+        trigger.addEventListener('keydown', (event) => {
+            if (trigger.disabled) return;
+            const expanded = trigger.getAttribute('aria-expanded') === 'true';
+            if (event.key === 'Tab') {
+                closeMemoMenu();
+                return;
+            }
+            if (event.key === 'Escape' && expanded) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeMemoMenu();
+                return;
+            }
+            if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+                event.preventDefault();
+                if (!expanded) openMemoMenu();
+                if (event.key === 'Home') highlightMemo(0);
+                else if (event.key === 'End') highlightMemo(memoTypes.length - 1);
+                else if (expanded) highlightMemo(activeMemo + (event.key === 'ArrowDown' ? 1 : -1));
+            } else if (expanded && ['Enter', ' '].includes(event.key)) {
+                event.preventDefault();
+                chooseMemo(memoTypes[activeMemo]);
+            }
+        });
+        wrapper.addEventListener('click', (event) => {
+            const option = event.target.closest('[data-contact-memo-option]');
+            if (option) chooseMemo(option.dataset.contactMemoOption);
+            else if (trigger.contains(event.target) && !trigger.disabled) {
+                if (trigger.getAttribute('aria-expanded') === 'true') closeMemoMenu();
+                else openMemoMenu();
+            }
+        });
+        return () => closeMemoMenu();
+    }
     function createEditor(container, options = {}) {
         const initial = options.contactId ? list().find((person) => person.id === options.contactId) : null;
         const draft = {
@@ -400,7 +505,6 @@
             deleteDialog = null,
             owner = 0,
             closeMemoMenu = () => {};
-        const memoMenuId = `contacts-memo-options-${++memoSelectSequence}`;
         const close = (reason = 'cancelled') => {
             if (!active || (busy && reason === 'cancelled')) return;
             active = false;
@@ -457,67 +561,16 @@
             return `<div class="contacts-field"><label for="contact-address">${label}</label><div class="contacts-address-entry"><textarea id="contact-address" data-contact-field="address" rows="2" autocomplete="off" spellcheck="false"${busy || deleting ? ' disabled' : ''}>${esc(draft.address)}</textarea><button type="button" data-contact-command="scan" aria-label="${scanLabel}" title="${scanLabel}"${disabled}>${svg('scan')}</button></div></div>`;
         };
         function memoSelect() {
-            const labelId = memoMenuId + '-label';
-            const valueId = memoMenuId + '-value';
-            const label = esc(t('contacts.memo'));
-            const text = (type) => esc(t('send.memo.type.' + type));
-            const disabled = busy || deleting || scan ? ' disabled' : '';
-            return `<div class="contacts-field" data-contact-memo-select><label id="${labelId}" for="contact-memo-type">${label}</label><div class="contacts-memo-select"><button id="contact-memo-type" type="button" class="contacts-memo-trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${memoMenuId}" aria-labelledby="${labelId} ${valueId}" data-memo-type="${esc(draft.memoType)}"${disabled}><span id="${valueId}">${text(draft.memoType)}</span>${svg('chevronDown')}</button><div id="${memoMenuId}" class="contacts-memo-options" role="listbox" aria-labelledby="${labelId}" hidden>${memoTypes
-                .map(
-                    (type) =>
-                        `<div id="${memoMenuId}-${type}" role="option" aria-selected="${draft.memoType === type}" data-contact-memo-option="${type}">${text(type)}</div>`
-                )
-                .join('')}</div></div></div>`;
-        }
-        let highlightMemo = () => {};
-        let activeMemo = 0;
-        function openMemoMenu(trigger) {
-            const wrapper = trigger.parentElement;
-            const menu = wrapper.querySelector('[role="listbox"]');
-            const choices = [...menu.querySelectorAll('[role="option"]')];
-            const reposition = () => {
-                const rect = trigger.getBoundingClientRect();
-                const scrollport = trigger.closest('.contacts-shared-body, .settings-detail-scroll');
-                const bounds = scrollport?.getBoundingClientRect();
-                const top = Math.max(8, bounds?.top || 0);
-                const bottom = Math.min(window.innerHeight - 8, bounds?.bottom || window.innerHeight);
-                const below = bottom - rect.bottom - 6;
-                const above = rect.top - top - 6;
-                const opensUp = below < menu.scrollHeight && above > below;
-                wrapper.toggleAttribute('data-open-up', opensUp);
-                menu.style.maxHeight = Math.max(44, Math.min(240, opensUp ? above : below)) + 'px';
-            };
-            const outside = (event) => {
-                if (!wrapper.contains(event.target)) closeMemoMenu();
-            };
-            trigger.setAttribute('aria-expanded', 'true');
-            menu.hidden = false;
-            reposition();
-            highlightMemo = (index) => {
-                activeMemo = (index + choices.length) % choices.length;
-                choices.forEach((choice, i) => choice.toggleAttribute('data-current', i === activeMemo));
-                trigger.setAttribute('aria-activedescendant', choices[activeMemo].id);
-                const menuRect = menu.getBoundingClientRect();
-                const optionRect = choices[activeMemo].getBoundingClientRect();
-                if (optionRect.top < menuRect.top) menu.scrollTop -= menuRect.top - optionRect.top;
-                if (optionRect.bottom > menuRect.bottom) menu.scrollTop += optionRect.bottom - menuRect.bottom;
-            };
-            closeMemoMenu = () => {
-                document.removeEventListener('pointerdown', outside);
-                window.removeEventListener('resize', reposition);
-                trigger.setAttribute('aria-expanded', 'false');
-                trigger.removeAttribute('aria-activedescendant');
-                menu.hidden = true;
-                closeMemoMenu = () => {};
-                highlightMemo = () => {};
-            };
-            document.addEventListener('pointerdown', outside);
-            window.addEventListener('resize', reposition);
-            highlightMemo(Math.max(0, memoTypes.indexOf(draft.memoType)));
+            return memoDropdown({
+                id: 'contact-memo-type',
+                label: t('contacts.memo'),
+                value: draft.memoType,
+                disabled: busy || deleting || scan,
+                fieldClass: 'contacts-field',
+            });
         }
         function chooseMemo(type) {
-            if (!memoTypes.includes(type) || busy || deleting || scan) return;
-            closeMemoMenu();
+            if (!active || busy || deleting || scan) return;
             if (draft.memoType !== type) {
                 draft.memoType = type;
                 draft.memo = '';
@@ -595,6 +648,7 @@
                 container.append(container.querySelector('.contacts-editor-actions'));
             }
             renderDelete();
+            closeMemoMenu = bindMemoDropdown(container.querySelector('#contact-memo-type'), chooseMemo);
         }
         async function save(remove = false) {
             if (!active || busy || scan) return;
@@ -666,43 +720,7 @@
             const key = event.target.dataset.contactField;
             if (key && key !== 'memoType') draft[key] = event.target.value;
         });
-        container.addEventListener('keydown', (event) => {
-            const trigger = event.target.closest('#contact-memo-type');
-            if (!trigger || trigger.disabled || !active) return;
-            const expanded = trigger.getAttribute('aria-expanded') === 'true';
-            if (event.key === 'Tab') {
-                closeMemoMenu();
-                return;
-            }
-            if (event.key === 'Escape' && expanded) {
-                event.preventDefault();
-                event.stopPropagation();
-                closeMemoMenu();
-                return;
-            }
-            if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-                event.preventDefault();
-                if (!expanded) openMemoMenu(trigger);
-                if (event.key === 'Home') highlightMemo(0);
-                else if (event.key === 'End') highlightMemo(memoTypes.length - 1);
-                else if (expanded) highlightMemo(activeMemo + (event.key === 'ArrowDown' ? 1 : -1));
-            } else if (expanded && ['Enter', ' '].includes(event.key)) {
-                event.preventDefault();
-                chooseMemo(memoTypes[activeMemo]);
-            }
-        });
         container.addEventListener('click', async (event) => {
-            const memoOption = event.target.closest('[data-contact-memo-option]');
-            const memoTrigger = event.target.closest('#contact-memo-type');
-            if (memoOption && active) {
-                chooseMemo(memoOption.dataset.contactMemoOption);
-                return;
-            }
-            if (memoTrigger && active && !memoTrigger.disabled) {
-                if (memoTrigger.getAttribute('aria-expanded') === 'true') closeMemoMenu();
-                else openMemoMenu(memoTrigger);
-                return;
-            }
             const node = event.target.closest('[data-contact-command]');
             if (!node || node.disabled || !active) return;
             const action = node.dataset.contactCommand;
@@ -793,7 +811,14 @@
         modal.setGuard(() => !editor.busy);
         return { close: () => modal.close('expired') };
     }
-    window.FresnicaContacts = Object.freeze({ list, openPicker, openScanner, openEditor });
+    window.FresnicaContacts = Object.freeze({
+        list,
+        openPicker,
+        openScanner,
+        openEditor,
+        memoDropdown,
+        bindMemoDropdown,
+    });
     window.addEventListener('fresnica-flow-20261130:state', (event) => {
         if (['network', 'active-account', 'session', 'context'].includes(event.detail?.type)) {
             [...dialogs].forEach((modal) => modal.close('expired'));

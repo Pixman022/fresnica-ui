@@ -230,10 +230,10 @@
     font-size: 12px;
     outline-offset: 2px;
 }
-.home11-phone.contacts-flow-phone .contacts-memo-select {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-select {
     position: relative;
 }
-.home11-phone.contacts-flow-phone .contacts-memo-trigger {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -251,20 +251,22 @@
     font-weight: 500;
     cursor: pointer;
 }
-.home11-phone.contacts-flow-phone .contacts-memo-trigger:hover:not(:disabled),
-.home11-phone.contacts-flow-phone .contacts-memo-trigger[aria-expanded='true'] {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-trigger:hover:not(:disabled),
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-trigger[aria-expanded='true'] {
     border-color: var(--native-primary);
     background: var(--Fresnica-surface-high, var(--native-surface-raised));
 }
-.home11-phone.contacts-flow-phone .contacts-memo-trigger:focus-visible {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger:focus-visible {
     outline: 2px solid var(--Fresnica-semantic-focus-ring, var(--native-primary));
     outline-offset: 2px;
 }
-.home11-phone.contacts-flow-phone .contacts-memo-trigger:disabled {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger:disabled {
     cursor: not-allowed;
     opacity: 0.5;
 }
-.home11-phone.contacts-flow-phone .contacts-memo-trigger svg {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-trigger svg {
     width: 16px;
     height: 16px;
     flex: none;
@@ -274,10 +276,12 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.home11-phone.contacts-flow-phone .contacts-memo-trigger[aria-expanded='true'] svg {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-trigger[aria-expanded='true']
+    svg {
     transform: rotate(180deg);
 }
-.home11-phone.contacts-flow-phone .contacts-memo-options {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown) .contacts-memo-options {
     position: absolute;
     z-index: 8;
     top: calc(100% + 6px);
@@ -293,11 +297,15 @@
     box-shadow: none;
     color: var(--native-content-primary);
 }
-.home11-phone.contacts-flow-phone .contacts-memo-select[data-open-up] .contacts-memo-options {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-select[data-open-up]
+    .contacts-memo-options {
     top: auto;
     bottom: calc(100% + 6px);
 }
-.home11-phone.contacts-flow-phone .contacts-memo-options [role='option'] {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-options
+    [role='option'] {
     display: flex;
     align-items: center;
     min-height: 44px;
@@ -307,11 +315,17 @@
     font-weight: 500;
     cursor: pointer;
 }
-.home11-phone.contacts-flow-phone .contacts-memo-options [role='option']:hover,
-.home11-phone.contacts-flow-phone .contacts-memo-options [role='option'][data-current] {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-options
+    [role='option']:hover,
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-options
+    [role='option'][data-current] {
     background: color-mix(in srgb, var(--native-primary) 12%, transparent);
 }
-.home11-phone.contacts-flow-phone .contacts-memo-options [role='option'][aria-selected='true'] {
+:is(.home11-phone.contacts-flow-phone, .home11-phone .wallet-send-memo-dropdown)
+    .contacts-memo-options
+    [role='option'][aria-selected='true'] {
     background: var(--native-primary);
     color: var(--native-on-primary);
     font-weight: 700;

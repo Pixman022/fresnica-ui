@@ -24,6 +24,8 @@
     let auth = null;
     let contactSurface = null;
     let prepareEpoch = 0;
+    let closeMemoMenu = () => {};
+    const { memoDropdown, bindMemoDropdown } = window.FresnicaContacts;
     const genericError = () => tx('Unable to complete Send.', '无法完成发送。', '無法完成傳送。');
     const selected = () => W.asset(draft.assetId);
     const currentValues = () => {
@@ -71,6 +73,7 @@
     const amountSummary = (asset, step) =>
         `<div class="wallet-claim-summary wallet-send-summary wallet-send-${step}-summary"><span class="wallet-claim-asset-icon" aria-hidden="true">${W.assetArtwork(asset) || esc(asset.code.slice(0, 2))}</span><div class="wallet-amount">${W.amount(draft.amount)} <small>${esc(asset.code)}</small></div>${amountIssuer(asset)}</div>`;
     function render() {
+        closeMemoMenu();
         const asset = selected();
         const caps = W.capabilities();
         let title = t('nav.send');
@@ -113,12 +116,12 @@
             content =
                 amountSummary(asset, 'recipient') +
                 `<div class="wallet-field"><label for="wallet-send-destination">${esc(t('send.step.recipient'))}</label><div class="wallet-send-recipient-entry"><input id="wallet-send-destination" name="wallet-send-destination" type="text" value="${esc(draft.destination)}" autocomplete="off" maxlength="56" placeholder="${esc(t('send.form.destinationPlaceholder'))}"/><button type="button" class="wallet-icon-button" data-wallet-action="contacts" aria-label="${esc(t('contacts.choose'))}" title="${esc(t('contacts.choose'))}">${W.icon('contacts')}</button><button type="button" class="wallet-icon-button" data-wallet-action="scan" aria-label="${esc(t('contacts.scan.title'))}" title="${esc(t('contacts.scan.title'))}">${W.icon('scan')}</button></div></div>` +
-                W.select(
-                    'wallet-send-memo-type',
-                    t('send.form.memo'),
-                    draft.memoType,
-                    ['none', 'text', 'id', 'hash', 'return'].map((type) => [type, t(`send.memo.type.${type}`)])
-                ) +
+                memoDropdown({
+                    id: 'wallet-send-memo-type',
+                    label: t('send.form.memo'),
+                    value: draft.memoType,
+                    fieldClass: 'wallet-field wallet-send-memo-dropdown',
+                }) +
                 (draft.memoType === 'none'
                     ? note(
                           tx(
@@ -221,12 +224,15 @@
         root.querySelector('#wallet-send-memo')?.addEventListener('input', (event) => {
             draft.memo = event.target.value;
         });
-        root.querySelector('#wallet-send-memo-type')?.addEventListener('change', (event) => {
-            currentValues();
-            draft.memoType = event.target.value;
-            draft.memo = '';
-            draft.error = '';
-            render();
+        closeMemoMenu = bindMemoDropdown(root.querySelector('#wallet-send-memo-type'), (type) => {
+            if (draft.memoType !== type) {
+                currentValues();
+                draft.memoType = type;
+                draft.memo = '';
+                draft.error = '';
+                render();
+            }
+            root.querySelector('#wallet-send-memo-type')?.focus();
         });
         if (draft.step === 'review') W.bindSlide(root, authorize);
     }
