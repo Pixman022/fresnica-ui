@@ -420,6 +420,7 @@
         challenge = [],
         answers = ['', '', ''];
     let shortAccepted = false;
+    let passphraseDialog = false;
     let backupOrigin = page === 'account-backup-pending' || query.get('resume') === 'true';
     let generation = 0;
     const formDraft = {};
@@ -432,6 +433,7 @@
             : visible().filter(
                   (a) => a.recoveryKind === 'mnemonic' && ['confirmed', 'complete', 'imported'].includes(a.backupStatus)
               );
+    const selectedHdSource = () => hdSources().find((a) => a.id === content.querySelector('#account-source')?.value);
     const link = (view, params = {}) => {
         const p = new URLSearchParams({ view, from, context: isFirst ? 'first' : 'add', ...params });
         return './mobile-settings-detail.html?' + p;
@@ -618,7 +620,6 @@
             derive = page === 'account-hd';
         const firstMnemonicImport = isFirst && phrase;
         const newPassphrase = !hasProtected();
-        const showsPassphraseGuidance = !watch && !derive && newPassphrase;
         const intro = create
             ? t(
                   isFirst
@@ -695,32 +696,6 @@
                     t('accounts.add.import.mnemonicLanguage'),
                     t('accounts.add.import.mnemonicLanguagePlaceholder')
                 );
-        if (!watch) {
-            fields += field(
-                'account-passphrase',
-                isFirst
-                    ? tx('App passphrase', 'App 口令')
-                    : t(newPassphrase && !derive ? 'accounts.add.newPassphrase' : 'accounts.add.currentPassphrase'),
-                t(
-                    newPassphrase && !derive
-                        ? 'accounts.add.newPassphrasePlaceholder'
-                        : 'accounts.add.currentPassphrasePlaceholder'
-                ),
-                { type: 'password' }
-            );
-            if (showsPassphraseGuidance)
-                fields +=
-                    field(
-                        'account-confirm',
-                        isFirst ? tx('Confirm app passphrase', '确认 App 口令') : t('accounts.add.confirmPassphrase'),
-                        t('accounts.add.confirmPassphrasePlaceholder'),
-                        { type: 'password' }
-                    ) +
-                    '<div class="accounts-passphrase-notes">' +
-                    note(t('security.policy.keys')) +
-                    '<div data-passphrase-guidance></div></div>' +
-                    '<p class="accounts-flow-guidance" data-passphrase-count></p><p class="accounts-flow-guidance" data-passphrase-match></p>';
-        }
         const action = isFirst
             ? watch
                 ? tx('Add account', '添加账户')
@@ -745,8 +720,7 @@
             '<div data-account-error>' +
             errorBox(error) +
             '</div>' +
-            button(action, 'submit', false, busy) +
-            (!watch && !showsPassphraseGuidance ? note(t('security.policy.keys')) : '')
+            button(action, 'submit', false, busy)
         );
     }
     function backupTitle() {
@@ -999,30 +973,7 @@
         const value = (id) => content.querySelector('#' + id)?.value || '';
         const watch = page === 'account-watch-only';
         const derive = page === 'account-hd';
-        let ready = watch ? isFirst || !!value('account-address').trim() : !!value('account-passphrase');
-        if (!watch && !hasProtected() && !derive) {
-            const assessment = assess(value('account-passphrase'));
-            const node = content.querySelector('[data-passphrase-guidance]');
-            if (node) {
-                const focused = node.contains(document.activeElement);
-                node.innerHTML = guidance(value('account-passphrase'), shortAccepted);
-                if (focused) node.querySelector('[data-short-risk]')?.focus();
-            }
-            const count = content.querySelector('[data-passphrase-count]');
-            count.hidden =
-                isFirst && ['account-import-phrase', 'account-import-secret'].includes(page) && assessment.count === 0;
-            count.textContent = count.hidden
-                ? ''
-                : t('onboarding.passphraseCount', { count: assessment.count, minimum: 15 });
-            content.querySelector('[data-passphrase-match]').textContent =
-                value('account-confirm') && value('account-confirm') === value('account-passphrase')
-                    ? t('onboarding.confirmationMatches')
-                    : '';
-            ready =
-                !assessment.rejection &&
-                (assessment.meetsMinimum || shortAccepted) &&
-                value('account-confirm') === value('account-passphrase');
-        }
+        let ready = !watch || isFirst || !!value('account-address').trim();
         if (!isFirst && ['account-import-phrase', 'account-import-secret'].includes(page))
             ready = ready && !!value('account-material').trim();
         if (derive) {
@@ -1035,12 +986,12 @@
             content.querySelector('[data-hd-path]').textContent = valid
                 ? t('accounts.add.deriveHd.path') + ': m/44′/148′/' + index + '′'
                 : t('accounts.add.deriveHd.invalidPath');
-            ready = ready && valid && !!value('account-source');
+            ready = ready && valid;
         }
-        submit.disabled = busy || (!ready && !F.quick());
+        submit.disabled = busy || passphraseDialog || (derive && !selectedHdSource()) || (!ready && !F.quick());
         submit.setAttribute('aria-busy', String(busy));
         content.querySelectorAll('#account-form input,#account-form textarea,#account-form select').forEach((input) => {
-            input.disabled = busy;
+            input.disabled = busy || passphraseDialog;
         });
     }
     function showError(message) {
@@ -1051,10 +1002,113 @@
     }
     function closeDialog() {
         if (busy) return;
+        const wasPassphrase = passphraseDialog;
+        passphraseDialog = false;
         overlay.hidden = true;
         delete overlay.dataset.reviewSurface;
         sheetBody.replaceChildren();
+        if (wasPassphrase) {
+            shortAccepted = false;
+            sheetClose.disabled = false;
+            updateReadiness();
+        }
         if (opener?.isConnected) opener.focus();
+    }
+    function updatePassphraseDialog() {
+        const input = sheetBody.querySelector('#account-passphrase');
+        const confirm = sheetBody.querySelector('#account-confirm');
+        const submit = sheetBody.querySelector('[data-account-action="authorize-form"]');
+        if (!input || !submit) return;
+        let ready = !!input.value;
+        if (confirm) {
+            const result = assess(input.value);
+            const guidanceNode = sheetBody.querySelector('[data-passphrase-guidance]');
+            const focused = guidanceNode.contains(document.activeElement);
+            guidanceNode.innerHTML = guidance(input.value, shortAccepted);
+            if (focused) guidanceNode.querySelector('[data-short-risk]')?.focus();
+            const count = sheetBody.querySelector('[data-passphrase-count]');
+            count.hidden = isFirst && page !== 'account-create' && result.count === 0;
+            count.textContent = count.hidden
+                ? ''
+                : t('onboarding.passphraseCount', { count: result.count, minimum: 15 });
+            sheetBody.querySelector('[data-passphrase-match]').textContent =
+                confirm.value && confirm.value === input.value ? t('onboarding.confirmationMatches') : '';
+            ready = !result.rejection && (result.meetsMinimum || shortAccepted) && confirm.value === input.value;
+        }
+        submit.disabled = busy || (!ready && !F.quick());
+        submit.setAttribute('aria-busy', String(busy));
+        sheetClose.disabled = busy;
+    }
+    function requestSubmit() {
+        if (busy || passphraseDialog) return;
+        if (page === 'account-watch-only') {
+            submitForm();
+            return;
+        }
+        const derive = page === 'account-hd';
+        if (derive && !selectedHdSource()) return;
+        const newPassphrase = !derive && !hasProtected();
+        opener = document.activeElement;
+        passphraseDialog = true;
+        shortAccepted = false;
+        showError('');
+        sheetTitle.textContent = newPassphrase
+            ? tx('Set App Passphrase', '设置 App 口令', '設定 App 口令')
+            : tx('Verify App Passphrase', '验证 App 口令', '驗證 App 口令');
+        sheetBody.innerHTML =
+            '<form id="account-passphrase-dialog" class="accounts-native-form" autocomplete="off">' +
+            field(
+                'account-passphrase',
+                t(newPassphrase ? 'accounts.add.newPassphrase' : 'accounts.add.currentPassphrase'),
+                t(
+                    newPassphrase
+                        ? 'accounts.add.newPassphrasePlaceholder'
+                        : 'accounts.add.currentPassphrasePlaceholder'
+                ),
+                { type: 'password' }
+            ) +
+            (newPassphrase
+                ? field(
+                      'account-confirm',
+                      t('accounts.add.confirmPassphrase'),
+                      t('accounts.add.confirmPassphrasePlaceholder'),
+                      { type: 'password' }
+                  ) +
+                  '<div class="accounts-passphrase-notes">' +
+                  note(t('security.policy.keys')) +
+                  '<div data-passphrase-guidance></div></div>' +
+                  '<p class="accounts-flow-guidance" data-passphrase-count></p>' +
+                  '<p class="accounts-flow-guidance" data-passphrase-match></p>'
+                : '') +
+            '<div data-dialog-error></div><div class="accounts-action-pair">' +
+            button(t('common.cancel'), 'dialog-close', true) +
+            button(
+                newPassphrase ? tx('Set and continue', '设置并继续', '設定並繼續') : tx('Verify', '验证', '驗證'),
+                'authorize-form'
+            ) +
+            '</div></form>';
+        overlay.hidden = false;
+        updateReadiness();
+        updatePassphraseDialog();
+        sheetBody.querySelector('#account-passphrase')?.focus();
+    }
+    function authorizeForm() {
+        const submit = sheetBody.querySelector('[data-account-action="authorize-form"]');
+        if (!passphraseDialog || busy || !submit || submit.disabled) return;
+        if (fail('wrong-passphrase')) {
+            sheetBody.querySelector('[data-dialog-error]').innerHTML = errorBox(
+                t('accounts.add.import.invalidPassphrase')
+            );
+            const input = sheetBody.querySelector('#account-passphrase');
+            input.value = '';
+            if (sheetBody.querySelector('#account-confirm')) sheetBody.querySelector('#account-confirm').value = '';
+            shortAccepted = false;
+            updatePassphraseDialog();
+            input.focus();
+            return;
+        }
+        closeDialog();
+        submitForm();
     }
     function openDialog(kind) {
         opener = document.activeElement;
@@ -1138,6 +1192,12 @@
             updateReadiness();
             return;
         }
+        const source = derive ? selectedHdSource() : null;
+        if (derive && !source) {
+            showError(t('accounts.add.deriveHd.sourceUnavailable'));
+            updateReadiness();
+            return;
+        }
         if (watch && S.accounts().some((a) => a.networkId === S.network() && a.address === address)) {
             showError(t('accounts.add.error'));
             updateReadiness();
@@ -1149,7 +1209,7 @@
             watch ? address : undefined
         );
         if (derive) {
-            record.sourceId = val('account-source') || hdSources()[0]?.id;
+            record.sourceId = source.id;
             const index = Number(val('account-index'));
             record.derivationIndex = F.quick() && (!Number.isSafeInteger(index) || index < 0) ? 1 : index;
             record.backupStatus = 'confirmed';
@@ -1247,7 +1307,7 @@
     });
     content.addEventListener('submit', (event) => {
         event.preventDefault();
-        if (!content.querySelector('[data-account-action="submit"]')?.disabled) submitForm();
+        if (!content.querySelector('[data-account-action="submit"]')?.disabled) requestSubmit();
     });
     phone.addEventListener('click', async (event) => {
         const node = event.target.closest('[data-account-action]');
@@ -1259,7 +1319,11 @@
             return;
         }
         if (action === 'submit') {
-            submitForm();
+            requestSubmit();
+            return;
+        }
+        if (action === 'authorize-form') {
+            authorizeForm();
             return;
         }
         if (action === 'verify-start') {
@@ -1390,6 +1454,28 @@
         if (action === 'recovery')
             F.go('mobile-settings-detail.html', { view: 'account-recovery', account: a?.id, from: 'account-detail' });
     });
+    sheetBody.addEventListener('input', (event) => {
+        if (!passphraseDialog || !['account-passphrase', 'account-confirm'].includes(event.target.id)) return;
+        if (event.target.id === 'account-passphrase') shortAccepted = false;
+        const slot = sheetBody.querySelector('[data-dialog-error]');
+        if (slot) slot.replaceChildren();
+        updatePassphraseDialog();
+    });
+    sheetBody.addEventListener('change', (event) => {
+        if (!passphraseDialog || !event.target.matches('[data-short-risk]')) return;
+        shortAccepted = event.target.checked;
+        updatePassphraseDialog();
+    });
+    sheetBody.addEventListener('keydown', (event) => {
+        if (!passphraseDialog || event.key !== 'Enter' || event.target.type !== 'password') return;
+        event.preventDefault();
+        authorizeForm();
+    });
+    sheetBody.addEventListener('submit', (event) => {
+        if (!passphraseDialog) return;
+        event.preventDefault();
+        authorizeForm();
+    });
     sheetClose?.addEventListener('click', closeDialog);
     overlay?.addEventListener('click', (event) => {
         if (event.target === overlay) closeDialog();
@@ -1413,6 +1499,7 @@
     function retire() {
         generation += 1;
         busy = false;
+        if (passphraseDialog) closeDialog();
         clearInputs();
         if (page === 'account-backup' || page === 'account-backup-verify') {
             backupOrigin = true;
@@ -1424,8 +1511,14 @@
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) retire();
     });
-    window.addEventListener('pagehide', clearInputs);
-    window.addEventListener('fresnica-flow-20261130:language-change', render);
+    window.addEventListener('pagehide', () => {
+        if (passphraseDialog) closeDialog();
+        clearInputs();
+    });
+    window.addEventListener('fresnica-flow-20261130:language-change', () => {
+        if (passphraseDialog) closeDialog();
+        render();
+    });
     window.addEventListener('fresnica-flow-20261130:state', (event) => {
         if (event.detail?.type === 'network') retire();
         if (

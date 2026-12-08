@@ -222,8 +222,7 @@
             'accounts.add.deriveHd.subtitle': 'Create another SEP-5 account from an existing protected mnemonic.',
             'accounts.add.deriveHd.unavailableSubtitle':
                 'Requires a confirmed or imported recovery phrase on this network.',
-            'accounts.add.deriveHd.intro':
-                'Choose a protected mnemonic source and an explicit Stellar account index. Fresnica derives it without revealing the recovery phrase.',
+            'accounts.add.deriveHd.intro': 'Deriving an account does not reveal the recovery phrase.',
             'accounts.add.deriveHd.source': 'Recovery source',
             'accounts.add.deriveHd.index': 'Account index',
             'accounts.add.deriveHd.path': 'Derivation path',
@@ -1973,8 +1972,7 @@
             'accounts.add.deriveHd.title': '从恢复短语派生账户',
             'accounts.add.deriveHd.subtitle': '从已有受保护助记词派生另一个 SEP-5 账户。',
             'accounts.add.deriveHd.unavailableSubtitle': '当前网络需要已有已确认备份或已导入的恢复短语。',
-            'accounts.add.deriveHd.intro':
-                '选择一个受保护助记词来源和明确的 Stellar 账户索引。Fresnica 会在不显示恢复短语的情况下完成派生。',
+            'accounts.add.deriveHd.intro': '派生时不会显示助记词。',
             'accounts.add.deriveHd.source': '恢复来源',
             'accounts.add.deriveHd.index': '账户索引',
             'accounts.add.deriveHd.path': '派生路径',
@@ -3580,8 +3578,7 @@
             'accounts.add.deriveHd.title': '從恢復短語派生帳戶',
             'accounts.add.deriveHd.subtitle': '從既有受保護助記詞派生另一個 SEP-5 帳戶。',
             'accounts.add.deriveHd.unavailableSubtitle': '目前網路需要已有已確認備份或已匯入的恢復短語。',
-            'accounts.add.deriveHd.intro':
-                '選擇一個受保護助記詞來源和明確的 Stellar 帳戶索引。Fresnica 會在不顯示恢復短語的情況下完成派生。',
+            'accounts.add.deriveHd.intro': '派生時不會顯示助記詞。',
             'accounts.add.deriveHd.source': '恢復來源',
             'accounts.add.deriveHd.index': '帳戶索引',
             'accounts.add.deriveHd.path': '派生路徑',

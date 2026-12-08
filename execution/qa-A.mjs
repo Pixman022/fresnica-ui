@@ -116,6 +116,15 @@ async function test(name, fn) {
         console.error('FAIL', name, error.message);
     }
 }
+function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
+    e.click('[data-account-action="submit"]');
+    assert(e.doc.querySelector('#account-passphrase-dialog'));
+    if (credential) {
+        e.input('#account-passphrase', credential);
+        if (e.doc.querySelector('#account-confirm')) e.input('#account-confirm', credential);
+    }
+    e.click('[data-account-action="authorize-form"]');
+}
 (async () => {
     await test('AS01 first method screen: four direct choices, no HD/cancel', async () => {
         const e = env('add-account', { query: 'context=first', accounts: [] });
@@ -126,7 +135,10 @@ async function test(name, fn) {
     });
     await test('AS02/06/07: first wallet confirms three arbitrary nonblank review inputs', async () => {
         const e = env('account-create', { query: 'context=first', accounts: [] });
-        const submit = () => e.doc.querySelector('[data-account-action="submit"]');
+        assert.equal(e.doc.querySelector('#account-form input[type="password"]'), null);
+        e.click('[data-account-action="submit"]');
+        assert.equal(e.S.accounts().length, 0);
+        const submit = () => e.doc.querySelector('[data-account-action="authorize-form"]');
         assert(submit().disabled);
         e.input('#account-passphrase', '123456789012345');
         e.input('#account-confirm', '123456789012345');
@@ -136,7 +148,7 @@ async function test(name, fn) {
         assert(submit().disabled);
         e.change('[data-short-risk]', true);
         assert(!submit().disabled);
-        e.click('[data-account-action="submit"]');
+        e.click('[data-account-action="authorize-form"]');
         await wait();
         assert.equal(e.S.accounts().length, 1);
         assert.equal(e.S.accounts()[0].name, '');
@@ -237,13 +249,11 @@ async function test(name, fn) {
     await test('AS03 first import omits advanced fields and completes without new backup', async () => {
         const e = env('account-import-phrase', { query: 'context=first', accounts: [] });
         assert(!e.doc.querySelector('#account-index'));
-        e.input('#account-passphrase', 'Orbit meadow fixture 2026');
-        e.input('#account-confirm', 'Orbit meadow fixture 2026');
-        assert(!e.doc.querySelector('[data-account-action="submit"]').disabled);
-        e.click('[data-account-action="submit"]');
+        assert(!e.doc.querySelector('#account-passphrase'));
+        authorizeAccount(e);
         assert(e.doc.querySelector('[role="alert"]'));
         e.input('#account-material', e.w.FresnicaAccountUI.words().join(' '));
-        e.click('[data-account-action="submit"]');
+        authorizeAccount(e);
         await wait();
         assert.equal(e.S.accounts()[0].backupStatus, 'imported');
         assert.equal(e.S.session().pendingAccountId, null);
@@ -253,9 +263,8 @@ async function test(name, fn) {
     await test('AS04 and AS05 first private/public imports return directly to Home', async () => {
         let e = env('account-import-secret', { query: 'context=first', accounts: [] });
         e.input('#account-material', 'SAMPLE_SECRET_NOT_A_STELLAR_KEY');
-        e.input('#account-passphrase', 'Orbit meadow fixture 2026');
-        e.input('#account-confirm', 'Orbit meadow fixture 2026');
-        e.click('[data-account-action="submit"]');
+        assert(!e.doc.querySelector('#account-passphrase'));
+        authorizeAccount(e);
         await wait();
         assert.equal(e.S.accounts()[0].recoveryKind, 'secret');
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
@@ -278,24 +287,38 @@ async function test(name, fn) {
         assert(!e.doc.querySelector('a[href*="account-hd"]').hasAttribute('aria-disabled'));
         e.close();
         e = env('account-create');
-        assert(e.doc.querySelector('#account-passphrase'));
+        assert(!e.doc.querySelector('#account-passphrase'));
+        e.click('[data-account-action="submit"]');
+        assert(e.doc.querySelector('#account-passphrase-dialog #account-passphrase'));
         assert(!e.doc.querySelector('#account-confirm'));
+        e.click('[data-account-action="dialog-close"]');
+        assert(!e.doc.querySelector('#account-passphrase'));
+        assert.equal(e.S.accounts().length, 2);
         e.close();
         e = env('account-import-phrase');
         assert(e.doc.querySelector('#account-index'));
         assert(!e.doc.querySelector('#account-confirm'));
         e.close();
         e = env('account-hd');
+        assert(!e.doc.querySelector('#account-passphrase'));
         e.input('#account-index', '2147483648');
-        e.input('#account-passphrase', 'fixture');
         assert(e.doc.querySelector('[data-account-action="submit"]').disabled);
         e.input('#account-index', '2');
-        e.click('[data-account-action="submit"]');
+        authorizeAccount(e, 'fixture');
         await wait();
         assert.equal(e.S.accounts().at(-1).derivationIndex, 2);
         assert.equal(e.S.accounts().at(-1).active, false);
         assert.equal(e.S.accounts().at(-1).balance, '0');
         assert.equal(e.navigation.at(-1).params.view, 'accounts');
+        assert(e.S.accounts().at(-1).sourceId);
+        e.close();
+        e = env('account-hd', { query: 'scenario=no-source', quick: true });
+        assert(e.doc.querySelector('[data-account-action="submit"]').disabled);
+        e.doc
+            .querySelector('#account-form')
+            .dispatchEvent(new e.w.Event('submit', { bubbles: true, cancelable: true }));
+        assert(!e.doc.querySelector('#account-passphrase-dialog'));
+        assert.equal(e.S.accounts().length, 2);
         e.close();
     });
     await test('AS10 picker returns current-network selection and Memo-free account', async () => {
@@ -738,8 +761,7 @@ async function test(name, fn) {
     await test('AS17 additional backup returns to Accounts; selection failure stays protected and pending', async () => {
         for (const failed of [false, true]) {
             const e = env('account-create', { query: failed ? 'scenario=backup-default-error' : '' });
-            e.input('#account-passphrase', 'fixture');
-            e.click('[data-account-action="submit"]');
+            authorizeAccount(e);
             await wait();
             e.click('[data-account-action="verify-start"]');
             [0, 1, 2].forEach((i) => e.input('#backup-word-' + i, 'not the displayed word'));
@@ -768,18 +790,16 @@ async function test(name, fn) {
     await test('AS18/19/21 invalid indexes and import errors stay in form; watch-only does not change active account', async () => {
         let e = env('account-import-phrase');
         e.input('#account-material', e.w.FresnicaAccountUI.words().join(' '));
-        e.input('#account-passphrase', 'fixture');
         for (const value of ['', '1e2', '-1', '1.0']) {
             e.input('#account-index', value);
-            e.click('[data-account-action="submit"]');
+            authorizeAccount(e);
             assert(e.doc.querySelector('[role="alert"]'));
             assert.equal(e.S.accounts().length, 2);
         }
         e.close();
         e = env('account-import-secret', { query: 'scenario=account-exists' });
         e.input('#account-material', 'SAMPLE_SECRET_NOT_A_STELLAR_KEY');
-        e.input('#account-passphrase', 'fixture');
-        e.click('[data-account-action="submit"]');
+        authorizeAccount(e);
         await wait();
         assert(e.doc.querySelector('[role="alert"]'));
         assert.equal(e.S.accounts().length, 2);
@@ -984,14 +1004,16 @@ async function test(name, fn) {
         assert(e.doc.querySelector('#account-resume-passphrase'));
         e.close();
         e = env('account-create');
+        e.click('[data-account-action="submit"]');
         e.input('#account-passphrase', 'fixture');
         e.S.setNetwork('testnet');
-        assert.equal(e.doc.querySelector('#account-passphrase').value, '');
+        assert.equal(e.doc.querySelector('#account-passphrase'), null);
+        assert.equal(e.S.accounts().length, 2);
         e.close();
     });
     await test('Quick review: empty creation, backup verification, and password change remain navigable', async () => {
         let e = env('account-create', { query: 'context=first&quick=0', quick: true, accounts: [] });
-        e.click('[data-account-action="submit"]');
+        authorizeAccount(e, '');
         await wait();
         assert.equal(e.S.accounts().length, 1);
         assert.equal(e.S.accounts()[0].active, true);
@@ -1003,7 +1025,7 @@ async function test(name, fn) {
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
         e.close();
         e = env('account-import-phrase', { query: 'context=first', quick: true, accounts: [] });
-        e.click('[data-account-action="submit"]');
+        authorizeAccount(e, '');
         await wait();
         assert.equal(e.S.accounts().length, 1);
         e.close();
