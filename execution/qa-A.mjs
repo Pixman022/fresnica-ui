@@ -178,6 +178,24 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         assert.equal(e.navigation.at(-1).file, 'mobile-demo-1-1.html');
         e.close();
     });
+    await test('AS02 keeps Continue below the scrolling form without changing other account forms', async () => {
+        const e = env('account-create', { query: 'context=first', accounts: [], quick: true });
+        const layout = e.doc.querySelector('#settings-detail-content.accounts-first-create-layout');
+        assert(layout.querySelector('.accounts-first-create-scroll #account-form'));
+        assert(layout.querySelector('.secondary-footer [data-account-action="submit"]'));
+        e.click('[data-account-action="submit"]');
+        assert(e.doc.querySelector('#account-passphrase-dialog #account-passphrase'));
+        e.close();
+        for (const [view, context] of [
+            ['account-create', 'add'],
+            ['account-import-phrase', 'first'],
+        ]) {
+            const other = env(view, { query: 'context=' + context, quick: true });
+            assert.equal(other.doc.querySelector('.accounts-first-create-layout'), null);
+            assert(other.doc.querySelector('#settings-detail-content > [data-account-action="submit"]'));
+            other.close();
+        }
+    });
     await test('Creation backup headings have no standalone decoration and retain their controls', async () => {
         for (const [view, query, action] of [
             ['account-backup', 'context=first', 'verify-start'],

@@ -1025,6 +1025,22 @@
     line-height: 1.3;
     letter-spacing: -0.015em;
 }
+/* AS02 keeps Continue outside the scrollable form. */
+.home11-phone.settings-detail-phone .settings-detail-scroll.accounts-first-create-layout {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+}
+.home11-phone .accounts-first-create-layout > .accounts-first-create-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 16px 12px;
+    overscroll-behavior-y: contain;
+}
+.home11-phone.accounts-flow-phone .accounts-first-create-layout > .secondary-footer > .settings-detail-cta {
+    margin: 0;
+}
 /* All creation and import steps share the backup header: 44px back and right slot, centered native title. */
 .home11-phone.accounts-flow-phone.accounts-setup-phone.secondary-phone .secondary-header {
     grid-template-columns: 44px minmax(0, 1fr) 44px;
