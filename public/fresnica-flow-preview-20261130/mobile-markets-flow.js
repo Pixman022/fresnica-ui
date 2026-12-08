@@ -499,19 +499,15 @@
             if (flow.offer) {
                 const selling = W.asset(flow.base);
                 const buying = W.asset(flow.counter);
-                const identity = (asset, label) =>
-                    `<div class="wallet-order-detail-asset">${assetBadge(asset)}<strong>${esc(asset.code)}</strong><small>${esc(t(label))}</small></div>`;
-                const issuerRow = (label, address) => [
-                    t(label),
-                    `<span class="wallet-address" title="${esc(address)}">${esc(W.short(address))}</span>`,
-                    { html: true },
-                ];
+                const identity = (asset, label) => {
+                    const issuer = W.issuerDisplay(asset);
+                    const abbreviated = asset.issuer ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : issuer;
+                    return `<div class="wallet-order-detail-asset"><span class="wallet-order-detail-label">${esc(t(label))}</span>${assetBadge(asset)}<strong>${esc(asset.code)}</strong>${issuer ? `<small class="wallet-order-detail-issuer" title="${esc(issuer)}">${esc(abbreviated)}</small>` : ''}</div>`;
+                };
                 html +=
                     `<div class="wallet-order-detail-pair">${identity(selling, 'market.selling')}<span aria-hidden="true">→</span>${identity(buying, 'market.buying')}</div>` +
                     pairs([
                         [t('market.offerId'), flow.offer.id],
-                        ...(W.issuerDisplay(selling) ? [issuerRow('market.selling', W.issuerDisplay(selling))] : []),
-                        ...(W.issuerDisplay(buying) ? [issuerRow('market.buying', W.issuerDisplay(buying))] : []),
                         [t('market.currentPrice'), orderPrice(flow.offer, selling, buying)],
                     ]) +
                     field('wallet-order-amount', `${t('market.orderAmount')} (${selling.code})`, flow.amount, {

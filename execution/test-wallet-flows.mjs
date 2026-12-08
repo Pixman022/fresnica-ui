@@ -1647,9 +1647,19 @@ async function test(name, run) {
         const detail = f.q('.wallet-sheet-body');
         assert(detail.textContent.includes('31742051'));
         assert(detail.textContent.includes('1 USDC = 6.6666667 XLM'));
-        const issuer = detail.querySelector('.wallet-address[title]');
+        const [selling, buying] = detail.querySelectorAll('.wallet-order-detail-asset');
+        assert.equal(selling.firstElementChild.textContent, '卖出资产');
+        assert.equal(buying.firstElementChild.textContent, '买入资产');
+        for (const card of [selling, buying]) {
+            assert(card.children[1].classList.contains('wallet-claim-asset-icon'));
+            assert.equal(card.children[2].tagName, 'STRONG');
+        }
+        const issuer = selling.querySelector('.wallet-order-detail-issuer');
+        assert.equal(issuer, selling.querySelector('strong').nextElementSibling);
         assert.equal(issuer.title, W.asset('usdc').issuer);
-        assert.equal(issuer.textContent, W.short(issuer.title));
+        assert.equal(issuer.textContent, `${issuer.title.slice(0, 6)}…${issuer.title.slice(-6)}`);
+        assert.equal(buying.querySelector('.wallet-order-detail-issuer').textContent, 'stellar.org');
+        assert(!detail.querySelector('.wallet-pair .wallet-address[title]'));
         assert(!detail.textContent.includes('66666667/10000000'));
         assert.equal(detail.querySelectorAll('.wallet-order-detail-asset svg').length, 2);
         assert.equal(detail.querySelector('label[for="wallet-order-amount"]').textContent, '卖出数量 (USDC)');
@@ -1796,6 +1806,12 @@ async function test(name, run) {
         const icons = row.querySelectorAll('.wallet-order-asset-icon');
         assert.equal(f.w.getComputedStyle(icons[0]).width, '32px');
         assert.equal(f.w.getComputedStyle(icons[1]).marginLeft, '-16px');
+        const pair = row.querySelector('.wallet-order-main');
+        assert.equal(f.w.getComputedStyle(pair).display, 'flex');
+        assert.equal(f.w.getComputedStyle(pair).alignItems, 'center');
+        assert.equal(f.w.getComputedStyle(pair).gap, '10px');
+        assert.equal(pair.firstElementChild, icons[0].parentElement);
+        assert(pair.lastElementChild.classList.contains('wallet-order-copy'));
         const shares = row.querySelector('.wallet-pool-shares');
         assert.equal(f.w.getComputedStyle(shares).display, 'flex');
         assert.equal(f.w.getComputedStyle(shares).whiteSpace, 'nowrap');
