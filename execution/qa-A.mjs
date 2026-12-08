@@ -514,6 +514,30 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         assert(e.doc.querySelector('[data-security-action="save"]').disabled);
         e.close();
     });
+    await test('AS23 updates the open screenshot warning language without changing protection', async () => {
+        const e = env('security', { query: 'platform=android&scenario=developer&lang=zh' });
+        const toggle = '[data-security-toggle="screenshotProtection"]';
+        e.click(toggle);
+        const overlay = e.doc.querySelector('.settings-detail-sheet-overlay');
+        const title = overlay.querySelector('#settings-detail-dialog-title');
+        assert.equal(title.textContent, '允许截屏');
+        e.w.FresnicaI18n.setLocale('en');
+        assert(!overlay.hidden);
+        assert.equal(title.textContent, 'Allow screenshots');
+        assert.equal(
+            overlay.querySelector('.security-footnote').textContent,
+            e.w.FresnicaFlow.t('security.settings.captureWarning')
+        );
+        assert.equal(overlay.querySelector('[data-security-action="cancel-capture"]').textContent, 'Cancel');
+        assert.equal(overlay.querySelector('.settings-detail-sheet-close').getAttribute('aria-label'), 'Close');
+        e.w.FresnicaI18n.setLocale('zh-TW');
+        assert.equal(title.textContent, '允許截圖');
+        e.click('[data-security-action="cancel-capture"]');
+        assert(overlay.hidden);
+        assert.equal(e.doc.querySelector(toggle).getAttribute('aria-checked'), 'true');
+        assert.notEqual(e.S.security().screenshotProtection, false);
+        e.close();
+    });
     await test('AS24 recovery reveal, copy and 60-second hiding', async () => {
         const e = env('recovery', { query: 'account=demo-1' });
         e.input('#security-recovery-current', 'fixture');

@@ -391,6 +391,7 @@
     function captureWarning() {
         opener = document.activeElement;
         sheetTitle.textContent = t('security.settings.allowCapture');
+        closeButton.setAttribute('aria-label', t('common.close'));
         sheetBody.innerHTML =
             note(t('security.settings.captureWarning')) +
             '<div class="security-dialog-actions"><button type="button" class="is-muted" data-security-action="cancel-capture">' +
@@ -626,6 +627,16 @@
     window.addEventListener('fresnica-flow-20261130:language-change', () => {
         clearPasswords();
         render();
+        if (overlay.hidden) return;
+        const allow = sheetBody.querySelector('[data-security-action="allow-capture"]');
+        if (!allow) return;
+        const title = t('security.settings.allowCapture');
+        sheetTitle.textContent = title;
+        closeButton.setAttribute('aria-label', t('common.close'));
+        sheetBody.querySelector('.security-footnote').textContent = t('security.settings.captureWarning');
+        sheetBody.querySelector('[data-security-action="cancel-capture"]').textContent = t('common.cancel');
+        allow.textContent = title;
+        opener = content.querySelector('[data-security-toggle="screenshotProtection"]');
     });
     window.addEventListener('fresnica-flow-20261130:state', (event) => {
         if (['network', 'active-account'].includes(event.detail?.type)) retire();
