@@ -433,6 +433,7 @@
             : visible().filter(
                   (a) => a.recoveryKind === 'mnemonic' && ['confirmed', 'complete', 'imported'].includes(a.backupStatus)
               );
+    const selectedHdSource = () => hdSources().find((a) => a.id === content.querySelector('#account-source')?.value);
     const link = (view, params = {}) => {
         const p = new URLSearchParams({ view, from, context: isFirst ? 'first' : 'add', ...params });
         return './mobile-settings-detail.html?' + p;
@@ -695,13 +696,6 @@
                     t('accounts.add.import.mnemonicLanguage'),
                     t('accounts.add.import.mnemonicLanguagePlaceholder')
                 );
-        if (derive)
-            fields += field(
-                'account-passphrase',
-                t('accounts.add.currentPassphrase'),
-                t('accounts.add.currentPassphrasePlaceholder'),
-                { type: 'password' }
-            );
         const action = isFirst
             ? watch
                 ? tx('Add account', '添加账户')
@@ -980,7 +974,7 @@
         const value = (id) => content.querySelector('#' + id)?.value || '';
         const watch = page === 'account-watch-only';
         const derive = page === 'account-hd';
-        let ready = watch ? isFirst || !!value('account-address').trim() : !derive || !!value('account-passphrase');
+        let ready = !watch || isFirst || !!value('account-address').trim();
         if (!isFirst && ['account-import-phrase', 'account-import-secret'].includes(page))
             ready = ready && !!value('account-material').trim();
         if (derive) {
@@ -993,9 +987,9 @@
             content.querySelector('[data-hd-path]').textContent = valid
                 ? t('accounts.add.deriveHd.path') + ': m/44′/148′/' + index + '′'
                 : t('accounts.add.deriveHd.invalidPath');
-            ready = ready && valid && !!value('account-source');
+            ready = ready && valid;
         }
-        submit.disabled = busy || passphraseDialog || (!ready && !F.quick());
+        submit.disabled = busy || passphraseDialog || (derive && !selectedHdSource()) || (!ready && !F.quick());
         submit.setAttribute('aria-busy', String(busy));
         content.querySelectorAll('#account-form input,#account-form textarea,#account-form select').forEach((input) => {
             input.disabled = busy || passphraseDialog;
@@ -1048,11 +1042,13 @@
     }
     function requestSubmit() {
         if (busy || passphraseDialog) return;
-        if (page === 'account-watch-only' || page === 'account-hd') {
+        if (page === 'account-watch-only') {
             submitForm();
             return;
         }
-        const newPassphrase = !hasProtected();
+        const derive = page === 'account-hd';
+        if (derive && !selectedHdSource()) return;
+        const newPassphrase = !derive && !hasProtected();
         opener = document.activeElement;
         passphraseDialog = true;
         shortAccepted = false;
@@ -1197,6 +1193,12 @@
             updateReadiness();
             return;
         }
+        const source = derive ? selectedHdSource() : null;
+        if (derive && !source) {
+            showError(t('accounts.add.deriveHd.sourceUnavailable'));
+            updateReadiness();
+            return;
+        }
         if (watch && S.accounts().some((a) => a.networkId === S.network() && a.address === address)) {
             showError(t('accounts.add.error'));
             updateReadiness();
@@ -1208,7 +1210,7 @@
             watch ? address : undefined
         );
         if (derive) {
-            record.sourceId = val('account-source') || hdSources()[0]?.id;
+            record.sourceId = source.id;
             const index = Number(val('account-index'));
             record.derivationIndex = F.quick() && (!Number.isSafeInteger(index) || index < 0) ? 1 : index;
             record.backupStatus = 'confirmed';

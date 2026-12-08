@@ -300,16 +300,25 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         assert(!e.doc.querySelector('#account-confirm'));
         e.close();
         e = env('account-hd');
+        assert(!e.doc.querySelector('#account-passphrase'));
         e.input('#account-index', '2147483648');
-        e.input('#account-passphrase', 'fixture');
         assert(e.doc.querySelector('[data-account-action="submit"]').disabled);
         e.input('#account-index', '2');
-        e.click('[data-account-action="submit"]');
+        authorizeAccount(e, 'fixture');
         await wait();
         assert.equal(e.S.accounts().at(-1).derivationIndex, 2);
         assert.equal(e.S.accounts().at(-1).active, false);
         assert.equal(e.S.accounts().at(-1).balance, '0');
         assert.equal(e.navigation.at(-1).params.view, 'accounts');
+        assert(e.S.accounts().at(-1).sourceId);
+        e.close();
+        e = env('account-hd', { query: 'scenario=no-source', quick: true });
+        assert(e.doc.querySelector('[data-account-action="submit"]').disabled);
+        e.doc
+            .querySelector('#account-form')
+            .dispatchEvent(new e.w.Event('submit', { bubbles: true, cancelable: true }));
+        assert(!e.doc.querySelector('#account-passphrase-dialog'));
+        assert.equal(e.S.accounts().length, 2);
         e.close();
     });
     await test('AS10 picker returns current-network selection and Memo-free account', async () => {
