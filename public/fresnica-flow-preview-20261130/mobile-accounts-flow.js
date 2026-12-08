@@ -710,7 +710,7 @@
                             ? 'accounts.add.importMnemonic.action'
                             : 'accounts.add.importSecret.action'
               );
-        return (
+        const form =
             (firstMnemonicImport ? '' : note(intro)) +
             section(
                 '',
@@ -718,9 +718,15 @@
             ) +
             '<div data-account-error>' +
             errorBox(error) +
-            '</div>' +
-            button(action, 'submit', false, busy)
-        );
+            '</div>';
+        const submit = button(action, 'submit', false, busy);
+        return create && isFirst
+            ? '<div class="secondary-scroll accounts-first-create-scroll">' +
+                  form +
+                  '</div><footer class="secondary-footer">' +
+                  submit +
+                  '</footer>'
+            : form + submit;
     }
     function backupTitle() {
         return backupOrigin
@@ -936,6 +942,7 @@
                 );
         else if (page.startsWith('account-backup')) html = renderBackup();
         else html = renderForm();
+        content.classList.toggle('accounts-first-create-layout', page === 'account-create' && isFirst);
         content.innerHTML = html;
         for (const [id, value] of Object.entries(formDraft)) {
             const node = content.querySelector('#' + id);
