@@ -1510,6 +1510,11 @@ async function test(name, run) {
         const style = f.w.document.createElement('style');
         style.textContent = fs.readFileSync(path.join(base, 'mobile-wallet-flow.css'), 'utf8');
         f.w.document.head.append(style);
+        const identity = usdc.querySelector('.wallet-claim-identity');
+        assert.equal(f.w.getComputedStyle(identity).display, 'flex');
+        assert.equal(f.w.getComputedStyle(identity).alignItems, 'center');
+        assert(identity.firstElementChild.classList.contains('wallet-claim-asset-icon'));
+        assert(identity.lastElementChild.classList.contains('wallet-claim-identity-copy'));
         assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontWeight, '700');
         assert.equal(f.w.getComputedStyle(usdc.querySelector('.wallet-claim-quantity')).fontSize, '16px');
         f.action('claim-detail');

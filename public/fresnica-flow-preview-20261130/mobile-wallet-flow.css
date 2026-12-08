@@ -1626,7 +1626,7 @@ body[data-wallet-page='swap'] .home11-phone[data-wallet-state='form'] .wallet-ac
 .home11-phone .wallet-market-group.is-suspect {
     color: var(--Fresnica-warning-color, var(--native-content-secondary));
 }
-.home11-phone .wallet-claim-row > .wallet-claim-identity {
+.home11-phone .wallet-claim-row > span.wallet-claim-identity {
     display: flex;
     align-items: center;
     gap: 10px;
