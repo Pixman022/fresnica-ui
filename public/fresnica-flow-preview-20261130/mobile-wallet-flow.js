@@ -321,7 +321,7 @@
             },
         };
         const keyboard = (event) => {
-            if (activeSheet !== api) return;
+            if (activeSheet !== api || event.target.closest?.('.flow-overlay')) return;
             if (event.key === 'Escape') {
                 event.preventDefault();
                 event.stopImmediatePropagation();

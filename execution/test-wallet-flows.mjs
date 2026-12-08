@@ -1536,7 +1536,7 @@ async function test(name, run) {
         assertSummary(f.w.FresnicaWallet.short(f.w.FresnicaWallet.issuerA));
         assert(!f.q('.wallet-sheet-body').textContent.includes(f.w.FresnicaWallet.issuerA));
         assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-claim-issuer').length, 1);
-        assert(f.q('#wallet-market-passphrase'));
+        assert(!f.q('#wallet-market-passphrase'));
         assert.equal(f.w.document.querySelectorAll('.wallet-sheet-body .wallet-amount').length, 1);
         f.clean();
     });
@@ -1552,11 +1552,14 @@ async function test(name, run) {
         f.action('claim-prepare');
         await sleep(290);
         assert(f.q('.wallet-overlay-modal'));
-        assert(f.q('#wallet-market-passphrase'));
+        assert(!f.q('#wallet-market-passphrase'));
         assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'Claim review starts at its warning and asset');
         f.q('.wallet-sheet-body').scrollTop = 120;
         f.slide();
-        assert.equal(f.q('.wallet-sheet-body').scrollTop, 120, 'Review validation retains the reading position');
+        assert.equal(f.q('.wallet-sheet-body').scrollTop, 120, 'Opening authorization retains the reading position');
+        assert(f.q('#flow-auth-passphrase'));
+        f.q('#flow-auth-passphrase').dispatchEvent(new f.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        assert(!f.q('#flow-auth-passphrase') && f.q('.wallet-overlay-modal'));
         f.click('.wallet-overlay-modal [data-wallet-dismiss][aria-label]');
         assert(!f.q('.wallet-overlay'));
         assert(f.q('[data-wallet-category="claimable"]'));
@@ -1568,13 +1571,15 @@ async function test(name, run) {
         f.click('.wallet-overlay-modal [data-wallet-dismiss][aria-label]');
         f.clean();
     });
-    await test('Claimable inline authorization and uncertain reconciliation mutate once', async () => {
+    await test('Claimable action-time authorization and uncertain reconciliation mutate once', async () => {
         const f = await fixture('mobile-demo-1-1.html', '?category=claimable&scenario=uncertain');
         f.action('claim-detail');
         f.action('claim-prepare');
         await sleep(290);
-        f.input('#wallet-market-passphrase', 'local fixture phrase');
         f.slide();
+        assert.equal(f.w.FresnicaWallet.get('claimed', []).length, 0);
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
         await sleep(290);
         assert(f.q('.wallet-result-uncertain'));
         f.action('market-check');
@@ -1583,6 +1588,23 @@ async function test(name, run) {
         assert.equal(f.w.FresnicaWallet.get('claimed', []).length, 1);
         f.action('market-close');
         assert(!f.q('.wallet-overlay'));
+        f.clean();
+    });
+    await test('W15 rejected or cancelled demo authorization does not claim a balance', async () => {
+        const f = await fixture('mobile-demo-1-1.html', '?category=claimable&scenario=wrong-passphrase');
+        f.action('claim-detail');
+        f.action('claim-prepare');
+        await sleep(290);
+        assert(!f.q('#wallet-market-passphrase'));
+        f.slide();
+        f.input('#flow-auth-passphrase', 'local fixture phrase');
+        f.q('[data-auth-form]').dispatchEvent(new f.w.Event('submit', { bubbles: true, cancelable: true }));
+        assert(f.q('#flow-auth-error').textContent);
+        assert.equal(f.q('#flow-auth-passphrase').value, '');
+        assert.equal(f.w.FresnicaWallet.get('claimed', []).length, 0);
+        f.click('[data-auth-close]');
+        assert(f.q('.wallet-overlay-modal [data-wallet-slide]'));
+        assert(!f.q('#flow-auth-passphrase'));
         f.clean();
     });
     await test('SDEX list presents account name first, asset icons and decimal prices', async () => {

@@ -9,6 +9,7 @@
     const poolId = '54a8be7701dd68e95cb7c7f007c0f4d96c7ad942611eb2c9c9be8ea3a9f24524';
     let flow = null;
     let modal = null;
+    let claimAuthorization = null;
     let suspectOpen = true;
     let spamOpen = false;
     let spamCount = 20;
@@ -238,6 +239,8 @@
                     modal = null;
                     flow = null;
                     operationEpoch += 1;
+                    claimAuthorization?.close('expired');
+                    claimAuthorization = null;
                     renderHost();
                 },
             });
@@ -480,7 +483,7 @@
                     [t('claimable.risk'), item.risk],
                 ]) +
                 (item.risk !== 'SAFE' ? note(t('claimable.caution'), 'warning') : '') +
-                field('wallet-market-passphrase', t('claimable.passphrase'), '', { type: 'password' });
+                (flow.error ? note(t(flow.error), 'error') : '');
             footer = W.slider(t('claimable.slideToClaim'), flow.busy || !canSign());
         } else if (flow.kind === 'claim-result') {
             title = t('claimable.result');
@@ -651,7 +654,8 @@
             slide.disabled = (!F.quick() && !event.target.value) || flow.busy || !canSign();
             slide.parentElement.classList.toggle('is-disabled', slide.disabled);
         });
-        if (flow.kind === 'claim-review' || flow.kind === 'market-review') W.bindSlide(target.overlay, submit);
+        if (flow.kind === 'claim-review') W.bindSlide(target.overlay, authorizeClaim);
+        if (flow.kind === 'market-review') W.bindSlide(target.overlay, submit);
     }
     const prepareClaim = () => {
         if (!flow || !claimAllowed(flow.item)) return;
@@ -845,12 +849,41 @@
             });
         }
     };
-    function submit() {
+    function authorizeClaim() {
+        if (claimAuthorization || flow?.kind !== 'claim-review' || flow.busy || !claimAllowed(flow.item)) return;
+        if (flow.context !== F.contextKey() || Date.now() >= flow.expires || W.scenario() === 'expired') {
+            flow.error = 'claimable.prepareError';
+            renderFlow();
+            return;
+        }
+        const lease = currentLease();
+        claimAuthorization = F.requestPassphrase({
+            reviewSurface: 'W15',
+            title: F.tx('Enter App Passphrase', '输入应用口令', '輸入應用程式口令'),
+            inputLabel: t('claimable.passphrase'),
+            compact: true,
+            contextKey: lease.context,
+            failureMessage: t('claimable.submitError'),
+            onCancel: (reason) => {
+                claimAuthorization = null;
+                if (reason === 'expired' && current(lease) && flow.kind === 'claim-review') {
+                    flow.error = 'claimable.prepareError';
+                    renderFlow();
+                }
+            },
+            onConfirm: () => {
+                claimAuthorization = null;
+                if (current(lease) && flow.kind === 'claim-review' && claimAllowed(flow.item)) submit(true);
+            },
+        });
+    }
+    function submit(claimAuthorized = false) {
         if (!flow || flow.busy || !canSign()) return;
-        const phrase = modal.body.querySelector('#wallet-market-passphrase')?.value || '';
         const claim = flow.kind === 'claim-review';
-        if (!F.quick() && !phrase) {
-            flow.error = claim ? 'claimable.result.passphrase-required' : 'market.error.general';
+        if (claim && !claimAuthorized) return;
+        const input = modal.body.querySelector('#wallet-market-passphrase');
+        if (!claim && !F.quick() && !input?.value) {
+            flow.error = 'market.error.general';
             renderFlow();
             return;
         }
@@ -864,7 +897,7 @@
             renderFlow();
             return;
         }
-        modal.body.querySelector('#wallet-market-passphrase').value = '';
+        if (input) input.value = '';
         flow.busy = true;
         flow.error = '';
         renderFlow();
