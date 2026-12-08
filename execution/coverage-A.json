@@ -588,7 +588,7 @@
         "entry": "账户列表点击一个账户",
         "entry_action": "重命名、复制、隐藏、恢复、删除；Send/Manage assets 先同步账户再跳钱包组。",
         "states": [
-            "identity-network-visibility",
+            "identity-visibility",
             "wallet-actions",
             "hidden-no-wallet-actions",
             "last-visible-disabled",

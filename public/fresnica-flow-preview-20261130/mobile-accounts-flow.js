@@ -581,7 +581,6 @@
             section(
                 '',
                 pair(tx('Identity', '账户类型'), a.identityKind || 'classic') +
-                    pair(tx('Network', '网络'), a.networkId) +
                     pair(tx('Visibility', '可见性'), a.hidden ? tx('Hidden', '已隐藏') : tx('Visible', '可见')) +
                     '<div class="accounts-address-row"><span class="accounts-address-value">' +
                     esc(a.address) +
