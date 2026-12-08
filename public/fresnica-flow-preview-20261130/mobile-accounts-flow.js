@@ -515,6 +515,9 @@
             ...(kind === 'create' && !F.quick() ? { active: false, balance: '0' } : {}),
         };
     }
+    const listAddress = (address, keep) =>
+        address.length > keep * 2 + 1 ? `${address.slice(0, keep)}…${address.slice(-keep)}` : address;
+
     function renderAccounts() {
         const accounts = S.accounts();
         return (
@@ -531,7 +534,7 @@
                                 esc(link('account-details', { account: a.id })) +
                                 '"><span class="accounts-avatar">' +
                                 svg(a.canSign === false ? 'eye' : 'wallet') +
-                                '</span><span class="accounts-row-info"><b class="accounts-native-name">' +
+                                '</span><span class="accounts-row-info"><span class="accounts-list-heading"><b class="accounts-native-name">' +
                                 esc(a.name || t('request.accountFallback')) +
                                 '</b><span class="accounts-row-tags"><span class="accounts-tag">' +
                                 esc(typeText(a)) +
@@ -539,17 +542,19 @@
                                 (a.hidden
                                     ? '<span class="accounts-tag">' + esc(tx('Hidden', '已隐藏', '已隱藏')) + '</span>'
                                     : '') +
-                                '</span>' +
+                                '</span></span><span class="accounts-list-address" title="' +
+                                esc(a.address) +
+                                '"><span class="accounts-list-address-wide">' +
+                                esc(listAddress(a.address, 10)) +
+                                '</span><span class="accounts-list-address-narrow">' +
+                                esc(listAddress(a.address, 7)) +
+                                '</span></span>' +
                                 (a.networkId === 'testnet'
                                     ? '<small>' + esc(t('networkManage.name.stellar-testnet')) + '</small>'
                                     : '') +
                                 '</span>' +
                                 svg('chevron') +
-                                '</a><div class="accounts-address-row"><span class="accounts-address-value">' +
-                                esc(a.address) +
-                                '</span>' +
-                                iconButton('copy', t('accounts.copy.action'), 'copy', 'data-id="' + esc(a.id) + '"') +
-                                '</div>'
+                                '</a>'
                         ) +
                         '</div>'
                 )
