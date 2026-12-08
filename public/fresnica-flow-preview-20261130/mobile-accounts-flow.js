@@ -922,7 +922,7 @@
                       esc(tx('Set up Fresnica', '设置 Fresnica', '設定 Fresnica')) +
                       '</h2></div>'
                     : '') +
-                note(t(isFirst ? 'onboarding.chooseMethod' : 'accounts.add.intro')) +
+                (isFirst ? note(t('onboarding.chooseMethod')) : '') +
                 section(
                     '',
                     choice(
