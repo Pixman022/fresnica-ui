@@ -16,6 +16,7 @@
         eye: '<path d="M2 12s3-6 10-6 10 6 10 6-3 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
         chevron: '<path d="m9 18 6-6-6-6"/>',
         copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+        pencil: '<path d="M16 5l3 3M3 21l4.5-1 13-13a2.1 2.1 0 1 0-3-3l-13 13z"/>',
         close: '<path d="m6 6 12 12M6 18 18 6"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
@@ -420,6 +421,7 @@
         answers = ['', '', ''];
     let shortAccepted = false;
     let passphraseDialog = false;
+    let accountDialogErrorKey = '';
     let backupOrigin = page === 'account-backup-pending' || query.get('resume') === 'true';
     let generation = 0;
     const formDraft = {};
@@ -571,21 +573,38 @@
                 button(t('accounts.add.title'), 'add')
             );
         const canHide = a.hidden || S.accounts().filter((item) => !item.hidden).length > 1;
+        const editLabel = esc(t('accounts.rename.open'));
+        const identity = t(
+            a.identityKind === 'contract' || a.address?.startsWith('C')
+                ? 'accounts.select.kind.contract'
+                : 'accounts.select.kind.classic'
+        );
         return (
             '<div class="accounts-hero"><span class="accounts-avatar">' +
             svg(a.canSign === false ? 'eye' : 'wallet') +
             '</span><h2>' +
             esc(label(a)) +
             '</h2>' +
-            button(t('accounts.rename.open'), 'rename', true) +
+            '<button type="button" class="accounts-rename-button" data-account-action="rename" aria-label="' +
+            editLabel +
+            '" title="' +
+            editLabel +
+            '">' +
+            svg('pencil') +
+            '</button>' +
             '</div>' +
             section(
                 '',
-                pair(tx('Identity', '账户类型'), a.identityKind || 'classic') +
-                    pair(tx('Visibility', '可见性'), a.hidden ? tx('Hidden', '已隐藏') : tx('Visible', '可见')) +
-                    '<div class="accounts-address-row"><span class="accounts-address-value">' +
+                pair(tx('Account type', '账户类型', '帳戶類型'), identity) +
+                    pair(
+                        tx('Visibility', '可见性', '可見性'),
+                        a.hidden ? tx('Hidden', '已隐藏', '已隱藏') : tx('Visible', '可见', '可見')
+                    ) +
+                    '<div class="accounts-address-row"><div class="accounts-address-content"><span class="accounts-pair-label">' +
+                    esc(tx('Wallet address', '钱包地址', '錢包地址')) +
+                    '</span><span class="accounts-address-value">' +
                     esc(a.address) +
-                    '</span>' +
+                    '</span></div>' +
                     iconButton('copy', t('accounts.copy.action'), 'copy') +
                     '</div>'
             ) +
@@ -1118,7 +1137,9 @@
         opener = document.activeElement;
         const a = getAccount();
         if (!a) return;
+        accountDialogErrorKey = '';
         sheetTitle.textContent = t(kind === 'rename' ? 'accounts.rename.title' : 'accounts.delete.title');
+        sheetClose.setAttribute('aria-label', t('common.close'));
         sheetBody.innerHTML =
             kind === 'rename'
                 ? note(t('accounts.rename.description')) +
@@ -1137,6 +1158,26 @@
         overlay.dataset.reviewSurface = kind === 'rename' ? 'AS13' : 'AS14';
         overlay.hidden = false;
         (sheetBody.querySelector('input') || sheetBody.querySelector('button'))?.focus();
+    }
+    function localizeAccountDialog(isRename) {
+        const key = isRename ? 'accounts.rename.' : 'accounts.delete.';
+        sheetTitle.textContent = t(key + 'title');
+        sheetClose.setAttribute('aria-label', t('common.close'));
+        sheetBody.querySelector('.accounts-flow-guidance').textContent = t(key + 'description');
+        if (isRename) {
+            sheetBody.querySelector('label[for="account-rename"]').textContent = t(key + 'field');
+            sheetBody.querySelector('#account-rename').placeholder = t(key + 'placeholder');
+        }
+        sheetBody.querySelector('[data-account-action="dialog-close"]').textContent = t(key + 'cancel');
+        const confirm = sheetBody.querySelector(
+            isRename ? '[data-account-action="rename-save"]' : '[data-account-action="remove-confirm"]'
+        );
+        confirm.textContent = t(
+            key + (isRename ? (confirm.disabled ? 'saving' : 'save') : confirm.disabled ? 'deleting' : 'confirm')
+        );
+        const alert = sheetBody.querySelector('[data-dialog-error] [role="alert"]');
+        if (alert && accountDialogErrorKey) alert.textContent = t(accountDialogErrorKey);
+        opener = content.querySelector(isRename ? '[data-account-action="rename"]' : '[data-account-action="remove"]');
     }
     async function submitForm() {
         if (busy) return;
@@ -1391,18 +1432,17 @@
             await busyDelay();
             busy = false;
             sheetClose.disabled = false;
-            let message = '';
             if (action === 'remove-confirm') {
                 const remaining = S.accounts().filter((item) => item.id !== a.id);
                 if (
                     fail('pending-transaction') ||
                     (Array.isArray(a.pendingTransactions) ? a.pendingTransactions.length > 0 : !!a.pendingTransactions)
                 )
-                    message = t('accounts.delete.pendingError');
+                    accountDialogErrorKey = 'accounts.delete.pendingError';
                 else if (!a.hidden && remaining.length && remaining.every((item) => item.hidden))
-                    message = t('accounts.delete.visibleRequired');
+                    accountDialogErrorKey = 'accounts.delete.visibleRequired';
                 else if (fail('delete-error', 'save-error') || !S.saveAccounts(remaining))
-                    message = t('accounts.delete.error');
+                    accountDialogErrorKey = 'accounts.delete.error';
                 else {
                     closeDialog();
                     if (!remaining.length) {
@@ -1415,7 +1455,7 @@
                 fail('rename-error', 'save-error') ||
                 !S.saveAccounts(S.accounts().map((item) => (item.id === a.id ? { ...item, name } : item)))
             )
-                message = t('accounts.rename.error');
+                accountDialogErrorKey = 'accounts.rename.error';
             else {
                 closeDialog();
                 render();
@@ -1425,7 +1465,7 @@
                 el.disabled = false;
             });
             node.textContent = t(action === 'rename-save' ? 'accounts.rename.save' : 'accounts.delete.confirm');
-            sheetBody.querySelector('[data-dialog-error]').innerHTML = errorBox(message);
+            sheetBody.querySelector('[data-dialog-error]').innerHTML = errorBox(t(accountDialogErrorKey));
             return;
         }
         if (action === 'visibility' && a && !busy) {
@@ -1522,6 +1562,8 @@
     window.addEventListener('fresnica-flow-20261130:language-change', () => {
         if (passphraseDialog) closeDialog();
         render();
+        const surface = overlay.dataset.reviewSurface;
+        if (!overlay.hidden && (surface === 'AS13' || surface === 'AS14')) localizeAccountDialog(surface === 'AS13');
     });
     window.addEventListener('fresnica-flow-20261130:state', (event) => {
         if (event.detail?.type === 'network') retire();
