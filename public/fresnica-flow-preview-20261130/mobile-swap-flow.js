@@ -152,7 +152,7 @@
         const action = paying ? 'choose-source' : 'choose-destination';
         const value = paying ? draft.pay : draft.receive;
         return (
-            `<section class="wallet-swap-amount-card"><label for="${id}">${esc(label)}</label><div class="wallet-swap-amount-line"><input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(value)}"/><button type="button" class="wallet-swap-asset-control" data-wallet-action="${action}" aria-label="${esc(label + ' · ' + asset.code)}">${assetIcon(asset)}<strong>${esc(asset.code)}</strong>${W.icon('down')}</button></div>${issuer(asset)}` +
+            `<section class="wallet-swap-amount-card"><label for="${id}">${esc(label)}</label><div class="wallet-swap-amount-line"><input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(value)}"/><div class="wallet-swap-asset-stack"><button type="button" class="wallet-swap-asset-control" data-wallet-action="${action}" aria-label="${esc(label + ' · ' + asset.code)}">${assetIcon(asset)}<strong>${esc(asset.code)}</strong>${W.icon('down')}</button>${issuer(asset)}</div></div>` +
             (paying
                 ? `<div class="wallet-swap-available"><span>${esc(t('swap.form.spendable'))} ${esc(W.amount(asset.available))} ${esc(asset.code)}</span><button type="button" class="wallet-home-text-action" data-wallet-action="max">${esc(t('swap.form.max'))}</button></div>`
                 : '') +

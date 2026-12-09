@@ -2436,8 +2436,11 @@ async function test(name, run) {
         const issuer = W.asset('usdc').issuer;
         const cards = f.w.document.querySelectorAll('.wallet-swap-amount-card');
         assert.equal(cards.length, 2);
-        assert.equal(cards[0].querySelector('.wallet-send-issuer').textContent, W.short(issuer));
-        assert.equal(cards[1].querySelector('.wallet-send-issuer').textContent, 'stellar.org');
+        for (const [index, expected] of [W.short(issuer), 'stellar.org'].entries()) {
+            const stack = cards[index].querySelector('.wallet-swap-asset-stack');
+            assert(stack.querySelector('.wallet-swap-asset-control'));
+            assert.equal(stack.querySelector('.wallet-send-issuer').textContent, expected);
+        }
         assert(!f.q('.wallet-account-card'));
         assert(f.q('.wallet-page-header [data-wallet-action="settings"]').disabled);
         assert(!f.q('.wallet-page-header [data-wallet-action="history"]'));

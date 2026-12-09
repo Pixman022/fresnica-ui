@@ -327,7 +327,7 @@
                 ? `<button type="button" id="request-asset" class="wallet-asset-selector wallet-send-asset" data-request-action="choose-asset" data-asset-id="${e(asset?.id || '')}" aria-haspopup="dialog" aria-labelledby="request-asset-label request-asset-value">${assetContent}${W.icon('down')}</button>`
                 : `<span id="request-asset" class="wallet-asset-selector wallet-send-asset" data-asset-id="${e(asset?.id || '')}">${assetContent}</span>`;
         const amountField = draft.fixed
-            ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div>${identity ? `<code class="wallet-address wallet-send-issuer" title="${e(identity)}">${e(W.short(identity))}</code>` : ''}</div><small>${e(t('request.amount.hint'))}</small></div>`
+            ? `<div class="wallet-field request-fixed-amount"><div class="wallet-send-amount-box"><div class="wallet-send-amount-entry"><input id="request-amount" name="request-amount" inputmode="decimal" autocomplete="off" aria-label="${e(t('request.amount.input'))}" placeholder="0" value="${e(draft.amount)}"/><strong>${e(asset?.code || '')}</strong></div></div><small>${e(t('request.amount.hint'))}</small></div>`
             : '';
         const messageField =
             draft.memoType === 'none'

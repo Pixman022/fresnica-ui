@@ -300,7 +300,8 @@ await test('W32 request layout preserves asset identity, exact amount, link and 
         assert(d.querySelector('.request-asset-control .lucide-circle-dollar-sign'));
         assert.equal(d.querySelector('.wallet-send-asset-identity small').textContent, W.short(asset.issuer));
         d.querySelector('[data-request-action="fixed-amount"]').click();
-        assert.equal(d.querySelector('.request-fixed-amount .wallet-send-issuer').textContent, W.short(asset.issuer));
+        assert(!d.querySelector('.request-fixed-amount .wallet-send-issuer'));
+        assert.equal(d.querySelector('.wallet-send-asset-identity small').textContent, W.short(asset.issuer));
         const amount = d.querySelector('#request-amount');
         amount.value = '25';
         amount.dispatchEvent(new a.w.Event('input', { bubbles: true }));
