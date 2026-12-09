@@ -639,13 +639,13 @@
         const firstMnemonicImport = isFirst && phrase;
         const newPassphrase = !hasProtected();
         const intro = create
-            ? t(
-                  isFirst
-                      ? 'onboarding.createDescription'
-                      : newPassphrase
-                        ? 'accounts.add.create.newPassphraseIntro'
-                        : 'accounts.add.create.existingPassphraseIntro'
-              )
+            ? isFirst
+                ? ''
+                : t(
+                      newPassphrase
+                          ? 'accounts.add.create.newPassphraseIntro'
+                          : 'accounts.add.create.existingPassphraseIntro'
+                  )
             : phrase
               ? t('accounts.add.importMnemonic.intro')
               : derive
@@ -730,7 +730,7 @@
                             : 'accounts.add.importSecret.action'
               );
         const form =
-            (firstMnemonicImport ? '' : note(intro)) +
+            (firstMnemonicImport || !intro ? '' : note(intro)) +
             section(
                 '',
                 '<form class="accounts-native-form" id="account-form" autocomplete="off">' + fields + '</form>'
@@ -1050,7 +1050,7 @@
             guidanceNode.innerHTML = guidance(input.value, shortAccepted);
             if (focused) guidanceNode.querySelector('[data-short-risk]')?.focus();
             const count = sheetBody.querySelector('[data-passphrase-count]');
-            count.hidden = isFirst && page !== 'account-create' && result.count === 0;
+            count.hidden = isFirst && result.count === 0;
             count.textContent = count.hidden
                 ? ''
                 : t('onboarding.passphraseCount', { count: result.count, minimum: 15 });
@@ -1080,6 +1080,7 @@
             : tx('Verify App Passphrase', '验证 App 口令', '驗證 App 口令');
         sheetBody.innerHTML =
             '<form id="account-passphrase-dialog" class="accounts-native-form" autocomplete="off">' +
+            (isFirst && page === 'account-create' && newPassphrase ? note(t('onboarding.createDescription')) : '') +
             field(
                 'account-passphrase',
                 t(newPassphrase ? 'accounts.add.newPassphrase' : 'accounts.add.currentPassphrase'),
