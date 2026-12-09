@@ -200,6 +200,7 @@
               '" value="' +
               esc(options.value ?? '') +
               '" ' +
+              (options.hint ? 'aria-describedby="' + id + '-hint" ' : '') +
               (options.inputmode ? 'inputmode="' + options.inputmode + '"' : '') +
               '>') +
         (options.hint ? '<p class="accounts-flow-guidance" id="' + id + '-hint">' + esc(options.hint) + '</p>' : '') +
@@ -657,10 +658,24 @@
                             ? 'accounts.add.importSecret.subtitle'
                             : 'accounts.add.importSecret.intro'
                   );
+        const firstCreate = isFirst && create;
         let fields = field(
             'account-label',
             t('accounts.add.label'),
-            isFirst ? tx('Primary account', '主要账户') : t('accounts.add.labelPlaceholder')
+            firstCreate
+                ? tx('Name this account', '请为账户命名', '請為帳戶命名')
+                : isFirst
+                  ? tx('Primary account', '主要账户')
+                  : t('accounts.add.labelPlaceholder'),
+            firstCreate
+                ? {
+                      hint: tx(
+                          'Use this name to tell your accounts apart. It appears only on this device and can be changed in Settings.',
+                          '用于区分你的账户，仅在此设备上显示，可在设置中修改。',
+                          '用於區分你的帳戶，僅在此裝置上顯示，可在設定中修改。'
+                      ),
+                  }
+                : {}
         );
         if (watch) fields += field('account-address', t('accounts.add.watchOnly.address'), 'G... or C...');
         if (phrase)
