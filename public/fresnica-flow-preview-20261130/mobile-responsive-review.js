@@ -855,8 +855,8 @@
             id: 'DS30',
             title: '关于 Fresnica',
             titleEn: 'About Fresnica',
-            entry: 'Settings → About；Advanced → About',
-            entryEn: 'Settings → About. Project, wallet tagline and current network.',
+            entry: '设置 → 关于 Fresnica',
+            entryEn: 'Settings → About Fresnica',
             route: 'mobile-settings-detail.html?view=about',
         },
     ];

@@ -1440,7 +1440,7 @@
             'activity.filters.remove': 'Remove {{filter}} filter',
             'activity.filters.hideDust': 'Hide dust',
             'activity.filters.dustHint': 'Hides successful XLM receipts of 0.1 XLM or less.',
-            'activity.filters.dustActive': 'Dust filtered',
+            'activity.filters.dustActive': 'Low-value activity hidden',
             'activity.filters.revealDust': 'Show dust activity',
             'settings.privacy.accountAvatars': 'Account address avatars',
             'settings.privacy.accountAvatarsInfo':
@@ -3087,7 +3087,7 @@
             'activity.filters.remove': '移除 {{filter}} 筛选',
             'activity.filters.hideDust': '隐藏粉尘',
             'activity.filters.dustHint': '隐藏成功收到的 0.1 XLM 及以下的小额记录。',
-            'activity.filters.dustActive': '已过滤粉尘',
+            'activity.filters.dustActive': '已隐藏小额活动',
             'activity.filters.revealDust': '显示粉尘记录',
             'settings.privacy.accountAvatars': '账户地址头像',
             'settings.privacy.accountAvatarsInfo':
@@ -4708,7 +4708,7 @@
             'activity.filters.remove': '移除 {{filter}} 篩選',
             'activity.filters.hideDust': '隱藏粉塵',
             'activity.filters.dustHint': '隱藏成功收到的 0.1 XLM 及以下的小額記錄。',
-            'activity.filters.dustActive': '已過濾粉塵',
+            'activity.filters.dustActive': '已隱藏小額活動',
             'activity.filters.revealDust': '顯示粉塵記錄',
             'settings.privacy.accountAvatars': '帳戶地址頭像',
             'settings.privacy.accountAvatarsInfo':

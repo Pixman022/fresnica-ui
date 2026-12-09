@@ -196,6 +196,24 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
             other.close();
         }
     });
+    await test('AS02 explains the local account label and leaves other naming forms alone', async () => {
+        const e = env('account-create', { query: 'context=first&lang=zh', accounts: [], quick: true });
+        const input = e.doc.querySelector('#account-label');
+        assert.equal(input.placeholder, '请为账户命名');
+        assert.equal(input.value, '');
+        const hint = e.doc.getElementById(input.getAttribute('aria-describedby'));
+        assert.equal(hint.textContent, '用于区分你的账户，仅在此设备上显示，可在设置中修改。');
+        assert(e.doc.querySelector('.secondary-footer [data-account-action="submit"]'));
+        e.close();
+        for (const [page, context] of [
+            ['account-import-phrase', 'first'],
+            ['account-create', 'add'],
+        ]) {
+            const other = env(page, { query: 'context=' + context + '&lang=zh', quick: true });
+            assert(!other.doc.querySelector('#account-label-hint'));
+            other.close();
+        }
+    });
     await test('AS02 shows passphrase purpose only in the sheet and hides only the empty counter', async () => {
         for (const [locale, purpose] of [
             ['en', 'Protect your new wallet with an App Passphrase.'],
