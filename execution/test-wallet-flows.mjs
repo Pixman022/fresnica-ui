@@ -1377,7 +1377,7 @@ async function test(name, run) {
         assert(error.q('[data-wallet-action="refresh-detail"]'));
         error.clean();
     });
-    await test('W45 swap groups signed amounts without duplicate party rows; payments retain From and To', async () => {
+    await test('W45 swap groups signed amounts without duplicate party rows; payments retain both localized participant rows', async () => {
         const swap = await fixture('mobile-transaction-details.html', '?lang=zh&tx=swapped-xlm');
         const W = swap.w.FresnicaWallet;
         const legs = [...swap.w.document.querySelectorAll('.wallet-detail-swap-leg')];
@@ -1420,8 +1420,8 @@ async function test(name, run) {
             assert(from.classList.contains('wallet-detail-party') && to.classList.contains('wallet-detail-party'));
             const fromRow = from.closest('.wallet-pair');
             const toRow = to.closest('.wallet-pair');
-            assert.equal(fromRow.firstElementChild.textContent, 'From');
-            assert.equal(toRow.firstElementChild.textContent, 'To');
+            assert.equal(fromRow.firstElementChild.textContent, '发送方');
+            assert.equal(toRow.firstElementChild.textContent, '接收方');
             assert.equal(fromRow.nextElementSibling, toRow);
             const parties = fromRow.closest('.wallet-card');
             assert.equal(toRow.closest('.wallet-card'), parties);
@@ -2008,7 +2008,11 @@ async function test(name, run) {
                 once: ['+25 USDC', '发行方', '事件发送方', '事件接收方', '源账户', '函数符号'],
                 absent: ['主机函数'],
             },
-            'failed-payment': { once: ['操作失败', 'From', 'To'], absent: ['失败'], notice: '不代表已完成的付款' },
+            'failed-payment': {
+                once: ['操作失败', '发送方', '接收方'],
+                absent: ['失败'],
+                notice: '不代表已完成的付款',
+            },
             'claim-created': { once: ['−25 USDC', '创建者', '领取人', '记录的条件'], absent: ['可领取数量', '资产'] },
             'claim-received': { once: ['+25 USDC', '可领取余额 ID'], absent: ['已领取数量', '资产', '发行方'] },
             'claim-clawback': { once: ['10 USDC', '可领取余额 ID', '源账户'], absent: ['已收回数量', '资产'] },
@@ -2046,6 +2050,34 @@ async function test(name, run) {
             }
             f.clean();
         }
+    });
+    await test('W45 localizes the main receipt and puts raw metadata in collapsed technical details', async () => {
+        const f = await fixture('mobile-transaction-details.html', '?tx=received-usdc&lang=zh');
+        const details = f.q('.wallet-activity-technical');
+        assert(details && !details.open);
+        assert.equal(details.querySelector('summary span').textContent, '技术详情');
+        for (const label of ['操作 ID', '交易哈希', '操作代码']) assert(details.textContent.includes(label));
+        assert(!details.querySelector('button, a'));
+        const rows = [...f.w.document.querySelectorAll('.wallet-pair')].filter((row) => !details.contains(row));
+        const value = (key) => rows.find((row) => row.firstElementChild.textContent === key)?.lastElementChild;
+        assert.equal(value('操作类型').textContent, '付款');
+        assert.match(value('时间').textContent, /^\d{4}[年/]/);
+        assert(value('发送方').querySelector('button'));
+        assert(value('接收方').querySelector('button'));
+        f.action('participant-source');
+        assert.equal(
+            f.q('.wallet-overlay .wallet-address-block').textContent,
+            value('发送方').querySelector('button').title
+        );
+        assert(f.q('.wallet-overlay [data-wallet-action="copy"]'));
+        f.clean();
+        const pending = await fixture(
+            'mobile-transaction-details.html',
+            '?tx=pending-swap&scenario=pending&review=swap-check-example&lang=zh'
+        );
+        const check = pending.q('[data-wallet-action="check-swap"]');
+        assert(check && !check.closest('details'));
+        pending.clean();
     });
     await test('W45 abbreviates public addresses across all operation details but not IDs or the participant menu', async () => {
         const coverage = JSON.parse(fs.readFileSync(path.join(__dirname, 'coverage-B.json'), 'utf8'));

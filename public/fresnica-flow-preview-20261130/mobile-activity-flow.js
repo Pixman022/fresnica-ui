@@ -1343,20 +1343,29 @@
                 content +=
                     note(t('activity.detail.cache.degraded'), 'warning') +
                     button(t('activity.detail.refresh'), 'refresh-detail', 'quiet');
+            const operationType = record.type || (record.family === 'swaps' ? 'path_payment_strict_send' : 'payment');
+            const friendlyType =
+                operationType === 'payment'
+                    ? t('activity.detail.payment')
+                    : ['path_payment_strict_send', 'path_payment_strict_receive'].includes(operationType)
+                      ? t('activity.detail.pathPayment')
+                      : '';
             content +=
                 specializedPairs(record, showHeroAmount, title) +
                 pairs([
-                    [t('activity.detail.operationId'), record.operationId || '249102570114920500'],
-                    [
-                        t('activity.detail.operationType'),
-                        record.type || (record.family === 'swaps' ? 'path_payment_strict_send' : 'payment'),
-                    ],
+                    ...(friendlyType && friendlyType !== title
+                        ? [[t('activity.detail.operationType'), friendlyType]]
+                        : []),
                     ...(record.family === 'swaps' && record.status === 'submitted' && record.ledger
                         ? [[t('swap.history.ledger'), record.ledger]]
                         : []),
-                    [t('activity.detail.occurredAt'), new Date(record.time).toLocaleString()],
-                    [t('activity.detail.transactionHash'), record.hash, { address: true }],
+                    [t('activity.detail.occurredAt'), new Date(record.time).toLocaleString(F.locale())],
                 ]);
+            const technical = pairs([
+                [t('activity.detail.operationId'), record.operationId || '249102570114920500'],
+                [t(friendlyType ? 'activity.detail.operationCode' : 'activity.detail.operationType'), operationType],
+                [t('activity.detail.transactionHash'), record.hash, { address: true }],
+            ]);
             const labels = participantLabels(record);
             if (labels[0] !== 'activity.detail.participant.sender')
                 content +=
@@ -1380,6 +1389,7 @@
                               shortDetailAddress
                           )
                         : '');
+            content += `<details class="wallet-market-review-details wallet-activity-technical"><summary class="wallet-market-group"><span>${esc(t('activity.detail.technicalDetails'))}</span>${W.icon('down')}</summary>${technical}</details>`;
         }
         W.renderPage(t('activity.detail.title'), content, '', { back: 'activity-back' });
     }
