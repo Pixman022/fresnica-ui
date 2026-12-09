@@ -218,6 +218,48 @@ await test('DS18 custom palette previews a color before saving and preserves the
     assert.equal(x.w.FresnicaPreviewState.settings().imagePalette.primary, '#4466b4');
     x.close();
 });
+await test('DS18 recommendation uses visible nearby colors but never overrides the draft', () => {
+    const x = boot('mobile-settings-detail.html', '?view=image-theme');
+    x.click('[data-c-action="open-palette"]');
+    const doc = x.w.document;
+    const input = doc.querySelector('#fc-palette-hex');
+    const row = doc.querySelector('[data-palette-recommendation]');
+    const update = (value) => {
+        input.value = value;
+        input.dispatchEvent(new x.w.Event('input', { bubbles: true }));
+    };
+    const rgbLum = (hex) =>
+        [1, 3, 5].reduce((sum, start, i) => {
+            const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+            return (
+                sum +
+                (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i]
+            );
+        }, 0);
+    const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    for (const seed of ['#C7DDFF', '#000001', '#0000FF', '#FF00FF', '#FFEE00', '#FFFFFF', '#888888']) {
+        update(seed);
+        assert.equal(input.value, seed);
+        const recommended = row.querySelector('code').textContent;
+        const l = rgbLum(recommended);
+        assert(ratio(l, rgbLum('#f7f8fa')) >= 3 && ratio(l, rgbLum('#242625')) >= 3);
+        assert(ratio(l, l > 0.22 ? rgbLum('#101312') : 1) >= 4.5);
+        if (seed === '#888888') assert.equal(recommended, seed);
+    }
+    update('#zz');
+    assert(row.hidden);
+    update('#C7DDFF');
+    assert(!row.hidden);
+    const selected = row.querySelector('code').textContent;
+    x.click('[data-c-action="recommend-palette"]');
+    assert.equal(input.value, selected);
+    assert(row.querySelector('button').disabled);
+    assert.equal(x.w.FresnicaPreviewState.settings().imagePalette, undefined);
+    x.click('[data-c-action="use-palette"]');
+    assert.equal(doc.querySelector('.fc-image-swatch small').textContent, selected);
+    assert.equal(x.w.FresnicaPreviewState.settings().imagePalette, undefined);
+    x.close();
+});
 await test('DS19 59 language choices and English fallback retain selected locale', () => {
     const x = boot('mobile-settings-detail.html', '?view=language');
     const doc = x.w.document;

@@ -958,3 +958,58 @@ html.preview-immersive .home11-phone.settings-detail-phone .secondary-header {
     outline: 2px solid var(--native-content-primary);
     outline-offset: 2px;
 }
+
+.home11-phone .fc-palette-recommendation:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 52px;
+    padding: 6px 8px 6px 10px;
+    border: 1px solid var(--native-border);
+    border-radius: 12px;
+    background: var(--native-surface-raised);
+    color: var(--native-content-primary);
+}
+.home11-phone .fc-palette-recommendation > i {
+    flex: 0 0 27px;
+    height: 27px;
+    border: 1px solid var(--native-border);
+    border-radius: 8px;
+    background: var(--fc-recommended);
+}
+.home11-phone .fc-palette-recommendation > span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+}
+.home11-phone .fc-palette-recommendation strong {
+    font-size: 13px;
+    line-height: 1.25;
+}
+.home11-phone .fc-palette-recommendation code {
+    font:
+        550 11px ui-monospace,
+        monospace;
+}
+.home11-phone .fc-palette-recommendation small,
+.home11-phone .fc-palette-preset-caption {
+    font-size: 11px;
+    color: var(--native-content-secondary);
+    line-height: 1.35;
+}
+.home11-phone .fc-palette-recommendation button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--native-border);
+    border-radius: 9px;
+    background: var(--native-surface);
+    color: var(--native-content-primary);
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.home11-phone .fc-palette-recommendation button:disabled {
+    color: var(--native-content-secondary);
+}

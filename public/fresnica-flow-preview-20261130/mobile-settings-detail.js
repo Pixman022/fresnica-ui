@@ -231,16 +231,61 @@
                 .join('')
         );
     }
+    const linearRgb = Array.from({ length: 256 }, (_, i) => {
+        const value = i / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const colorLuminance = (hex) =>
+        [1, 3, 5].reduce(
+            (sum, start, index) =>
+                sum + linearRgb[parseInt(hex.slice(start, start + 2), 16)] * [0.2126, 0.7152, 0.0722][index],
+            0
+        );
+    const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    // Most demanding light and dark surfaces across the paired previews and gallery.
+    const paletteSurfaceLight = colorLuminance('#f7f8fa');
+    const paletteSurfaceDark = colorLuminance('#242625');
+    const paletteDarkLabel = colorLuminance('#101312');
+    function passesPaletteContrast(hex) {
+        const L = colorLuminance(hex);
+        // Align with the gallery's actual text color selection for saved custom palettes.
+        const onAccent = L > 0.22 ? paletteDarkLabel : 1;
+        return (
+            contrast(L, paletteSurfaceLight) >= 3.05 &&
+            contrast(L, paletteSurfaceDark) >= 3.05 &&
+            contrast(L, onAccent) >= 4.5
+        );
+    }
+    function recommendPaletteColor(color) {
+        if (passesPaletteContrast(color)) return color;
+        const { h, s, v } = hexToHsv(color);
+        const value = Math.round(v * 2.55);
+        // Keep hue and saturation when possible; move value by one sRGB step.
+        for (let fade = 0; fade <= 10; fade++) {
+            const saturation = s * (1 - fade / 10);
+            for (let distance = 0; distance <= 255; distance++) {
+                for (const level of distance ? [value - distance, value + distance] : [value]) {
+                    if (level < 0 || level > 255) continue;
+                    const candidate = hsvToHex({ h, s: saturation, v: level / 2.55 });
+                    if (passesPaletteContrast(candidate)) return candidate;
+                }
+            }
+        }
+        return '#888888';
+    }
     function openPalette() {
         if (paletteSheet || imageBusy || !interactive()) return;
         let color = themeImageColor().toLowerCase() || '#0f7954';
         let hsv = hexToHsv(color),
             hexDraft = color.toUpperCase(),
-            valid = true;
+            valid = true,
+            recommended = recommendPaletteColor(color);
+        const recommendationMarkup = () =>
+            `<div class="fc-palette-recommendation" data-palette-recommendation${valid ? '' : ' hidden'} style="--fc-recommended:${recommended}"><i aria-hidden="true"></i><span><strong>${e(t('preferences.paletteRecommended'))} <code>${recommended.toUpperCase()}</code></strong><small>${e(t('preferences.paletteReadable'))}</small></span><button type="button" data-c-action="recommend-palette"${recommended === color ? ' disabled' : ''}>${e(t(recommended === color ? 'preferences.paletteSelected' : 'preferences.paletteSelect'))}</button></div>`;
         const currentAttrs = () =>
             `--fc-palette-hue:${hsv.h};--fc-palette-s:${hsv.s}%;--fc-palette-v:${100 - hsv.v}%;--fc-palette-color:${color}`;
         const body = () =>
-            `<div class="fc-palette" style="${currentAttrs()}"><button class="fc-palette-plane" type="button" data-palette-plane aria-label="${e(t('preferences.palettePlane'))}"><i aria-hidden="true"></i></button><input id="fc-palette-hue" class="fc-palette-hue" type="range" min="0" max="359" step="1" value="${Math.floor(hsv.h)}" aria-label="${e(t('preferences.paletteHue'))}"><label class="fc-palette-hex" for="fc-palette-hex"><span>HEX</span><input id="fc-palette-hex" value="${e(hexDraft)}" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="fc-palette-error" aria-invalid="${!valid}"><i aria-hidden="true"></i></label><p class="fc-palette-error" id="fc-palette-error" role="status"${valid ? ' hidden' : ''}>${valid ? '' : e(t('preferences.paletteHexError'))}</p><div class="fc-palette-presets" role="group" aria-label="${e(t('preferences.palettePresets'))}">${palettePresets.map((value) => `<button type="button" aria-label="${value.toUpperCase()}" aria-pressed="${color === value}" data-c-action="preset:${value}" style="--fc-preset:${value}"><i aria-hidden="true"></i></button>`).join('')}</div>${C.button('use-palette', t('preferences.paletteUse'), '', !valid)}</div>`;
+            `<div class="fc-palette" style="${currentAttrs()}"><button class="fc-palette-plane" type="button" data-palette-plane aria-label="${e(t('preferences.palettePlane'))}"><i aria-hidden="true"></i></button><input id="fc-palette-hue" class="fc-palette-hue" type="range" min="0" max="359" step="1" value="${Math.floor(hsv.h)}" aria-label="${e(t('preferences.paletteHue'))}"><label class="fc-palette-hex" for="fc-palette-hex"><span>HEX</span><input id="fc-palette-hex" value="${e(hexDraft)}" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="fc-palette-error" aria-invalid="${!valid}"><i aria-hidden="true"></i></label><p class="fc-palette-error" id="fc-palette-error" role="status"${valid ? ' hidden' : ''}>${valid ? '' : e(t('preferences.paletteHexError'))}</p>${recommendationMarkup()}<span class="fc-palette-preset-caption" aria-hidden="true">${e(t('preferences.palettePresets'))}</span><div class="fc-palette-presets" role="group" aria-label="${e(t('preferences.palettePresets'))}">${palettePresets.map((value) => `<button type="button" aria-label="${value.toUpperCase()}" aria-pressed="${color === value}" data-c-action="preset:${value}" style="--fc-preset:${value}"><i aria-hidden="true"></i></button>`).join('')}</div>${C.button('use-palette', t('preferences.paletteUse'), '', !valid)}</div>`;
         paletteSheet = C.sheet({
             title: () => t('preferences.paletteTitle'),
             className: 'fc-theme-palette-overlay',
@@ -252,6 +297,11 @@
                     sheet.close('confirmed');
                     render();
                     host.querySelector('[data-c-action="open-palette"]')?.focus();
+                } else if (action === 'recommend-palette' && valid) {
+                    const chosen = recommended;
+                    hsv = hexToHsv(chosen);
+                    sync(chosen);
+                    sheet.el.querySelector('#fc-palette-hex')?.focus();
                 } else if (action.startsWith('preset:')) {
                     const code = action.slice(7);
                     if (!palettePresets.includes(code)) return;
@@ -267,7 +317,10 @@
         if (!overlay) return;
         function sync(nextColor, edit = false) {
             valid = Boolean(nextColor);
-            if (valid) color = nextColor;
+            if (valid && nextColor !== color) {
+                color = nextColor;
+                recommended = recommendPaletteColor(color);
+            }
             if (!edit) hexDraft = color.toUpperCase();
             const surface = overlay.querySelector('.fc-palette');
             surface.setAttribute('style', currentAttrs());
@@ -279,6 +332,15 @@
             note.hidden = valid;
             note.textContent = valid ? '' : t('preferences.paletteHexError');
             overlay.querySelector('[data-c-action="use-palette"]').disabled = !valid;
+            const row = overlay.querySelector('[data-palette-recommendation]');
+            row.hidden = !valid;
+            if (valid) {
+                row.style.setProperty('--fc-recommended', recommended);
+                row.querySelector('code').textContent = recommended.toUpperCase();
+                const pick = row.querySelector('button');
+                pick.disabled = recommended === color;
+                pick.textContent = t(pick.disabled ? 'preferences.paletteSelected' : 'preferences.paletteSelect');
+            }
             overlay
                 .querySelectorAll('[data-c-action^="preset:"]')
                 .forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.cAction.slice(7) === color)));
