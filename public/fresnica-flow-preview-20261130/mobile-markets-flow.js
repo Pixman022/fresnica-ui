@@ -348,10 +348,8 @@
         }
     };
     const reviewFacts = () => {
-        const common = [
-            [t('market.network'), W.networkLabel()],
-            [t('market.source'), `${W.accountName()} · ${W.short(W.account()?.address)}`],
-        ];
+        const networkFact = [t('market.network'), W.networkLabel()];
+        const accountFact = [t('market.source'), `${W.accountName()} · ${W.short(W.account()?.address)}`];
         const source = [t('market.source'), W.account()?.address || '—', { address: true }];
         if (flow.operation === 'exit') {
             const p = flow.position;
@@ -377,7 +375,8 @@
                               [t('market.sponsorReserveReleased'), p.sponsor ? '1' : '0'],
                           ]
                         : []),
-                    ...common,
+                    networkFact,
+                    accountFact,
                     [t('market.fee'), flow.closeLine ? '0.0000200' : '0.0000100'],
                     [t('market.expires'), new Date(flow.expires).toLocaleString()],
                 ],
@@ -415,7 +414,8 @@
             primary: [
                 [t('market.orderPrice'), price],
                 [t('market.action'), t(`market.${flow.action}`)],
-                ...common,
+                ...(cancel ? [networkFact] : []),
+                accountFact,
                 [t('market.fee'), '0.0000100'],
                 [t('market.expires'), new Date(flow.expires).toLocaleString()],
             ],
