@@ -298,7 +298,24 @@
     };
     window.addEventListener(`${prefix}language-change`, syncPreferencesInUrl);
     window.addEventListener(`${prefix}theme-change`, syncPreferencesInUrl);
+    const paletteLuminance = (hex) =>
+        [1, 3, 5].reduce((sum, start, index) => {
+            const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+            const linear = value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+            return sum + linear * [0.2126, 0.7152, 0.0722][index];
+        }, 0);
+    const paletteInk = '#101312';
+    const paletteInkLuminance = paletteLuminance(paletteInk);
+    const customThemeForeground = (hex) => {
+        const background = paletteLuminance(hex);
+        const lightContrast = 1.05 / (background + 0.05);
+        const darkContrast = (background + 0.05) / (paletteInkLuminance + 0.05);
+        if (background > 0.22 && darkContrast >= 4.5) return paletteInk;
+        if (lightContrast >= 4.5) return '#ffffff';
+        return darkContrast >= 4.5 ? paletteInk : '#000000';
+    };
     window.FresnicaFlow = Object.freeze({
+        customThemeForeground,
         t: i18n.t,
         tx: i18n.tx,
         locale: i18n.locale,

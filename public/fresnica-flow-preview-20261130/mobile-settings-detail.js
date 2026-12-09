@@ -248,7 +248,7 @@
     const paletteDarkLabel = colorLuminance('#101312');
     function passesPaletteContrast(hex) {
         const L = colorLuminance(hex);
-        // Align with the gallery's actual text color selection for saved custom palettes.
+        // Keep existing recommendation choices stable; the shared foreground can also handle more original colors.
         const onAccent = L > 0.22 ? paletteDarkLabel : 1;
         return (
             contrast(L, paletteSurfaceLight) >= 3.05 &&
@@ -389,13 +389,7 @@
     function renderImageTheme() {
         const chosen = themeImageColor();
         const color = chosen || '#0f7954';
-        const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-        const linear = rgb.map((v) => {
-            const x = v / 255;
-            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-        });
-        const bright = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.179;
-        const onColor = bright ? '#000000' : '#ffffff';
+        const onColor = F.customThemeForeground(color);
         const previews = ['light', 'dark']
             .map(
                 (mode) =>

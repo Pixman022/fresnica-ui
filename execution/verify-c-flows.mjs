@@ -260,6 +260,25 @@ await test('DS18 recommendation uses visible nearby colors but never overrides t
     assert.equal(x.w.FresnicaPreviewState.settings().imagePalette, undefined);
     x.close();
 });
+await test('DS18 uses the shared readable foreground without replacing the selected color', () => {
+    const x = boot('mobile-settings-detail.html', '?view=image-theme');
+    const doc = x.w.document;
+    const color = '#7E7E7E';
+    x.click('[data-c-action="open-palette"]');
+    const input = doc.querySelector('#fc-palette-hex');
+    input.value = color;
+    input.dispatchEvent(new x.w.Event('input', { bubbles: true }));
+    assert.equal(doc.querySelector('[data-palette-recommendation] code').textContent, '#828282');
+    x.click('[data-c-action="use-palette"]');
+    const preview = doc.querySelector('.fc-image-theme-previews').style;
+    assert.equal(preview.getPropertyValue('--image-accent').toUpperCase(), color);
+    const ink = x.w.FresnicaFlow.customThemeForeground(color);
+    assert.equal(ink, '#101312');
+    assert.equal(preview.getPropertyValue('--image-on-accent'), ink);
+    x.click('[data-c-action="apply-image-theme"]');
+    assert.equal(x.w.FresnicaPreviewState.settings().imagePalette.primary.toUpperCase(), color);
+    x.close();
+});
 await test('DS19 59 language choices and English fallback retain selected locale', () => {
     const x = boot('mobile-settings-detail.html', '?view=language');
     const doc = x.w.document;
