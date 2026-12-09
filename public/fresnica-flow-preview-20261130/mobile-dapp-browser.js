@@ -572,22 +572,26 @@
             body =
                 `<div class="fc-review-message-identity">${identity}</div>` +
                 `<section class="fc-sign-review-operation"><h3 class="fc-operation-title">${e(t('dapps.signMessage.payload'))}</h3><pre class="fc-message-payload">${e(JSON.stringify(message))}</pre></section>` +
-                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${pair('dapps.permission.network', network())}</div>` +
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}</div>` +
                 F.disclosure(t('dapps.signMessage.notice'));
         } else if (request.kind === 'authorization') {
             body =
                 `<section class="fc-sign-review-operation">${reviewAmount(t('dapps.sign.supplyCollateral'), '2.5', 'USDC', '', CONTRACT)}</section>` +
                 identity +
-                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.permission.network', network())}${pair('dapps.signAuth.function', 'supply_collateral')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${reviewAddress('dapps.sign.destination', DESTINATION)}${pair('dapps.signAuth.function', 'supply_collateral')}<details class="fc-review-technical"><summary>${e(tx('Authorization details', '授权详情', '授權詳情'))}${C.icon('next')}</summary>${pair('dapps.signAuth.nonce', '920841387055')}${pair('dapps.signAuth.expires', '65791234')}${reviewAddress('dapps.sign.contract', CONTRACT)}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
                 F.disclosure(t('dapps.signAuth.notice'), 'fc-sign-auth-notice');
         } else {
             const operation = operationBody(request.operation);
             const summary = operation ?? reviewAmount(t('dapps.sign.payment') + ' 1', '2.5', 'XLM');
             const recipient = operation === null ? reviewAddress('dapps.sign.destination', DESTINATION) : '';
+            const networkRow =
+                params.get('audit') === 'DS12'
+                    ? ''
+                    : pair('dapps.permission.network', network()).replace('<div ', '<div data-sign-review-network ');
             body =
                 `<section class="fc-sign-review-operation">${summary}</section>` +
                 identity +
-                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${recipient}${pair('dapps.permission.network', network())}${pair('dapps.sign.fee', '0.00001 XLM')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}<details class="fc-review-technical"><summary>${e(tx('Transaction details', '交易详情', '交易詳情'))}${C.icon('next')}</summary>${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
+                `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('dapps.sign.source', address(), account()?.name)}${recipient}${networkRow}${pair('dapps.sign.fee', '0.00001 XLM')}${pair('dapps.sign.memo', request.memo || t('dapps.sign.none'))}<details class="fc-review-technical"><summary>${e(tx('Transaction details', '交易详情', '交易詳情'))}${C.icon('next')}</summary>${pair('dapps.sign.sequence', '612345678901234')}${pair('dapps.sign.timeBounds', '1796068800 – 1796069100')}${pair('dapps.sign.hash', HASH, true)}</details></div>` +
                 F.disclosure(t(request.operation === 'trustline' ? 'dapps.sign.addAssetNotice' : 'dapps.sign.message'));
             if (request.memoRequired) body += C.note(t('dapps.sign.memoRequired'), 'error');
             if (request.memoUnchecked)
@@ -800,7 +804,7 @@
                 showClose: false,
                 body: () =>
                     `<div class="fc-review-message-identity">${reviewIdentity()}</div>` +
-                    `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('assets.contract.id', CONTRACT)}${reviewAddress('dapps.sign.source', address(), account()?.name)}${C.pair(t('dapps.permission.network'), network())}</div>` +
+                    `<div class="fc-sign-review-meta fc-review-meta-group">${reviewAddress('assets.contract.id', CONTRACT)}${reviewAddress('dapps.sign.source', address(), account()?.name)}</div>` +
                     F.disclosure(t('assets.contract.privacy')) +
                     `<div class="fc-sign-review-actions">${C.button('cancel', t('common.cancel'), 'quiet')}${C.button('track', t('dapps.contract.confirm'))}</div>`,
                 onAction(action) {

@@ -807,6 +807,9 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     border-radius: 12px;
     padding: 2px 12px;
 }
+.home11-phone:has(.flow-overlay[data-review-surface='DS12']) [data-sign-review-network] {
+    display: none;
+}
 .home11-phone .fc-review-address {
     min-width: 0;
     text-align: right;
