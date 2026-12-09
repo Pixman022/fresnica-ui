@@ -1727,6 +1727,7 @@ async function test(name, run) {
         assert(f.q('#wallet-market-passphrase'));
         assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'SDEX review starts at its summary');
         assert.equal(f.q('.wallet-sheet-header h2').textContent, 'Confirm new order');
+        assert.equal(f.q('.wallet-sheet-body').textContent.includes(f.w.FresnicaWallet.networkLabel()), false);
         assert.equal(f.q('.wallet-market-review-summary .wallet-amount').textContent.trim(), '100 XLM');
         assert(f.q('.wallet-market-review-summary').textContent.includes('Estimated buy 15 USDC'));
         assert.equal(f.q('.wallet-market-review-summary').querySelectorAll('svg').length, 2);
@@ -1757,6 +1758,7 @@ async function test(name, run) {
         f.action('offer-prepare');
         await sleep(290);
         assert.equal(f.q('.wallet-sheet-header h2').textContent, 'Confirm order update');
+        assert.equal(f.q('.wallet-sheet-body').textContent.includes(f.w.FresnicaWallet.networkLabel()), false);
         assert.equal(f.q('.wallet-market-review-summary .wallet-amount').textContent.trim(), '20 USDC');
         assert(f.q('.wallet-market-review-summary').textContent.includes('Estimated buy 100 XLM'));
         assert(f.q('.wallet-market-review-details').textContent.includes('31742051'));
@@ -1771,6 +1773,7 @@ async function test(name, run) {
         await sleep(290);
         assert(f.q('#wallet-market-passphrase'));
         assert.equal(f.q('.wallet-sheet-header h2').textContent, 'Confirm order cancellation');
+        assert.equal(f.q('.wallet-sheet-body').textContent.includes(f.w.FresnicaWallet.networkLabel()), true);
         assert(f.q('.wallet-market-review-summary').textContent.includes('Cancel remaining order'));
         assert.equal(f.q('.wallet-market-review-summary .wallet-amount').textContent.trim(), '40 USDC');
         assert(!f.q('.wallet-market-review-details').open);
@@ -1891,6 +1894,7 @@ async function test(name, run) {
         assert(f.text().includes('89.55 XLM'));
         assert(f.text().includes('0.5%'));
         assert.equal(f.q('.wallet-pool-summary .wallet-amount').textContent.trim(), '5 shares');
+        assert(f.q('.wallet-sheet-body').textContent.includes(f.w.FresnicaWallet.networkLabel()));
         assert(!f.q('.wallet-market-review-details').open);
         assert(!f.q('.wallet-overlay [data-wallet-action="market-close"]'));
         assert.equal(f.q('.wallet-sheet-body').scrollTop, 0, 'Pool review starts at its warning and network');
