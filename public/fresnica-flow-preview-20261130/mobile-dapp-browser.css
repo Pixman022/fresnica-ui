@@ -85,20 +85,13 @@ html.preview-immersive .home11-phone.fc-browser-phone .phone-header {
     justify-content: center;
     gap: 3px;
 }
-/* Compact the slots, not the glyphs, when the actual preview phone is narrow. */
-.home11-phone.fc-browser-phone {
-    container-type: inline-size;
-}
-@container (max-width: 300px) {
-    .home11-phone.fc-browser-phone .phone-header .fc-browser-tools {
-        gap: 2px;
-    }
-    .home11-phone.fc-browser-phone .phone-header .fc-browser-tools .fc-icon-button {
-        width: 28px;
-    }
-    .home11-phone.fc-browser-phone .phone-header .fc-browser-tools .fc-browser-network-tool {
-        width: 34px;
-    }
+.home11-phone.fc-browser-phone .phone-header .fc-browser-tools > .fc-icon-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex: 0 0 44px;
+    border-radius: 12px;
+    background: transparent;
 }
 .home11-phone .fc-browser-network-dot {
     flex: none;
