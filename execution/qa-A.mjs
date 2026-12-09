@@ -196,6 +196,34 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
             other.close();
         }
     });
+    await test('AS02 shows passphrase purpose only in the sheet and hides only the empty counter', async () => {
+        for (const [locale, purpose] of [
+            ['en', 'Protect your new wallet with an App Passphrase.'],
+            ['zh', '设置 App 口令以保护新钱包。'],
+            ['zh-TW', '設定 App 口令以保護新錢包。'],
+        ]) {
+            const e = env('account-create', { query: 'context=first&lang=' + locale, accounts: [], quick: true });
+            const page = e.doc.querySelector('#settings-detail-content');
+            assert(!page.textContent.includes(purpose));
+            assert.equal(e.doc.querySelector('#account-passphrase-dialog'), null);
+            e.click('[data-account-action="submit"]');
+            const sheet = e.doc.querySelector('#account-passphrase-dialog');
+            assert(sheet.textContent.includes(purpose));
+            assert.equal(
+                sheet
+                    .querySelector('.accounts-passphrase-notes')
+                    .contains(sheet.querySelector('[data-passphrase-guidance]')),
+                true
+            );
+            const count = sheet.querySelector('[data-passphrase-count]');
+            assert(count.hidden);
+            e.input('#account-passphrase', 'fixture');
+            assert(!count.hidden && count.textContent.trim());
+            e.input('#account-passphrase', '');
+            assert(count.hidden);
+            e.close();
+        }
+    });
     await test('Creation backup headings have no standalone decoration and retain their controls', async () => {
         for (const [view, query, action] of [
             ['account-backup', 'context=first', 'verify-start'],
