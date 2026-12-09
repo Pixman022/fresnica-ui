@@ -620,11 +620,7 @@
         document.documentElement.style.colorScheme = theme;
         const palette = preference.palette;
         const rgb = [1, 3, 5].map((i) => parseInt(palette.slice(i, i + 2), 16));
-        const linear = rgb.map((v) => {
-            const x = v / 255;
-            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-        });
-        const bright = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.22;
+        const foreground = mode === 'image' ? window.FresnicaFlow.customThemeForeground(palette) : '';
         document.querySelectorAll('.home11-phone,.wallet-phone').forEach((phone) => {
             const css = phone.style;
             const values = [
@@ -640,8 +636,8 @@
             if (mode !== 'image') return;
             css.setProperty('--native-primary', palette);
             css.setProperty('--Fresnica-primary-color', palette);
-            css.setProperty('--native-on-primary', bright ? '#101312' : '#ffffff');
-            css.setProperty('--Fresnica-on-primary-color', bright ? '#101312' : '#ffffff');
+            css.setProperty('--native-on-primary', foreground);
+            css.setProperty('--Fresnica-on-primary-color', foreground);
             css.setProperty('--Fresnica-primary-color-bg', 'rgba(' + rgb.join(',') + ',0.11)');
             css.setProperty('--native-primary-color-bg', 'rgba(' + rgb.join(',') + ',0.11)');
             css.setProperty('--settings-preview-palette', palette);
