@@ -155,8 +155,19 @@ await test('DS18 four theme choices and dedicated image theme entry', () => {
 });
 await test('DS18 image theme preview and explicit apply preserve saved preferences', () => {
     const x = boot('mobile-settings-detail.html', '?view=image-theme');
-    assert.equal(x.w.document.querySelector('[data-c-action="apply-image-theme"]').disabled, true);
-    assert.ok(x.w.document.querySelector('.secondary-back').href.includes('view=appearance'));
+    const doc = x.w.document;
+    assert.equal(doc.querySelector('[data-c-action="apply-image-theme"]').disabled, true);
+    assert.ok(doc.querySelector('.secondary-back').href.includes('view=appearance'));
+    const group = doc.querySelector('.fc-theme-color-group');
+    assert(group.querySelector('.fc-image-swatch [data-c-action="open-palette"]'));
+    const pick = group.querySelector('[data-c-action="pick-image"]');
+    assert.equal(pick.previousElementSibling.className, 'fc-image-swatch');
+    assert(pick.querySelector('#fc-image-note'));
+    assert.equal(pick.getAttribute('aria-describedby'), 'fc-image-note');
+    assert(
+        group.compareDocumentPosition(doc.querySelector('.fc-image-theme-previews')) &
+            x.w.Node.DOCUMENT_POSITION_FOLLOWING
+    );
     x.close();
     const y = boot('mobile-settings-detail.html', '?view=image-theme', {
         settings: { themeMode: 'system', imagePalette: { primary: '#345678', secondary: '#345678' } },
