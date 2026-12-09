@@ -191,6 +191,33 @@ await test('DS18 newly selected image remains a draft until applied', async () =
     assert.equal(w.FresnicaPreviewState.settings().imagePalette.primary, '#345678');
     x.close();
 });
+await test('DS18 custom palette previews a color before saving and preserves the image route', () => {
+    const x = boot('mobile-settings-detail.html', '?view=image-theme');
+    const doc = x.w.document;
+    const q = (selector) => doc.querySelector(selector);
+    assert.equal(q('.settings-detail-title')?.textContent ?? doc.querySelector('h1').textContent, 'Custom theme');
+    const original = q('.fc-image-swatch small').textContent;
+    assert(q('#fc-theme-image'));
+    x.click('[data-c-action="open-palette"]');
+    x.click('[data-c-action="preset:#4466b4"]');
+    x.click('.fc-theme-palette-overlay [data-c-close]');
+    assert.equal(q('.fc-image-swatch small').textContent, original);
+    x.click('[data-c-action="open-palette"]');
+    const field = q('#fc-palette-hex');
+    field.value = '#xx';
+    field.dispatchEvent(new x.w.Event('input', { bubbles: true }));
+    assert(q('[data-c-action="use-palette"]').disabled);
+    field.value = '4466B4';
+    field.dispatchEvent(new x.w.Event('input', { bubbles: true }));
+    x.click('[data-c-action="use-palette"]');
+    assert.equal(q('.fc-image-swatch small').textContent, '#4466B4');
+    assert.equal(x.w.FresnicaPreviewState.settings().themeMode, 'system');
+    assert.equal(x.w.FresnicaPreviewState.settings().imagePalette, undefined);
+    x.click('[data-c-action="apply-image-theme"]');
+    assert.equal(x.w.FresnicaPreviewState.settings().themeMode, 'image');
+    assert.equal(x.w.FresnicaPreviewState.settings().imagePalette.primary, '#4466b4');
+    x.close();
+});
 await test('DS19 59 language choices and English fallback retain selected locale', () => {
     const x = boot('mobile-settings-detail.html', '?view=language');
     const doc = x.w.document;

@@ -130,6 +130,7 @@
         imageEpoch = 0,
         imageBusy = false,
         imageDraft = '',
+        paletteSheet = null,
         logsBusy = false,
         logsFailed = false,
         logsVisible = true;
@@ -205,38 +206,154 @@
         const color = imageDraft || p.imagePalette?.primary || (scenario() === 'saved-palette' ? '#0f7954' : '');
         return /^#[0-9a-f]{6}$/i.test(color) ? color : '';
     }
-    function renderImageTheme() {
-        const color = themeImageColor();
-        let preview = '';
-        if (color) {
-            const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-            const linear = rgb.map((v) => {
-                const x = v / 255;
-                return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-            });
-            const bright = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.22;
-            const onColor = bright ? '#101312' : '#ffffff';
-            const previews = ['light', 'dark']
-                .map(
-                    (mode) =>
-                        `<div class="fc-image-mode"><div class="fc-image-mini is-${mode}"><strong>Fresnica</strong><div class="fc-image-mini-card"><span>XLM</span><span class="fc-image-mini-dot"></span></div><span class="fc-image-mini-action">${e(t('home.asset.send'))}</span></div><small>${e(t(`preferences.theme.${mode}`))}</small></div>`
-                )
-                .join('');
-            preview =
-                `<div class="fc-image-swatch"><span style="background:${color}"></span><div><strong>${e(t('preferences.imageColor'))}</strong><small>${e(color.toUpperCase())}</small></div></div>` +
-                heading(t('preferences.imagePreview')) +
-                `<div class="fc-image-theme-previews" style="--image-accent:${color};--image-on-accent:${onColor}">${previews}</div>`;
+    const paletteIcon =
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18h1.4a1.6 1.6 0 0 0 1.1-2.7 1.6 1.6 0 0 1 1.2-2.7H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3Z"/><path d="M7.8 12h.1M9.4 7.9h.1M13.7 7h.1M17.2 10.2h.1" stroke-width="2.8"/></svg>';
+    const palettePresets = ['#0f7954', '#4466b4', '#7357a7', '#a94567', '#ad5d38', '#596471'];
+    const clampColor = (value, max = 100) => Math.min(max, Math.max(0, value));
+    function hexToHsv(hex) {
+        const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+        const hi = Math.max(r, g, b),
+            delta = hi - Math.min(r, g, b);
+        const angle = !delta ? 0 : hi === r ? (g - b) / delta : hi === g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
+        return { h: (angle * 60 + 360) % 360, s: hi ? (100 * delta) / hi : 0, v: 100 * hi };
+    }
+    function hsvToHex({ h, s, v }) {
+        const m = v / 100;
+        return (
+            '#' +
+            [5, 3, 1]
+                .map((n) => {
+                    const k = (n + h / 60) % 6;
+                    return Math.round(255 * m * (1 - (s / 100) * Math.max(0, Math.min(k, 4 - k, 1))))
+                        .toString(16)
+                        .padStart(2, '0');
+                })
+                .join('')
+        );
+    }
+    function openPalette() {
+        if (paletteSheet || imageBusy || !interactive()) return;
+        let color = themeImageColor().toLowerCase() || '#0f7954';
+        let hsv = hexToHsv(color),
+            hexDraft = color.toUpperCase(),
+            valid = true;
+        const currentAttrs = () =>
+            `--fc-palette-hue:${hsv.h};--fc-palette-s:${hsv.s}%;--fc-palette-v:${100 - hsv.v}%;--fc-palette-color:${color}`;
+        const body = () =>
+            `<div class="fc-palette" style="${currentAttrs()}"><button class="fc-palette-plane" type="button" data-palette-plane aria-label="${e(t('preferences.palettePlane'))}"><i aria-hidden="true"></i></button><input id="fc-palette-hue" class="fc-palette-hue" type="range" min="0" max="359" step="1" value="${Math.floor(hsv.h)}" aria-label="${e(t('preferences.paletteHue'))}"><label class="fc-palette-hex" for="fc-palette-hex"><span>HEX</span><input id="fc-palette-hex" value="${e(hexDraft)}" maxlength="7" spellcheck="false" autocomplete="off" aria-describedby="fc-palette-error" aria-invalid="${!valid}"><i aria-hidden="true"></i></label><p class="fc-palette-error" id="fc-palette-error" role="status"${valid ? ' hidden' : ''}>${valid ? '' : e(t('preferences.paletteHexError'))}</p><div class="fc-palette-presets" role="group" aria-label="${e(t('preferences.palettePresets'))}">${palettePresets.map((value) => `<button type="button" aria-label="${value.toUpperCase()}" aria-pressed="${color === value}" data-c-action="preset:${value}" style="--fc-preset:${value}"><i aria-hidden="true"></i></button>`).join('')}</div>${C.button('use-palette', t('preferences.paletteUse'), '', !valid)}</div>`;
+        paletteSheet = C.sheet({
+            title: () => t('preferences.paletteTitle'),
+            className: 'fc-theme-palette-overlay',
+            body,
+            onAction(action, sheet) {
+                if (action === 'use-palette' && valid) {
+                    imageDraft = color;
+                    error = '';
+                    sheet.close('confirmed');
+                    render();
+                    host.querySelector('[data-c-action="open-palette"]')?.focus();
+                } else if (action.startsWith('preset:')) {
+                    const code = action.slice(7);
+                    if (!palettePresets.includes(code)) return;
+                    hsv = hexToHsv(code);
+                    sync(code);
+                }
+            },
+            onClose() {
+                paletteSheet = null;
+            },
+        });
+        const overlay = paletteSheet?.el;
+        if (!overlay) return;
+        function sync(nextColor, edit = false) {
+            valid = Boolean(nextColor);
+            if (valid) color = nextColor;
+            if (!edit) hexDraft = color.toUpperCase();
+            const surface = overlay.querySelector('.fc-palette');
+            surface.setAttribute('style', currentAttrs());
+            const hex = overlay.querySelector('#fc-palette-hex');
+            if (!edit) hex.value = hexDraft;
+            hex.setAttribute('aria-invalid', String(!valid));
+            overlay.querySelector('#fc-palette-hue').value = Math.floor(hsv.h);
+            const note = overlay.querySelector('#fc-palette-error');
+            note.hidden = valid;
+            note.textContent = valid ? '' : t('preferences.paletteHexError');
+            overlay.querySelector('[data-c-action="use-palette"]').disabled = !valid;
+            overlay
+                .querySelectorAll('[data-c-action^="preset:"]')
+                .forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.cAction.slice(7) === color)));
         }
-        const empty = `<div class="fc-image-theme-empty">${C.icon('plus')}<strong>${e(t('preferences.imageEmpty'))}</strong></div>`;
-        const pickKey = color ? 'preferences.imageChooseAgain' : 'preferences.pickImage';
-        const pickLabel = t(imageBusy ? 'networkManage.working' : pickKey);
+        overlay.addEventListener('input', (event) => {
+            if (event.target.id === 'fc-palette-hue') {
+                hsv.h = Number(event.target.value);
+                sync(hsvToHex(hsv));
+            }
+            if (event.target.id === 'fc-palette-hex') {
+                hexDraft = event.target.value;
+                const parsed = hexDraft.trim().replace(/^#?/, '#').toLowerCase();
+                const allowed = /^#[0-9a-f]{6}$/.test(parsed);
+                if (allowed) hsv = hexToHsv(parsed);
+                sync(allowed ? parsed : '', true);
+            }
+        });
+        const point = (event, plane) => {
+            const bounds = plane.getBoundingClientRect();
+            hsv.s = clampColor(((event.clientX - bounds.left) / bounds.width) * 100);
+            hsv.v = 100 - clampColor(((event.clientY - bounds.top) / bounds.height) * 100);
+            sync(hsvToHex(hsv));
+        };
+        overlay.addEventListener('pointerdown', (event) => {
+            const plane = event.target.closest('[data-palette-plane]');
+            if (!plane || event.button !== 0) return;
+            plane.setPointerCapture?.(event.pointerId);
+            point(event, plane);
+        });
+        overlay.addEventListener('pointermove', (event) => {
+            const plane = event.target.closest('[data-palette-plane]');
+            if (plane?.hasPointerCapture?.(event.pointerId)) point(event, plane);
+        });
+        overlay.addEventListener('keydown', (event) => {
+            if (!event.target.matches('[data-palette-plane]')) return;
+            const key = event.key;
+            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) return;
+            event.preventDefault();
+            const step = event.shiftKey ? 10 : 2;
+            if (key === 'ArrowLeft' || key === 'ArrowRight')
+                hsv.s = clampColor(hsv.s + (key === 'ArrowLeft' ? -step : step));
+            else hsv.v = clampColor(hsv.v + (key === 'ArrowDown' ? -step : step));
+            sync(hsvToHex(hsv));
+        });
+    }
+    function renderImageTheme() {
+        const chosen = themeImageColor();
+        const color = chosen || '#0f7954';
+        const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+        const linear = rgb.map((v) => {
+            const x = v / 255;
+            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        });
+        const bright = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] > 0.179;
+        const onColor = bright ? '#000000' : '#ffffff';
+        const previews = ['light', 'dark']
+            .map(
+                (mode) =>
+                    `<div class="fc-image-mode"><div class="fc-image-mini is-${mode}"><strong>Fresnica</strong><div class="fc-image-mini-card"><span>XLM</span><span class="fc-image-mini-dot"></span></div><span class="fc-image-mini-action">${e(t('home.asset.send'))}</span></div><small>${e(t(`preferences.theme.${mode}`))}</small></div>`
+            )
+            .join('');
+        const preview =
+            `<div class="fc-image-swatch"><span aria-hidden="true" style="background:${color}"></span><div><strong>${e(t('preferences.imageColor'))}</strong><small>${e(color.toUpperCase())}</small></div><button type="button" class="fc-icon-button fc-palette-open" data-c-action="open-palette" aria-haspopup="dialog" aria-label="${e(t('preferences.paletteOpen'))}"${imageBusy || !interactive() ? ' disabled' : ''}>${paletteIcon}</button></div>` +
+            heading(t('preferences.imagePreview')) +
+            `<div class="fc-image-theme-previews" style="--image-accent:${color};--image-on-accent:${onColor}">${previews}</div>`;
+        const pickLabel = t(imageBusy ? 'networkManage.working' : 'preferences.imageExtract');
         const pickDisabled = imageBusy || !interactive() || scenario() === 'image-unavailable';
         return (
-            (preview || empty) +
-            C.note(t('preferences.imageNote')) +
-            C.button('pick-image', pickLabel, color ? 'quiet' : '', pickDisabled) +
-            C.button('apply-image-theme', t('preferences.imageApply'), '', !color || imageBusy || !interactive()) +
-            '<input id="fc-theme-image" type="file" accept="image/*" hidden>'
+            preview +
+            card(
+                `<button type="button" class="fc-row" data-c-action="pick-image" aria-describedby="fc-image-note"${pickDisabled ? ' disabled' : ''}><span class="fc-row-copy"><strong>${e(pickLabel)}</strong></span>${C.icon('next')}</button>`
+            ) +
+            `<p class="fc-note fc-theme-image-note" id="fc-image-note">${e(t('preferences.imageNote'))}</p>` +
+            '<input id="fc-theme-image" type="file" accept="image/*" hidden>' +
+            `<div class="fc-theme-apply" style="--image-accent:${color};--image-on-accent:${onColor}">${C.button('apply-image-theme', t('preferences.imageApply'), '', !chosen || imageBusy || !interactive())}</div>`
         );
     }
     function renderLanguage() {
@@ -481,6 +598,7 @@
             else error = '';
             render();
         }
+        if (action === 'open-palette') openPalette();
         if (action === 'pick-image') host.querySelector('#fc-theme-image')?.click();
         if (action === 'apply-image-theme' && view === 'image-theme') {
             const color = themeImageColor();
@@ -540,6 +658,7 @@
         if (['settings', 'network'].includes(event.detail?.type)) render();
     });
     window.addEventListener('pagehide', () => {
+        paletteSheet?.close('expired');
         imageEpoch++;
         imageBusy = false;
         imageDraft = '';
