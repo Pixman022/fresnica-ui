@@ -52,7 +52,8 @@
     let revealTimer = null,
         clipboardTimer = null,
         lastCopied = '',
-        opener = null;
+        opener = null,
+        securityAuthorization = null;
     const delays = () => new Promise((resolve) => setTimeout(resolve, 240));
     const timeoutKeys = {
         0: 'security.settings.timeout0',
@@ -251,20 +252,12 @@
                               )
                             : '')
                 ) +
-                (hasProtected()
-                    ? '<div class="security-protected">' +
-                      field('security-current', t('recovery.current'), t('recovery.fresh')) +
-                      '</div>'
+                (Object.keys(securityDraft()).length
+                    ? button(t('security.settings.save'), 'save', false, busy || unavailable)
                     : '') +
-                button(t('security.settings.save'), 'save', false, true) +
                 alert() +
                 '<div class="security-recovery-links">' +
-                section(
-                    linkRow(t('recovery.change'), 'passphrase') +
-                        S.accounts()
-                            .map((a) => linkRow(t('recovery.title') + ': ' + (a.name || a.address), 'recovery', a.id))
-                            .join('')
-                ) +
+                section(linkRow(tx('Change App Passphrase', '修改应用口令', '變更應用程式口令'), 'passphrase')) +
                 '</div>';
         } else if (recovery) {
             const a = currentAccount();
@@ -354,9 +347,7 @@
         if (page === 'security')
             disable(
                 'save',
-                fail('security-unavailable') ||
-                    !Object.keys(patch).length ||
-                    (hasProtected() && !F.quick() && !value('security-current'))
+                fail('security-unavailable') || !Object.keys(securityDraft()).length || !!securityAuthorization
             );
         if (page === 'recovery' || page === 'account-recovery')
             disable('reveal', !F.quick() && !value('security-recovery-current'));
@@ -402,8 +393,72 @@
         overlay.hidden = false;
         sheetBody.querySelector('button')?.focus();
     }
+    function securityDraft() {
+        const current = saved();
+        return Object.fromEntries(Object.entries(patch).filter(([key, value]) => current[key] !== value));
+    }
+    function saveSecuritySettings() {
+        const draft = securityDraft();
+        if (
+            page !== 'security' ||
+            busy ||
+            securityAuthorization ||
+            fail('security-unavailable') ||
+            !Object.keys(draft).length
+        )
+            return;
+        const captured = F.contextKey();
+        const commit = async () => {
+            const owner = ++generation;
+            busy = true;
+            error = '';
+            render();
+            await delays();
+            if (owner !== generation) return false;
+            if (captured !== F.contextKey() || document.hidden) {
+                retire();
+                return false;
+            }
+            busy = false;
+            if (fail('save-error', 'wrong-passphrase', 'security-error') || !S.saveSecurity(draft)) {
+                S.saveSecurity({ screenshotProtection: true });
+                patch.screenshotProtection = true;
+                if (!securityAuthorization) error = t('security.settings.error');
+                render();
+                return false;
+            }
+            patch = {};
+            securityAuthorization = null;
+            render();
+            return true;
+        };
+        if (!hasProtected()) {
+            void commit();
+            return;
+        }
+        securityAuthorization = F.requestPassphrase({
+            reviewSurface: 'AS22',
+            title: t('security.settings.save'),
+            compact: true,
+            showPasswordToggle: true,
+            inputLabel: tx('Current App Passphrase', '当前应用口令', '目前的應用程式口令'),
+            failureMessage: t('security.settings.error'),
+            contextKey: captured,
+            onConfirm: commit,
+            onCancel() {
+                securityAuthorization = null;
+                readiness();
+                content.querySelector('[data-security-action="save"]:not([disabled])')?.focus();
+            },
+        });
+        readiness();
+    }
     async function perform(action) {
         if (busy) return;
+        if (action === 'save') {
+            saveSecuritySettings();
+            return;
+        }
         if (action === 'hide') {
             hideMaterial();
             return;
@@ -466,15 +521,6 @@
         await delays();
         if (owner !== generation) return;
         busy = false;
-        if (action === 'save') {
-            if (fail('save-error', 'wrong-passphrase', 'security-error') || !S.saveSecurity(patch)) {
-                S.saveSecurity({ screenshotProtection: true });
-                patch.screenshotProtection = true;
-                error = t('security.settings.error');
-            } else patch = {};
-            render();
-            return;
-        }
         if (action === 'reveal') {
             if (fail('wrong-passphrase', 'recovery-error') || !eligible()) {
                 error = t('recovery.error');
@@ -550,6 +596,7 @@
         }
     }
     phone.addEventListener('click', (event) => {
+        if (page === 'security' && securityAuthorization) return;
         const signer = event.target.closest('[data-security-signer]');
         if (signer && !busy) {
             selectedSignerId = signer.dataset.securitySigner;
@@ -577,9 +624,12 @@
         readiness();
     });
     content.addEventListener('change', (event) => {
-        if (event.target.id === 'security-timeout') {
-            patch.autoLock = Number(event.target.value);
-            readiness();
+        if (event.target.id === 'security-timeout' && !securityAuthorization && !busy) {
+            const timeout = Number(event.target.value);
+            if (!Object.hasOwn(timeoutKeys, timeout)) return;
+            patch.autoLock = timeout;
+            render();
+            content.querySelector('#security-timeout')?.focus();
         }
         if (event.target.matches('[data-short-risk]')) {
             accepted = event.target.checked;
@@ -608,6 +658,7 @@
     });
     function retire() {
         generation += 1;
+        securityAuthorization?.close('expired');
         busy = false;
         patch = {};
         accepted = false;
@@ -622,9 +673,15 @@
     });
     window.addEventListener('pagehide', () => {
         generation += 1;
+        securityAuthorization?.close('expired');
         hideMaterial(false);
     });
     window.addEventListener('fresnica-flow-20261130:language-change', () => {
+        if (securityAuthorization) {
+            generation += 1;
+            securityAuthorization.close('expired');
+            busy = false;
+        }
         clearPasswords();
         render();
         if (overlay.hidden) return;
