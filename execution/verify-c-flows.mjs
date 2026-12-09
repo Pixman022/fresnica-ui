@@ -721,6 +721,7 @@ await test('Review markers show the actual dApp connection, transaction review a
     assert(!doc.querySelector('[data-review-surface="DS12"]'));
     x.click('[data-review-surface="DS09"] [data-c-action="sign"]');
     assert(doc.querySelector('[data-review-surface="DS12"] #flow-auth-passphrase'));
+    assert(!doc.querySelector('[data-sign-review-network]'));
     x.click('[data-review-surface="DS12"] [data-auth-close]');
     assert(!doc.querySelector('[data-review-surface="DS12"]'));
     assert(doc.querySelector('[data-review-surface="DS09"]'));
@@ -789,6 +790,7 @@ await test('DS12 uses shared password prompt and returns to the original signing
     x.click('[data-browser-action="transaction"]');
     const doc = x.w.document;
     const review = doc.querySelector('.fc-sign-review-overlay');
+    assert(review.querySelector('[data-sign-review-network]').textContent.includes('Stellar Mainnet'));
     x.click('.fc-sign-review-actions [data-c-action="sign"]');
     const prompt = doc.querySelector('.flow-overlay');
     const input = prompt.querySelector('#flow-auth-passphrase');
@@ -846,13 +848,12 @@ await test('DS13 review retains contract identity, privacy notice and read-only 
     assert.ok(content.children[2].matches('.flow-disclosure-note'));
     assert.ok(content.children[2].textContent.includes('No transaction is sent or signed.'));
     const rows = [...content.children[1].querySelectorAll('.fc-pair')];
-    assert.equal(rows.length, 3);
+    assert.equal(rows.length, 2);
     const contract = rows[0].querySelector('code').textContent;
     assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
     assert.equal(rows[0].querySelector('summary span').textContent, contract.slice(0, 7) + '…' + contract.slice(-7));
     assert(!rows[0].querySelector('details').open);
     assert.equal(rows[1].querySelector('code').textContent, x.w.FresnicaPreviewState.activeAccount().address);
-    assert.equal(rows[2].querySelector('strong').textContent, 'Stellar Mainnet');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="cancel"].quiet'));
     const track = dialog.querySelector('.fc-sign-review-actions [data-c-action="track"]');
     assert.equal(track.textContent, 'Track token');
@@ -1286,7 +1287,7 @@ await test('DS10 message review prioritizes exact quoted payload and preserves a
         x.w.FresnicaPreviewState.activeAccount().address
     );
     assert.equal(dialog.querySelector('.fc-message-payload test'), null);
-    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 2);
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta .fc-pair').length, 1);
     assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
     assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
@@ -1314,20 +1315,20 @@ await test('DS11 contract review emphasizes amount and retains all authorization
     assert(dialog.querySelector('.fc-review-asset-icon'));
     assert.equal(dialog.querySelector('.fc-sign-review-identity strong').textContent, 'Orbit Swap');
     const rows = [...dialog.querySelectorAll('.fc-sign-review-meta .fc-pair')];
-    assert.equal(rows.length, 8);
+    assert.equal(rows.length, 7);
     assert.equal(rows[1].querySelector('span').textContent, 'Destination');
     assert.equal(rows[0].querySelector('code').textContent, x.w.FresnicaPreviewState.activeAccount().address);
-    assert.equal(rows[3].querySelector('strong').textContent, 'supply_collateral');
-    assert.equal(rows[4].querySelector('strong').textContent, '920841387055');
-    assert.equal(rows[5].querySelector('strong').textContent, '65791234');
+    assert.equal(rows[2].querySelector('strong').textContent, 'supply_collateral');
+    assert.equal(rows[3].querySelector('strong').textContent, '920841387055');
+    assert.equal(rows[4].querySelector('strong').textContent, '65791234');
     const technical = dialog.querySelector('.fc-review-technical');
-    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta > .fc-pair').length, 4);
-    assert.deepEqual([...technical.querySelectorAll('.fc-pair')], rows.slice(4));
-    const contract = rows[6].querySelector('code').textContent;
+    assert.equal(dialog.querySelectorAll('.fc-sign-review-meta > .fc-pair').length, 3);
+    assert.deepEqual([...technical.querySelectorAll('.fc-pair')], rows.slice(3));
+    const contract = rows[5].querySelector('code').textContent;
     assert.equal(contract, 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM');
     assert.equal(dialog.querySelector('.fc-review-asset-issuer').title, contract);
     assert(!dialog.querySelector('.fc-review-technical').open);
-    const hash = rows[7].querySelector('strong').textContent;
+    const hash = rows[6].querySelector('strong').textContent;
     assert.equal(hash, 'a42c90c25fb61d8e712c6c12c98f920ef1e6c4d35d9a1a0895eef5bd9f4279a0');
     assert.ok(dialog.querySelector('.fc-sign-review-actions [data-c-action="reject"].quiet'));
     assert.equal(dialog.querySelector('.fc-sign-review-actions [data-c-action="sign"]').textContent, 'Continue');
