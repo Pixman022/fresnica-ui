@@ -503,15 +503,52 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         assert.equal(e.doc.querySelector('[data-security-toggle="biometric"]').getAttribute('aria-checked'), 'true');
         assert.equal(e.doc.querySelector('#security-timeout').value, '30');
         assert.equal(e.doc.querySelectorAll('#security-timeout option').length, 4);
+        assert(
+            !e.doc.querySelector('#security-current, [data-security-action="save"], [data-security-action="recovery"]')
+        );
         e.click('[data-security-toggle="screenshotProtection"]');
         assert(!e.doc.querySelector('.settings-detail-sheet-overlay').hidden);
         e.click('[data-security-action="allow-capture"]');
-        assert(e.doc.querySelector('[data-security-action="save"]').disabled);
-        e.input('#security-current', 'fixture');
+        assert.notEqual(e.S.security().screenshotProtection, false);
         e.click('[data-security-action="save"]');
+        assert(e.doc.querySelector('[data-review-surface="AS22"] #flow-auth-passphrase'));
+        e.click('[data-review-surface="AS22"] [data-auth-close]');
+        assert.notEqual(e.S.security().screenshotProtection, false);
+        e.click('[data-security-action="save"]');
+        e.input('#flow-auth-passphrase', 'fixture');
+        e.doc
+            .querySelector('[data-auth-form]')
+            .dispatchEvent(new e.w.Event('submit', { bubbles: true, cancelable: true }));
         await wait();
         assert.equal(e.S.security().screenshotProtection, false);
-        assert(e.doc.querySelector('[data-security-action="save"]').disabled);
+        assert(!e.doc.querySelector('[data-security-action="save"], [data-review-surface="AS22"]'));
+        e.close();
+    });
+    await test('AS22 unchanged, reverted and retired drafts do not save', async () => {
+        const e = env('security');
+        const save = '[data-security-action="save"]';
+        assert(!e.doc.querySelector(save));
+        const setTimeoutValue = (seconds) => {
+            const select = e.doc.querySelector('#security-timeout');
+            select.value = seconds;
+            select.dispatchEvent(new e.w.Event('change', { bubbles: true }));
+        };
+        setTimeoutValue('60');
+        assert(e.doc.querySelector(save));
+        setTimeoutValue('30');
+        assert(!e.doc.querySelector(save));
+        setTimeoutValue('60');
+        e.click(save);
+        e.input('#flow-auth-passphrase', 'fixture');
+        e.doc
+            .querySelector('[data-auth-form]')
+            .dispatchEvent(new e.w.Event('submit', { bubbles: true, cancelable: true }));
+        e.w.dispatchEvent(new e.w.Event('blur'));
+        await wait();
+        assert(!e.doc.querySelector('[data-review-surface="AS22"]'));
+        assert.equal(e.doc.querySelector('#security-timeout').value, '30');
+        assert(!e.doc.querySelector(save));
+        assert.notEqual(e.S.security().autoLock, 60);
         e.close();
     });
     await test('AS23 updates the open screenshot warning language without changing protection', async () => {
@@ -1013,11 +1050,15 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         e = env('security', { query: 'scenario=save-error', settings: { developer: true } });
         e.click('[data-security-toggle="screenshotProtection"]');
         e.click('[data-security-action="allow-capture"]');
-        e.input('#security-current', 'fixture');
         e.click('[data-security-action="save"]');
+        e.input('#flow-auth-passphrase', 'fixture');
+        e.doc
+            .querySelector('[data-auth-form]')
+            .dispatchEvent(new e.w.Event('submit', { bubbles: true, cancelable: true }));
         await wait();
         assert.equal(e.S.security().screenshotProtection, true);
-        assert(e.doc.querySelector('[role="alert"]'));
+        assert(e.doc.querySelector('[data-review-surface="AS22"] #flow-auth-error').textContent);
+
         e.close();
         e = env('recovery', { query: 'account=demo-1&scenario=multiple-signers' });
         assert.equal(e.doc.querySelectorAll('[data-security-signer]').length, 2);
