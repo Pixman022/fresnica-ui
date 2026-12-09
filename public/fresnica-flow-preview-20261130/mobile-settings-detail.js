@@ -396,18 +396,14 @@
                     `<div class="fc-image-mode"><div class="fc-image-mini is-${mode}"><strong>Fresnica</strong><div class="fc-image-mini-card"><span>XLM</span><span class="fc-image-mini-dot"></span></div><span class="fc-image-mini-action">${e(t('home.asset.send'))}</span></div><small>${e(t(`preferences.theme.${mode}`))}</small></div>`
             )
             .join('');
-        const preview =
-            `<div class="fc-image-swatch"><span aria-hidden="true" style="background:${color}"></span><div><strong>${e(t('preferences.imageColor'))}</strong><small>${e(color.toUpperCase())}</small></div><button type="button" class="fc-icon-button fc-palette-open" data-c-action="open-palette" aria-haspopup="dialog" aria-label="${e(t('preferences.paletteOpen'))}"${imageBusy || !interactive() ? ' disabled' : ''}>${paletteIcon}</button></div>` +
-            heading(t('preferences.imagePreview')) +
-            `<div class="fc-image-theme-previews" style="--image-accent:${color};--image-on-accent:${onColor}">${previews}</div>`;
         const pickLabel = t(imageBusy ? 'networkManage.working' : 'preferences.imageExtract');
         const pickDisabled = imageBusy || !interactive() || scenario() === 'image-unavailable';
         return (
-            preview +
-            card(
-                `<button type="button" class="fc-row" data-c-action="pick-image" aria-describedby="fc-image-note"${pickDisabled ? ' disabled' : ''}><span class="fc-row-copy"><strong>${e(pickLabel)}</strong></span>${C.icon('next')}</button>`
-            ) +
-            `<p class="fc-note fc-theme-image-note" id="fc-image-note">${e(t('preferences.imageNote'))}</p>` +
+            '<div class="fc-card fc-theme-color-group">' +
+            `<div class="fc-image-swatch"><span aria-hidden="true" style="background:${color}"></span><div><strong>${e(t('preferences.imageColor'))}</strong><small>${e(color.toUpperCase())}</small></div><button type="button" class="fc-icon-button fc-palette-open" data-c-action="open-palette" aria-haspopup="dialog" aria-label="${e(t('preferences.paletteOpen'))}"${imageBusy || !interactive() ? ' disabled' : ''}>${paletteIcon}</button></div>` +
+            `<button type="button" class="fc-row" data-c-action="pick-image" aria-labelledby="fc-image-pick-label" aria-describedby="fc-image-note"${pickDisabled ? ' disabled' : ''}><span class="fc-row-copy"><strong id="fc-image-pick-label">${e(pickLabel)}</strong><small id="fc-image-note">${e(t('preferences.imageNote'))}</small></span>${C.icon('next')}</button></div>` +
+            heading(t('preferences.imagePreview')) +
+            `<div class="fc-image-theme-previews" style="--image-accent:${color};--image-on-accent:${onColor}">${previews}</div>` +
             '<input id="fc-theme-image" type="file" accept="image/*" hidden>' +
             `<div class="fc-theme-apply" style="--image-accent:${color};--image-on-accent:${onColor}">${C.button('apply-image-theme', t('preferences.imageApply'), '', !chosen || imageBusy || !interactive())}</div>`
         );
