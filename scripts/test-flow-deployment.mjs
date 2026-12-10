@@ -76,6 +76,10 @@ try {
     });
     test('The reviewed website retains approved scene structure and Chinese ecosystem titles', () => {
         const doc = new JSDOM(fs.readFileSync(path.join(output, WEBSITE_INDEX_PATH), 'utf8')).window.document;
+        const heroAlignment = doc.querySelector('#hero-desktop-visual-alignment').textContent;
+        nodeAssert.ok(heroAlignment.includes('@media(min-width:991px)'));
+        nodeAssert.ok(heroAlignment.includes('#overview.stage .hero{grid-template-rows:max-content;}'));
+        nodeAssert.ok(heroAlignment.includes('#overview .hero-copy{align-self:center;}'));
         nodeAssert.equal(doc.querySelectorAll('#v3-features .feature-card').length, 5);
         nodeAssert.equal(doc.querySelectorAll('#v3-workspace .desktop-panel').length, 1);
         nodeAssert.equal(doc.querySelectorAll('#v3-workspace .desktop-tabs').length, 0);
@@ -88,6 +92,8 @@ try {
         const language = fs.readFileSync(path.join(output, WEBSITE_LANGUAGE_PATH), 'utf8');
         nodeAssert.ok(language.includes('"Start with your assets.": "从资产出发"'));
         nodeAssert.ok(language.includes('"Explore what’s next.": "连接更多可能"'));
+        nodeAssert.ok(language.includes('"Everything you need.": "日常所需"'));
+        nodeAssert.ok(language.includes('"In one wallet.": "尽在一处"'));
     });
     test('Website copy outside the exact reviewed release and artwork cannot be laundered by inventory edits', () => {
         mutate(

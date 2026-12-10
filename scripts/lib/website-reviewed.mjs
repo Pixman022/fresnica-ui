@@ -11,12 +11,12 @@ const approved = {
     [WEBSITE_INDEX_PATH]: {
         file: 'index.html.snapshot',
         base: '15b7276ce9b522b77d3fcb9ee3c779af2b7519bfbf04e9c62749dde0d8b076b3',
-        reviewed: '31d4ceb9d2cab106d911c6cebadd5f89142ddd3b3475e80e3ee4bef26e40d46d',
+        reviewed: 'd74a7bc9947ee8770eb4e13a9f3849872912df84755a934ea7a16b3274878e89',
     },
     [WEBSITE_LANGUAGE_PATH]: {
         file: 'm12-experience.js.snapshot',
         base: '3bb7a6c1b9b92208f7d9054e35585ac0114f8170694e7948900d84799d283ae2',
-        reviewed: '37eb028262d2673ff04c0f2f4dcabffc9fc48fee3b1a1d31f2a74696b7f95b6a',
+        reviewed: '2126ce912e9584b4d28ae8dce8b6cc54ac0f123aa8b0a7ee5989cb2136823224',
     },
 };
 
