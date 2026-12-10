@@ -16,7 +16,7 @@ const approved = {
     [WEBSITE_LANGUAGE_PATH]: {
         file: 'm12-experience.js.snapshot',
         base: '3bb7a6c1b9b92208f7d9054e35585ac0114f8170694e7948900d84799d283ae2',
-        reviewed: '37eb028262d2673ff04c0f2f4dcabffc9fc48fee3b1a1d31f2a74696b7f95b6a',
+        reviewed: '2126ce912e9584b4d28ae8dce8b6cc54ac0f123aa8b0a7ee5989cb2136823224',
     },
 };
 
