@@ -21,6 +21,14 @@ import {
     verifyArtifact,
 } from './lib/flow-deployment-contract.mjs';
 
+import {
+    WEBSITE_INDEX_PATH,
+    WEBSITE_PREVIEW_FILES,
+    websitePreviewPath,
+    websiteWithWalletHome,
+    websiteAsset,
+} from './lib/website-wallet-preview.mjs';
+
 function isWithin(child, parent) {
     const relative = path.relative(parent, child);
     return (
@@ -70,6 +78,13 @@ export function compose({
             errorOnExist: true,
         });
         fs.appendFileSync(path.join(staging, OLD_GALLERY_PATH), VERSION_LINK_APPEND);
+        const website = path.join(staging, WEBSITE_INDEX_PATH);
+        fs.writeFileSync(website, websiteWithWalletHome(fs.readFileSync(website)));
+        for (const file of WEBSITE_PREVIEW_FILES) {
+            fs.writeFileSync(path.join(staging, websitePreviewPath(file)), websiteAsset(REPO_ROOT, file), {
+                flag: 'wx',
+            });
+        }
         const files = walkFiles(staging).map((name) => {
             const content = fs.readFileSync(path.join(staging, name));
             return { path: name, bytes: content.length, sha256: sha256(content) };
@@ -82,8 +97,9 @@ export function compose({
             baselineSourceSha: BASELINE_SOURCE_SHA,
             baselineManifestSha256: BASELINE_MANIFEST_SHA256,
             baselineFileCount: BASELINE_COUNT,
-            legacyPreservedCount: BASELINE_COUNT - 1,
+            legacyPreservedCount: BASELINE_COUNT - 2,
             allowedLegacyChange: OLD_GALLERY_PATH,
+            allowedWebsiteChange: WEBSITE_INDEX_PATH,
             excludedFromSelfHash: MANIFEST_PATH,
             files,
         };

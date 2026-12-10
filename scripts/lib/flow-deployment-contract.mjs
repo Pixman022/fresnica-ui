@@ -3,6 +3,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+    WEBSITE_INDEX_PATH,
+    WEBSITE_PREVIEW_FILES,
+    websitePreviewPath,
+    websiteWithWalletHome,
+    websiteAsset,
+} from './website-wallet-preview.mjs';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const FLOW_DIRECTORY = 'fresnica-flow-preview-20261130';
@@ -16,7 +23,7 @@ export const BASELINE_BYTES = 9966020;
 export const VERSION_LINK_MARKER = 'fresnica-flow-version-entry-20261130';
 export const V3_BRANCH = 'design/website-vision-motion-concept-2026-10-27';
 
-// This is the entire legacy-file allowlist: an append-only outer-shell link.
+// Only this append-only outer-shell link is allowed in the old gallery.
 // It does not read or write any wallet or gallery storage.
 export const VERSION_LINK_APPEND = Buffer.from(
     `
@@ -222,15 +229,18 @@ export function verifyArtifact({
     assert(manifest.schema === 1 && manifest.version === FLOW_DIRECTORY, 'Wrong release manifest version');
     assert(manifest.baselineManifestSha256 === BASELINE_MANIFEST_SHA256, 'Wrong release baseline');
     assert(manifest.baselineSourceSha === BASELINE_SOURCE_SHA, 'Wrong legacy source provenance');
-    assert(manifest.legacyPreservedCount === BASELINE_COUNT - 1, 'Wrong preserved legacy count');
+    assert(manifest.legacyPreservedCount === BASELINE_COUNT - 2, 'Wrong preserved legacy count');
     assert(manifest.allowedLegacyChange === OLD_GALLERY_PATH, 'Legacy allowlist changed');
+    assert(manifest.allowedWebsiteChange === WEBSITE_INDEX_PATH, 'Website specimen allowlist changed');
     assert(manifest.excludedFromSelfHash === MANIFEST_PATH, 'Release manifest self-hash exclusion changed');
     if (sourceSha) assert(manifest.sourceSha === sourceSha, 'Release manifest source SHA mismatch');
     assert(/^[a-f0-9]{40}$/.test(manifest.sourceSha), 'Invalid release source SHA');
     assert(!requireClean || manifest.dirtySource === false, 'Refusing to publish an uncommitted source composition');
     if (requireClean) gitSource(sourceSha || manifest.sourceSha, true);
     const names = walkFiles(outputDirectory);
+    const websiteFiles = new Map(WEBSITE_PREVIEW_FILES.map((file) => [websitePreviewPath(file), file]));
     const expectedNames = new Set([
+        ...websiteFiles.keys(),
         ...baseline.expected.keys(),
         ...source.names.map((name) => `${FLOW_DIRECTORY}/${name}`),
         MANIFEST_PATH,
@@ -262,6 +272,14 @@ export function verifyArtifact({
         if (name === OLD_GALLERY_PATH) {
             const expected = Buffer.concat([fs.readFileSync(path.join(baseline.site, name)), VERSION_LINK_APPEND]);
             assert(content.equals(expected), 'Legacy gallery change exceeds the exact append-only version link');
+        } else if (name === WEBSITE_INDEX_PATH) {
+            const expected = websiteWithWalletHome(fs.readFileSync(path.join(baseline.site, name)));
+            assert(content.equals(expected), 'Website change exceeds the exact W01 wallet specimen');
+        } else if (websiteFiles.has(name)) {
+            assert(
+                content.equals(websiteAsset(REPO_ROOT, websiteFiles.get(name))),
+                'Website wallet artwork differs from source'
+            );
         } else if (baseline.expected.has(name)) {
             assert(sha256(content) === baseline.expected.get(name), `Protected legacy file differs: ${name}`);
         } else if (name !== MANIFEST_PATH) {
@@ -272,7 +290,8 @@ export function verifyArtifact({
     verifyLocalReferences(outputDirectory, names);
     return {
         legacyFiles: BASELINE_COUNT,
-        legacyUnchanged: BASELINE_COUNT - 1,
+        legacyUnchanged: BASELINE_COUNT - 2,
+        updatedWebsiteSpecimen: WEBSITE_INDEX_PATH,
         legacyAppendOnly: OLD_GALLERY_PATH,
         newFiles: source.names.length,
         totalFiles: names.length,
