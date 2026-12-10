@@ -10,6 +10,7 @@ import {
     websiteWithWalletHome,
     websiteAsset,
 } from './website-wallet-preview.mjs';
+import { WEBSITE_LANGUAGE_PATH, websiteReviewed } from './website-reviewed.mjs';
 
 export const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const FLOW_DIRECTORY = 'fresnica-flow-preview-20261130';
@@ -229,9 +230,10 @@ export function verifyArtifact({
     assert(manifest.schema === 1 && manifest.version === FLOW_DIRECTORY, 'Wrong release manifest version');
     assert(manifest.baselineManifestSha256 === BASELINE_MANIFEST_SHA256, 'Wrong release baseline');
     assert(manifest.baselineSourceSha === BASELINE_SOURCE_SHA, 'Wrong legacy source provenance');
-    assert(manifest.legacyPreservedCount === BASELINE_COUNT - 2, 'Wrong preserved legacy count');
+    assert(manifest.legacyPreservedCount === BASELINE_COUNT - 3, 'Wrong preserved legacy count');
     assert(manifest.allowedLegacyChange === OLD_GALLERY_PATH, 'Legacy allowlist changed');
     assert(manifest.allowedWebsiteChange === WEBSITE_INDEX_PATH, 'Website specimen allowlist changed');
+    assert(manifest.allowedWebsiteLanguageChange === WEBSITE_LANGUAGE_PATH, 'Website language allowlist changed');
     assert(manifest.excludedFromSelfHash === MANIFEST_PATH, 'Release manifest self-hash exclusion changed');
     if (sourceSha) assert(manifest.sourceSha === sourceSha, 'Release manifest source SHA mismatch');
     assert(/^[a-f0-9]{40}$/.test(manifest.sourceSha), 'Invalid release source SHA');
@@ -272,9 +274,11 @@ export function verifyArtifact({
         if (name === OLD_GALLERY_PATH) {
             const expected = Buffer.concat([fs.readFileSync(path.join(baseline.site, name)), VERSION_LINK_APPEND]);
             assert(content.equals(expected), 'Legacy gallery change exceeds the exact append-only version link');
-        } else if (name === WEBSITE_INDEX_PATH) {
-            const expected = websiteWithWalletHome(fs.readFileSync(path.join(baseline.site, name)));
-            assert(content.equals(expected), 'Website change exceeds the exact W01 wallet specimen');
+        } else if (name === WEBSITE_INDEX_PATH || name === WEBSITE_LANGUAGE_PATH) {
+            const original = fs.readFileSync(path.join(baseline.site, name));
+            const previous = name === WEBSITE_INDEX_PATH ? websiteWithWalletHome(original) : original;
+            const expected = websiteReviewed(REPO_ROOT, name, previous);
+            assert(content.equals(expected), `Website change exceeds the exact reviewed release: ${name}`);
         } else if (websiteFiles.has(name)) {
             assert(
                 content.equals(websiteAsset(REPO_ROOT, websiteFiles.get(name))),
@@ -290,8 +294,9 @@ export function verifyArtifact({
     verifyLocalReferences(outputDirectory, names);
     return {
         legacyFiles: BASELINE_COUNT,
-        legacyUnchanged: BASELINE_COUNT - 2,
+        legacyUnchanged: BASELINE_COUNT - 3,
         updatedWebsiteSpecimen: WEBSITE_INDEX_PATH,
+        updatedWebsiteLanguage: WEBSITE_LANGUAGE_PATH,
         legacyAppendOnly: OLD_GALLERY_PATH,
         newFiles: source.names.length,
         totalFiles: names.length,

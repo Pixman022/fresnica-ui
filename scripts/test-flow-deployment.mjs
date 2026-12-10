@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 import { compose } from './compose-flow-preview.mjs';
 import { verifyPublisher } from './verify-flow-deployment.mjs';
 import { WEBSITE_INDEX_PATH, WEBSITE_PREVIEW_FILES, websitePreviewPath } from './lib/website-wallet-preview.mjs';
+import { WEBSITE_LANGUAGE_PATH } from './lib/website-reviewed.mjs';
 import {
     BASELINE_DIRECTORY,
     FLOW_DIRECTORY,
@@ -55,8 +56,9 @@ try {
     test('Complete composition preserves all 109 old paths and adds the actual new source', () => {
         const report = compose({ outputDirectory: output });
         nodeAssert.equal(report.legacyFiles, 109);
-        nodeAssert.equal(report.legacyUnchanged, 107);
+        nodeAssert.equal(report.legacyUnchanged, 106);
         nodeAssert.equal(report.updatedWebsiteSpecimen, WEBSITE_INDEX_PATH);
+        nodeAssert.equal(report.updatedWebsiteLanguage, WEBSITE_LANGUAGE_PATH);
         nodeAssert.equal(report.legacyAppendOnly, OLD_GALLERY_PATH);
         nodeAssert.ok(report.newFiles >= 70);
         nodeAssert.equal(verify().totalFiles, report.totalFiles);
@@ -72,14 +74,37 @@ try {
         );
         nodeAssert.ok(!doc.querySelector('#v3-availability .phone-overview'));
     });
-    test('Website copy outside the exact specimen and artwork cannot be laundered by inventory edits', () => {
+    test('The reviewed website retains approved scene structure and Chinese ecosystem titles', () => {
+        const doc = new JSDOM(fs.readFileSync(path.join(output, WEBSITE_INDEX_PATH), 'utf8')).window.document;
+        nodeAssert.equal(doc.querySelectorAll('#v3-features .feature-card').length, 5);
+        nodeAssert.equal(doc.querySelectorAll('#v3-workspace .desktop-panel').length, 1);
+        nodeAssert.equal(doc.querySelectorAll('#v3-workspace .desktop-tabs').length, 0);
+        nodeAssert.equal(doc.querySelectorAll('#v3-security .security-principle').length, 3);
+        nodeAssert.equal(doc.querySelectorAll('.faq-line button').length, 6);
+        nodeAssert.equal(
+            doc.querySelector('#desktop-panel-assets .dp-balance-summary strong').textContent,
+            '$1,248.76'
+        );
+        const language = fs.readFileSync(path.join(output, WEBSITE_LANGUAGE_PATH), 'utf8');
+        nodeAssert.ok(language.includes('"Start with your assets.": "从资产出发"'));
+        nodeAssert.ok(language.includes('"Explore what’s next.": "连接更多可能"'));
+    });
+    test('Website copy outside the exact reviewed release and artwork cannot be laundered by inventory edits', () => {
         mutate(
             WEBSITE_INDEX_PATH,
             (file) => {
                 fs.appendFileSync(file, '\n<!-- unauthorized mutation -->');
                 updateInventory(WEBSITE_INDEX_PATH);
             },
-            () => nodeAssert.throws(verify, /exact W01 wallet specimen/)
+            () => nodeAssert.throws(verify, /exact reviewed release/)
+        );
+        mutate(
+            WEBSITE_LANGUAGE_PATH,
+            (file) => {
+                fs.appendFileSync(file, '\n// unauthorized language mutation');
+                updateInventory(WEBSITE_LANGUAGE_PATH);
+            },
+            () => nodeAssert.throws(verify, /exact reviewed release/)
         );
         const image = websitePreviewPath(WEBSITE_PREVIEW_FILES[0]);
         mutate(

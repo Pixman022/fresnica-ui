@@ -28,6 +28,7 @@ import {
     websiteWithWalletHome,
     websiteAsset,
 } from './lib/website-wallet-preview.mjs';
+import { WEBSITE_LANGUAGE_PATH, websiteReviewed } from './lib/website-reviewed.mjs';
 
 function isWithin(child, parent) {
     const relative = path.relative(parent, child);
@@ -79,7 +80,12 @@ export function compose({
         });
         fs.appendFileSync(path.join(staging, OLD_GALLERY_PATH), VERSION_LINK_APPEND);
         const website = path.join(staging, WEBSITE_INDEX_PATH);
-        fs.writeFileSync(website, websiteWithWalletHome(fs.readFileSync(website)));
+        fs.writeFileSync(
+            website,
+            websiteReviewed(REPO_ROOT, WEBSITE_INDEX_PATH, websiteWithWalletHome(fs.readFileSync(website)))
+        );
+        const language = path.join(staging, WEBSITE_LANGUAGE_PATH);
+        fs.writeFileSync(language, websiteReviewed(REPO_ROOT, WEBSITE_LANGUAGE_PATH, fs.readFileSync(language)));
         for (const file of WEBSITE_PREVIEW_FILES) {
             fs.writeFileSync(path.join(staging, websitePreviewPath(file)), websiteAsset(REPO_ROOT, file), {
                 flag: 'wx',
@@ -97,9 +103,10 @@ export function compose({
             baselineSourceSha: BASELINE_SOURCE_SHA,
             baselineManifestSha256: BASELINE_MANIFEST_SHA256,
             baselineFileCount: BASELINE_COUNT,
-            legacyPreservedCount: BASELINE_COUNT - 2,
+            legacyPreservedCount: BASELINE_COUNT - 3,
             allowedLegacyChange: OLD_GALLERY_PATH,
             allowedWebsiteChange: WEBSITE_INDEX_PATH,
+            allowedWebsiteLanguageChange: WEBSITE_LANGUAGE_PATH,
             excludedFromSelfHash: MANIFEST_PATH,
             files,
         };
