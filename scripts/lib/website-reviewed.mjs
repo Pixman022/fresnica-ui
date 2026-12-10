@@ -11,7 +11,7 @@ const approved = {
     [WEBSITE_INDEX_PATH]: {
         file: 'index.html.snapshot',
         base: '15b7276ce9b522b77d3fcb9ee3c779af2b7519bfbf04e9c62749dde0d8b076b3',
-        reviewed: '31d4ceb9d2cab106d911c6cebadd5f89142ddd3b3475e80e3ee4bef26e40d46d',
+        reviewed: 'd74a7bc9947ee8770eb4e13a9f3849872912df84755a934ea7a16b3274878e89',
     },
     [WEBSITE_LANGUAGE_PATH]: {
         file: 'm12-experience.js.snapshot',

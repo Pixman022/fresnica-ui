@@ -2633,6 +2633,13 @@ html.m10-framed #v3-workspace .desktop-download:disabled{background:#171717;colo
 html.v3-theme-dark.m10-framed #v3-workspace .desktop-download:disabled{background:#f5f5f7;color:#171717;border-color:#f5f5f7;}
 @media(prefers-reduced-motion:reduce){#v3-features .review-receive,#v3-features .review-dapp{transition:none!important;}}
 </style>
+<style id="hero-desktop-visual-alignment">
+/* Keep the existing art anchor and center the complete copy block on the art row. */
+@media(min-width:991px){
+  html.m10-framed #overview.stage .hero{grid-template-rows:max-content;}
+  html.m10-framed #overview .hero-copy{align-self:center;}
+}
+</style>
 </head>
 <body>
   <main class="stage" id="overview" aria-label="Fresnica V3 video-aligned hero">

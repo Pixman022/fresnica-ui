@@ -76,6 +76,10 @@ try {
     });
     test('The reviewed website retains approved scene structure and Chinese ecosystem titles', () => {
         const doc = new JSDOM(fs.readFileSync(path.join(output, WEBSITE_INDEX_PATH), 'utf8')).window.document;
+        const heroAlignment = doc.querySelector('#hero-desktop-visual-alignment').textContent;
+        nodeAssert.ok(heroAlignment.includes('@media(min-width:991px)'));
+        nodeAssert.ok(heroAlignment.includes('#overview.stage .hero{grid-template-rows:max-content;}'));
+        nodeAssert.ok(heroAlignment.includes('#overview .hero-copy{align-self:center;}'));
         nodeAssert.equal(doc.querySelectorAll('#v3-features .feature-card').length, 5);
         nodeAssert.equal(doc.querySelectorAll('#v3-workspace .desktop-panel').length, 1);
         nodeAssert.equal(doc.querySelectorAll('#v3-workspace .desktop-tabs').length, 0);
