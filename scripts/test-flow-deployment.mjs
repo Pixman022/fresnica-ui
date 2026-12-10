@@ -5,6 +5,7 @@ import nodeAssert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { compose } from './compose-flow-preview.mjs';
 import { verifyPublisher } from './verify-flow-deployment.mjs';
+import { WEBSITE_INDEX_PATH, WEBSITE_PREVIEW_FILES, websitePreviewPath } from './lib/website-wallet-preview.mjs';
 import {
     BASELINE_DIRECTORY,
     FLOW_DIRECTORY,
@@ -54,10 +55,41 @@ try {
     test('Complete composition preserves all 109 old paths and adds the actual new source', () => {
         const report = compose({ outputDirectory: output });
         nodeAssert.equal(report.legacyFiles, 109);
-        nodeAssert.equal(report.legacyUnchanged, 108);
+        nodeAssert.equal(report.legacyUnchanged, 107);
+        nodeAssert.equal(report.updatedWebsiteSpecimen, WEBSITE_INDEX_PATH);
         nodeAssert.equal(report.legacyAppendOnly, OLD_GALLERY_PATH);
         nodeAssert.ok(report.newFiles >= 70);
         nodeAssert.equal(verify().totalFiles, report.totalFiles);
+    });
+    test('The V3 website shows only the four static W01 variants inside the download specimen', () => {
+        const doc = new JSDOM(fs.readFileSync(path.join(output, WEBSITE_INDEX_PATH), 'utf8')).window.document;
+        const preview = doc.querySelector('#v3-availability .download-phone.w01-preview');
+        nodeAssert.ok(preview);
+        nodeAssert.equal(preview.querySelectorAll('iframe, button, a, input').length, 0);
+        nodeAssert.deepEqual(
+            [...preview.querySelectorAll('img')].map((img) => img.getAttribute('src')),
+            WEBSITE_PREVIEW_FILES.map((file) => './' + file)
+        );
+        nodeAssert.ok(!doc.querySelector('#v3-availability .phone-overview'));
+    });
+    test('Website copy outside the exact specimen and artwork cannot be laundered by inventory edits', () => {
+        mutate(
+            WEBSITE_INDEX_PATH,
+            (file) => {
+                fs.appendFileSync(file, '\n<!-- unauthorized mutation -->');
+                updateInventory(WEBSITE_INDEX_PATH);
+            },
+            () => nodeAssert.throws(verify, /exact W01 wallet specimen/)
+        );
+        const image = websitePreviewPath(WEBSITE_PREVIEW_FILES[0]);
+        mutate(
+            image,
+            (file) => {
+                fs.appendFileSync(file, 'unauthorized artwork change');
+                updateInventory(image);
+            },
+            () => nodeAssert.throws(verify, /artwork differs from source/)
+        );
     });
     test('A forged inventory cannot permit changed protected legacy content', () => {
         mutate(
