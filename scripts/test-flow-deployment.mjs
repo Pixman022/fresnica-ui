@@ -81,7 +81,10 @@ try {
         nodeAssert.equal(doc.querySelectorAll('#v3-workspace .desktop-tabs').length, 0);
         nodeAssert.equal(doc.querySelectorAll('#v3-security .security-principle').length, 3);
         nodeAssert.equal(doc.querySelectorAll('.faq-line button').length, 6);
-        nodeAssert.equal(doc.querySelector('#desktop-panel-assets .dp-balance-summary strong').textContent, '$1,248.76');
+        nodeAssert.equal(
+            doc.querySelector('#desktop-panel-assets .dp-balance-summary strong').textContent,
+            '$1,248.76'
+        );
         const language = fs.readFileSync(path.join(output, WEBSITE_LANGUAGE_PATH), 'utf8');
         nodeAssert.ok(language.includes('"Start with your assets.": "从资产出发"'));
         nodeAssert.ok(language.includes('"Explore what’s next.": "连接更多可能"'));
