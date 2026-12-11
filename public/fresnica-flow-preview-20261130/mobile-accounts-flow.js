@@ -21,7 +21,8 @@
         refresh: '<path d="M20 7v5h-5M20 12a8 8 0 0 0-14-5M4 17v-5h5M4 12a8 8 0 0 0 14 5"/>',
         languages: '<path d="m5 8 6 6m-8 0 6-6 2-5M2 5h12M7 2v3m6 16 5-11 5 11m-9-3h8"/>',
         hash: '<path d="M9 3 5 21M19 3l-4 18M3 9h18M2 15h18"/>',
-        cameraOff: '<path d="m3 3 18 18M11 5h3l2 3h3a2 2 0 0 1 2 2v6M5 8H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14M9.5 10.5a4 4 0 0 0 5 5"/>',
+        cameraOff:
+            '<path d="m3 3 18 18M11 5h3l2 3h3a2 2 0 0 1 2 2v6M5 8H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14M9.5 10.5a4 4 0 0 0 5 5"/>',
         check: '<path d="m5 12 4 4L19 6"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
