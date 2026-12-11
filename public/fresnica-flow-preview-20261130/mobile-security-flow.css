@@ -353,37 +353,95 @@
     stroke: currentColor;
     stroke-width: 1.8;
 }
-.home11-phone.security-flow-phone .security-lock-hero {
+/* The lock screen always uses dark glass, independent of the selected app theme. */
+.home11-phone.security-flow-phone.security-lock-screen {
+    background: #121212;
+    color: #fff;
+}
+.home11-phone.security-lock-screen .secondary-header[hidden] {
+    display: none !important;
+}
+.home11-phone.security-lock-screen .security-lock-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+    filter: blur(9px) saturate(0.65);
+    transform: scale(1.08);
+}
+.home11-phone.security-flow-phone.security-lock-screen .settings-detail-scroll {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
     display: flex;
     flex-direction: column;
+    padding: max(28px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    overflow: auto;
+}
+.home11-phone.security-lock-screen .security-lock-hero {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
     align-items: center;
-    gap: 15px;
+    gap: 10px;
+    min-height: 160px;
     text-align: center;
-    padding: 35px 10px 14px;
+    padding-bottom: 28px;
 }
-.home11-phone.security-flow-phone .security-lock-hero > span {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border: 1px solid var(--native-separator);
-    border-radius: 20px;
-    background: var(--native-surface);
-    color: var(--native-content-secondary);
+.home11-phone.security-lock-screen .security-lock-hero img {
+    display: block;
+    width: 86px;
+    height: 86px;
+    object-fit: contain;
 }
-.home11-phone.security-flow-phone .security-lock-hero svg {
-    width: 30px;
-    height: 30px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-.home11-phone.security-flow-phone .security-lock-hero h2 {
-    font-size: 22px;
+.home11-phone.security-lock-screen .security-lock-hero h2 {
+    color: #fff;
+    font-size: 25px;
+    font-weight: 500;
     line-height: 1.3;
     margin: 0;
+}
+.home11-phone.security-lock-screen .security-lock-subtitle {
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    margin: -4px 0 0;
+}
+.home11-phone.security-lock-screen .security-lock-actions {
+    flex: none;
+    width: 100%;
+    text-align: center;
+}
+.home11-phone.security-lock-screen .security-lock-actions .settings-detail-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    width: 100%;
+    margin: 0;
+    padding: 8px 12px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+}
+.home11-phone.security-lock-screen .security-lock-actions .settings-detail-cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.home11-phone.security-lock-screen .security-lock-actions .settings-detail-cta:disabled {
+    opacity: 0.5;
 }
 .home11-phone.security-flow-phone .security-material-output {
     display: block;
