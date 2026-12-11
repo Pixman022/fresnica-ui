@@ -27,6 +27,41 @@
     const sheetTitle = phone.querySelector('#settings-detail-dialog-title'),
         sheetBody = phone.querySelector('#settings-detail-dialog-body'),
         closeButton = phone.querySelector('.settings-detail-sheet-close');
+    if (page === 'lock') {
+        phone.classList.add('security-lock-screen');
+        phone.querySelector('.secondary-header').hidden = true;
+        const backdrop = document.createElement('iframe');
+        backdrop.className = 'security-lock-backdrop';
+        backdrop.title = 'Fresnica home preview';
+        backdrop.setAttribute('sandbox', '');
+        backdrop.setAttribute('aria-hidden', 'true');
+        backdrop.setAttribute('inert', '');
+        backdrop.tabIndex = -1;
+        content.before(backdrop);
+        // Reuse the public Home markup and styles, never the live account state or scripts.
+        if (typeof fetch === 'function')
+            fetch('./mobile-demo-1-1.html')
+                .then((response) => {
+                    if (!response.ok) throw new Error('Home preview unavailable');
+                    return response.text();
+                })
+                .then((html) => {
+                    const source = new DOMParser().parseFromString(html, 'text/html');
+                    const home = source.querySelector('.home11-phone');
+                    if (!home) return;
+                    const styles = [...source.head.querySelectorAll('style, link[rel="stylesheet"]')]
+                        .map((node) => node.outerHTML)
+                        .join('');
+                    const layers = [...home.children]
+                        .filter((node) => node.matches('.phone-header, .home11-scroll, .phone-tabs'))
+                        .map((node) => node.outerHTML)
+                        .join('');
+                    backdrop.srcdoc = `<!doctype html><html lang="en" data-demo-theme="dark"><head><meta name="viewport" content="width=device-width, initial-scale=1">${styles}<style>html,body{width:100%;height:100%;margin:0;overflow:hidden}.home11-phone{width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important}.home11-scroll{overflow:hidden!important}</style></head><body data-wallet-page="home"><div class="home11-phone" inert>${layers}</div></body></html>`;
+                })
+                .catch(() => {
+                    // The fixed dark surface remains usable if the static preview cannot load.
+                });
+    }
     const accountId = query.get('account') || S.activeAccount()?.id;
     const currentAccount = () => S.accounts().find((item) => item.id === accountId) || S.activeAccount();
     const hasProtected = () =>
@@ -321,11 +356,9 @@
                 setting.biometricEnrolled !== false &&
                 !fail('biometric-unavailable');
             html =
-                '<div class="security-lock-hero"><span>' +
-                svg('lock') +
-                '</span><h2>' +
-                esc(t('session.locked')) +
-                '</h2></div>';
+                '<div class="security-lock-hero"><img src="./fresnica-app-logo.svg" alt="" width="86" height="86"><h2>Fresnica</h2><p class="security-lock-subtitle">' +
+                esc(t('session.lockSubtitle')) +
+                '</p></div><div class="security-lock-actions">';
             if (!F.quick()) {
                 html += note(t('session.explanation'));
                 html += section(
@@ -334,7 +367,7 @@
             }
             html += button(t(busy ? 'session.unlocking' : 'session.unlock'), 'unlock', false, true);
             if (!F.quick() && biometric) html += button(t('session.biometricUnlock'), 'biometric', true, busy);
-            html += alert();
+            html += alert() + '</div>';
         }
         content.innerHTML = html;
         readiness();
