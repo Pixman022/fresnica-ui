@@ -1446,6 +1446,7 @@
             'settings.privacy.accountAvatarsInfo':
                 'Off by default. Avatar requests send the full public addresses of displayed accounts to horizon.stellarcn.org, which may see your IP address and request time.\n\nAvatars are cached locally for up to seven days. Turning off clears the cache and uses local identicons.\n\nAvatars do not verify identity. Independent of token images.',
             'session.locked': 'Wallet locked',
+            'session.lockSubtitle': 'Wallet locked. Unlock to continue.',
             'session.explanation':
                 'Use biometrics to unlock this app, or enter your App Passphrase. Unlocking never authorizes a signature or recovery export.',
             'session.passphrase': 'App Passphrase',
@@ -3093,6 +3094,7 @@
             'settings.privacy.accountAvatarsInfo':
                 '默认关闭。头像请求将完整公开账户地址发送至 horizon.stellarcn.org，服务方也可能获取 IP 地址及请求时间。\n\n头像在本地最多缓存七天，关闭后清除缓存并使用本地头像。\n\n头像不代表身份认证，此设置独立于代币图标。',
             'session.locked': '钱包已锁定',
+            'session.lockSubtitle': '钱包已锁定，解锁后继续使用。',
             'session.explanation':
                 '使用生物识别解锁应用，也可输入 App Passphrase。解锁不会授予签名或恢复材料导出权限。',
             'session.passphrase': 'App Passphrase（强密码）',
@@ -4714,6 +4716,7 @@
             'settings.privacy.accountAvatarsInfo':
                 '預設關閉。頭像請求將完整公開帳戶地址傳送至 horizon.stellarcn.org，服務方也可能取得 IP 位址及請求時間。\n\n頭像在本機最多快取七天，關閉後清除快取並使用本機頭像。\n\n頭像不代表身分認證，此設定獨立於代幣圖示。',
             'session.locked': '錢包已鎖定',
+            'session.lockSubtitle': '錢包已鎖定，解鎖後繼續使用。',
             'session.explanation':
                 '使用生物辨識解鎖應用程式，也可輸入 App Passphrase。解鎖不會授予簽名或復原資料匯出權限。',
             'session.passphrase': 'App Passphrase（強密碼）',
