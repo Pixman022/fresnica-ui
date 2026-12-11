@@ -393,7 +393,7 @@
     gap: 10px;
     min-height: 160px;
     text-align: center;
-    padding-bottom: 76px;
+    padding-bottom: 108px;
 }
 .home11-phone.security-lock-screen .security-lock-hero img {
     display: block;
@@ -414,7 +414,7 @@
     font-size: 13px;
     font-weight: 400;
     line-height: 1.5;
-    margin: 8px 0 0;
+    margin: 40px 0 0;
 }
 .home11-phone.security-lock-screen .security-lock-actions {
     flex: none;
