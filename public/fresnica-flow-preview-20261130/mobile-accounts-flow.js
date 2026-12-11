@@ -18,6 +18,11 @@
         copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
         pencil: '<path d="M16 5l3 3M3 21l4.5-1 13-13a2.1 2.1 0 1 0-3-3l-13 13z"/>',
         close: '<path d="m6 6 12 12M6 18 18 6"/>',
+        refresh: '<path d="M20 7v5h-5M20 12a8 8 0 0 0-14-5M4 17v-5h5M4 12a8 8 0 0 0 14 5"/>',
+        languages: '<path d="m5 8 6 6m-8 0 6-6 2-5M2 5h12M7 2v3m6 16 5-11 5 11m-9-3h8"/>',
+        hash: '<path d="M9 3 5 21M19 3l-4 18M3 9h18M2 15h18"/>',
+        cameraOff: '<path d="m3 3 18 18M11 5h3l2 3h3a2 2 0 0 1 2 2v6M5 8H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14M9.5 10.5a4 4 0 0 0 5 5"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
     const WORDS = Object.freeze([
@@ -426,6 +431,62 @@
     let backupOrigin = page === 'account-backup-pending' || query.get('resume') === 'true';
     let generation = 0;
     const formDraft = {};
+    // Only public display fixtures; settings contain no recovery material.
+    const backupLanguages = [
+        ['english', 'English'],
+        ['zh', '简体中文'],
+        ['zh-TW', '繁體中文'],
+    ];
+    const extendedWords = [
+        ...WORDS,
+        'cedar13',
+        'ocean14',
+        'silver15',
+        'ember16',
+        'cloud17',
+        'stone18',
+        'river19',
+        'saffron20',
+        'dawn21',
+        'mint22',
+        'summit23',
+        'north24',
+    ];
+    const exampleChinese = '甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥初末'.split('');
+    const savedBackupPreview = S.session().backupPreview;
+    const matchingPreview =
+        !isFirst && S.session().pendingAccountId === accountId && savedBackupPreview?.accountId === accountId
+            ? savedBackupPreview
+            : null;
+    let backupLanguage = backupLanguages.some(([value]) => value === matchingPreview?.language)
+        ? matchingPreview.language
+        : 'english';
+    let backupLength = matchingPreview?.length === 24 ? 24 : 12;
+    let backupOffset =
+        Number.isInteger(matchingPreview?.offset) && matchingPreview.offset >= 0 && matchingPreview.offset < 24
+            ? matchingPreview.offset
+            : 0;
+    let backupPicker = '';
+    const additionalBackup = () => !isFirst && !backupOrigin;
+    const additionalPresentation = () => page === 'account-backup' && additionalBackup();
+    const backupWords = () =>
+        isFirst
+            ? WORDS
+            : Array.from({ length: backupLength }, (_, index) => {
+                  const position = (index + backupOffset) % 24;
+                  return backupLanguage === 'english'
+                      ? extendedWords[position]
+                      : (backupLanguage === 'zh-TW' ? '範' : '例') + exampleChinese[position];
+              });
+    const rememberBackupPreview = () => {
+        if (isFirst || S.session().pendingAccountId !== accountId) return;
+        S.saveSession({ backupPreview: { accountId, language: backupLanguage, length: backupLength, offset: backupOffset } });
+    };
+    const backupLengthLabel = (length) => tx(length + ' words', length + ' 词', length + ' 詞');
+    const backupPickerTitle = (kind) =>
+        kind === 'language'
+            ? tx('Recovery phrase language', '助记词语言', '助記詞語言')
+            : tx('Recovery phrase length', '助记词数量', '助記詞數量');
     const getAccount = () => S.accounts().find((a) => a.id === accountId) || S.activeAccount();
     const hasProtected = () =>
         !isFirst && S.accounts().some((a) => a.canSign !== false && ['mnemonic', 'secret'].includes(a.recoveryKind));
@@ -783,7 +844,78 @@
         );
     }
     const firstVerification = () => page === 'account-backup-verify' && isFirst && !backupOrigin;
+    function backupWordGrid(words) {
+        return section(
+            '',
+            '<div class="accounts-backup-words' +
+                (additionalPresentation() && backupLanguage !== 'english' ? ' is-chinese' : '') +
+                '">' +
+                words
+                    .map(
+                        (word, i) =>
+                            '<div class="accounts-backup-word"><small>' +
+                            (i + 1) +
+                            '</small><b>' +
+                            esc(word) +
+                            '</b></div>'
+                    )
+                    .join('') +
+                '</div>'
+        );
+    }
+    function backupChip(kind, icon, value) {
+        return (
+            '<button type="button" class="accounts-backup-chip" data-account-action="backup-picker" data-picker-kind="' +
+            kind +
+            '" aria-haspopup="dialog" aria-expanded="false" aria-label="' +
+            esc(backupPickerTitle(kind) + ': ' + value) +
+            '"><span>' +
+            svg(icon) +
+            '<b>' +
+            esc(value) +
+            '</b></span></button>'
+        );
+    }
+    function renderAdditionalBackup() {
+        return (
+            '<div class="accounts-backup-warning">' +
+            svg('cameraOff') +
+            '<div><strong>' +
+            esc(tx('Do not take screenshots or record this screen.', '请勿截图或录屏', '請勿截圖或錄影')) +
+            '</strong><p>' +
+            esc(
+                tx(
+                    'Write each word down in order, store the phrase offline, then verify a few word positions.',
+                    '按顺序抄写助记词并离线保存，然后验证指定位置的单词。',
+                    '依序抄寫助記詞並離線保存，然後驗證指定位置的單字。'
+                )
+            ) +
+            '</p></div></div>' +
+            '<div class="accounts-backup-toolbar"><span>' +
+            esc(tx('Recovery phrase', '助记词', '助記詞')) +
+            '</span><div>' +
+            backupChip('language', 'languages', backupLanguages.find(([value]) => value === backupLanguage)[1]) +
+            backupChip('length', 'hash', backupLengthLabel(backupLength)) +
+            '</div></div>' +
+            backupWordGrid(backupWords()) +
+            (fail('system-auth-repair') ? note(t('accounts.add.systemAuthRepair')) : '') +
+            errorBox(error) +
+            '<div class="accounts-backup-actions">' +
+            button(t('backup.verify.start'), 'verify-start', false, busy) +
+            button(tx('Verify later', '稍后验证', '稍後驗證'), 'verify-later', true, busy) +
+            '<p class="accounts-backup-risk">' +
+            esc(
+                tx(
+                    'If you lose access to this wallet before backing up, you could permanently lose this account.',
+                    '如果在完成备份前失去钱包访问权限，你可能永久失去此账户。',
+                    '如果在完成備份前失去錢包存取權限，你可能永久失去此帳戶。'
+                )
+            ) +
+            '</p></div>'
+        );
+    }
     function renderBackup() {
+        if (additionalPresentation()) return renderAdditionalBackup();
         const pending = page === 'account-backup-pending';
         const verifyFirst = firstVerification();
         const intro = verifyFirst
@@ -820,25 +952,13 @@
         if (page === 'account-backup')
             return (
                 html +
-                section(
-                    '',
-                    '<div class="accounts-backup-words">' +
-                        WORDS.map(
-                            (word, i) =>
-                                '<div class="accounts-backup-word"><small>' +
-                                (i + 1) +
-                                '</small><b>' +
-                                esc(word) +
-                                '</b></div>'
-                        ).join('') +
-                        '</div>'
-                ) +
+                backupWordGrid(backupWords()) +
                 note(t('backup.verify.presentationHint')) +
                 errorBox(error) +
                 button(t('backup.verify.start'), 'verify-start', false, busy)
             );
         if (!challenge.length)
-            challenge = [...Array(12).keys()]
+            challenge = [...Array(backupWords().length).keys()]
                 .sort(() => Math.random() - 0.5)
                 .slice(0, 3)
                 .sort((a, b) => a - b);
@@ -897,7 +1017,7 @@
                 ? 'Fresnica'
                 : isFirst
                   ? tx('Recovery phrase', '恢复短语')
-                  : t('accounts.add.backup.title'),
+                  : tx('Back up recovery phrase', '备份助记词', '備份助記詞'),
             'account-backup-verify': backupOrigin
                 ? 'Fresnica'
                 : firstVerification()
@@ -909,7 +1029,17 @@
         document.title = 'Fresnica — ' + titles[page];
         header.replaceChildren();
         back.setAttribute('aria-label', t('common.back'));
-        back.hidden = page.startsWith('account-backup') || (page === 'add-account' && isFirst);
+        back.hidden =
+            (page.startsWith('account-backup') && !additionalPresentation()) || (page === 'add-account' && isFirst);
+        header.setAttribute('aria-hidden', String(!additionalPresentation()));
+        if (additionalPresentation()) {
+            header.innerHTML =
+                '<button type="button" class="accounts-backup-header-action" data-account-action="backup-regenerate" aria-label="' +
+                esc(tx('Regenerate recovery phrase', '换一组助记词', '換一組助記詞')) +
+                '">' +
+                svg('refresh') +
+                '</button>';
+        }
         back.href =
             page === 'accounts'
                 ? './mobile-settings.html'
@@ -977,6 +1107,7 @@
         else if (page.startsWith('account-backup')) html = renderBackup();
         else html = renderForm();
         content.classList.toggle('accounts-first-create-layout', page === 'account-create' && isFirst);
+        content.classList.toggle('accounts-as17-backup', additionalPresentation());
         content.innerHTML = html;
         for (const [id, value] of Object.entries(formDraft)) {
             const node = content.querySelector('#' + id);
@@ -1038,8 +1169,71 @@
         if (slot) slot.innerHTML = errorBox(error);
         else render();
     }
+    function openBackupPicker(kind, trigger) {
+        if (!additionalPresentation() || !['language', 'length'].includes(kind) || busy) return;
+        backupPicker = kind;
+        opener = trigger;
+        trigger.setAttribute('aria-expanded', 'true');
+        sheetTitle.textContent = backupPickerTitle(kind);
+        sheetClose.setAttribute('aria-label', t('common.close'));
+        const options =
+            kind === 'language' ? backupLanguages : [12, 24].map((value) => [value, backupLengthLabel(value)]);
+        const selected = kind === 'language' ? backupLanguage : backupLength;
+        sheetBody.innerHTML =
+            '<div class="accounts-backup-options" role="radiogroup" aria-labelledby="settings-detail-dialog-title">' +
+            options
+                .map(
+                    ([value, label]) =>
+                        '<button type="button" class="accounts-backup-option" role="radio" aria-checked="' +
+                        String(value === selected) +
+                        '" data-account-action="backup-option" data-backup-value="' +
+                        esc(String(value)) +
+                        '"><span>' +
+                        esc(label) +
+                        '</span>' +
+                        (value === selected ? svg('check') : '') +
+                        '</button>'
+                )
+                .join('') +
+            '</div>';
+        overlay.dataset.backupPicker = kind;
+        overlay.hidden = false;
+        content.inert = true;
+        header.parentElement.inert = true;
+        sheetBody.querySelector('[aria-checked="true"]')?.focus();
+    }
+    function regenerateBackup() {
+        backupOffset = (backupOffset + 1) % 24;
+        challenge = [];
+        answers = ['', '', ''];
+        error = '';
+        rememberBackupPreview();
+    }
+    function deferBackup() {
+        if (!additionalPresentation() || busy) return;
+        const a = getAccount();
+        if (!a) {
+            complete();
+            return;
+        }
+        if (!S.saveAccounts(S.accounts().map((row) => (row.id === a.id ? { ...row, backupStatus: 'pending' } : row)))) {
+            showError(t('accounts.add.defaultError'));
+            return;
+        }
+        accountId = a.id;
+        S.saveSession({ pendingAccountId: a.id, returnTo: from === 'home' ? 'home' : 'accounts' });
+        rememberBackupPreview();
+        complete();
+    }
     function closeDialog() {
         if (busy) return;
+        if (backupPicker) {
+            backupPicker = '';
+            delete overlay.dataset.backupPicker;
+            content.inert = false;
+            header.parentElement.inert = false;
+            opener?.setAttribute('aria-expanded', 'false');
+        }
         const wasPassphrase = passphraseDialog;
         passphraseDialog = false;
         overlay.hidden = true;
@@ -1287,7 +1481,14 @@
         accountId = record.id;
         clearInputs();
         if (create) {
-            S.saveSession({ pendingAccountId: record.id, returnTo: isFirst || from === 'home' ? 'home' : 'accounts' });
+            S.saveSession({
+                pendingAccountId: record.id,
+                returnTo: isFirst || from === 'home' ? 'home' : 'accounts',
+                backupPreview: null,
+            });
+            backupLanguage = 'english';
+            backupLength = 12;
+            backupOffset = 0;
             backupOrigin = false;
             challenge = [];
             setStage('account-backup');
@@ -1307,7 +1508,7 @@
         if (
             !F.quick() &&
             (!isFirst || backupOrigin) &&
-            !challenge.every((position, i) => answers[i].trim().toLowerCase() === WORDS[position].toLowerCase())
+            !challenge.every((position, i) => answers[i].trim().toLowerCase() === backupWords()[position].toLowerCase())
         ) {
             showError(t('backup.verify.mismatch'));
             return;
@@ -1350,6 +1551,7 @@
             networkConfirmed: true,
             onboardingFixture: false,
             fixturePendingComplete: true,
+            backupPreview: null,
         });
         complete();
     }
@@ -1370,6 +1572,11 @@
         event.preventDefault();
         if (!content.querySelector('[data-account-action="submit"]')?.disabled) requestSubmit();
     });
+    back.addEventListener('click', (event) => {
+        if (!additionalPresentation()) return;
+        event.preventDefault();
+        deferBackup();
+    });
     phone.addEventListener('click', async (event) => {
         const node = event.target.closest('[data-account-action]');
         if (!node || node.disabled) return;
@@ -1385,6 +1592,39 @@
         }
         if (action === 'authorize-form') {
             authorizeForm();
+            return;
+        }
+        if (action === 'backup-picker') {
+            openBackupPicker(node.dataset.pickerKind, node);
+            return;
+        }
+        if (action === 'backup-option' && backupPicker && additionalPresentation()) {
+            const kind = backupPicker;
+            const value = node.dataset.backupValue;
+            let changed = false;
+            if (kind === 'language' && backupLanguages.some(([language]) => language === value)) {
+                changed = backupLanguage !== value;
+                backupLanguage = value;
+            } else if (kind === 'length' && ['12', '24'].includes(value)) {
+                changed = backupLength !== Number(value);
+                backupLength = Number(value);
+            }
+            closeDialog();
+            if (changed) {
+                regenerateBackup();
+                render();
+                content.querySelector('[data-picker-kind="' + kind + '"]')?.focus();
+            }
+            return;
+        }
+        if (action === 'backup-regenerate' && additionalPresentation()) {
+            regenerateBackup();
+            render();
+            header.querySelector('button')?.focus();
+            return;
+        }
+        if (action === 'verify-later') {
+            deferBackup();
             return;
         }
         if (action === 'verify-start') {
@@ -1559,7 +1799,7 @@
     function retire() {
         generation += 1;
         busy = false;
-        if (passphraseDialog) closeDialog();
+        if (passphraseDialog || backupPicker) closeDialog();
         clearInputs();
         if (page === 'account-backup' || page === 'account-backup-verify') {
             backupOrigin = true;
@@ -1572,11 +1812,11 @@
         if (document.hidden) retire();
     });
     window.addEventListener('pagehide', () => {
-        if (passphraseDialog) closeDialog();
+        if (passphraseDialog || backupPicker) closeDialog();
         clearInputs();
     });
     window.addEventListener('fresnica-flow-20261130:language-change', () => {
-        if (passphraseDialog) closeDialog();
+        if (passphraseDialog || backupPicker) closeDialog();
         render();
         const surface = overlay.dataset.reviewSurface;
         if (!overlay.hidden && (surface === 'AS13' || surface === 'AS14')) localizeAccountDialog(surface === 'AS13');
