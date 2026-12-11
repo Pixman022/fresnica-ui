@@ -356,7 +356,7 @@
                 setting.biometricEnrolled !== false &&
                 !fail('biometric-unavailable');
             html =
-                '<div class="security-lock-hero"><img src="./fresnica-app-logo.svg" alt="" width="86" height="86"><h2>Fresnica</h2><p class="security-lock-subtitle">' +
+                '<div class="security-lock-hero"><img src="./fresnica-lock-logo.svg" alt="" width="86" height="86"><h2>Fresnica</h2><p class="security-lock-subtitle">' +
                 esc(t('session.lockSubtitle')) +
                 '</p></div><div class="security-lock-actions">';
             if (!F.quick()) {
