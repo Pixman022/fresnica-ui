@@ -653,7 +653,7 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
     await test('AS09 uses the same branded lock layout for light and dark themes', () => {
         const originalLogo = fs.readFileSync(path.join(base, 'fresnica-app-logo.svg'), 'utf8');
         const lockLogo = fs.readFileSync(path.join(base, 'fresnica-lock-logo.svg'), 'utf8');
-        assert.equal(lockLogo, originalLogo.replace(/^    <rect[^>]*\/>\r?\n/m, ''));
+        assert.equal(lockLogo, originalLogo.replace(/^ {4}<rect[^>]*\/>\r?\n/m, ''));
         assert(!/<rect\b/.test(lockLogo));
         for (const theme of ['light', 'dark']) {
             const e = env('lock', { quick: true, query: 'lang=zh&theme=' + theme });
