@@ -1,0 +1,23 @@
+name: AS17 formatting diagnostic
+on:
+    push:
+        branches: [diagnostic/as17-prettier-91858858]
+permissions:
+    contents: read
+jobs:
+    format:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci --ignore-scripts
+            - name: Print exact Prettier changes
+              run: |
+                  ./node_modules/.bin/prettier --write public/fresnica-flow-preview-20261130/mobile-accounts-flow.js
+                  git diff -- public/fresnica-flow-preview-20261130/mobile-accounts-flow.js
