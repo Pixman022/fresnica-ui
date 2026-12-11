@@ -651,12 +651,16 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         e.close();
     });
     await test('AS09 uses the same branded lock layout for light and dark themes', () => {
+        const originalLogo = fs.readFileSync(path.join(base, 'fresnica-app-logo.svg'), 'utf8');
+        const lockLogo = fs.readFileSync(path.join(base, 'fresnica-lock-logo.svg'), 'utf8');
+        assert.equal(lockLogo, originalLogo.replace(/^ {4}<rect[^>]*\/>\r?\n/m, ''));
+        assert(!/<rect\b/.test(lockLogo));
         for (const theme of ['light', 'dark']) {
             const e = env('lock', { quick: true, query: 'lang=zh&theme=' + theme });
             assert(e.doc.querySelector('.security-lock-screen'));
             assert(e.doc.querySelector('.secondary-header').hidden);
             const hero = e.doc.querySelector('.security-lock-hero');
-            assert.equal(hero.querySelector('img').getAttribute('src'), './fresnica-app-logo.svg');
+            assert.equal(hero.querySelector('img').getAttribute('src'), './fresnica-lock-logo.svg');
             assert.equal(hero.querySelector('h2').textContent, 'Fresnica');
             assert.equal(hero.querySelector('.security-lock-subtitle').textContent, '钱包已锁定，解锁后继续使用。');
             const backdrop = e.doc.querySelector('iframe.security-lock-backdrop');
