@@ -432,11 +432,7 @@
     let generation = 0;
     const formDraft = {};
     // Only public display fixtures; settings contain no recovery material.
-    const backupLanguages = [
-        ['english', 'English'],
-        ['zh', '简体中文'],
-        ['zh-TW', '繁體中文'],
-    ];
+    const backupLanguages = Object.entries({ english: 'English', zh: '简体中文', 'zh-TW': '繁體中文' });
     const extendedWords = [
         ...WORDS,
         'cedar13',
@@ -480,7 +476,9 @@
               });
     const rememberBackupPreview = () => {
         if (isFirst || S.session().pendingAccountId !== accountId) return;
-        S.saveSession({ backupPreview: { accountId, language: backupLanguage, length: backupLength, offset: backupOffset } });
+        S.saveSession({
+            backupPreview: { accountId, language: backupLanguage, length: backupLength, offset: backupOffset },
+        });
     };
     const backupLengthLabel = (length) => tx(length + ' words', length + ' 词', length + ' 詞');
     const backupPickerTitle = (kind) =>
@@ -845,23 +843,12 @@
     }
     const firstVerification = () => page === 'account-backup-verify' && isFirst && !backupOrigin;
     function backupWordGrid(words) {
-        return section(
-            '',
-            '<div class="accounts-backup-words' +
-                (additionalPresentation() && backupLanguage !== 'english' ? ' is-chinese' : '') +
-                '">' +
-                words
-                    .map(
-                        (word, i) =>
-                            '<div class="accounts-backup-word"><small>' +
-                            (i + 1) +
-                            '</small><b>' +
-                            esc(word) +
-                            '</b></div>'
-                    )
-                    .join('') +
-                '</div>'
+        const classes = additionalPresentation() && backupLanguage !== 'english' ? ' is-chinese' : '';
+        const tiles = words.map(
+            (word, i) =>
+                '<div class="accounts-backup-word"><small>' + (i + 1) + '</small><b>' + esc(word) + '</b></div>'
         );
+        return section('', '<div class="accounts-backup-words' + classes + '">' + tiles.join('') + '</div>');
     }
     function backupChip(kind, icon, value) {
         return (
@@ -1176,8 +1163,8 @@
         trigger.setAttribute('aria-expanded', 'true');
         sheetTitle.textContent = backupPickerTitle(kind);
         sheetClose.setAttribute('aria-label', t('common.close'));
-        const options =
-            kind === 'language' ? backupLanguages : [12, 24].map((value) => [value, backupLengthLabel(value)]);
+        const lengths = [12, 24].map((value) => [value, backupLengthLabel(value)]);
+        const options = kind === 'language' ? backupLanguages : lengths;
         const selected = kind === 'language' ? backupLanguage : backupLength;
         sheetBody.innerHTML =
             '<div class="accounts-backup-options" role="radiogroup" aria-labelledby="settings-detail-dialog-title">' +
@@ -1216,7 +1203,8 @@
             complete();
             return;
         }
-        if (!S.saveAccounts(S.accounts().map((row) => (row.id === a.id ? { ...row, backupStatus: 'pending' } : row)))) {
+        const pending = S.accounts().map((row) => (row.id === a.id ? { ...row, backupStatus: 'pending' } : row));
+        if (!S.saveAccounts(pending)) {
             showError(t('accounts.add.defaultError'));
             return;
         }
