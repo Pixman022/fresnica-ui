@@ -245,7 +245,6 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
     await test('Creation backup headings have no standalone decoration and retain their controls', async () => {
         for (const [view, query, action] of [
             ['account-backup', 'context=first', 'verify-start'],
-            ['account-backup', 'context=add', 'verify-start'],
             ['account-backup', 'context=first&resume=true', 'verify-start'],
             ['account-backup-pending', 'context=first', 'resume'],
             ['account-backup-pending', 'context=add', 'resume'],
@@ -922,6 +921,62 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         assert.equal(e.navigation.at(-1).file, 'mobile-settings.html');
         assert.equal(JSON.stringify(e.S.get('accounts')), JSON.stringify(normalFixture));
         e.close();
+    });
+    await test('AS17 compact backup chips change fixture language and length without extra form rows', () => {
+        const e = env('account-backup', { query: 'context=add&lang=zh', quick: true });
+        const words = () => [...e.doc.querySelectorAll('.accounts-backup-word b')].map((node) => node.textContent);
+        const overlay = e.doc.querySelector('.settings-detail-sheet-overlay');
+        assert.equal(e.doc.querySelector('#settings-detail-title').textContent, '备份助记词');
+        assert.equal(e.doc.querySelector('.accounts-backup-hero'), null);
+        assert.equal(e.doc.querySelectorAll('.accounts-backup-chip').length, 2);
+        assert.equal(words().length, 12);
+        assert(!e.doc.querySelector('.secondary-back').hidden);
+        e.click('[data-picker-kind="language"]');
+        assert(!overlay.hidden);
+        assert.equal(overlay.querySelectorAll('[role="radio"]').length, 3);
+        assert.equal(overlay.querySelector('[aria-checked="true"]').dataset.backupValue, 'english');
+        e.click('[data-backup-value="zh-TW"]');
+        assert(overlay.hidden);
+        assert(words().every((word) => word.startsWith('範')));
+        e.click('[data-picker-kind="length"]');
+        assert.equal(overlay.querySelectorAll('[role="radio"]').length, 2);
+        e.click('[data-backup-value="24"]');
+        assert.equal(words().length, 24);
+        const previous = words();
+        e.click('[data-account-action="backup-regenerate"]');
+        assert.notDeepEqual(words(), previous);
+        const regenerated = words();
+        e.click('[data-account-action="verify-start"]');
+        assert.equal(e.doc.querySelectorAll('[data-verification-word]').length, 3);
+        e.click('[data-account-action="show-phrase"]');
+        assert.deepEqual(words(), regenerated);
+        e.click('[data-picker-kind="length"]');
+        e.click('.settings-detail-sheet-close');
+        assert(overlay.hidden);
+        assert.equal(words().length, 24);
+        e.close();
+    });
+    await test('AS17 later verification retains pending fixture and selected settings', () => {
+        const e = env('account-backup', { query: 'context=add', quick: true });
+        e.click('[data-picker-kind="length"]');
+        e.click('[data-backup-value="24"]');
+        e.click('[data-account-action="verify-later"]');
+        const pending = e.S.session();
+        assert(pending.pendingAccountId);
+        assert.equal(pending.backupPreview.length, 24);
+        assert.equal(e.S.accounts().find((account) => account.id === pending.pendingAccountId).backupStatus, 'pending');
+        assert.equal(e.navigation.at(-1).params.view, 'accounts');
+        const accounts = e.S.accounts();
+        e.close();
+        const resumed = env('account-backup', {
+            query: 'context=add&resume=true',
+            quick: true,
+            session: pending,
+            accounts,
+        });
+        assert.equal(resumed.doc.querySelectorAll('.accounts-backup-word').length, 24);
+        assert.equal(resumed.doc.querySelector('.accounts-backup-chip'), null);
+        resumed.close();
     });
     await test('AS17 additional backup returns to Accounts; selection failure stays protected and pending', async () => {
         for (const failed of [false, true]) {
