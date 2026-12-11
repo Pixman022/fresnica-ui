@@ -400,6 +400,7 @@
     width: 86px;
     height: 86px;
     object-fit: contain;
+    margin-bottom: -12px;
 }
 .home11-phone.security-lock-screen .security-lock-hero h2 {
     color: #fff;
