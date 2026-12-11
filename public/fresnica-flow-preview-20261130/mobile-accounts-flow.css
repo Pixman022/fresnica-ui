@@ -1714,7 +1714,9 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     width: 19px;
     height: 19px;
 }
-.home11-phone.accounts-flow-phone :is(.accounts-backup-chip, .accounts-backup-option, .accounts-backup-header-action):focus-visible {
+.home11-phone.accounts-flow-phone .accounts-backup-chip:focus-visible,
+.home11-phone.accounts-flow-phone .accounts-backup-option:focus-visible,
+.home11-phone.accounts-flow-phone .accounts-backup-header-action:focus-visible {
     outline: 2px solid var(--native-primary);
     outline-offset: 1px;
 }
