@@ -24,6 +24,7 @@
         cameraOff:
             '<path d="m3 3 18 18M11 5h3l2 3h3a2 2 0 0 1 2 2v6M5 8H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14M9.5 10.5a4 4 0 0 0 5 5"/>',
         check: '<path d="m5 12 4 4L19 6"/>',
+        shieldAlert: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11M12 8v4m0 4h.01"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
     const WORDS = Object.freeze([
@@ -891,15 +892,7 @@
             '<div class="accounts-backup-actions">' +
             button(t('backup.verify.start'), 'verify-start', false, busy) +
             button(tx('Verify later', '稍后验证', '稍後驗證'), 'verify-later', true, busy) +
-            '<p class="accounts-backup-risk">' +
-            esc(
-                tx(
-                    'If you lose access to this wallet before backing up, you could permanently lose this account.',
-                    '如果在完成备份前失去钱包访问权限，你可能永久失去此账户。',
-                    '如果在完成備份前失去錢包存取權限，你可能永久失去此帳戶。'
-                )
-            ) +
-            '</p></div>'
+            '</div>'
         );
     }
     function renderBackup() {
@@ -1189,6 +1182,34 @@
         content.inert = true;
         header.parentElement.inert = true;
         sheetBody.querySelector('[aria-checked="true"]')?.focus();
+    }
+    function openBackupSkipConfirmation(trigger) {
+        if (!additionalPresentation() || busy || backupPicker) return;
+        backupPicker = 'skip';
+        opener = trigger;
+        trigger.setAttribute('aria-expanded', 'true');
+        sheetTitle.textContent = tx('Skip backup verification?', '跳过备份验证？', '跳過備份驗證？');
+        sheetClose.setAttribute('aria-label', t('common.close'));
+        sheetBody.innerHTML =
+            '<div class="accounts-backup-skip"><span class="accounts-backup-skip-icon">' +
+            svg('shieldAlert') +
+            '</span><p class="accounts-backup-risk">' +
+            esc(
+                tx(
+                    'Without a secure recovery phrase backup, losing access to your wallet could mean losing this account permanently.',
+                    '如果尚未安全备份助记词，一旦失去钱包访问权限，你可能永久失去此账户。',
+                    '如果尚未安全備份助記詞，一旦失去錢包存取權限，你可能永久失去此帳戶。'
+                )
+            ) +
+            '</p>' +
+            button(tx('Continue backup', '继续备份', '繼續備份'), 'dialog-close') +
+            button(tx('Confirm skip', '确认跳过', '確認跳過'), 'verify-later-confirm', true) +
+            '</div>';
+        overlay.dataset.backupPicker = 'skip';
+        overlay.hidden = false;
+        content.inert = true;
+        header.parentElement.inert = true;
+        sheetBody.querySelector('[data-account-action="dialog-close"]')?.focus();
     }
     function regenerateBackup() {
         backupOffset = (backupOffset + 1) % 24;
@@ -1564,7 +1585,7 @@
     back.addEventListener('click', (event) => {
         if (!additionalPresentation()) return;
         event.preventDefault();
-        deferBackup();
+        openBackupSkipConfirmation(back);
     });
     phone.addEventListener('click', async (event) => {
         const node = event.target.closest('[data-account-action]');
@@ -1613,6 +1634,11 @@
             return;
         }
         if (action === 'verify-later') {
+            openBackupSkipConfirmation(node);
+            return;
+        }
+        if (action === 'verify-later-confirm' && backupPicker === 'skip' && additionalPresentation()) {
+            closeDialog();
             deferBackup();
             return;
         }
