@@ -1549,16 +1549,13 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     gap: 12px;
     padding-top: 12px;
 }
-.home11-phone.accounts-flow-phone .accounts-backup-header-action {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    border: 0;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--native-content-primary);
-    cursor: pointer;
+.home11-phone.accounts-flow-phone .accounts-as17-backup .accounts-backup-refresh {
+    margin-top: -8px;
+    padding: 0 2px;
+}
+.home11-phone.accounts-flow-phone .accounts-as17-backup .accounts-backup-regenerate {
+    font-size: 12px;
+    font-weight: 600;
 }
 .home11-phone.accounts-flow-phone .accounts-backup-warning {
     display: flex;
@@ -1667,12 +1664,46 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     background: transparent;
     border-color: var(--native-content-primary);
 }
+.home11-phone.accounts-flow-phone .accounts-backup-skip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-skip-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 100%;
+    background: color-mix(in srgb, #c58c30 14%, var(--native-surface));
+    color: #b4843e;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-skip-icon svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 .home11-phone.accounts-flow-phone .accounts-backup-risk {
-    margin: 0 4px;
-    font-size: 11.5px;
-    line-height: 17px;
+    margin: 2px 4px 6px;
+    font-size: 13px;
+    line-height: 1.55;
     color: var(--native-content-secondary);
     text-align: center;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-skip .settings-detail-cta {
+    margin: 0;
+    min-height: 48px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-skip .settings-detail-cta.is-muted {
+    background: transparent;
+    border: 0;
+    color: var(--native-content-secondary);
 }
 .home11-phone.accounts-flow-phone [data-backup-picker] .settings-detail-sheet-head {
     display: grid;
@@ -1715,8 +1746,7 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     height: 19px;
 }
 .home11-phone.accounts-flow-phone .accounts-backup-chip:focus-visible,
-.home11-phone.accounts-flow-phone .accounts-backup-option:focus-visible,
-.home11-phone.accounts-flow-phone .accounts-backup-header-action:focus-visible {
+.home11-phone.accounts-flow-phone .accounts-backup-option:focus-visible {
     outline: 2px solid var(--native-primary);
     outline-offset: 1px;
 }

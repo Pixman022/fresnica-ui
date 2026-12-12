@@ -24,6 +24,7 @@
         cameraOff:
             '<path d="m3 3 18 18M11 5h3l2 3h3a2 2 0 0 1 2 2v6M5 8H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14M9.5 10.5a4 4 0 0 0 5 5"/>',
         check: '<path d="m5 12 4 4L19 6"/>',
+        shieldAlert: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11M12 8v4m0 4h.01"/>',
     };
     const svg = (name) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || paths.wallet) + '</svg>';
     const WORDS = Object.freeze([
@@ -886,20 +887,18 @@
             backupChip('length', 'hash', backupLengthLabel(backupLength)) +
             '</div></div>' +
             backupWordGrid(backupWords()) +
+            '<div class="accounts-backup-refresh">' +
+            '<button type="button" class="accounts-backup-regenerate" data-account-action="backup-regenerate"' +
+            ' aria-haspopup="dialog" aria-expanded="false">' +
+            svg('refresh') +
+            esc(tx('Regenerate recovery phrase', '换一组助记词', '換一組助記詞')) +
+            '</button></div>' +
             (fail('system-auth-repair') ? note(t('accounts.add.systemAuthRepair')) : '') +
             errorBox(error) +
             '<div class="accounts-backup-actions">' +
             button(t('backup.verify.start'), 'verify-start', false, busy) +
             button(tx('Verify later', '稍后验证', '稍後驗證'), 'verify-later', true, busy) +
-            '<p class="accounts-backup-risk">' +
-            esc(
-                tx(
-                    'If you lose access to this wallet before backing up, you could permanently lose this account.',
-                    '如果在完成备份前失去钱包访问权限，你可能永久失去此账户。',
-                    '如果在完成備份前失去錢包存取權限，你可能永久失去此帳戶。'
-                )
-            ) +
-            '</p></div>'
+            '</div>'
         );
     }
     function renderBackup() {
@@ -1019,15 +1018,7 @@
         back.setAttribute('aria-label', t('common.back'));
         back.hidden =
             (page.startsWith('account-backup') && !additionalPresentation()) || (page === 'add-account' && isFirst);
-        header.setAttribute('aria-hidden', String(!additionalPresentation()));
-        if (additionalPresentation()) {
-            header.innerHTML =
-                '<button type="button" class="accounts-backup-header-action" data-account-action="backup-regenerate" aria-label="' +
-                esc(tx('Regenerate recovery phrase', '换一组助记词', '換一組助記詞')) +
-                '">' +
-                svg('refresh') +
-                '</button>';
-        }
+        header.setAttribute('aria-hidden', 'true');
         back.href =
             page === 'accounts'
                 ? './mobile-settings.html'
@@ -1189,6 +1180,48 @@
         content.inert = true;
         header.parentElement.inert = true;
         sheetBody.querySelector('[aria-checked="true"]')?.focus();
+    }
+    function openBackupConfirmation(kind, trigger) {
+        if (!additionalPresentation() || busy || backupPicker) return;
+        backupPicker = kind;
+        opener = trigger;
+        trigger.setAttribute('aria-expanded', 'true');
+        let title = tx('Skip backup verification?', '跳过备份验证？', '跳過備份驗證？');
+        let risk = tx(
+            'Without a secure recovery phrase backup, losing access to your wallet could mean losing this account permanently.',
+            '如果尚未安全备份助记词，一旦失去钱包访问权限，你可能永久失去此账户。',
+            '如果尚未安全備份助記詞，一旦失去錢包存取權限，你可能永久失去此帳戶。'
+        );
+        let keep = tx('Continue backup', '继续备份', '繼續備份');
+        let confirm = tx('Confirm skip', '确认跳过', '確認跳過');
+        let action = 'verify-later-confirm';
+        if (kind === 'regenerate') {
+            title = tx('Regenerate recovery phrase?', '换一组助记词？', '換一組助記詞？');
+            risk = tx(
+                'This replaces the current recovery phrase. Write down and securely back up the new words.',
+                '更换后，当前这组助记词将不再用于新建账户。请重新抄写并安全备份新的助记词。',
+                '更換後，目前這組助記詞將不再用於新建帳戶。請重新抄寫並安全備份新的助記詞。'
+            );
+            keep = tx('Keep current phrase', '保留当前助记词', '保留目前助記詞');
+            confirm = tx('Confirm change', '确认更换', '確認更換');
+            action = 'backup-regenerate-confirm';
+        }
+        sheetTitle.textContent = title;
+        sheetClose.setAttribute('aria-label', t('common.close'));
+        sheetBody.innerHTML =
+            '<div class="accounts-backup-skip"><span class="accounts-backup-skip-icon">' +
+            svg('shieldAlert') +
+            '</span><p class="accounts-backup-risk">' +
+            esc(risk) +
+            '</p>' +
+            button(keep, 'dialog-close') +
+            button(confirm, action, true) +
+            '</div>';
+        overlay.dataset.backupPicker = kind;
+        overlay.hidden = false;
+        content.inert = true;
+        header.parentElement.inert = true;
+        sheetBody.querySelector('[data-account-action="dialog-close"]')?.focus();
     }
     function regenerateBackup() {
         backupOffset = (backupOffset + 1) % 24;
@@ -1564,7 +1597,7 @@
     back.addEventListener('click', (event) => {
         if (!additionalPresentation()) return;
         event.preventDefault();
-        deferBackup();
+        openBackupConfirmation('skip', back);
     });
     phone.addEventListener('click', async (event) => {
         const node = event.target.closest('[data-account-action]');
@@ -1607,12 +1640,22 @@
             return;
         }
         if (action === 'backup-regenerate' && additionalPresentation()) {
+            openBackupConfirmation('regenerate', node);
+            return;
+        }
+        if (action === 'backup-regenerate-confirm' && backupPicker === 'regenerate' && additionalPresentation()) {
+            closeDialog();
             regenerateBackup();
             render();
-            header.querySelector('button')?.focus();
+            content.querySelector('[data-account-action="backup-regenerate"]')?.focus();
             return;
         }
         if (action === 'verify-later') {
+            openBackupConfirmation('skip', node);
+            return;
+        }
+        if (action === 'verify-later-confirm' && backupPicker === 'skip' && additionalPresentation()) {
+            closeDialog();
             deferBackup();
             return;
         }
