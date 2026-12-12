@@ -956,11 +956,64 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         assert.equal(words().length, 24);
         e.close();
     });
+    await test('AS17 skip confirmation keeps the risk in the sheet and cancels without state changes', () => {
+        const cases = [
+            ['en', 'Skip backup verification?', 'losing this account permanently'],
+            ['zh', '跳过备份验证？', '永久失去此账户'],
+            ['zh-TW', '跳過備份驗證？', '永久失去此帳戶'],
+        ];
+        for (const [lang, title, risk] of cases) {
+            for (const theme of ['light', 'dark']) {
+                const e = env('account-backup', { query: 'context=add&lang=' + lang + '&theme=' + theme, quick: true });
+                const overlay = e.doc.querySelector('.settings-detail-sheet-overlay');
+                const words = e.doc.querySelector('.accounts-backup-words').textContent;
+                const accounts = JSON.stringify(e.S.accounts());
+                const session = JSON.stringify(e.S.session());
+                assert.equal(e.doc.querySelector('#settings-detail-content .accounts-backup-risk'), null);
+                assert(e.doc.querySelector('.accounts-backup-warning'));
+                const open = (selector) => {
+                    e.click(selector);
+                    assert(!overlay.hidden);
+                    assert.equal(overlay.dataset.backupPicker, 'skip');
+                    assert.equal(e.doc.querySelector('#settings-detail-dialog-title').textContent, title);
+                    assert(overlay.querySelector('.accounts-backup-risk').textContent.includes(risk));
+                    assert.equal(e.doc.activeElement.dataset.accountAction, 'dialog-close');
+                    assert.equal(e.navigation.length, 0);
+                    assert.equal(JSON.stringify(e.S.accounts()), accounts);
+                    assert.equal(JSON.stringify(e.S.session()), session);
+                };
+                const unchanged = () => {
+                    assert(overlay.hidden);
+                    assert.equal(e.doc.querySelector('.accounts-backup-words').textContent, words);
+                    assert.equal(e.navigation.length, 0);
+                    assert.equal(JSON.stringify(e.S.accounts()), accounts);
+                    assert.equal(JSON.stringify(e.S.session()), session);
+                };
+                open('[data-account-action="verify-later"]');
+                e.click('[data-account-action="dialog-close"]');
+                unchanged();
+                open('.secondary-back');
+                e.click('.settings-detail-sheet-close');
+                unchanged();
+                open('[data-account-action="verify-later"]');
+                overlay.click();
+                unchanged();
+                open('[data-account-action="verify-later"]');
+                overlay.dispatchEvent(new e.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                unchanged();
+                e.click('[data-account-action="verify-start"]');
+                assert.equal(e.doc.querySelectorAll('[data-verification-word]').length, 3);
+                e.close();
+            }
+        }
+    });
     await test('AS17 later verification retains pending fixture and selected settings', () => {
         const e = env('account-backup', { query: 'context=add', quick: true });
         e.click('[data-picker-kind="length"]');
         e.click('[data-backup-value="24"]');
         e.click('[data-account-action="verify-later"]');
+        assert.equal(e.navigation.length, 0);
+        e.click('[data-account-action="verify-later-confirm"]');
         const pending = e.S.session();
         assert(pending.pendingAccountId);
         assert.equal(pending.backupPreview.length, 24);
