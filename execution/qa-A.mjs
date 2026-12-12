@@ -943,7 +943,21 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         e.click('[data-backup-value="24"]');
         assert.equal(words().length, 24);
         const previous = words();
+        const refresh = e.doc.querySelector('[data-account-action="backup-regenerate"]');
+        assert(refresh.closest('.accounts-as17-backup'));
+        assert.equal(e.doc.querySelector('.secondary-header [data-account-action="backup-regenerate"]'), null);
+        assert.equal(refresh.textContent, '换一组助记词');
+        assert.equal(refresh.parentElement.previousElementSibling.querySelectorAll('.accounts-backup-word').length, 24);
         e.click('[data-account-action="backup-regenerate"]');
+        assert.equal(overlay.dataset.backupPicker, 'regenerate');
+        assert.equal(e.doc.querySelector('#settings-detail-dialog-title').textContent, '换一组助记词？');
+        assert.deepEqual(words(), previous);
+        e.click('[data-account-action="dialog-close"]');
+        assert(overlay.hidden);
+        assert.deepEqual(words(), previous);
+        e.click('[data-account-action="backup-regenerate"]');
+        e.click('[data-account-action="backup-regenerate-confirm"]');
+        assert(overlay.hidden);
         assert.notDeepEqual(words(), previous);
         const regenerated = words();
         e.click('[data-account-action="verify-start"]');
@@ -1001,8 +1015,15 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
                 open('[data-account-action="verify-later"]');
                 overlay.dispatchEvent(new e.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
                 unchanged();
+                e.click('[data-account-action="backup-regenerate"]');
+                assert.equal(overlay.dataset.backupPicker, 'regenerate');
+                assert(overlay.querySelector('.accounts-backup-risk').textContent.trim());
+                assert.equal(e.doc.activeElement.dataset.accountAction, 'dialog-close');
+                e.click('.settings-detail-sheet-close');
+                unchanged();
                 e.click('[data-account-action="verify-start"]');
                 assert.equal(e.doc.querySelectorAll('[data-verification-word]').length, 3);
+                assert.equal(e.doc.querySelector('[data-account-action="backup-regenerate"]'), null);
                 e.close();
             }
         }
@@ -1029,6 +1050,7 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
         });
         assert.equal(resumed.doc.querySelectorAll('.accounts-backup-word').length, 24);
         assert.equal(resumed.doc.querySelector('.accounts-backup-chip'), null);
+        assert.equal(resumed.doc.querySelector('[data-account-action="backup-regenerate"]'), null);
         resumed.close();
     });
     await test('AS17 additional backup returns to Accounts; selection failure stays protected and pending', async () => {
