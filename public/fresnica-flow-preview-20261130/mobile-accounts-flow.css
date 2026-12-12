@@ -1549,16 +1549,13 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     gap: 12px;
     padding-top: 12px;
 }
-.home11-phone.accounts-flow-phone .accounts-backup-header-action {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    border: 0;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--native-content-primary);
-    cursor: pointer;
+.home11-phone.accounts-flow-phone .accounts-as17-backup .accounts-backup-refresh {
+    margin-top: -8px;
+    padding: 0 2px;
+}
+.home11-phone.accounts-flow-phone .accounts-as17-backup .accounts-backup-regenerate {
+    font-size: 12px;
+    font-weight: 600;
 }
 .home11-phone.accounts-flow-phone .accounts-backup-warning {
     display: flex;
@@ -1749,8 +1746,7 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     height: 19px;
 }
 .home11-phone.accounts-flow-phone .accounts-backup-chip:focus-visible,
-.home11-phone.accounts-flow-phone .accounts-backup-option:focus-visible,
-.home11-phone.accounts-flow-phone .accounts-backup-header-action:focus-visible {
+.home11-phone.accounts-flow-phone .accounts-backup-option:focus-visible {
     outline: 2px solid var(--native-primary);
     outline-offset: 1px;
 }
