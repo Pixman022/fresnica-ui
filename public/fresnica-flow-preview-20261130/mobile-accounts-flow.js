@@ -843,7 +843,6 @@
             '</a>'
         );
     }
-    const firstVerification = () => page === 'account-backup-verify' && isFirst && !backupOrigin;
     function backupWordGrid(words) {
         const classes = additionalPresentation() && backupLanguage !== 'english' ? ' is-chinese' : '';
         const tiles = words.map(
@@ -904,8 +903,8 @@
     function renderBackup() {
         if (additionalPresentation()) return renderAdditionalBackup();
         const pending = page === 'account-backup-pending';
-        const verifyFirst = firstVerification();
-        const intro = verifyFirst
+        const verifying = page === 'account-backup-verify';
+        const intro = verifying
             ? ''
             : '<div class="accounts-backup-hero"><h2>' +
               esc(backupTitle()) +
@@ -951,11 +950,10 @@
                 .sort((a, b) => a - b);
         return (
             html +
+            note(t('backup.verify.body')) +
             section(
                 '',
                 '<div class="accounts-native-form">' +
-                    (verifyFirst ? '' : '<h3>' + esc(t('backup.verify.title')) + '</h3>') +
-                    note(t(verifyFirst ? 'backup.verify.first.body' : 'backup.verify.body')) +
                     challenge
                         .map(
                             (position, i) =>
@@ -981,7 +979,12 @@
             '<div data-account-error>' +
             errorBox(error) +
             '</div>' +
-            button(t('backup.verify.showPhrase'), 'show-phrase', true, busy) +
+            '<button type="button" class="accounts-backup-view" data-account-action="show-phrase"' +
+            (busy ? ' disabled' : '') +
+            '>' +
+            svg('eye') +
+            esc(t('backup.verify.showPhrase')) +
+            '</button>' +
             button(
                 t('backup.verify.submit'),
                 'verify-submit',
@@ -1005,11 +1008,7 @@
                 : isFirst
                   ? tx('Recovery phrase', '恢复短语')
                   : tx('Back up recovery phrase', '备份助记词', '備份助記詞'),
-            'account-backup-verify': backupOrigin
-                ? 'Fresnica'
-                : firstVerification()
-                  ? t('backup.verify.first.title')
-                  : t('accounts.add.backup.title'),
+            'account-backup-verify': t('backup.verify.title'),
             'account-backup-pending': 'Fresnica',
         };
         heading.textContent = titles[page];
@@ -1087,6 +1086,7 @@
         else html = renderForm();
         content.classList.toggle('accounts-first-create-layout', page === 'account-create' && isFirst);
         content.classList.toggle('accounts-as17-backup', additionalPresentation());
+        content.classList.toggle('accounts-backup-verify-layout', page === 'account-backup-verify');
         content.innerHTML = html;
         for (const [id, value] of Object.entries(formDraft)) {
             const node = content.querySelector('#' + id);
