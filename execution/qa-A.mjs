@@ -248,8 +248,6 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
             ['account-backup', 'context=first&resume=true', 'verify-start'],
             ['account-backup-pending', 'context=first', 'resume'],
             ['account-backup-pending', 'context=add', 'resume'],
-            ['account-backup-verify', 'context=add', 'verify-submit'],
-            ['account-backup-verify', 'context=first&resume=true', 'verify-submit'],
         ]) {
             const e = env(view, { query, quick: true });
             const hero = e.doc.querySelector('.accounts-backup-hero');
@@ -260,41 +258,45 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
             e.close();
         }
     });
-    await test('AS07 ordinary first verification has one instruction and retains all controls', async () => {
-        for (const [language, title, instruction] of [
+    await test('AS07 AS08 AS17 verification has one title, one instruction and all controls', () => {
+        const contexts = ['context=first', 'context=add', 'context=first&resume=true', 'context=add&resume=true'];
+        const languages = [
             [
                 'en',
                 'Verify recovery phrase',
                 'Enter the words at the positions shown below, using your offline backup.',
+                'View recovery phrase',
+                'Verify',
             ],
-            ['zh', '校验助记词', '请根据离线备份，填写下方指定位置的单词。'],
-            ['zh-TW', '驗證助記詞', '請根據離線備份，填寫下方指定位置的單字。'],
-        ]) {
-            const e = env('account-backup-verify', { query: 'context=first&lang=' + language });
-            const content = e.doc.querySelector('#settings-detail-content');
-            assert.equal(e.doc.querySelector('#settings-detail-title').textContent, title);
-            assert.equal(content.querySelector('.accounts-backup-hero, .accounts-backup-guidance, h3'), null);
-            const notes = content.querySelectorAll('.accounts-flow-guidance');
-            assert.equal(notes.length, 1);
-            assert.equal(notes[0].textContent, instruction);
-            assert.equal(content.querySelectorAll('label[for^="backup-word-"]').length, 3);
-            assert.equal(content.querySelectorAll('[data-verification-word]').length, 3);
-            assert(content.querySelector('[data-account-action="show-phrase"]'));
-            assert(content.querySelector('[data-account-action="verify-submit"]'));
-            e.close();
-        }
-        for (const context of ['context=add', 'context=first&resume=true']) {
-            const e = env('account-backup-verify', { query: context });
-            assert(e.doc.querySelector('.accounts-backup-hero'));
-            assert.equal(
-                e.doc.querySelector('.accounts-native-form h3').textContent,
-                e.w.FresnicaFlow.t('backup.verify.title')
-            );
-            assert.equal(
-                e.doc.querySelector('.accounts-native-form .accounts-flow-guidance').textContent,
-                e.w.FresnicaFlow.t('backup.verify.body')
-            );
-            e.close();
+            ['zh', '验证助记词', '请根据离线备份，填写下方指定位置的单词。', '查看助记词', '验证'],
+            ['zh-TW', '驗證助記詞', '請根據離線備份，填寫下方指定位置的單字。', '查看助記詞', '驗證'],
+        ];
+        for (const context of contexts) {
+            for (const [language, title, instruction, view, submit] of languages) {
+                for (const theme of ['light', 'dark']) {
+                    const query = context + '&lang=' + language + '&theme=' + theme;
+                    const e = env('account-backup-verify', { query });
+                    const content = e.doc.querySelector('#settings-detail-content');
+                    assert.equal(e.doc.querySelector('#settings-detail-title').textContent, title);
+                    assert(content.classList.contains('accounts-backup-verify-layout'));
+                    assert.equal(content.querySelector('.accounts-backup-hero, .accounts-backup-guidance, h3'), null);
+                    const notes = content.querySelectorAll('.accounts-flow-guidance');
+                    assert.equal(notes.length, 1);
+                    assert.equal(notes[0].textContent, instruction);
+                    assert.equal(content.firstElementChild, notes[0]);
+                    assert.equal(content.querySelectorAll('label[for^="backup-word-"]').length, 3);
+                    assert.equal(content.querySelectorAll('[data-verification-word]').length, 3);
+                    const show = content.querySelector('[data-account-action="show-phrase"]');
+                    const verify = content.querySelector('[data-account-action="verify-submit"]');
+                    assert.equal(show.textContent, view);
+                    assert(show.classList.contains('accounts-backup-view'));
+                    assert(show.querySelector('svg'));
+                    assert.equal(verify.textContent, submit);
+                    assert.equal(show.nextElementSibling, verify);
+                    assert(verify.disabled);
+                    e.close();
+                }
+            }
         }
     });
     await test('AS07 direct first-wallet verification retains simulated save failure', async () => {
