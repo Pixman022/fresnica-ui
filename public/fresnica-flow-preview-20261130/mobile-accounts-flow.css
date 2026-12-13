@@ -1750,3 +1750,54 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     outline: 2px solid var(--native-primary);
     outline-offset: 1px;
 }
+
+/* Shared verification layout: AS07, AS17 and resumed backups. */
+.home11-phone.accounts-flow-phone .accounts-backup-verify-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 12px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-verify-layout > .accounts-flow-guidance {
+    margin: 0 1px 4px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-verify-layout > [data-account-error]:empty {
+    display: none;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-verify-layout > .settings-detail-cta {
+    margin: 0;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-view {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--native-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-view svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-view:focus-visible {
+    outline: 2px solid var(--native-primary);
+    outline-offset: 1px;
+}
+.home11-phone.accounts-flow-phone .accounts-backup-view:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
