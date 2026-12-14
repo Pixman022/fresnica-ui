@@ -887,8 +887,7 @@
             '</div></div>' +
             backupWordGrid(backupWords()) +
             '<div class="accounts-backup-refresh">' +
-            '<button type="button" class="accounts-backup-regenerate" data-account-action="backup-regenerate"' +
-            ' aria-haspopup="dialog" aria-expanded="false">' +
+            '<button type="button" class="accounts-backup-regenerate" data-account-action="backup-regenerate">' +
             svg('refresh') +
             esc(tx('Regenerate recovery phrase', '换一组助记词', '換一組助記詞')) +
             '</button></div>' +
@@ -1181,31 +1180,19 @@
         header.parentElement.inert = true;
         sheetBody.querySelector('[aria-checked="true"]')?.focus();
     }
-    function openBackupConfirmation(kind, trigger) {
+    function openBackupSkipConfirmation(trigger) {
         if (!additionalPresentation() || busy || backupPicker) return;
-        backupPicker = kind;
+        backupPicker = 'skip';
         opener = trigger;
         trigger.setAttribute('aria-expanded', 'true');
-        let title = tx('Skip backup verification?', '跳过备份验证？', '跳過備份驗證？');
-        let risk = tx(
+        const title = tx('Skip backup verification?', '跳过备份验证？', '跳過備份驗證？');
+        const risk = tx(
             'Without a secure recovery phrase backup, losing access to your wallet could mean losing this account permanently.',
             '如果尚未安全备份助记词，一旦失去钱包访问权限，你可能永久失去此账户。',
             '如果尚未安全備份助記詞，一旦失去錢包存取權限，你可能永久失去此帳戶。'
         );
-        let keep = tx('Continue backup', '继续备份', '繼續備份');
-        let confirm = tx('Confirm skip', '确认跳过', '確認跳過');
-        let action = 'verify-later-confirm';
-        if (kind === 'regenerate') {
-            title = tx('Regenerate recovery phrase?', '换一组助记词？', '換一組助記詞？');
-            risk = tx(
-                'This replaces the current recovery phrase. Write down and securely back up the new words.',
-                '更换后，当前这组助记词将不再用于新建账户。请重新抄写并安全备份新的助记词。',
-                '更換後，目前這組助記詞將不再用於新建帳戶。請重新抄寫並安全備份新的助記詞。'
-            );
-            keep = tx('Keep current phrase', '保留当前助记词', '保留目前助記詞');
-            confirm = tx('Confirm change', '确认更换', '確認更換');
-            action = 'backup-regenerate-confirm';
-        }
+        const keep = tx('Continue backup', '继续备份', '繼續備份');
+        const confirm = tx('Confirm skip', '确认跳过', '確認跳過');
         sheetTitle.textContent = title;
         sheetClose.setAttribute('aria-label', t('common.close'));
         sheetBody.innerHTML =
@@ -1215,9 +1202,9 @@
             esc(risk) +
             '</p>' +
             button(keep, 'dialog-close') +
-            button(confirm, action, true) +
+            button(confirm, 'verify-later-confirm', true) +
             '</div>';
-        overlay.dataset.backupPicker = kind;
+        overlay.dataset.backupPicker = 'skip';
         overlay.hidden = false;
         content.inert = true;
         header.parentElement.inert = true;
@@ -1597,7 +1584,7 @@
     back.addEventListener('click', (event) => {
         if (!additionalPresentation()) return;
         event.preventDefault();
-        openBackupConfirmation('skip', back);
+        openBackupSkipConfirmation(back);
     });
     phone.addEventListener('click', async (event) => {
         const node = event.target.closest('[data-account-action]');
@@ -1639,19 +1626,14 @@
             }
             return;
         }
-        if (action === 'backup-regenerate' && additionalPresentation()) {
-            openBackupConfirmation('regenerate', node);
-            return;
-        }
-        if (action === 'backup-regenerate-confirm' && backupPicker === 'regenerate' && additionalPresentation()) {
-            closeDialog();
+        if (action === 'backup-regenerate' && additionalPresentation() && !busy && !backupPicker) {
             regenerateBackup();
             render();
             content.querySelector('[data-account-action="backup-regenerate"]')?.focus();
             return;
         }
         if (action === 'verify-later') {
-            openBackupConfirmation('skip', node);
+            openBackupSkipConfirmation(node);
             return;
         }
         if (action === 'verify-later-confirm' && backupPicker === 'skip' && additionalPresentation()) {
