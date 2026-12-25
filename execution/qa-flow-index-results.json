@@ -2,7 +2,11 @@
     "method": "jsdom actual index DOM, real coverage URLs, scoped storage assertions",
     "checks": [
         {
-            "name": "107 applicable entries, eight groups, and no fabricated AS26/W51 route",
+            "name": "106 applicable entries, eight groups, and no fabricated AS26/W51 route",
+            "passed": true
+        },
+        {
+            "name": "W45 renders localized example names without changing the fixture routes",
             "passed": true
         },
         {
@@ -27,7 +31,7 @@
         }
     ],
     "runtimeErrors": [],
-    "entryCount": 107,
-    "exampleCount": 303,
+    "entryCount": 106,
+    "exampleCount": 302,
     "visualQa": "pending root browser verification"
 }

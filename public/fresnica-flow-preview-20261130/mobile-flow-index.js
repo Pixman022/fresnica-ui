@@ -2771,7 +2771,7 @@
         sampleNotice: [
             'This preview uses controlled public samples for UI and navigation only. It does not create real keys, sign or submit transactions. Do not enter real recovery phrases, private keys or passphrases.',
             '本版本使用受控公开样例，只模拟页面信息、交互与跳转；不生成真实密钥，不执行真实签名或提交交易。请勿输入真实助记词、私钥或口令。',
-            '本版本使用受控公開樣例，僅模擬頁面資訊、互動與跳轉；不產生真實金鑰，不執行真實簽署或提交交易。請勿輸入真實恢復短語、私鑰或口令。',
+            '本版本使用受控公開樣例，僅模擬頁面資訊、互動與跳轉；不產生真實金鑰，不執行真實簽署或提交交易。請勿輸入真實助記詞、私鑰或口令。',
         ],
         allPages: ['All pages & states', '全部页面与状态', '全部頁面與狀態'],
         reset: ['Reset this preview', '重置本版本样例', '重設本版本樣例'],
