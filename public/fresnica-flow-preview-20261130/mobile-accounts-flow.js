@@ -825,9 +825,9 @@
     }
     function backupTitle() {
         return backupOrigin
-            ? tx('Finish recovery phrase backup', '完成恢复短语备份')
+            ? tx('Finish recovery phrase backup', '完成助记词备份', '完成助記詞備份')
             : isFirst
-              ? tx('Back up your recovery phrase', '备份你的恢复短语')
+              ? tx('Back up your recovery phrase', '备份你的助记词', '備份你的助記詞')
               : t('accounts.add.backup.title');
     }
     function pendingReviewExit() {
@@ -931,7 +931,7 @@
                         '</div>'
                 ) +
                 errorBox(error) +
-                button(tx('Reveal recovery phrase', '显示恢复短语'), 'resume', false, busy || !F.quick()) +
+                button(tx('Reveal recovery phrase', '显示助记词', '顯示助記詞'), 'resume', false, busy || !F.quick()) +
                 pendingReviewExit()
             );
         if (page === 'account-backup')
@@ -1005,7 +1005,7 @@
             'account-backup': backupOrigin
                 ? 'Fresnica'
                 : isFirst
-                  ? tx('Recovery phrase', '恢复短语')
+                  ? tx('Recovery phrase', '助记词', '助記詞')
                   : tx('Back up recovery phrase', '备份助记词', '備份助記詞'),
             'account-backup-verify': t('backup.verify.title'),
             'account-backup-pending': 'Fresnica',

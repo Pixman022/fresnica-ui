@@ -258,6 +258,35 @@ function authorizeAccount(e, credential = 'Orbit meadow fixture 2026') {
             e.close();
         }
     });
+    await test('Chinese backup and recovery use mnemonic terminology, including field accessibility names', () => {
+        for (const [language, term] of [
+            ['zh', '助记词'],
+            ['zh-TW', '助記詞'],
+        ]) {
+            for (const theme of ['light', 'dark']) {
+                for (const [view, context] of [
+                    ['account-backup', 'context=first'],
+                    ['account-backup', 'context=add'],
+                    ['account-backup-pending', 'context=first'],
+                    ['account-backup-verify', 'context=first'],
+                    ['account-backup-verify', 'context=add&resume=true'],
+                ]) {
+                    const e = env(view, { query: context + '&lang=' + language + '&theme=' + theme, quick: true });
+                    const title = e.doc.querySelector('#settings-detail-title');
+                    const content = e.doc.querySelector('#settings-detail-content');
+                    assert((title.textContent + content.textContent).includes(term));
+                    assert(!/恢复短语|恢復短語/.test(title.textContent + content.innerHTML));
+                    for (const input of content.querySelectorAll('[data-verification-word]')) {
+                        assert(input.getAttribute('aria-label').includes(term));
+                    }
+                    e.close();
+                }
+            }
+        }
+        for (const name of ['mobile-flow-i18n.js', 'mobile-accounts-flow.js', 'mobile-flow-index.js']) {
+            assert(!/恢复短语|恢復短語/.test(fs.readFileSync(path.join(base, name), 'utf8')), name);
+        }
+    });
     await test('AS07 AS08 AS17 verification has one title, one instruction and all controls', () => {
         const contexts = ['context=first', 'context=add', 'context=first&resume=true', 'context=add&resume=true'];
         const languages = [
