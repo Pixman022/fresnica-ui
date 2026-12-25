@@ -1549,6 +1549,10 @@ html.preview-immersive .home11-phone.settings-detail-phone.accounts-setup-phone 
     gap: 12px;
     padding-top: 12px;
 }
+/* Keep every recovery word and action accessible through the existing page scroll. */
+.home11-phone.accounts-flow-phone .accounts-as17-backup > * {
+    flex-shrink: 0;
+}
 .home11-phone.accounts-flow-phone .accounts-as17-backup .accounts-backup-refresh {
     margin-top: -8px;
     padding: 0 2px;

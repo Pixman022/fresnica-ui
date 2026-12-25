@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { verifyAs17Layout } from './qa-as17-layout.mjs';
 const execution = path.dirname(fileURLToPath(import.meta.url));
 const base = path.resolve(execution, '../public/fresnica-flow-preview-20261130');
 const html = fs
@@ -87,7 +88,8 @@ const report = {
     hostCount: 15,
     pagePresetCount: 106,
     method: 'jsdom routing and sizing attributes; actual viewport geometry is reserved for root browser measurements',
-    visualQa: 'pending root CUA measurement',
+    visualQa: 'AS17 actual Chromium geometry is reported separately',
+    as17Layout: await verifyAs17Layout(),
 };
 fs.writeFileSync(path.join(execution, 'qa-responsive-review-results.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ passed: checks.length, total: checks.length, runtimeErrors: errors }));
